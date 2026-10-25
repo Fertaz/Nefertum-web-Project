@@ -67,7 +67,7 @@
         <span class="st-hero__pre">Dhaka Fragrance House & Atelier</span>
         <h1 class="st-hero__title">The God of Fragrance, Reborn.</h1>
         <p class="st-hero__sub">
-          Atmospheric luxury perfumes crafted for the discerning nose in Bangladesh. Explore our three distinctive ranges or commission a bespoke flacon formulated to your private scent brief.
+          Atmospheric luxury perfumes crafted for the discerning nose in Bangladesh. Explore our three distinctive ranges or commission an in-house custom series flacon compounded to your scent brief.
         </p>
         <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
           <a class="st-checkout-btn" style="width:auto;padding:12px 28px;text-decoration:none;display:inline-block" href="#st-catalog">Explore Collections</a>
@@ -103,13 +103,13 @@
             <div>
               <span class="st-range-card__tag badge-custom">Custom Range</span>
               <h2 class="st-range-card__title">Nefertum Atelier</h2>
-              <div class="st-range-card__label">Custom & Bespoke Perfumes</div>
+              <div class="st-range-card__label">In-House Custom Series</div>
               <p class="st-range-card__desc">
-                Preference-led private consultations and personalised bespoke creations. 1-on-1 sessions with our perfumer in Dhaka, custom scent briefs, noble oil accords, and dedicated batch numbers.
+                Proprietary small-batch artisanal formulations compounded in-house in Nefertum's Dhaka atelier. Rare resins, noble botanicals, and dedicated batch compounding.
               </p>
             </div>
             <a class="st-range-card__cta" href="#st-atelier">
-              Book Atelier Consultation →
+              Inquire Custom Series →
             </a>
           </div>
 
@@ -240,14 +240,14 @@
             <h3>NEFERTUM</h3>
             <div class="st-footer__tagline">The god of fragrance, reborn.</div>
             <p class="st-footer__desc">
-              Dhaka, Bangladesh · Luxury artisanal perfume house, bespoke atelier consultations, and genuine niche curation.
+              Dhaka, Bangladesh · Luxury artisanal perfume house, in-house atelier formulations, and genuine niche curation.
             </p>
           </div>
           <div>
             <h4 style="font-size:14px;margin-bottom:12px;font-family:var(--font-serif)">Collections</h4>
             <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted)">
               <span>Nefertum Expressions — Inspired Range</span>
-              <span>Nefertum Atelier — Bespoke Perfumes</span>
+              <span>Nefertum Atelier — In-House Custom Series</span>
               <span>Nefertum Curated — Authentic Imports</span>
             </div>
           </div>
@@ -263,7 +263,7 @@
         </div>
         <div class="st-footer__bottom">
           <span>© 2026 Nefertum Fragrance House. All rights reserved.</span>
-          <span>Transparently crafted in Bangladesh. Licensed, authentic, and bespoke.</span>
+          <span>Transparently crafted in Bangladesh. Licensed, authentic, and artisanal.</span>
         </div>
       </footer>
 
@@ -408,7 +408,7 @@
       ? 'Transparently presented Nefertum-branded formulation inspired by legendary accords. Formulated at 25-30% Extrait de Parfum concentration.'
       : p.range === 'Authentic'
       ? 'Genuine authentic third-party designer/niche flacon retaining authentic original fragrance house provenance.'
-      : 'Preference-led bespoke consultation and personalised formulation crafted in Dhaka.';
+      : 'Proprietary small-batch artisanal formulation compounded in-house in Nefertum\'s Dhaka atelier.';
 
     modalBody.innerHTML = `
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
@@ -698,7 +698,7 @@
       if (enquiryCol) {
         enquiryCol.cards.unshift({
           id: `k-at-${Date.now()}`,
-          title: `Bespoke Consultation: ${clientName} (${occasion})`,
+          title: `In-House Formulation: ${clientName} (${occasion})`,
           tag: 'Atelier',
           av: 'NF',
           days: 14,

@@ -88,7 +88,7 @@
             if (!enquiryCol.cards.some(c => c.id === b.id || (c.desc && c.desc.includes(b.phone)))) {
               enquiryCol.cards.unshift({
                 id: b.id,
-                title: `Bespoke Brief: ${b.name} (${b.occasion || 'Signature'})`,
+                title: `In-House Custom Formulation: ${b.name} (${b.occasion || 'Signature'})`,
                 tag: 'Atelier',
                 who: 'NF',
                 av: 'NF',
@@ -99,13 +99,13 @@
                 total: 4,
                 done: 0,
                 comments: 1,
-                desc: `Client: ${b.name}. Phone: ${b.phone}. Email: ${b.email || 'N/A'}. Accord: ${b.family}. Inscription: ${b.inscription || 'N/A'}. Preference: ${b.notesPref || 'None'}. Format: ${b.consultationType === 'gulshan' ? 'Gulshan Studio' : 'Virtual Video'}.`
+                desc: `Client: ${b.name}. Phone: ${b.phone}. Email: ${b.email || 'N/A'}. Accord: ${b.family}. Inscription: ${b.inscription || 'N/A'}. Direction: ${b.notesPref || 'None'}. Compounding: In-House Dhaka Atelier Series.`
               });
               if (window.$.notices) {
                 window.$.notices.unshift({
                   id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                   ico: 'spark',
-                  text: `New Bespoke Atelier Brief from ${b.name} (${b.phone})`,
+                  text: `New In-House Custom Batch Request from ${b.name} (${b.phone})`,
                   at: Date.now(),
                   unread: true,
                   href: '#/orders'
@@ -138,7 +138,7 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <style>
     /* ==========================================================================
-       NEFERTUM OPERATIONS DASHBOARD (CORBEL) TYPOGRAPHY
+       NEFERTUM OPERATIONS DASHBOARD TYPOGRAPHY
        ========================================================================== */
     body, .app {
       font-family: "Urbanist", ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;

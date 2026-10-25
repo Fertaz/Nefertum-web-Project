@@ -1,5 +1,5 @@
 # NEFERTUM — The God of Fragrance, Reborn.
-Dhaka, Bangladesh · Luxury Perfume House & Bespoke Atelier
+Dhaka, Bangladesh · Luxury Perfume House & In-House Atelier
 
 > *"The god of fragrance, reborn."*  
 > **Brand Wordmark:** `NEFERTUM` (Exact spelling: `N-E-F-E-R-T-U-M`)  
@@ -27,7 +27,7 @@ Nefertum organizes its olfactory portfolio into three distinct, transparently di
 1. **Nefertum Expressions — Inspired Perfumes:**  
    Transparently presented Nefertum-branded formulations inspired by timeless classic accords. Handcrafted at 25–30% Extrait de Parfum for long-lasting sillage in Bangladesh's climate.
 2. **Nefertum Atelier — Custom Perfumes:**  
-   Preference-led 1-on-1 consultations at our Gulshan salon in Dhaka or virtually. Bespoke scent briefs, private formula maceration, and personalized brass-engraved nameplates.
+   Proprietary small-batch artisanal formulations compounded in-house in Nefertum's Dhaka atelier, featuring rare natural extracts, dedicated cold maceration, and personalized brass-engraved flacons.
 3. **Nefertum Curated — Authentic Perfumes:**  
    Genuine third-party designer and niche master flacons (Maison Francis Kurkdjian, Creed, Amouage, Nishane, Xerjoff, Roja Parfums) imported with factory-sealed cellophane and verified batch codes.
 
@@ -78,18 +78,15 @@ The public storefront translates luxury editorial craft into 20 structural secti
 4. **Curated Houses Marquee:** Infinitely drifting ribbon of global perfume houses.
 5. **Journey Statement & Scent Pyramid:** Split typography statement with inline icons and interactive multi-range grid.
 6. **Patrons & Collectors Band:** Drifting dual ribbons of perfume connoisseurs across Bangladesh.
-7. **Bento Stories:** The legend of Nefertum, bespoke atelier process, extrait concentration, and mobile phone concierge.
+7. **Bento Stories:** The legend of Nefertum, in-house atelier custom series, extrait concentration, and mobile phone concierge.
 8. **Collection Carousel Rail:** Smooth interactive rail with drag/scroll, progress bar fill, and Prev/Next buttons.
 9. **Gallery Centerpiece:** Alchemy dock tools framing the flagship master flacon with "Save to Wardrobe" capability.
-10. **The Scent Circle:** 3 tilted membership plans with hover-straightening physics.
+10. **The Scent Sizes:** 3 tilted flacon size cards (15ml, 30ml Popular, 50ml Grand Extrait) with interactive size selectors.
 11. **Marquee Ribbon & Tokens:** Ambient marquee with animated falling alchemy tokens.
-12. **Closing Editorial Split:** Dedicated booking and Bangladesh operations dispatch panels.
+12. **Closing Editorial Split:** Dedicated custom formulation inquiry and Bangladesh operations dispatch panels.
 13. **Slide-Out Cart & Checkout Drawer:** Live cart management, delivery zone calculation, payment selection, and instant order receipt generation.
 14. **Scent Notes Explorer Modal:** Interactive pyramid view of top, heart, base notes and format selectors.
-15. **Atelier Bespoke Questionnaire Modal:** Multi-step client brief capturing scent preferences, occasion, notes liked/disliked, email, and brass nameplate engraving.
-
----
-
+15. **Atelier Custom Series Formulation Modal:** Multi-step formulation request capturing accord profile, occasion, direction, and brass nameplate engraving.
 
 ---
 
@@ -99,8 +96,8 @@ Explore our in-depth architectural and operational guides in the `/docs` directo
 
 - 📐 [**System Architecture & Technical Specification**](docs/ARCHITECTURE.md) — Comprehensive design topologies, component state machines, SVG vector engine, and zero-dependency philosophy.
 - 🪷 [**Brand Codex & Olfactory Guide**](docs/BRAND_AND_OLFACTORY_GUIDE.md) — Sacred mythology, 5 brand pillars, 3 ranges, 6 olfactory families, subtropical sillage dynamics, and complete 25-fragrance catalog.
-- 🚚 [**Operations, Logistics & Commerce Playbook**](docs/OPERATIONS_AND_COMMERCE.md) — Bangladesh courier logistics (৳80/৳150), payment gateways, mobile validation regex, live invoice receipts, and Corbel admin fulfillment.
-- 🎨 [**UX Synthesis & Feature Integration Report**](docs/UX_SYNTHESIS_REPORT.md) — Comparative audit and synthesis showing how features from the initial connected storefront (`assets/storefront.js`) were elevated into the Gesso editorial canvas.
+- 🚚 [**Operations, Logistics & Commerce Playbook**](docs/OPERATIONS_AND_COMMERCE.md) — Bangladesh courier logistics (৳80/৳150), payment gateways, mobile validation regex, live invoice receipts, and operations admin fulfillment.
+- 🎨 [**UX Synthesis & Feature Integration Report**](docs/UX_SYNTHESIS_REPORT.md) — Comparative audit and synthesis showing how features from the connected storefront (`assets/storefront.js`) were elevated into the high-craft editorial canvas.
 
 ---
 

@@ -1,26 +1,26 @@
 # NEFERTUM — System Architecture & Technical Specification
 
-> **Dhaka, Bangladesh · Luxury Perfume House & Bespoke Atelier**  
+> **Dhaka, Bangladesh · Luxury Perfume House & In-House Atelier**  
 > *Primary Operating Hub: Asia/Dhaka · Currency: Bangladeshi Taka (৳ / BDT)*
 
 ---
 
 ## 1. Executive Summary & Architectural Vision
 
-NEFERTUM is an atmospheric, high-craft luxury perfume house headquartered in Gulshan, Dhaka, Bangladesh. The digital flagship is architected to deliver a sensory, editorial-grade e-commerce experience modeled on the **Gesso** luxury benchmark, fused with the operational power of the **Corbel** enterprise operations dashboard.
+NEFERTUM is an atmospheric, high-craft luxury perfume house headquartered in Gulshan, Dhaka, Bangladesh. The digital flagship is architected to deliver a sensory, editorial-grade e-commerce experience fused with the operational power of an enterprise operations dashboard.
 
-This document articulates the complete technical architecture, component topologies, data models, state machines, and synthesis of UX patterns originating from the initial connected storefront (`assets/storefront.js`) and the editorial flagship engine (`assets/nefertum.js`).
+This document articulates the complete technical architecture, component topologies, data models, state machines, and synthesis of UX patterns originating from the connected storefront (`assets/storefront.js`) and the editorial flagship engine (`assets/nefertum.js`).
 
 ```
 +-----------------------------------------------------------------------------------------+
 |                                    NEFERTUM FLAGSHIP                                    |
 +--------------------------------------------+--------------------------------------------+
-|        PUBLIC LUXURY STOREFRONT            |       CORBEL OPERATIONS DASHBOARD          |
+|        PUBLIC LUXURY STOREFRONT            |            OPERATIONS DASHBOARD            |
 |         Route: / (or /#top)                |         Route: /admin                      |
 |                                            |                                            |
 |  - 3D Hero Fan Wall                        |  - Live Revenue in BDT (৳)                 |
 |  - Marketplace Cascade Stack               |  - Order Fulfillment Pipeline              |
-|  - Living Blue Lotus Maceration Studio     |  - 9-Stage Atelier Bespoke Kanban          |
+|  - Living Blue Lotus Maceration Studio     |  - 9-Stage Atelier Custom Series Kanban    |
 |  - 6 Olfactory Family Filters              |  - Customer CRM & Scent Wardrobe Ledger    |
 |  - 3 Distinct Fragrance Ranges             |  - Product Inventory & Batch Control       |
 |  - Scent Pyramid Modal (Top/Heart/Base)    |  - Dispatch Analytics & Notice Center      |
@@ -28,7 +28,7 @@ This document articulates the complete technical architecture, component topolog
 +--------------------------------------------+--------------------------------------------+
                                       |
                      +--------------------------------+
-                     |    ZERO-DEPENDENCY ENGINE      |
+                     |    ZERO-DEPENDENGINE      |
                      |   - Vanilla ES6 Modules        |
                      |   - Algorithmic SVG Generator  |
                      |   - Native CSS Custom Props    |
@@ -43,28 +43,28 @@ This document articulates the complete technical architecture, component topolog
 The Nefertum repository unifies two high-craft web experiences under a single, cohesive codebase with zero runtime npm dependencies:
 
 ### 2.1 Public Editorial Flagship (`/` or `index.html`)
-- **Visual Standard:** Gesso high-editorial luxury design system featuring fluid typography, warm papyrus surfaces (`#f4f1ea`), deep midnight ink (`#17140f`), and royal Egyptian gold accents (`#c59b27`).
-- **Interactive Layers:** 20 distinct architectural sections including 3D fan walls, cascade decks, HTML5 canvas cold maceration visualizer, brand marquees, interactive olfactory pyramid explorers, bespoke consultation reservation modals, and slide-out checkout bag.
+- **Visual Standard:** High-editorial luxury design system featuring fluid typography, warm papyrus surfaces (`#f4f1ea`), deep midnight ink (`#17140f`), and royal Egyptian gold accents (`#c59b27`).
+- **Interactive Layers:** 20 distinct architectural sections including 3D fan walls, cascade decks, HTML5 canvas cold maceration visualizer, brand marquees, interactive olfactory pyramid explorers, in-house custom formulation request modals, and slide-out checkout bag.
 - **Header Action:** One-click `Dashboard ↗` button linking straight to `/admin`.
 
 ### 2.2 Operations & Administration Dashboard (`/admin` or `admin.html`)
-- **Operational Standard:** Corbel enterprise dashboard system featuring real-time financial tracking in BDT (`৳`), order fulfillment across Bangladesh's 64 districts, product catalog management, customer intelligence, sales analytics, and the 9-stage Atelier Custom Perfume Kanban board.
+- **Operational Standard:** Enterprise dashboard system featuring real-time financial tracking in BDT (`৳`), order fulfillment across Bangladesh's 64 districts, product catalog management, customer intelligence, sales analytics, and the 9-stage Atelier Custom Perfume Kanban board.
 - **Header Action:** One-click `Storefront ↗` pill returning back to `/`.
 
 ---
 
 ## 3. Synthesis: Ideas from the Connected Storefront
 
-The evolution of Nefertum synthesizes the functional strengths of the initial connected storefront (`assets/storefront.js`) with the editorial visual craftsmanship of the Gesso architecture (`assets/nefertum.js`):
+The evolution of Nefertum synthesizes the functional strengths of the connected storefront (`assets/storefront.js`) with the editorial visual craftsmanship of the flagship architecture (`assets/nefertum.js`):
 
-| Feature / Domain | Turn 3: Connected Storefront (`storefront.js`) | Turn 4: Gesso Editorial Flagship (`nefertum.js`) | Turn 5: Impeccable Synthesis (Unified Architecture) |
+| Feature / Domain | Connected Storefront (`storefront.js`) | Editorial Flagship (`nefertum.js`) | Impeccable Unified Architecture |
 | :--- | :--- | :--- | :--- |
 | **Brand Ranges** | 3 Ranges: Expressions, Atelier, Curated | Visual tabs in Vision section | Fully integrated across Fan Wall, Cascade, Vision tabs, and Modal inspection |
 | **Olfactory Families** | 6 Filter pills (Woody, Oriental, Floral, Fresh, Amber, Gourmand) | Mentioned in notes copy | Live reactive filter pills in `#vision-family-filters` with dynamic catalog reflow |
 | **Scent Pyramid Explorer** | Static text block in modal | 3-Tier visual pyramid (Top, Heart, Base) | Interactive Scent Pyramid with real-time format/concentration switching (Bottle, Decant, Sample) |
-| **Atelier Consultation** | Multi-step client brief form | Modal with name, phone, inscription | Enriched multi-step brief: Occasion, Adored/Avoided notes, Email, Inscription, Studio vs Virtual |
+| **Atelier Custom Series** | Multi-step client brief form | Modal with name, phone, inscription | Enriched multi-step brief: Occasion, Adored/Avoided notes, Email, Inscription, Dhaka Studio Batch |
 | **Bangladesh Logistics** | Inside Dhaka (৳80), Outside Dhaka (৳150), Free > ৳5,000 | Matching rates in drawer | Strict validation regex (`+8801...`), zone select, automatic free shipping math, live receipt |
-| **Order Confirmation** | Pop-up receipt with order number | Modal invoice breakdown | Tamper-proof `NF-DHAKA-XXXXXX` invoice receipt, local persistence, and Corbel sync |
+| **Order Confirmation** | Pop-up receipt with order number | Modal invoice breakdown | Tamper-proof `NF-DHAKA-XXXXXX` invoice receipt, local persistence, and operations sync |
 | **Operations Integration** | Direct in-memory `window.$` mutation | Standalone store module | Bi-directional synchronization: orders & atelier briefs persist to `localStorage` and sync to `window.$` |
 
 ---
@@ -139,10 +139,10 @@ Bangladesh mobile numbers are validated against official operator prefixes (013,
 ```
 
 ### 5.3 Real-Time Cross-Tab Synchronization Bridge (`BroadcastChannel`)
-The public storefront (`/`) and the Corbel Operations Dashboard (`/admin`) communicate across browser tabs and windows in real-time via the native `BroadcastChannel` Web API and `StorageEvent` listeners:
+The public storefront (`/`) and the Operations Dashboard (`/admin`) communicate across browser tabs and windows in real-time via the native `BroadcastChannel` Web API and `StorageEvent` listeners:
 - **Channel Identifier:** `'nefertum-sync'`
-- **Order Placement Event:** When a patron submits an order via the storefront slide-out bag drawer, an `ORDER_PLACED` message is posted. The Corbel admin listener instantly consumes this event and unshifts the order into `window.$.orders` and triggers an unread notification in `window.$.notices`.
-- **Atelier Brief Event:** When a patron submits a bespoke fragrance questionnaire, an `ATELIER_BRIEF` message is posted. Corbel injects a new Kanban ticket into `window.$.boards[0].cols[0].cards` (the Enquiry column) and generates an alert for the master perfumer.
+- **Order Placement Event:** When a patron submits an order via the storefront slide-out bag drawer, an `ORDER_PLACED` message is posted. The operations admin listener instantly consumes this event and unshifts the order into `window.$.orders` and triggers an unread notification in `window.$.notices`.
+- **Atelier Brief Event:** When a patron submits an in-house custom series formulation request, an `ATELIER_BRIEF` message is posted. The operations board injects a new Kanban ticket into `window.$.boards[0].cols[0].cards` (the Enquiry column) and generates an alert for the master perfumer.
 - **Offline & Cross-Window Persistence:** In addition to active channels, records are stored in `localStorage` keys `nefertum:orders` and `nefertum:atelier_briefs`. On dashboard load or tab refocus, `syncNefertumStore()` hydrates `window.$` state automatically.
 
 ---

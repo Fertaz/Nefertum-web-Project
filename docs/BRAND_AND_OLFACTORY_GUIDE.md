@@ -1,7 +1,7 @@
 # NEFERTUM — Brand Codex & Olfactory Guide
 
 > **"The god of fragrance, reborn."**  
-> *Dhaka, Bangladesh · Luxury Perfume House & Bespoke Atelier*  
+> *Dhaka, Bangladesh · Luxury Perfume House & In-House Atelier*  
 > *Brand Wordmark: NEFERTUM (Exact spelling: N-E-F-E-R-T-U-M)*
 
 ---
@@ -36,9 +36,9 @@ Nefertum organizes its olfactory portfolio into three distinct, transparently di
 - **Climate Engineering:** Reformulated with higher oil percentages and resinous fixatives to counteract high humidity and heat in Bangladesh.
 - **Packaging:** Heavy 50ml glass flacons with brass collar rings, silver mist atomizers, and black wax batch stamps.
 
-### 3.2 Nefertum Atelier — Custom & Bespoke Perfumes
-- **Philosophy:** 1-on-1 bespoke olfactory commissions led by our master perfumer at our Gulshan Studio or via virtual consultation.
-- **Process:** Detailed olfactive questionnaire covering life occasions, memory associations, liked/disliked accords, and personality traits. Private formula maceration for 6 weeks, custom brass-engraved nameplates (e.g., `N. CHOWDHURY 2026`), and private archival of the client's proprietary formula.
+### 3.2 Nefertum Atelier — In-House Custom Series
+- **Philosophy:** Proprietary small-batch artisanal formulations compounded in-house in Nefertum's Dhaka atelier.
+- **Process:** Small-batch formulation using rare botanical absolutes, dedicated dark cold maceration for 6 weeks, custom brass-engraved nameplates (e.g., `N. CHOWDHURY 2026`), and numbered batch compounding.
 - **Concentration:** 30–32% Extrait de Parfum or pure macerated attar oils.
 
 ### 3.3 Nefertum Curated — Authentic Imports
@@ -106,20 +106,20 @@ Perfumes in Bangladesh's climate face rapid top-note flash-off due to high ambie
 
 ---
 
-## 🧪 6. Atelier Consultation & Bespoke Commission Process
+## 🧪 6. In-House Atelier Custom Series Compounding Process
 
-The Nefertum Atelier offers a private haute parfumerie bespoke journey:
+The Nefertum Atelier offers proprietary in-house custom series formulations compounded in Dhaka:
 
 1. **Step 1 — The Olfactory Questionnaire:**
-   Clients complete our structured brief detailing preferred olfactory families (Woody, Amber, Lotus, Floral, Fresh, Gourmand), fragrance intention (Daily Signature, Bridal/Wedding, Black Tie Gala, Seasonal Reserve), and liked/avoided notes.
-2. **Step 2 — Consultation Experience:**
-   Choice between a private 1-on-1 session at our Gulshan Studio in Dhaka or a virtual video consultation accompanied by our home discovery test kit.
-3. **Step 3 — Formulation & Trial:**
-   Our Dhaka perfumer formulates three initial trial accords. The client wears each trial on skin for 48 hours to assess sillage in their daily environment.
+   Clients submit our structured formulation request detailing preferred olfactory profile (Sacred Resins, Blue Water Lily, Taif Rose, Smoked Agarwood, Ambergris), intention (House Compounding, Celebration Batch, Evening Sillage, Dhaka Studio Reserve), and olfactive direction.
+2. **Step 2 — Compounding Format:**
+   Choice between a private in-house session at our Gulshan Studio in Dhaka or private formulation with discovery kit dispatch.
+3. **Step 3 — In-House Formulation:**
+   Our master perfumer compounds the custom series accord utilizing pure natural absolutes and rare aged resins.
 4. **Step 4 — Cold Maceration (6 Weeks):**
-   Once the winning formula is selected, a full batch undergoes dark cold maceration in Dhaka to harmonize volatile and resinous molecules.
-5. **Step 5 — Bottling & Engraving:**
-   Hand-filled into our signature flacon with personalized brass nameplate engraving (max 18 characters) and custom batch certificate.
+   The batch undergoes 6 weeks of dark cold maceration in Dhaka to harmoniously mature volatile top and dense base fixative molecules.
+5. **Step 5 — Bottling & Inscription:**
+   Hand-filled into our heavy artisanal glass flacon with personalized brass nameplate inscription (max 18 characters) and numbered batch certificate.
 
 ---
 
@@ -133,11 +133,11 @@ The Nefertum Atelier offers a private haute parfumerie bespoke journey:
 - **B4 — Sylhet Agarwood Noir:** Dehn Al Oud & Smoked Birch (Woody · 30% Extrait · ৳2,950)
 - **B5 — Royal Blue Lotus Extrait:** Nymphaea & White Frankincense (Floral / Fresh · 30% Extrait · ৳2,650)
 
-### Range 2: Nefertum Atelier (Custom & Bespoke)
-- **A5 — Rose of Thebes Bespoke:** Taif Rose Dew & Incense Smoke (Floral / Oriental · 32% Extrait · ৳4,500)
-- **B2 — Gulshan Private Formulation:** Custom Accord Discovery (Woody / Amber · Bespoke Extrait · ৳4,800)
+### Range 2: Nefertum Atelier (In-House Custom Series)
+- **A5 — Rose of Thebes Custom Extrait:** Taif Rose Dew & Incense Smoke (Floral / Oriental · 32% Extrait · ৳4,500)
+- **B2 — Gulshan Private Formulation:** In-House Accord Discovery (Woody / Amber · Custom Extrait · ৳4,800)
 - **B6 — Dhaka Monsoon Petrichor:** Wet Earth & Bourbon Vetiver (Fresh / Woody · 30% Extrait · ৳3,800)
-- **C1 — Bespoke Blue Lotus Reserve:** Private 32% Extrait Blend (Oriental / Floral · 32% Extrait · ৳4,200)
+- **C1 — Atelier Blue Lotus Reserve:** Private 32% Extrait Blend (Oriental / Floral · 32% Extrait · ৳4,200)
 - **C2 — Vintage 1984 Barrel Oud:** 30-Year Aged Assam Resin Accord (Woody · Reserve Extrait · ৳5,600)
 - **C3 — Sovereign Royal Attar:** Pure Macerated White Lotus Concentrate (Amber / Floral · Pure Attar · ৳5,200)
 

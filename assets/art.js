@@ -192,16 +192,16 @@ export const FRAGRANCES = {
     sillage: 'Commanding',
     color: '#42281a',
     accent: '#e5532f',
-    desc: 'A benchmark woody oriental inspired by vintage Bangladeshi attar distillation methods.'
+    desc: 'An authoritative woody oriental compounded from vintage Bangladeshi attar distillation methods.'
   },
 
   // ---------------------------------------------------------------------------
-  // Range 2: Nefertum Atelier — Custom Perfumes
+  // Range 2: Nefertum Atelier — Custom Perfumes (In-House Custom Series)
   // ---------------------------------------------------------------------------
   A5: {
     id: 'A5',
-    name: 'Rose of Thebes Bespoke',
-    sub: 'Nefertum Atelier Custom',
+    name: 'Rose of Thebes Custom Extrait',
+    sub: 'Nefertum Atelier Custom Series',
     range: 'custom',
     rangeLabel: 'Nefertum Atelier — Custom Perfumes',
     concentration: 'Extrait de Parfum (30%)',
@@ -210,19 +210,19 @@ export const FRAGRANCES = {
     heart: 'Centifolia Rose Petals, Incense Smoke, Spun Sugar',
     base: 'White Musk, Agarwood Essence, Warm Patchouli',
     prices: { bottle: 4500, decant: 850, sample: 320 },
-    volumes: { bottle: '50ml Bespoke Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
+    volumes: { bottle: '50ml Custom Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
     accord: 'Smoked Taif Rose & Incense Dew',
-    season: 'Bespoke Evening Ritual',
+    season: 'Dhaka Atelier Evening Ritual',
     longevity: '14+ Hours',
     sillage: 'Intimate yet Lasting',
     color: '#873e54',
     accent: '#f2a65a',
-    desc: 'Preference-led bespoke atelier formulation crafted in Dhaka. Rose petals infused with holy incense and noble woods.'
+    desc: 'Proprietary in-house custom formulation compounded in Nefertum\'s Dhaka atelier. Rose petals infused with holy incense and noble woods.'
   },
   B2: {
     id: 'B2',
     name: 'Gulshan Private Formulation',
-    sub: 'Range 02 · Custom Formulation',
+    sub: 'Range 02 · In-House Custom Series',
     range: 'custom',
     rangeLabel: 'Nefertum Atelier — Custom Perfumes',
     concentration: 'Custom Extrait (30%)',
@@ -231,19 +231,19 @@ export const FRAGRANCES = {
     heart: 'Custom Noble Florals & Heart Resins',
     base: 'Macerated Agarwood, Amber, Noble Musks',
     prices: { bottle: 4800, decant: 950, sample: 350 },
-    volumes: { bottle: '50ml Bespoke Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
-    accord: '1-on-1 Gulshan Salon or Virtual Consultation',
+    volumes: { bottle: '50ml Custom Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
+    accord: 'In-House Small-Batch Atelier Compounding',
     season: 'Personal Signature for Life',
     longevity: '16+ Hours',
     sillage: 'Tailored',
     color: '#2b5944',
     accent: '#f2a65a',
-    desc: 'Full bespoke journey including personal scent brief, two modification rounds, and custom brass engraving.'
+    desc: 'Exclusive in-house custom series compounded in Nefertum\'s Dhaka atelier. Handcrafted small-batch formulation with custom brass engraving.'
   },
   B6: {
     id: 'B6',
     name: 'Dhaka Monsoon Petrichor',
-    sub: 'Atelier Monsoon Accord',
+    sub: 'Atelier In-House Monsoon Series',
     range: 'custom',
     rangeLabel: 'Nefertum Atelier — Custom Perfumes',
     concentration: 'Extrait de Parfum (28%)',
@@ -252,19 +252,19 @@ export const FRAGRANCES = {
     heart: 'Wet Earth, Violet Leaf, Galbanum',
     base: 'Haitian Vetiver, Java Vetiver, Oakmoss',
     prices: { bottle: 3800, decant: 720, sample: 280 },
-    volumes: { bottle: '50ml Bespoke Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
+    volumes: { bottle: '50ml Custom Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
     accord: 'Monsoon Petrichor & Damp Vetiver Roots',
     season: 'Monsoon Season in Dhaka',
     longevity: '12+ Hours',
     sillage: 'Atmospheric',
     color: '#284e3a',
     accent: '#cdbdff',
-    desc: 'Capturing the scent of Dhaka’s first monsoon downpour on baked earth, grounded in rooty vetivers.'
+    desc: 'Proprietary in-house custom formulation capturing Dhaka’s first monsoon downpour on baked earth, grounded in rooty vetivers.'
   },
   C1: {
     id: 'C1',
-    name: 'Bespoke Blue Lotus Reserve',
-    sub: 'Nefertum Atelier Custom',
+    name: 'Atelier Blue Lotus Reserve',
+    sub: 'Nefertum Atelier Custom Series',
     range: 'custom',
     rangeLabel: 'Nefertum Atelier — Custom Perfumes',
     concentration: 'Private Extrait (32%)',
@@ -273,19 +273,19 @@ export const FRAGRANCES = {
     heart: 'Sacred Frankincense Resin, White Lotus, Magnolia',
     base: 'White Ambergris, Cedarwood, Warm Benzoin',
     prices: { bottle: 4200, decant: 820, sample: 300 },
-    volumes: { bottle: '50ml Bespoke Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
+    volumes: { bottle: '50ml Custom Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
     accord: 'Sacred Blue Nymphaea & White Resins',
     season: 'Evening Ritual & Serenity',
     longevity: '16+ Hours',
     sillage: 'Translucent',
     color: '#204168',
     accent: '#d4af37',
-    desc: 'A private reserve blend utilizing triple-macerated lotus petals from Upper Egypt.'
+    desc: 'In-house reserve series compounded in Nefertum\'s Dhaka atelier utilizing triple-macerated lotus petals from Upper Egypt.'
   },
   C2: {
     id: 'C2',
     name: 'Vintage 1984 Barrel Oud',
-    sub: 'Nefertum Atelier Custom',
+    sub: 'Nefertum Atelier Custom Series',
     range: 'custom',
     rangeLabel: 'Nefertum Atelier — Custom Perfumes',
     concentration: 'Reserve Extrait (32%)',
@@ -294,19 +294,19 @@ export const FRAGRANCES = {
     heart: 'Vintage Assam Agarwood Resin, Damask Rose, Leather',
     base: 'Dark Amber, Vetiver Bourbon, Oakwood Cask',
     prices: { bottle: 5600, decant: 1100, sample: 420 },
-    volumes: { bottle: '50ml Bespoke Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
+    volumes: { bottle: '50ml Custom Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
     accord: 'Aged Barrel Wood & Rare Resins',
     season: 'Winter Nights & Royal Banquets',
     longevity: '20+ Hours',
     sillage: 'Commanding',
     color: '#442617',
     accent: '#e5532f',
-    desc: 'Formulated from aged barrel-stored agarwood extract distilled in Sylhet in 1984.'
+    desc: 'Proprietary small-batch formulation compounded in-house in Dhaka from aged barrel-stored agarwood extract distilled in Sylhet in 1984.'
   },
   C3: {
     id: 'C3',
     name: 'Sovereign Royal Attar',
-    sub: 'Nefertum Atelier Custom',
+    sub: 'Nefertum Atelier Custom Series',
     range: 'custom',
     rangeLabel: 'Nefertum Atelier — Custom Perfumes',
     concentration: 'Noble Attar Oil (35%)',
@@ -322,12 +322,12 @@ export const FRAGRANCES = {
     sillage: 'Sacred Aura',
     color: '#701e33',
     accent: '#d4af37',
-    desc: 'Zero-alcohol attar oil concentrated at 35%, applied with a hand-carved crystal dipstick.'
+    desc: 'Exclusive in-house noble attar oil formulation concentrated at 35% in our Dhaka atelier, applied with a hand-carved crystal dipstick.'
   },
   F3: {
     id: 'F3',
-    name: 'Rose of Thebes Bespoke',
-    sub: 'Nefertum Atelier Custom',
+    name: 'Rose of Thebes Custom Extrait',
+    sub: 'Nefertum Atelier Custom Series',
     range: 'custom',
     rangeLabel: 'Nefertum Atelier — Custom Perfumes',
     concentration: 'Custom Extrait (30%)',
@@ -336,14 +336,14 @@ export const FRAGRANCES = {
     heart: 'Centifolia Rose Petals, Incense Smoke, Spun Sugar',
     base: 'White Musk, Agarwood Essence, Warm Patchouli',
     prices: { bottle: 4500, decant: 850, sample: 320 },
-    volumes: { bottle: '50ml Bespoke Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
+    volumes: { bottle: '50ml Custom Flacon', decant: '10ml Atelier Decant', sample: '2ml Atelier Vial' },
     accord: 'Smoked Taif Rose & Incense Dew',
-    season: 'Bespoke Evening Ritual',
+    season: 'Dhaka Atelier Evening Ritual',
     longevity: '14+ Hours',
     sillage: 'Intimate yet Lasting',
     color: '#63253b',
     accent: '#cdbdff',
-    desc: 'Preference-led bespoke atelier formulation with personalized brass nameplate.'
+    desc: 'In-house artisanal custom series formulated in Nefertum\'s Dhaka atelier with hand-finished brass nameplate.'
   },
 
   // ---------------------------------------------------------------------------
@@ -389,7 +389,7 @@ export const FRAGRANCES = {
     sillage: 'Iconic Trailing Cloud',
     color: '#932222',
     accent: '#d4af37',
-    desc: 'The Parisian benchmark of haute perfumery. Authentic flacon retaining full fragrance-house identity, sourced for Bangladesh collectors.'
+    desc: 'The Parisian pinnacle of haute perfumery. Authentic flacon retaining full fragrance-house identity, sourced for Bangladesh collectors.'
   },
   A8: {
     id: 'A8',

@@ -1,7 +1,7 @@
 /* ==========================================================================
    NEFERTUM — The god of fragrance, reborn.
-   Dhaka, Bangladesh · Luxury Perfume House & Bespoke Atelier
-   Designed with pure editorial craft modeled on the Gesso architecture.
+   Dhaka, Bangladesh · Luxury Perfume House & In-House Atelier
+   Designed with pure editorial craft for Nefertum Luxury Perfume House.
    ========================================================================== */
 
 :root {
@@ -1804,7 +1804,7 @@ main {
 }
 
 .plan {
-  --pw: clamp(120px, 16vw, 300px);
+  --pw: clamp(220px, 20vw, 320px);
   width: var(--pw);
   margin-inline: -8px;
   cursor: pointer;
@@ -1819,6 +1819,32 @@ main {
   padding: clamp(16px, 1.6vw, 26px);
   display: flex;
   border: 1px solid var(--line);
+}
+
+.btn-select-size {
+  margin-top: 14px;
+  width: 100%;
+  justify-content: center;
+  font-size: 12px;
+  padding: 8px 12px;
+  transition: transform .2s var(--ease-out), background .2s, box-shadow .2s;
+}
+
+.plan:not(.plan--popular) .btn-select-size {
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.plan:not(.plan--popular) .btn-select-size:hover {
+  background: var(--paper-warm);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(23, 20, 15, 0.12);
+}
+
+.plan--popular .btn-select-size:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(23, 20, 15, 0.35);
 }
 
 .plan:hover {
@@ -2464,7 +2490,7 @@ main {
 }
 
 /* ==========================================================================
-   RESPONSIVE BREAKPOINTS (Modeled on Gesso)
+   RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
 @media (width <= 820px) {
@@ -2520,7 +2546,7 @@ main {
   .wall__slot { aspect-ratio: 3/4; order: -1; grid-area: auto / 1 / auto / -1; max-height: 80svh; }
 
   .plans { padding-top: 48px; }
-  .plan { --pw: clamp(96px, 30vw, 220px); }
+  .plan { --pw: clamp(160px, 28vw, 220px); }
 
   .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer__legal { text-align: left; }

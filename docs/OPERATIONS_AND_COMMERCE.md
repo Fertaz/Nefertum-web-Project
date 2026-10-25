@@ -1,6 +1,6 @@
 # NEFERTUM — Operations, Logistics & Commerce Playbook
 
-> **Dhaka, Bangladesh · Luxury Perfume House & Bespoke Atelier**  
+> **Dhaka, Bangladesh · Luxury Perfume House & In-House Atelier**  
 > *Operations Hub: Gulshan, Dhaka · Timezone: Asia/Dhaka (GMT+6) · Currency: Bangladeshi Taka (৳ / BDT)*
 
 ---
@@ -102,17 +102,17 @@ Upon checkout completion, Nefertum immediately generates a tamper-proof digital 
   - Final Itemized Payable in BDT (`৳`)
 - **Local & Operational Synchronization:**
   - Order records persist in browser `localStorage` under `nefertum:orders`.
-  - When Corbel dashboard state is active (`window.$`), orders immediately push into `window.$.orders` and trigger admin notices in `window.$.notices`.
+  - When operations dashboard state is active (`window.$`), orders immediately push into `window.$.orders` and trigger admin notices in `window.$.notices`.
 
 ---
 
-## 📊 6. Corbel Operations Dashboard (`/admin`)
+## 📊 6. Operations Dashboard (`/admin`)
 
 The internal operations flagship provides real-time luxury house management:
 
 ```
 +-----------------------------------------------------------------------------------------+
-|                                CORBEL OPERATIONS CENTER                                 |
+|                                    OPERATIONS CENTER                                    |
 +-------------------+---------------------------------------------------------------------+
 | Section           | Core Functions                                                      |
 +-------------------+---------------------------------------------------------------------+
@@ -122,27 +122,27 @@ The internal operations flagship provides real-time luxury house management:
 | Customers         | Patron CRM, purchase history, and private Scent Wardrobe profiles   |
 | Messages          | Concierge customer communications and custom brief inquiries        |
 | Analytics         | Sillage preferences, regional district breakdown, seasonal trends   |
-| Workspace         | 9-Stage Atelier Bespoke Kanban formulation workflow                 |
+| Workspace         | 9-Stage Atelier Custom Series Kanban formulation workflow           |
 +-------------------+---------------------------------------------------------------------+
 ```
 
 ### The 9-Stage Atelier Custom Perfume Kanban Workflow
-Custom bespoke orders progress through 9 dedicated stages on the Corbel board:
+Custom series formulations progress through 9 dedicated stages on the operations board:
 1. **Enquiry:** Initial brief submission from storefront (hydrated in real-time via `BroadcastChannel` and `localStorage`).
-2. **Consultation:** Gulshan Studio 1-on-1 session or private video consultation.
-3. **Scent Brief:** Olfactory architecture sign-off (liked accords, occasion, personality).
-4. **Trial Formulation:** Preparation of three 10ml lab test accords.
-5. **Client Feedback:** 48-hour skin wear review by the patron.
+2. **Consultation:** Gulshan Studio in-house formulation session or private discovery brief.
+3. **Scent Brief:** Olfactory architecture sign-off (accord profile, occasion, direction).
+4. **Trial Formulation:** Compounding of trial accords in Dhaka formulation room.
+5. **Client Review:** Accord evaluation and sillage review.
 6. **Formula Refinement:** Perfumer adjustments to base fixatives and accords.
 7. **Cold Maceration:** 6-week dark maturation in temperature-controlled room.
 8. **Bottling & Engraving:** Hand-crimping, wax batch sealing, and brass engraving.
 9. **Handover & Archive:** Delivery to client and proprietary formula archiving.
 
 ### Real-Time Storefront to Admin Cross-Tab Bridge
-Transactions and bespoke consultations flow seamlessly across open browser tabs:
+Transactions and custom series formulation requests flow seamlessly across open browser tabs:
 - **Zero-Latency Dispatch:** `BroadcastChannel('nefertum-sync')` sends `ORDER_PLACED` and `ATELIER_BRIEF` messages upon patron submission.
-- **Corbel State Ingestion:** `admin.html` imports the shared state instance (`lt as $`) and automatically populates `window.$.orders` and `window.$.boards[0].cols[0].cards`.
-- **Auditable Notifications:** Instant notification pills appear in the dashboard bell icon (`window.$.notices`), alerting operators of incoming BDT revenue and new client consultation bookings.
+- **Operations State Ingestion:** `admin.html` imports the shared state instance (`lt as $`) and automatically populates `window.$.orders` and `window.$.boards[0].cols[0].cards`.
+- **Auditable Notifications:** Instant notification pills appear in the dashboard bell icon (`window.$.notices`), alerting operators of incoming BDT revenue and new client custom series submissions.
 
 ---
 

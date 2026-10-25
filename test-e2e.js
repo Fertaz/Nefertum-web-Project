@@ -95,7 +95,7 @@ server.listen(0, '127.0.0.1', async () => {
     const heroTitle = await evaluate('document.querySelector(".hero__title").textContent.replace(/\\s+/g, " ").trim()');
     if (!/The god of fragrance,?\s*reborn/i.test(heroTitle)) throw new Error('Hero title missing tagline');
 
-    // 3. Verify Gesso-styled Cards Fan
+    // 3. Verify Cards Fan
     const fanCardCount = await evaluate('document.querySelectorAll(".fan__card").length');
     console.log(`✔ Hero Fan Cards Rendered: ${fanCardCount}`);
     if (fanCardCount < 7) throw new Error('Fan cards less than 7');
@@ -357,7 +357,7 @@ server.listen(0, '127.0.0.1', async () => {
     await evaluate('document.querySelector("[data-close-cart]").click()');
     await new Promise(r => setTimeout(r, 300));
 
-    // Test Combo Offers Exploration & Builder (fragverse-bd.com reference)
+    // Test Combo Offers Exploration & Builder
     await evaluate('document.getElementById("btn-curate-duo")?.click()');
     await new Promise(r => setTimeout(r, 400));
     const isComboModalOpen = await evaluate('document.getElementById("combo-modal")?.classList.contains("is-open")');
@@ -412,13 +412,47 @@ server.listen(0, '127.0.0.1', async () => {
     await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
     await new Promise(r => setTimeout(r, 300));
 
-    // 15b. Test Atelier Bespoke Consultation Form Submission
+    // 15b. Verify Section 11 The Scent Sizes
+    const sizesHeading = await evaluate('document.querySelector(".membership .title").textContent.trim()');
+    console.log(`✔ Scent Sizes Section Heading: "${sizesHeading}"`);
+    if (!sizesHeading.includes('The Scent Sizes')) throw new Error('Section 11 heading is not The Scent Sizes');
+
+    const sizeCardsCount = await evaluate('document.querySelectorAll(".membership .plan").length');
+    console.log(`✔ Scent Size Cards Rendered: ${sizeCardsCount}`);
+    if (sizeCardsCount !== 3) throw new Error(`Expected 3 size cards, got ${sizeCardsCount}`);
+
+    const size30mlPopular = await evaluate('document.querySelector(".membership .plan--popular")?.dataset.size');
+    console.log(`✔ 30ml Flacon Marked Popular: ${size30mlPopular === '30ml'}`);
+    if (size30mlPopular !== '30ml') throw new Error('30ml flacon is not marked popular');
+
+    const hasMoSubscription = await evaluate('document.querySelector(".membership").textContent.includes("/mo")');
+    console.log(`✔ Subscription /mo completely removed: ${!hasMoSubscription}`);
+    if (hasMoSubscription) throw new Error('/mo subscription text found in membership section');
+
+    // Test clicking size card button (Explore 30ml)
+    await evaluate('document.querySelector(".btn-select-size[data-size=\\"30ml\\"]")?.click()');
+    await new Promise(r => setTimeout(r, 600));
+
+    // Close notes modal if opened by size selector
+    await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+    await new Promise(r => setTimeout(r, 300));
+
+    // Test clicking 15ml size card button
+    await evaluate('document.querySelector(".btn-select-size[data-size=\\"15ml\\"]")?.click()');
+    await new Promise(r => setTimeout(r, 600));
+    const is15mlModalOpen = await evaluate('document.getElementById("notes-modal")?.classList.contains("is-open")');
+    console.log(`✔ 15ml Flacon Click Triggered Modal: ${is15mlModalOpen}`);
+    if (!is15mlModalOpen) throw new Error('15ml flacon click did not open modal');
+    await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+    await new Promise(r => setTimeout(r, 300));
+
+    // 15c. Test Atelier In-House Custom Formulation Form Submission
     await evaluate('document.querySelector("[data-open-atelier]").click()');
     await new Promise(r => setTimeout(r, 400));
 
     const isAtelierOpen = await evaluate('document.getElementById("atelier-modal").classList.contains("is-open")');
     console.log(`✔ Atelier Modal Opened: ${isAtelierOpen}`);
-    if (!isAtelierOpen) throw new Error('Atelier consultation modal did not open');
+    if (!isAtelierOpen) throw new Error('Atelier custom modal did not open');
 
     // Fill form and submit
     await evaluate(`(() => {
@@ -434,10 +468,10 @@ server.listen(0, '127.0.0.1', async () => {
 
     const isAtelierClosed = await evaluate('!document.getElementById("atelier-modal").classList.contains("is-open")');
     const storedBriefsCount = await evaluate('JSON.parse(localStorage.getItem("nefertum:atelier_briefs") || "[]").length');
-    console.log(`✔ Atelier Brief Submitted Successfully! Modal Closed: ${isAtelierClosed}, Stored Briefs: ${storedBriefsCount}`);
+    console.log(`✔ Atelier Custom Brief Submitted Successfully! Modal Closed: ${isAtelierClosed}, Stored Briefs: ${storedBriefsCount}`);
     if (!isAtelierClosed || storedBriefsCount < 1) throw new Error('Atelier brief submission failed');
 
-    // 16. Test Corbel Operations Dashboard Staff Auth Overlay & Role Permissions
+    // 16. Test Operations Dashboard Staff Auth Overlay & Role Permissions
     await send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/admin` });
     await new Promise(r => setTimeout(r, 1200));
 
@@ -464,7 +498,7 @@ server.listen(0, '127.0.0.1', async () => {
       return window.$.orders.some(o => o.customerName === 'Navid Chowdhury' || o.address?.includes('01712-345678') || o.address?.includes('Gulshan'));
     })()`);
     console.log(`✔ Worker Views Synchronized Storefront Order: ${workerOrderFound}`);
-    if (!workerOrderFound) throw new Error('Order placed in storefront was not synced to Corbel window.$.orders');
+    if (!workerOrderFound) throw new Error('Order placed in storefront was not synced to operations window.$.orders');
 
     // Verify cross-tab synchronization of Atelier brief into Kanban board
     const syncedBriefFound = await evaluate(`(() => {
@@ -472,8 +506,8 @@ server.listen(0, '127.0.0.1', async () => {
       const enquiryCol = window.$.boards[0].cols[0];
       return enquiryCol && enquiryCol.cards.some(c => c.title?.includes('Zarin Tasnim') || c.desc?.includes('01712-345678'));
     })()`);
-    console.log(`✔ Atelier Bespoke Brief Synchronized into Corbel Kanban Board: ${syncedBriefFound}`);
-    if (!syncedBriefFound) throw new Error('Atelier brief submitted in storefront was not synced to Corbel Kanban board');
+    console.log(`✔ Atelier In-House Custom Brief Synchronized into Operations Kanban Board: ${syncedBriefFound}`);
+    if (!syncedBriefFound) throw new Error('Atelier brief submitted in storefront was not synced to Operations Kanban board');
 
     // Verify Worker Staff Order Chat Panel
     await evaluate('document.getElementById("staff-chat-float-btn")?.click()');

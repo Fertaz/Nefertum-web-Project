@@ -60,8 +60,8 @@ async function runTests() {
   assert(html.includes('Nagad'), 'Payment: Nagad must be present');
   console.log('✔ Bangladesh delivery rates (৳80 / ৳150) and payment gateways (COD, bKash, Nagad) verified');
 
-  // Gesso Structural Sections
-  const gessoSections = [
+  // Architectural Structural Sections
+  const architecturalSections = [
     'class="hero"',
     'class="fan"',
     'class="market wrap"',
@@ -83,10 +83,24 @@ async function runTests() {
     'class="closing wrap"',
     'class="footer wrap"'
   ];
-  for (const sec of gessoSections) {
-    assert(html.includes(sec), `Gesso structural element missing: ${sec}`);
+  for (const sec of architecturalSections) {
+    assert(html.includes(sec), `Architectural structural element missing: ${sec}`);
   }
-  console.log(`✔ All ${gessoSections.length} Gesso architectural sections verified in Nefertum DOM`);
+  console.log(`✔ All ${architecturalSections.length} architectural sections verified in Nefertum DOM`);
+
+  // Section 11: The Scent Sizes (15ml, 30ml, 50ml without /mo)
+  assert(html.includes('The Scent Sizes'), 'Section 11 title must be The Scent Sizes');
+  assert(html.includes('data-size="15ml"'), '15ml flacon size must be present in Section 11');
+  assert(html.includes('data-size="30ml"'), '30ml flacon size must be present in Section 11');
+  assert(html.includes('data-size="50ml"'), '50ml flacon size must be present in Section 11');
+  assert(html.includes('btn-select-size'), 'Section 11 must provide size selection actions');
+  assert(!html.includes('/mo'), 'Subscription /mo pricing must be completely removed from Section 11');
+  assert(!html.includes('Fragverse BD Reference'), 'Fragverse BD reference must be completely removed');
+  assert(!html.includes('Gesso'), 'Gesso references must be completely removed from index.html');
+  assert(!html.includes('The Atelier Bespoke Journey'), 'Bespoke journey must be replaced with in-house custom series');
+  assert(html.includes('In-House Atelier Custom Series'), 'In-House Atelier Custom Series must be present in index.html');
+  assert(!html.toLowerCase().includes('bespoke'), 'Term bespoke must be completely eliminated from customer-facing index.html');
+  console.log('✔ The Scent Sizes (15ml, 30ml Popular, 50ml Grand Extrait), in-house custom series, and reference removal verified');
 
   // 2. Asset Integrity Checks
   const requiredAssets = [
@@ -184,7 +198,7 @@ async function runTests() {
   assert(html.includes('id="atelier-email"'), 'Atelier form must include email input');
   console.log('✔ Olfactory family filter pills and enriched Atelier consultation brief DOM verified');
 
-  // Verify Corbel Operations Dashboard Real-time Cross-tab Sync Bridge
+  // Verify Operations Dashboard Real-time Cross-tab Sync Bridge
   const adminHtmlPath = path.join(ROOT, 'admin.html');
   assert(fs.existsSync(adminHtmlPath), 'admin.html must exist');
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
@@ -196,7 +210,7 @@ async function runTests() {
   assert(nefertumJsContent.includes('new BroadcastChannel(\'nefertum-sync\')'), 'nefertum.js must wire BroadcastChannel for real-time dispatch');
   assert(nefertumJsContent.includes('btn-reset-family-filter'), 'nefertum.js must support empty state filter reset');
   assert(nefertumJsContent.includes('modal-family-badge'), 'nefertum.js must render olfactory family badge in notes modal');
-  console.log('✔ Corbel real-time BroadcastChannel sync bridge and interactive filter resets verified');
+  console.log('✔ Real-time BroadcastChannel sync bridge and interactive filter resets verified');
 
   // 5. Server Endpoints Test
   await new Promise((resolve, reject) => {
@@ -257,7 +271,7 @@ async function runTests() {
         assert.strictEqual(rAdmin.status, 200);
         assert(rAdmin.body.includes('Operations Dashboard'));
         assert(rAdmin.body.includes('data-view="dashboard"'));
-        console.log('✔ GET /admin -> 200 OK with Corbel Operations Dashboard');
+        console.log('✔ GET /admin -> 200 OK with Nefertum Operations Dashboard');
 
         // 6. Verification: Removal of Planning & Billing Sections from Admin
         assert(!adminHtml.includes('data-view="workspace"'), 'admin.html must not contain data-view="workspace" (Planning)');

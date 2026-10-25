@@ -1,5 +1,5 @@
 // Nefertum — The god of fragrance, reborn.
-// High-craft luxury interactive script modeled on the Gesso architecture
+// High-craft luxury interactive script for Nefertum Luxury Perfume House
 // Dhaka, Bangladesh · Asia/Dhaka Timezone
 
 import { FRAGRANCES, generateArtSVG } from './art.js';
@@ -54,6 +54,7 @@ if (typeof document !== 'undefined') {
     loadSavedCart();
     initAuthAndAccount();
     initComboOffers();
+    initScentSizes();
   });
 }
 
@@ -189,12 +190,12 @@ export const RANGE_DATA = {
     { id: 'B5', name: 'Royal Blue Lotus Extrait', format: '50ml Flacon', price: 2650, note: 'Nymphaea & Frankincense', range: 'Expressions', family: 'Floral' }
   ],
   atelier: [
-    { id: 'A5', name: 'Rose of Thebes Bespoke', format: '50ml Bespoke', price: 4500, note: 'Taif Rose & Incense Smoke', range: 'Atelier', family: 'Floral' },
-    { id: 'B2', name: 'Gulshan Private Formulation', format: '50ml Custom', price: 4800, note: 'Custom Accord Discovery', range: 'Atelier', family: 'Woody' },
-    { id: 'B6', name: 'Dhaka Monsoon Petrichor', format: '50ml Bespoke', price: 3800, note: 'Wet Earth & Bourbon Vetiver', range: 'Atelier', family: 'Fresh' },
-    { id: 'C1', name: 'Bespoke Blue Lotus Reserve', format: '50ml Bespoke', price: 4200, note: 'Private 32% Extrait Blend', range: 'Atelier', family: 'Oriental' },
-    { id: 'C2', name: 'Vintage 1984 Barrel Oud', format: '50ml Reserve', price: 5600, note: 'Aged Assam Resin Accord', range: 'Atelier', family: 'Woody' },
-    { id: 'C3', name: 'Sovereign Royal Attar', format: '30ml Noble Oil', price: 5200, note: 'Pure Macerated Concentrate', range: 'Atelier', family: 'Amber' }
+    { id: 'A5', name: 'Rose of Thebes Custom Extrait', format: '50ml Custom Flacon', price: 4500, note: 'Taif Rose & Incense Smoke', range: 'Atelier (In-House Custom)', family: 'Floral' },
+    { id: 'B2', name: 'Gulshan Private Formulation', format: '50ml In-House Extrait', price: 4800, note: 'In-House Small-Batch Formulation', range: 'Atelier (In-House Custom)', family: 'Woody' },
+    { id: 'B6', name: 'Dhaka Monsoon Petrichor', format: '50ml Custom Flacon', price: 3800, note: 'Wet Earth & Bourbon Vetiver', range: 'Atelier (In-House Custom)', family: 'Fresh' },
+    { id: 'C1', name: 'Atelier Blue Lotus Reserve', format: '50ml Reserve Extrait', price: 4200, note: 'Private 32% Extrait Blend', range: 'Atelier (In-House Custom)', family: 'Oriental' },
+    { id: 'C2', name: 'Vintage 1984 Barrel Oud', format: '50ml Reserve', price: 5600, note: 'Aged Assam Resin Accord', range: 'Atelier (In-House Custom)', family: 'Woody' },
+    { id: 'C3', name: 'Sovereign Royal Attar', format: '30ml Noble Oil', price: 5200, note: 'Pure Macerated Concentrate', range: 'Atelier (In-House Custom)', family: 'Amber' }
   ],
   curated: [
     { id: 'A6', name: 'Nishane Hacivat Extrait', format: '100ml Sealed', price: 18200, note: 'Pineapple & Oakmoss', range: 'Curated Authentic', family: 'Fresh' },
@@ -530,7 +531,7 @@ function updateCartBadge() {
 
 function formatRangeLabel(range) {
   if (range === 'inspired' || range === 'expressions') return 'Expressions';
-  if (range === 'custom' || range === 'atelier') return 'Atelier Bespoke';
+  if (range === 'custom' || range === 'atelier') return 'Atelier (In-House Custom)';
   if (range === 'authentic' || range === 'curated') return 'Curated Authentic';
   return range || 'Expressions';
 }
@@ -548,7 +549,7 @@ function renderCart() {
       <div class="cart-empty-state" style="text-align:center;padding:48px 16px;color:var(--muted)">
         <svg style="width:40px;height:40px;color:var(--gold);margin-bottom:12px" aria-hidden="true"><use href="#g-lotus"/></svg>
         <p style="font-weight:600;font-size:var(--fs-body);color:var(--ink)">Your Scent Bag is Empty</p>
-        <p style="font-size:var(--fs-xs);margin-top:6px">Explore our three ranges or commission an atelier bespoke flacon.</p>
+        <p style="font-size:var(--fs-xs);margin-top:6px">Explore our three ranges or request an in-house custom atelier formulation.</p>
         <a href="#collection" class="btn btn--gold" style="margin-top:20px" onclick="document.querySelector('.drawer').classList.remove('is-open');document.querySelector('.drawer-backdrop').classList.remove('is-open')">Browse Collection</a>
       </div>
     `;
@@ -840,7 +841,7 @@ function displayOrderReceipt(order, name, phone, address, city, etaHours, finalT
     });
   }
 
-  // Persist order to local storage for operational record & Corbel sync
+  // Persist order to local storage for operational record & sync
   try {
     const orderRecord = {
       orderId,
@@ -975,7 +976,7 @@ function restoreDrawerMarkup() {
           <input type="text" id="cust-address" placeholder="Road, House, Flat Address" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
         </div>
         <div style="margin-bottom:8px">
-          <textarea id="cust-notes" placeholder="Special delivery instructions or bespoke formulation notes (optional)" rows="2" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);resize:vertical"></textarea>
+          <textarea id="cust-notes" placeholder="Special delivery instructions or custom formulation notes (optional)" rows="2" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);resize:vertical"></textarea>
         </div>
         <div style="margin-block:12px;border-top:1px solid var(--line);padding-top:10px">
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
@@ -1033,7 +1034,7 @@ function initNotesModal() {
   });
 }
 
-export function openNotesModal(fragranceId) {
+export function openNotesModal(fragranceId, preferredSize) {
   const item = FRAGRANCES[fragranceId] || FRAGRANCES.A1;
   const modal = document.getElementById('notes-modal');
   const content = document.getElementById('notes-modal-content');
@@ -1188,6 +1189,19 @@ export function openNotesModal(fragranceId) {
     });
   });
 
+  if (preferredSize) {
+    const s = preferredSize.toLowerCase();
+    const opts = Array.from(content.querySelectorAll('.modal-format-opt'));
+    const matched = opts.find(opt => {
+      const fmt = (opt.dataset.format || '').toLowerCase();
+      if (s === '15ml') return fmt.includes('15ml') || fmt.includes('travel') || fmt.includes('10ml');
+      if (s === '30ml') return fmt.includes('30ml');
+      if (s === '50ml') return fmt.includes('50ml') || fmt.includes('flacon') || fmt.includes('bottle');
+      return fmt.includes(s);
+    });
+    if (matched) matched.click();
+  }
+
   content.querySelector('#modal-qty-plus')?.addEventListener('click', () => {
     selectedQty += 1;
     if (qtyValEl) qtyValEl.textContent = selectedQty;
@@ -1245,7 +1259,7 @@ export function openNotesModal(fragranceId) {
 }
 
 // -----------------------------------------------------------------------------
-// 10. Atelier Bespoke Fragrance Consultation Modal
+// 10. Atelier In-House Custom Series Formulation Modal
 // -----------------------------------------------------------------------------
 function initAtelierModal() {
   const modal = document.getElementById('atelier-modal');
@@ -1299,13 +1313,13 @@ function initAtelierModal() {
       stored.unshift(brief);
       localStorage.setItem('nefertum:atelier_briefs', JSON.stringify(stored));
 
-      // Push to Corbel Atelier Kanban workflow if active
+      // Push to Atelier Kanban workflow if active
       if (typeof window !== 'undefined' && window.$ && window.$.boards && window.$.boards[0]) {
         const board = window.$.boards[0];
         if (board.cols && board.cols[0]) {
           board.cols[0].cards.unshift({
             id: `k-at-${Date.now()}`,
-            title: `Bespoke Brief: ${name} (${occasion})`,
+            title: `In-House Custom Formulation: ${name} (${occasion})`,
             tag: 'Atelier',
             who: 'NF',
             av: 'NF',
@@ -1316,7 +1330,7 @@ function initAtelierModal() {
             total: 4,
             done: 0,
             comments: 1,
-            desc: `Client: ${name}. Phone: ${phone}. Email: ${email}. Accord: ${family}. Inscription: ${inscription}. Preference: ${notesPref}. Format: ${loc === 'gulshan' ? 'Gulshan Studio' : 'Virtual Video'}.`
+            desc: `Client: ${name}. Phone: ${phone}. Email: ${email}. Accord: ${family}. Inscription: ${inscription}. Preference: ${notesPref}. Series: In-House Dhaka Atelier Compounding.`
           });
         }
       }
@@ -1330,7 +1344,7 @@ function initAtelierModal() {
       }
     } catch (err) {}
 
-    showToast(`Atelier consultation reserved for ${name}. Our Gulshan master perfumer will contact you on ${phone}.`);
+    showToast(`In-house custom formulation reserved for ${name}. Nefertum Dhaka atelier perfumer will contact you on ${phone}.`);
     modal?.classList.remove('is-open');
     form.reset();
   });
@@ -1542,7 +1556,7 @@ function loadCustomerOrders() {
           <div style="text-align:center;padding:32px 16px;color:var(--muted)">
             <svg style="width:36px;height:36px;color:var(--gold);margin-bottom:8px" aria-hidden="true"><use href="#g-lotus"/></svg>
             <p style="font-weight:600;color:var(--ink)">No orders placed yet.</p>
-            <p style="font-size:12px;margin-top:4px">Your bespoke bottles and inspired extraits will appear here.</p>
+            <p style="font-size:12px;margin-top:4px">Your custom series bottles and fine extraits will appear here.</p>
           </div>
         `;
         return;
@@ -1936,7 +1950,7 @@ function initAuthAndAccount() {
 }
 
 // -----------------------------------------------------------------------------
-// 17. Atelier Combo Offers Builder (fragverse-bd.com reference)
+// 17. Atelier Combo Offers Builder
 // -----------------------------------------------------------------------------
 export function initComboOffers() {
   const modal = document.getElementById('combo-modal');
@@ -2109,6 +2123,32 @@ function escapeHtml(str) {
   }[m]));
 }
 
+// -----------------------------------------------------------------------------
+// Scent Sizes Interactive Selector
+// -----------------------------------------------------------------------------
+export function initScentSizes() {
+  const sizeBtns = document.querySelectorAll('.btn-select-size, .membership .plan');
+  sizeBtns.forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (el.classList.contains('plan') && e.target.closest('.btn-select-size')) {
+        return;
+      }
+      const size = el.dataset.size || el.closest('.plan')?.dataset.size || '30ml';
+      const label = size === '15ml' ? '15ml Travel / Discovery' : (size === '30ml' ? '30ml Signature' : '50ml Grand Extrait');
+      const itemKey = size === '15ml' ? 'A3' : (size === '30ml' ? 'C3' : 'A1');
+
+      const coll = document.getElementById('collection') || document.getElementById('works');
+      if (coll) coll.scrollIntoView({ behavior: 'smooth' });
+
+      showToast(`Selected ${label} Flacon · Compounded in Dhaka Atelier`);
+
+      setTimeout(() => {
+        openNotesModal(itemKey, size);
+      }, 450);
+    });
+  });
+}
+
 // Global window exposure for tests and event hooks
 if (typeof window !== 'undefined') {
   window.openNotesModal = openNotesModal;
@@ -2125,4 +2165,5 @@ if (typeof window !== 'undefined') {
   window.openCartDrawer = openCartDrawer;
   window.closeCartDrawer = closeCartDrawer;
   window.initComboOffers = initComboOffers;
+  window.initScentSizes = initScentSizes;
 }

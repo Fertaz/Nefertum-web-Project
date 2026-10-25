@@ -8,8 +8,8 @@
 ## 1. Overview & Objectives
 
 In earlier iterations of the Nefertum web presence:
-- **Turn 3 (`assets/storefront.js`):** Developed a functional, connected luxury e-commerce storefront linked to the Corbel operations dashboard. Its core strengths were pragmatic taxonomy (6 olfactory family filter pills, 3 distinct ranges, multi-step bespoke fragrance briefs, Bangladesh courier calculations, and live invoice receipts).
-- **Turn 4 (`assets/nefertum.js` / `index.html`):** Transformed the public experience into an editorial Gesso-inspired digital flagship, featuring a 3D Hero Fan Wall, an HTML5 Canvas maceration simulator, layered marketplace cascades, split typography statements, and an interactive Scent Notes pyramid modal.
+- **Turn 3 (`assets/storefront.js`):** Developed a functional, connected luxury e-commerce storefront linked to the operations dashboard. Its core strengths were pragmatic taxonomy (6 olfactory family filter pills, 3 distinct ranges, multi-step custom fragrance briefs, Bangladesh courier calculations, and live invoice receipts).
+- **Turn 4 (`assets/nefertum.js` / `index.html`):** Transformed the public experience into an editorial digital flagship, featuring a 3D Hero Fan Wall, an HTML5 Canvas maceration simulator, layered marketplace cascades, split typography statements, and an interactive Scent Notes pyramid modal.
 
 The objective of this synthesis is to combine the best UX patterns, functional ideas, and tactical commerce features from the previous store page into the editorial flagship canvas—creating an impeccably documented, unified luxury digital flagship.
 
@@ -21,15 +21,15 @@ The objective of this synthesis is to combine the best UX patterns, functional i
 +-----------------------------------------------------------------------------------------+
 |                                    SYNTHESIS MATRIX                                     |
 +--------------------------+----------------------------+---------------------------------+
-| Previous Store Feature   | Gesso Editorial Canvas     | Impeccable Unified Synthesis    |
+| Previous Store Feature   | Editorial Flagship Canvas  | Impeccable Unified Synthesis    |
 +--------------------------+----------------------------+---------------------------------+
 | Olfactory Family Pills   | Text notes in cards        | Interactive Pills in Vision Tab |
 | 3 Distinct Brand Ranges  | Range tabs                 | Range Tabs + Filter Pills       |
 | Scent Pyramid Notes      | Static description modal   | Interactive Format Selector     |
-| Atelier Brief Form       | 2-field reservation form   | Multi-Step Questionnaire Modal  |
+| Atelier Brief Form       | 2-field reservation form   | Multi-Step Formulation Modal    |
 | Bangladesh Delivery Math | Drawer calculation         | Drawer + Regex + Free Threshold |
 | Order Confirmation       | Modal receipt              | Drawer Invoice + Local Persist  |
-| Corbel Admin Integration | window.$ direct mutation   | Bi-directional event & CRM sync |
+| Admin Integration        | window.$ direct mutation   | Bi-directional event & CRM sync |
 +--------------------------+----------------------------+---------------------------------+
 ```
 
@@ -46,17 +46,17 @@ The objective of this synthesis is to combine the best UX patterns, functional i
   3. **Base Notes (4–24+ hours):** Noble Longevity (midnight cobalt tier).
 - **Format State Machine:** Patrons toggle dynamically between **Full Flacon Bottle** (50ml/100ml), **Travel Decant** (10ml), and **Discovery Vial** (2ml). The CTA button dynamically updates its copy and price in real time (e.g., `Add 10ml Travel Decant to Bag · ৳480`).
 
-### 2.3 Enriched Atelier Bespoke Questionnaire Modal
+### 2.3 Enriched Atelier Custom Series Formulation Modal
 - **Previous Pattern:** Long form capturing scent brief, occasion, and notes preference.
-- **Synthesis:** Designed as an intimate salon consultation brief accessible via header, vision panel, and closing editorial:
+- **Synthesis:** Designed as an intimate salon formulation brief accessible via header, vision panel, and closing editorial:
   - Full Name & Contact Phone (with Bangladesh operator regex validation)
   - Email Address for digital brief delivery
-  - Fragrance Intention & Occasion (Signature Daily, Bridal/Wedding, Black Tie Gala, Seasonal Reserve)
-  - Preferred Olfactive Accord Family (Sacred Resins & Sylhet Oud, Blue Lotus & Ambergris, Taif Rose & Incense, Monsoon Petrichor, Royal Citrus & Saffron)
+  - Fragrance Intention & Occasion (Signature House Compounding, Celebration Batch, Evening Sillage, Studio Reserve)
+  - Preferred Olfactive Accord Profile (Sacred Resins & Sylhet Oud, Blue Lotus & Ambergris, Taif Rose & Incense, Monsoon Petrichor, Royal Citrus & Saffron)
   - Notes Adored or Avoided input
   - Personalized Brass Nameplate Inscription (max 18 chars, rendered in monospace)
-  - Consultation Format (Gulshan Studio in Dhaka vs Virtual Video Consultation)
-- **Persistence & Dispatch:** Upon submission, the brief is stored in `nefertum:atelier_briefs` and automatically registers in the Corbel operations Kanban board under the *Enquiry* stage.
+  - Compounding Format (Dhaka In-House Studio Batch vs Private Formulation & Discovery Kit)
+- **Persistence & Dispatch:** Upon submission, the brief is stored in `nefertum:atelier_briefs` and automatically registers in the operations Kanban board under the *Enquiry* stage.
 
 ### 2.4 Scent Bag (Slide-Out Cart) & Bangladesh Dispatch
 - **Previous Pattern:** Sliding drawer with subtotal, courier dropdown, and COD/bKash/Nagad options.
@@ -69,7 +69,7 @@ The objective of this synthesis is to combine the best UX patterns, functional i
 
 ### 2.5 Live Cross-Tab Operations Bridge (`BroadcastChannel`)
 - **Previous Pattern:** Independent state instances requiring manual tab refresh to see changes.
-- **Synthesis:** Integrated real-time bidirectional communication via `BroadcastChannel('nefertum-sync')` and `localStorage` state listeners. Placing an order or submitting a bespoke brief in the storefront immediately reflects inside Corbel Operations Dashboard (`/admin`) without page reload.
+- **Synthesis:** Integrated real-time bidirectional communication via `BroadcastChannel('nefertum-sync')` and `localStorage` state listeners. Placing an order or submitting a custom series brief in the storefront immediately reflects inside Operations Dashboard (`/admin`) without page reload.
 
 ### 2.6 Olfactory Family Filtering & Interactive Resets
 - **Previous Pattern:** Static list of category pills without empty-state recovery.

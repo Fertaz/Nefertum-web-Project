@@ -1,6 +1,6 @@
 ---
 name: NEFERTUM
-description: The god of fragrance, reborn. Luxury Perfume House & Bespoke Atelier in Dhaka, Bangladesh.
+description: The god of fragrance, reborn. Luxury Perfume House & In-House Atelier in Dhaka, Bangladesh.
 colors:
   papyrus: "#f4f1ea"
   card: "#fbfaf6"
@@ -181,7 +181,7 @@ components:
 
 **Creative North Star: "The Sacred Scent Sanctuary"**
 
-NEFERTUM translates the ancient Egyptian ritual of perfumery into a modern high-craft editorial digital experience. Grounded in Dhaka, Bangladesh, the visual system unites two distinct operational surfaces: an atmospheric, tactile editorial flagship storefront modeled on Gesso's architectural pacing, and a precise, scan-optimized operations command center modeled on Corbel's fluid dashboard architecture.
+NEFERTUM translates the ancient Egyptian ritual of perfumery into a modern high-craft editorial digital experience. Grounded in Dhaka, Bangladesh, the visual system unites two distinct operational surfaces: an atmospheric, tactile editorial flagship storefront with rhythmic architectural pacing, and a precise, scan-optimized enterprise operations command center with fluid dashboard architecture.
 
 The aesthetic philosophy centers on reverent restraint. Rather than leaning into kitschy, cartoonish mythology or loud commercial retail patterns, NEFERTUM uses organic material metaphors: tactile Papyrus Ivory canvases, deep Nilotic lapis accents, obsidian soot inks, and carefully rationed Antique Gold highlights. Interfaces are calm, deliberate, and immersive, allowing the scent pyramids, physical maceration vessels, and flacon craftsmanship to command attention.
 
@@ -201,7 +201,7 @@ The palette is derived from ancient Nilotic pigments, sacred resins, and organic
 - **Burnished Gold Text** (`#785904`): Deep metallic gold engineered specifically for high-contrast (> 5:1) legible typography and price displays directly over light papyrus ivory and alabaster backgrounds.
 
 ### Secondary
-- **Sacred Cedar Moss** (`#2b5944`): A rich botanical forest green representing natural plant extraction, incense resins, and the Nefertum Atelier bespoke service.
+- **Sacred Cedar Moss** (`#2b5944`): A rich botanical forest green representing natural plant extraction, incense resins, and the Nefertum Atelier in-house custom series.
 - **Desert Amber Ember** (`#a85012`): A deep warm amber-ochre representing aged maceration resins, cart notification badges, and top-note citrus warmth.
 
 ### Tertiary
@@ -226,7 +226,7 @@ The palette is derived from ancient Nilotic pigments, sacred resins, and organic
 ### Named Rules
 **The Rarity of Gold Rule.** Solar Crown Gold (`#c59b27`) is never used for generic body prose or large background containers. It is strictly reserved for the royal lotus emblem, active navigation hairlines, tabular price highlights, and focused interaction glows (≤8% of any viewport). On light papyrus surfaces, Burnished Gold Text (`#785904`) is used to guarantee accessible WCAG AA contrast.
 
-**The Plain-Language Range Rule.** Whenever an olfactive range or custom consultation is displayed, its poetic label must always be paired with its plain-language commercial meaning: *Nefertum Expressions (Inspired)*, *Nefertum Atelier (Custom)*, or *Nefertum Curated (Authentic)*.
+**The Plain-Language Range Rule.** Whenever an olfactive range or custom formulation is displayed, its poetic label must always be paired with its plain-language commercial meaning: *Nefertum Expressions (Inspired)*, *Nefertum Atelier (Custom)*, or *Nefertum Curated (Authentic)*.
 
 ## Typography
 
@@ -244,7 +244,7 @@ The typographic hierarchy establishes clear distinction between editorial presti
 - **Headline** (weight 500, `clamp(2.25rem, 1.2rem + 3.9vw, 5rem)`, line-height 1.04, letter-spacing `-0.035em`): Section titles, narrative openers, and gallery centerpiece introductions.
 - **Statement** (weight 500, `clamp(1.5rem, 0.85rem + 2.4vw, 3.25rem)`, line-height 1.35, letter-spacing `-0.025em`): Sacred brand declarations, olfactive journey manifesto callouts, and curated integrity banners.
 - **Title** (weight 600, `clamp(1.25rem, 1.05rem + 0.8vw, 1.85rem)`, line-height 1.2, letter-spacing `-0.02em`): Fragrance names, drawer headers, and bento card titles.
-- **Body** (weight 400, `clamp(1rem, 0.94rem + 0.3vw, 1.25rem)`, line-height 1.55, reading measure 46–56ch): Narrative descriptions, atelier consultation briefs, and customer assistance guides. Measures: 56ch prose, 46ch narrow columns, 65ch wide callouts.
+- **Body** (weight 400, `clamp(1rem, 0.94rem + 0.3vw, 1.25rem)`, line-height 1.55, reading measure 46–56ch): Narrative descriptions, atelier custom formulation briefs, and customer assistance guides. Measures: 56ch prose, 46ch narrow columns, 65ch wide callouts.
 - **Label** (weight 500, `clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem)`, letter-spacing `0.18em`, uppercase): Eyebrows, concentration badges, scent pyramid tier headers, and city courier status badges.
 - **Admin Title** (weight 600, `28px`, line-height 1.2, letter-spacing `-0.02em`): Operations dashboard page headers and view titles.
 - **Admin Head** (weight 700, `18px`, line-height 1.25, letter-spacing `-0.015em`): Sheet headers, modal heads, and kanban column titles.
@@ -323,7 +323,7 @@ The geometric vocabulary balances the timeless discipline of classical architect
 
 ### Interactive Drawers & Modals
 - **Cart & Checkout Drawer:** Slides smoothly from right edge (`width: min(520px, 100vw)`), housing line-item quantities, Bangladesh courier selection (Dhaka ৳80 vs Outside Dhaka ৳150), and payment radios (COD, bKash, Nagad).
-- **Atelier Consultation Modal:** Centered modal card (`max-width: 640px`) with multi-step bespoke scent questionnaire and brass engraving text input.
+- **Atelier Custom Series Modal:** Centered modal card (`max-width: 640px`) with multi-step in-house custom series formulation request and brass nameplate engraving text input.
 
 ## Do's and Don'ts
 
