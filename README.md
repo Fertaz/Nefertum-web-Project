@@ -1,7 +1,7 @@
 # NEFERTUM — The God of Fragrance, Reborn.
 Dhaka, Bangladesh · Luxury Perfume House & Bespoke Atelier
 
-Modeled directly on the high-craft editorial architecture of **Gesso** ([demo.codeandchill.store/gesso/#top](https://demo.codeandchill.store/gesso/#top)), rebuilt from first principles for NEFERTUM.
+
 
 ---
 
@@ -50,7 +50,7 @@ Modeled directly on the high-craft editorial architecture of **Gesso** ([demo.co
 
 ---
 
-## 🎨 Gesso-Inspired Architectural Experience
+## 🎨 Architectural Experience
 
 1. **The Hero Fan Wall:** 7 interactive luxury flacon cards fanning out with 3D tilts and micro-elevations.
 2. **Marketplace Cascade:** Layered deck dealing out into a cascade of the three ranges.
