@@ -14,7 +14,8 @@
   --cobalt: #1a365d;
   --gold: #c59b27;
   --gold-glow: #e6c564;
-  --ember: #b85d19;
+  --gold-text: #785904;
+  --ember: #a85012;
   --moss: #2b5944;
   --cream: #fbfaf6;
   --lilac: #d2c5e8;
@@ -157,7 +158,8 @@ main {
 }
 
 .accent-gold {
-  color: var(--gold);
+  color: var(--gold-text);
+  font-weight: 600;
 }
 
 .accent-moss {
@@ -348,7 +350,7 @@ main {
 .chip--moss { --c: var(--moss); }
 .chip--ember { --c: var(--ember); }
 .chip--ink { --c: var(--ink); }
-.chip--gold { --c: #9e7a18; }
+.chip--gold { --c: var(--gold-text); }
 
 .frame {
   border-radius: var(--r-sm);
@@ -461,6 +463,26 @@ main {
   align-items: center;
 }
 
+.nav__admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 var(--fs-xs)/1 var(--font-mono);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  border: 1px solid var(--gold);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.nav__admin-btn:hover {
+  background: #252019;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-gold);
+}
+
 .nav__city {
   font: 500 var(--fs-xs)/1 var(--font-mono);
   color: var(--muted);
@@ -476,8 +498,7 @@ main {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #2b9e4a;
-  box-shadow: 0 0 6px #2b9e4a;
+  background: var(--moss);
 }
 
 .nav__cart-btn {
@@ -1076,7 +1097,8 @@ main {
   bottom: 0;
   inset-inline: 0;
   padding: 10px;
-  background: linear-gradient(to top, rgba(17,20,28,0.92) 0%, transparent 100%);
+  background: #11141c;
+  background: linear-gradient(to top, rgba(17,20,28,0.96) 0%, rgba(17,20,28,0.7) 70%, transparent 100%);
   color: var(--cream);
   border-radius: 0 0 12px 12px;
   display: flex;
@@ -1354,7 +1376,7 @@ main {
 
 .work__price {
   font-family: var(--font-mono);
-  color: var(--gold);
+  color: var(--gold-text);
   font-weight: 600;
 }
 
@@ -2042,7 +2064,7 @@ main {
 .cart-item__price {
   font-family: var(--font-mono);
   font-weight: 600;
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 .drawer__checkout {
@@ -2077,6 +2099,26 @@ main {
   background: var(--card);
 }
 
+.merchant-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.merchant-badge--bkash {
+  background: #cf0e60;
+  color: #ffffff;
+}
+
+.merchant-badge--nagad {
+  background: #d46300;
+  color: #ffffff;
+}
+
 .drawer__total-row {
   display: flex;
   justify-content: space-between;
@@ -2088,7 +2130,7 @@ main {
 .drawer__total-row .total-amount {
   font-family: var(--font-mono);
   font-size: var(--fs-h3);
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 /* Modals */
@@ -2211,7 +2253,27 @@ main {
   .vision { margin-top: calc(var(--section-y) + 8px); }
 
   .nav__links { display: none; }
-  .nav__city { display: none; }
+  .nav__admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 var(--fs-xs)/1 var(--font-mono);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  border: 1px solid var(--gold);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.nav__admin-btn:hover {
+  background: #252019;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-gold);
+}
+
+.nav__city { display: none; }
 
   .fan { --cw: 25vw; --step: calc(var(--cw) * .42); }
   .fan__chip--a { top: -18px; left: 4%; }

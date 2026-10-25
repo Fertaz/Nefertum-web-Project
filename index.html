@@ -84,7 +84,7 @@
         <span class="nav__city-dot"></span>
         <span>Dhaka · ৳ BDT</span>
       </div>
-      <a href="/admin" class="nav__admin-btn" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(229,190,127,0.35);color:#E5BE7F;text-decoration:none;background:rgba(21,29,46,0.6);transition:all 0.2s ease" title="Operations & Sales Dashboard">
+      <a href="/admin" class="nav__admin-btn" title="Operations & Sales Dashboard">
         <span>Dashboard</span> ↗
       </a>
       <button class="icon-btn" type="button" data-open-atelier aria-label="Book Atelier Consultation" title="Bespoke Consultation">
@@ -296,7 +296,7 @@
             </p>
 
             <div class="scent-pyramid-summary" style="margin-top:20px;display:flex;flex-direction:column;gap:8px">
-              <div style="font-size:var(--fs-xs);font-family:var(--font-mono)"><strong style="color:var(--gold)">Top Notes (0–15m):</strong> Initial Awakening with sacred blue water lily, bergamot &amp; pink pepper.</div>
+              <div style="font-size:var(--fs-xs);font-family:var(--font-mono)"><strong style="color:var(--gold-text)">Top Notes (0–15m):</strong> Initial Awakening with sacred blue water lily, bergamot &amp; pink pepper.</div>
               <div style="font-size:var(--fs-xs);font-family:var(--font-mono)"><strong style="color:var(--moss)">Heart Notes (15m–4h):</strong> Sacred Ritual Core of Egyptian jasmine, Taif rose &amp; Sylhet wild oud.</div>
               <div style="font-size:var(--fs-xs);font-family:var(--font-mono)"><strong style="color:var(--cobalt)">Base Notes (4–24h+):</strong> Noble Longevity rooted in aged ambergris, papyrus reed &amp; Mysore sandalwood.</div>
             </div>
@@ -765,14 +765,14 @@
               <input type="radio" name="payment_method" value="bkash" />
               <strong style="margin-left:6px">bKash Payment</strong>
             </div>
-            <span style="font-size:11px;color:#e2136e;font-weight:600">Merchant</span>
+            <span class="merchant-badge merchant-badge--bkash">Merchant</span>
           </label>
           <label class="radio-card">
             <div>
               <input type="radio" name="payment_method" value="nagad" />
               <strong style="margin-left:6px">Nagad Payment</strong>
             </div>
-            <span style="font-size:11px;color:#f7941d;font-weight:600">Merchant</span>
+            <span class="merchant-badge merchant-badge--nagad">Merchant</span>
           </label>
         </div>
         <div id="payment-guide" style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4">
@@ -822,7 +822,7 @@
       <div id="notes-modal-content">
         <div class="pyramid">
           <div class="pyramid-tier pyramid-tier--top">
-            <div class="pyramid-tier__title"><span>Top Notes (0 — 15 mins)</span><span style="color:var(--gold)">Initial Awakening</span></div>
+            <div class="pyramid-tier__title"><span>Top Notes (0 — 15 mins)</span><span style="color:var(--gold-text)">Initial Awakening</span></div>
             <div class="pyramid-tier__notes">Sacred Blue Water Lily, Calabrian Bergamot, Pink Peppercorn</div>
           </div>
           <div class="pyramid-tier pyramid-tier--heart">

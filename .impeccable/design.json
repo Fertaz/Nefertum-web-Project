@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-25T22:23:45+06:00",
+  "title": "Design System: NEFERTUM",
+  "extensions": {
+    "colorMeta": {
+      "papyrus": {
+        "role": "neutral",
+        "displayName": "Papyrus Ivory",
+        "canonical": "#f4f1ea",
+        "tonalRamp": ["#3d3b38", "#6a6660", "#9b968d", "#c5c0b5", "#dedad0", "#ede9df", "#f4f1ea", "#fcfbf8"]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Alabaster Cream",
+        "canonical": "#fbfaf6",
+        "tonalRamp": ["#3f3e3a", "#6d6c65", "#9e9c93", "#c8c6bc", "#e2e0d7", "#f1efe8", "#fbfaf6", "#ffffff"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Obsidian Midnight Ink",
+        "canonical": "#17140f",
+        "tonalRamp": ["#17140f", "#2b261e", "#443d32", "#615748", "#837764", "#a99c85", "#cfc3ac", "#f4f1ea"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Scribe Slate",
+        "canonical": "#6f685e",
+        "tonalRamp": ["#272420", "#443f38", "#6f685e", "#978f83", "#bc85aa", "#d7d2ca", "#ebe8e3", "#f7f6f4"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Papyrus Fiber Border",
+        "canonical": "#e2dccf",
+        "tonalRamp": ["#38352e", "#615c50", "#8e8676", "#b7ae9d", "#d1c9b9", "#e2dccf", "#f0ece3", "#faf9f6"]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Sandstone Border",
+        "canonical": "#c9c1b0",
+        "tonalRamp": ["#322f28", "#565146", "#80796a", "#a8a08f", "#c9c1b0", "#ded8cc", "#eeeae2", "#f9f8f5"]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Deep Lapis",
+        "canonical": "#1a365d",
+        "tonalRamp": ["#081220", "#10233e", "#1a365d", "#28518c", "#3c74c2", "#6699de", "#9ebff0", "#dce7f9"]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Solar Crown Gold",
+        "canonical": "#c59b27",
+        "tonalRamp": ["#2e2307", "#54410e", "#866717", "#c59b27", "#deb43e", "#e9ca6b", "#f3df9f", "#faf2d7"]
+      },
+      "gold-glow": {
+        "role": "primary",
+        "displayName": "Luminous Sun Gold",
+        "canonical": "#e6c564",
+        "tonalRamp": ["#3b300f", "#6b581b", "#a78c2e", "#cca942", "#e6c564", "#edd487", "#f4e4b1", "#faf3dc"]
+      },
+      "gold-text": {
+        "role": "primary",
+        "displayName": "Burnished Gold Text",
+        "canonical": "#785904",
+        "tonalRamp": ["#1f1601", "#382802", "#523c03", "#785904", "#9d7405", "#c59b27", "#e3b846", "#f5db8f"]
+      },
+      "moss": {
+        "role": "secondary",
+        "displayName": "Sacred Cedar Moss",
+        "canonical": "#2b5944",
+        "tonalRamp": ["#0b1812", "#163024", "#2b5944", "#3d7e60", "#54ab83", "#7ec2a2", "#b0dcc6", "#e1f3ea"]
+      },
+      "ember": {
+        "role": "secondary",
+        "displayName": "Desert Amber Ember",
+        "canonical": "#a85012",
+        "tonalRamp": ["#251003", "#4b2207", "#78370b", "#a85012", "#cc651c", "#e38542", "#f1ab78", "#fae3d2"]
+      },
+      "lilac": {
+        "role": "tertiary",
+        "displayName": "Lotus Lilac",
+        "canonical": "#d2c5e8",
+        "tonalRamp": ["#251b36", "#443361", "#6a5296", "#9379c3", "#b9a4dd", "#d2c5e8", "#e7dfed", "#f6f4fa"]
+      },
+      "midnight-nile": {
+        "role": "neutral",
+        "displayName": "Midnight Nile",
+        "canonical": "#0d1b2a",
+        "tonalRamp": ["#04090e", "#0d1b2a", "#1b314b", "#2c4c72", "#436a9c", "#6a90c0", "#a0bce0", "#dbe8f7"]
+      },
+      "deep-canvas": {
+        "role": "neutral",
+        "displayName": "Deep Canvas Blue",
+        "canonical": "#17243b",
+        "tonalRamp": ["#0a101a", "#17243b", "#273a5d", "#3b5585", "#5675b0", "#7c98cf", "#b0c2e6", "#e4ecfa"]
+      },
+      "status-up": {
+        "role": "secondary",
+        "displayName": "Status Mint",
+        "canonical": "#2b9e4a",
+        "tonalRamp": ["#0c3316", "#175827", "#2b9e4a", "#45c167", "#6fe08e", "#a1f0b7", "#d0fadc", "#f0fdf4"]
+      },
+      "status-down": {
+        "role": "secondary",
+        "displayName": "Status Down Rust",
+        "canonical": "#b1412a",
+        "tonalRamp": ["#36120a", "#632214", "#b1412a", "#d95f45", "#ea8670", "#f4b2a3", "#fad9d2", "#fef3f1"]
+      },
+      "bkash": {
+        "role": "secondary",
+        "displayName": "bKash Merchant Rose",
+        "canonical": "#cf0e60",
+        "tonalRamp": ["#3d031b", "#700732", "#cf0e60", "#e73881", "#f26ea7", "#f9a8ce", "#fcd5e7", "#fff0f7"]
+      },
+      "nagad": {
+        "role": "secondary",
+        "displayName": "Nagad Merchant Amber",
+        "canonical": "#d46300",
+        "tonalRamp": ["#361800", "#6b3100", "#d46300", "#f57d14", "#f99e4b", "#fbc087", "#fde0c4", "#fff5eb"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Roman", "purpose": "Hero brand statements and cinematic titles." },
+      "headline": { "displayName": "Headline Roman", "purpose": "Architectural chapter titles and gallery headers." },
+      "title": { "displayName": "Title Serif", "purpose": "Fragrance names and modal headers." },
+      "body": { "displayName": "Body Grotesk", "purpose": "Editorial story prose and consultation copy." },
+      "label": { "displayName": "Label Monospace", "purpose": "Olfactive duration metadata, concentrations, and BDT prices." }
+    },
+    "shadows": [
+      { "name": "card-rest", "value": "0 1px 0 #e2dccf", "purpose": "Flat resting state on papyrus surface." },
+      { "name": "card-hover", "value": "0 1px 2px rgba(23,20,15,0.06), 0 14px 32px -12px rgba(23,20,15,0.28)", "purpose": "Deliberate hover elevation." },
+      { "name": "gold-glow", "value": "0 4px 20px rgba(197, 155, 39, 0.22)", "purpose": "Solar Gold accent lighting on focus and CTA buttons." },
+      { "name": "drawer-elevation", "value": "-10px 0 40px rgba(0,0,0,0.3)", "purpose": "Sliding checkout and consultation drawers." }
+    ],
+    "motion": [
+      { "name": "ease-out-ceremonial", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Smooth, weighted ceremonial transitions (0.4s)." },
+      { "name": "ease-hover", "value": "cubic-bezier(0.2, 0.8, 0.2, 1)", "purpose": "Responsive cursor lift and tilt." }
+    ],
+    "breakpoints": [
+      { "name": "desktop-max", "value": "1840px" },
+      { "name": "tablet-collapse", "value": "820px" },
+      { "name": "mobile-stack", "value": "560px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Ink Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action button for key conversions (Discover, Commission, Checkout).",
+      "html": "<button class=\"ds-btn-ink\">COMMISSION BESPOKE BOTTLE</button>",
+      "css": ".ds-btn-ink { background: #17140f; color: #fbfaf6; height: 50px; padding: 0 28px; border-radius: 999px; font-family: 'Schibsted Grotesk', -apple-system, sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; border: none; cursor: pointer; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s, box-shadow 0.3s; } .ds-btn-ink:hover { transform: translateY(-2px); background: #252019; box-shadow: 0 4px 16px rgba(23, 20, 15, 0.2); } .ds-btn-ink:focus-visible { outline: 2px solid #c59b27; outline-offset: 3px; }"
+    },
+    {
+      "name": "Solar Gold Button",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "Focal ceremonial button reserved for royal offerings and highlight actions.",
+      "html": "<button class=\"ds-btn-gold\">RESERVE ATELIER CONSULTATION</button>",
+      "css": ".ds-btn-gold { background: #c59b27; color: #17140f; height: 50px; padding: 0 28px; border-radius: 999px; font-family: 'Schibsted Grotesk', -apple-system, sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; border: none; cursor: pointer; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s, box-shadow 0.3s; } .ds-btn-gold:hover { transform: translateY(-2px); background: #d4af37; box-shadow: 0 4px 20px rgba(197, 155, 39, 0.22); } .ds-btn-gold:focus-visible { outline: 2px solid #17140f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Sandstone Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary subdued button for view toggles and ancillary actions.",
+      "html": "<button class=\"ds-btn-ghost\">EXPLORE ARCHIVE</button>",
+      "css": ".ds-btn-ghost { background: transparent; color: #17140f; height: 50px; padding: 0 28px; border-radius: 999px; font-family: 'Schibsted Grotesk', -apple-system, sans-serif; font-size: 14px; font-weight: 500; border: 1px solid #c9c1b0; cursor: pointer; transition: background-color 0.3s, transform 0.3s; } .ds-btn-ghost:hover { background: rgba(23, 20, 15, 0.05); transform: translateY(-1px); } .ds-btn-ghost:focus-visible { outline: 2px solid #c59b27; outline-offset: 3px; }"
+    },
+    {
+      "name": "Olfactory Family Pill",
+      "kind": "chip",
+      "refersTo": "badge-pill",
+      "description": "Capsule filter for scent accords (Woody, Oriental, Floral, Fresh, Amber, Gourmand).",
+      "html": "<button class=\"ds-family-pill ds-is-active\">WOODY ACCORD</button>",
+      "css": ".ds-family-pill { font-family: 'Schibsted Grotesk', -apple-system, sans-serif; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 999px; color: #6f685e; background: transparent; border: 1px solid transparent; cursor: pointer; transition: all 0.2s ease; } .ds-family-pill:hover { color: #17140f; border-color: #c9c1b0; } .ds-family-pill.ds-is-active { background: #17140f; color: #fbfaf6; border-color: #c59b27; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }"
+    },
+    {
+      "name": "Scent Pyramid Tier",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Evaporation stage card detailing Top, Heart, or Base notes with exact duration.",
+      "html": "<div class=\"ds-pyramid-tier ds-tier-top\"><div class=\"ds-tier-head\"><span>TOP NOTES</span><span class=\"ds-tier-time\">0 – 15 MIN</span></div><p class=\"ds-tier-notes\">Bergamot, Blue Lotus, Pink Pepper, Neroli</p></div>",
+      "css": ".ds-pyramid-tier { padding: 14px 18px; border-radius: 12px; border: 1px solid #e2dccf; background: rgba(197, 155, 39, 0.08); font-family: 'Schibsted Grotesk', -apple-system, sans-serif; } .ds-tier-head { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #17140f; display: flex; justify-content: space-between; margin-bottom: 6px; } .ds-tier-time { color: #785904; font-weight: 700; } .ds-tier-notes { font-size: 13.5px; color: #17140f; margin: 0; line-height: 1.4; }"
+    },
+    {
+      "name": "Price Chip Tag",
+      "kind": "custom",
+      "refersTo": "badge-pill",
+      "description": "Floating annotation chip with triangular pointer for hero fan flacons.",
+      "html": "<div class=\"ds-chip-tag\"><span>৳ 14,500</span></div>",
+      "css": ".ds-chip-tag { background: #17140f; color: #fbfaf6; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 999px; line-height: 1; display: inline-block; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.18); } .ds-chip-tag::after { content: ''; border: 6px solid transparent; border-top-color: #17140f; border-bottom: 0; position: absolute; bottom: -6px; left: 14px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sacred Scent Sanctuary",
+    "overview": "NEFERTUM translates the ancient Egyptian ritual of perfumery into a modern high-craft editorial digital experience. Grounded in Dhaka, Bangladesh, the visual system unites two distinct operational surfaces: an atmospheric, tactile editorial flagship storefront modeled on Gesso's architectural pacing, and a precise, scan-optimized operations command center modeled on Corbel's fluid dashboard architecture.\n\nThe aesthetic philosophy centers on reverent restraint. Rather than leaning into kitschy, cartoonish mythology or loud commercial retail patterns, NEFERTUM uses organic material metaphors: tactile Papyrus Ivory canvases, deep Nilotic lapis accents, obsidian soot inks, and carefully rationed Antique Gold highlights. Interfaces are calm, deliberate, and immersive, allowing the scent pyramids, physical maceration vessels, and flacon craftsmanship to command attention.",
+    "keyCharacteristics": [
+      "Sacred Materiality: Warm papyrus textures, alabaster card surfaces, and sandstone borders replace cold, clinical SaaS whites.",
+      "Editorial Typography Pairing: The timeless gravitas of Cinzel for hero headlines and royal collections, balanced against the clean, modern scanability of Schibsted Grotesk for prose and IBM Plex Mono for olfactive metadata.",
+      "Ceremonial Interaction: Gentle, weighted transitions (0.4s cubic-bezier(0.16, 1, 0.3, 1)), tactile fan cards, and ambient golden glows that reward patron curiosity without sensory overload.",
+      "Dual-Surface Cohesion: Public patron storytelling at / and merchant operations at /admin share the same olfactive color tokens, pill geometries, and typography scales while adapting density to their respective tasks."
+    ],
+    "rules": [
+      {
+        "name": "The Rarity of Gold Rule",
+        "body": "Solar Crown Gold (#c59b27) is never used for generic body prose or large background containers. It is strictly reserved for the royal lotus emblem, active navigation hairlines, tabular price highlights, and focused interaction glows (≤8% of any viewport). On light papyrus surfaces, Burnished Gold Text (#785904) is used to guarantee accessible WCAG AA contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plain-Language Range Rule",
+        "body": "Whenever an olfactive range or custom consultation is displayed, its poetic label must always be paired with its plain-language commercial meaning: Nefertum Expressions (Inspired), Nefertum Atelier (Custom), or Nefertum Curated (Authentic).",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Wealth Rule",
+        "body": "All currency amounts in Bangladeshi Taka (৳ / BDT), order timestamps, phone numbers, and scent pyramid evaporation durations (e.g. 0–15m, 15m–4h, 4–24h+) must be formatted using IBM Plex Mono with font-variant-numeric: tabular-nums to maintain pristine vertical alignment across cards and administrative tables.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rest-at-Peace Rule",
+        "body": "Elements sit peacefully on the papyrus surface at rest. Depth, shadows, and 3D rotational perspective engage only in response to deliberate patron intention (cursor hover, keyboard focus, or modal invocation).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do maintain the exact brand wordmark spelling NEFERTUM and tagline 'The god of fragrance, reborn.'",
+      "Do format all currency in Bangladeshi Taka (৳ or BDT) using IBM Plex Mono with tabular numerals.",
+      "Do clearly distinguish between Nefertum Expressions (Inspired), Nefertum Atelier (Custom), and Nefertum Curated (Authentic) across every product view.",
+      "Do pair every Egyptian poetic narrative with verified olfactive pyramid breakdowns (Top, Heart, Base).",
+      "Do respect patrons' motion preferences by pausing canvas maceration animations under prefers-reduced-motion: reduce."
+    ],
+    "donts": [
+      "Don't use faux-Egyptian clip art, cartoon pharaoh illustrations, or kitschy pseudo-hieroglyphic fonts.",
+      "Don't use garish neon checkout buttons, flash-sale countdown timers, or fake social proof notification popups.",
+      "Don't use Solar Crown Gold for generic long-form body text or large background fills (violates The Rarity of Gold Rule).",
+      "Don't pass off inspired tribute fragrances (Nefertum Expressions) as authentic original creations of third-party design houses.",
+      "Don't introduce external npm runtime dependencies or heavy third-party UI component frameworks."
+    ]
+  }
+}
