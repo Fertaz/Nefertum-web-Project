@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+    <defs>
+      <linearGradient id="g_B5" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1a3c5a"/>
+        <stop offset="50%" stop-color="#1a3c5a" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#0e131d"/>
+      </linearGradient>
+      <radialGradient id="glow_B5" cx="50%" cy="45%" r="65%">
+        <stop offset="0%" stop-color="#d4af37" stop-opacity="0.32"/>
+        <stop offset="55%" stop-color="#d4af37" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="glass_B5" x1="20%" y1="10%" x2="80%" y2="90%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+        <stop offset="35%" stop-color="#ffffff" stop-opacity="0.06"/>
+        <stop offset="70%" stop-color="#000000" stop-opacity="0.15"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18"/>
+      </linearGradient>
+      <linearGradient id="brass_B5" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fdf3cd"/>
+        <stop offset="30%" stop-color="#d4af37"/>
+        <stop offset="70%" stop-color="#9a7a24"/>
+        <stop offset="100%" stop-color="#5a4511"/>
+      </linearGradient>
+      <linearGradient id="vignette_B5" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#0a0d14" stop-opacity="0.95"/>
+        <stop offset="100%" stop-color="#0a0d14" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="shadow_B5" x="-10%" y="-10%" width="120%" height="130%">
+        <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000000" flood-opacity="0.5"/>
+      </filter>
+    </defs>
+    <!-- Background Canvas -->
+    <rect width="600" height="600" fill="url(#g_B5)"/>
+    <circle cx="300" cy="276" r="252" fill="url(#glow_B5)"/>
+
+    <!-- Subtle Egyptian Hieroglyphic & Sacred Geometry Lines -->
+    <g stroke="#d4af37" stroke-opacity="0.14" stroke-width="1" fill="none">
+      <circle cx="300" cy="288" r="228" stroke-dasharray="4,6"/>
+      <circle cx="300" cy="288" r="168.00000000000003"/>
+      <line x1="60" y1="288" x2="540" y2="288" stroke-dasharray="2,8"/>
+      <line x1="300" y1="60" x2="300" y2="516" stroke-dasharray="2,8"/>
+    </g>
+
+    <!-- Luxury Perfume Flacon Silhouette -->
+    <g filter="url(#shadow_B5)">
+      <!-- Crystal Stopper -->
+      <path d="M252 132 L348 132 L330 180 L270 180 Z" fill="url(#brass_B5)"/>
+      <circle cx="300" cy="114" r="36" fill="url(#brass_B5)"/>
+      <!-- Brass Collar & Atomizer -->
+      <rect x="270" y="180" width="60" height="33" rx="3" fill="url(#brass_B5)"/>
+      <line x1="270" y1="192" x2="330" y2="192" stroke="#fff" stroke-opacity="0.4" stroke-width="1.5"/>
+      <!-- Flacon Shoulders & Heavy Crystal Body -->
+      <rect x="162" y="213" width="276" height="252" rx="14" fill="#111622" stroke="url(#brass_B5)" stroke-width="1.8"/>
+      <!-- Liquid Essence Core -->
+      <rect x="180" y="234" width="240" height="210" rx="8" fill="#1a3c5a" opacity="0.95"/>
+      <!-- Glass Specular Reflection Highlight -->
+      <rect x="162" y="213" width="276" height="252" rx="14" fill="url(#glass_B5)"/>
+      <path d="M180 222 L204.00000000000003 222 L204.00000000000003 444 L180 444 Z" fill="#ffffff" opacity="0.22"/>
+      <!-- Brass Inscription Plate -->
+      <rect x="198" y="276" width="204.00000000000003" height="108" rx="4" fill="#0c1017" stroke="url(#brass_B5)" stroke-width="1.2"/>
+      <!-- Sacred Lotus Wordmark Icon on Flacon -->
+      <path d="M300 294 C312 306 324 318 324 330 C324 341.99999999999994 312 348 300 354 C288 348 276 341.99999999999994 276 330 C276 318 288 306 300 294 Z" fill="none" stroke="#d4af37" stroke-width="1.4"/>
+      <text x="300" y="341.99999999999994" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14.4" font-weight="600" fill="#d4af37" letter-spacing="3.5">NEFERTUM</text>
+      <text x="300" y="366" text-anchor="middle" font-family="'Schibsted Grotesk', sans-serif" font-size="11.4" fill="#e6d9b8" opacity="0.85" letter-spacing="1">EXTRAIT DE PARFUM</text>
+    </g>
+
+    <!-- Bottom Vignette & Typographic Metadata -->
+    <rect y="486.00000000000006" width="600" height="114" fill="url(#vignette_B5)"/>
+    <text x="48" y="534" font-family="'Schibsted Grotesk', sans-serif" font-size="22.8" font-weight="600" fill="#ffffff" letter-spacing="-0.5">Royal Blue Lotus Extrait</text>
+    <text x="48" y="558" font-family="'IBM Plex Mono', monospace" font-size="13.799999999999999" fill="#d4af37" letter-spacing="1.5">NEFERTUM SACRED FIRST PRESS</text>
+  </svg>

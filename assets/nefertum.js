@@ -64,7 +64,9 @@ function initArtImages() {
   const images = document.querySelectorAll('img[data-art]');
   images.forEach(img => {
     const artKey = img.dataset.art;
-    img.src = generateArtSVG(artKey);
+    if (!img.getAttribute('src')) {
+      img.src = `assets/art/${artKey}.svg`;
+    }
     img.loading = 'lazy';
     img.decoding = 'async';
   });
@@ -222,9 +224,9 @@ function initVisionTabs() {
     if (items.length === 0) {
       grid.innerHTML = `
         <div class="empty-family-state" style="grid-column:1/-1;text-align:center;padding:36px 16px;background:rgba(23,20,15,0.03);border-radius:12px;border:1px dashed var(--line-strong)">
-          <div style="font-size:32px;margin-bottom:8px">🪷</div>
+          <svg style="width:36px;height:36px;color:var(--gold);margin-bottom:8px" aria-hidden="true"><use href="#g-lotus"/></svg>
           <p style="font-weight:600;font-size:13px;color:var(--ink)">No fragrances in this range match "${STATE.activeFamilyFilter}"</p>
-          <p style="font-size:11.5px;color:var(--muted);margin-top:4px">Select "All Families" to view the complete collection.</p>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px">Select "All Families" to view the complete collection.</p>
           <button type="button" class="pill pill--gold" id="btn-reset-family-filter" style="margin-top:12px;cursor:pointer">View All Families</button>
         </div>
       `;
@@ -243,13 +245,13 @@ function initVisionTabs() {
           <div>
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
               <span class="jcard__title">${item.name}</span>
-              <span class="pill pill--sm" style="font-size:8.5px;padding:1px 6px;opacity:0.9;border-color:rgba(197,155,39,0.4)">${item.family}</span>
+              <span class="pill pill--sm" style="font-size:12px;padding:2px 8px;opacity:0.9;border-color:rgba(197,155,39,0.4)">${item.family}</span>
             </div>
-            <div style="font-size:10px;opacity:0.8">${item.note}</div>
+            <div style="font-size:12px;opacity:0.85">${item.note}</div>
           </div>
           <div style="text-align:right">
             <div class="jcard__price">৳${item.price.toLocaleString()}</div>
-            <button class="pill pill--gold quick-add" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-format="${item.format}" style="font-size:10px;min-height:26px;padding:0 10px;margin-top:4px">+ Bag</button>
+            <button class="pill pill--gold quick-add" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-format="${item.format}" style="font-size:12px;min-height:28px;padding:0 12px;margin-top:4px">+ Bag</button>
           </div>
         </div>
       </figure>
@@ -544,7 +546,7 @@ function renderCart() {
   if (STATE.cart.length === 0) {
     itemsContainer.innerHTML = `
       <div class="cart-empty-state" style="text-align:center;padding:48px 16px;color:var(--muted)">
-        <div style="font-size:36px;margin-bottom:12px">🪷</div>
+        <svg style="width:40px;height:40px;color:var(--gold);margin-bottom:12px" aria-hidden="true"><use href="#g-lotus"/></svg>
         <p style="font-weight:600;font-size:var(--fs-body);color:var(--ink)">Your Scent Bag is Empty</p>
         <p style="font-size:var(--fs-xs);margin-top:6px">Explore our three ranges or commission an atelier bespoke flacon.</p>
         <a href="#collection" class="btn btn--gold" style="margin-top:20px" onclick="document.querySelector('.drawer').classList.remove('is-open');document.querySelector('.drawer-backdrop').classList.remove('is-open')">Browse Collection</a>
@@ -590,18 +592,18 @@ function renderCart() {
       <div class="cart-item__details">
         <div style="display:flex;align-items:center;gap:6px">
           <h4>${escapeHtml(item.name)}</h4>
-          ${item.isCombo ? `<span class="pill pill--gold" style="font-size:9px;padding:1px 6px">Bundle Offer</span>` : ''}
+          ${item.isCombo ? `<span class="pill pill--gold" style="font-size:12px;padding:2px 8px">Bundle Offer</span>` : ''}
         </div>
         <p>${escapeHtml(item.format)} · ${formatRangeLabel(item.range)}</p>
         <div class="cart-item__qty">
           <button type="button" class="btn-qty-minus" data-idx="${index}" aria-label="Decrease quantity">−</button>
           <span style="font-family:var(--font-mono);font-size:12px;font-weight:600">${item.qty}</span>
           <button type="button" class="btn-qty-plus" data-idx="${index}" aria-label="Increase quantity">+</button>
-          <button type="button" class="btn-item-remove" data-idx="${index}" style="font-size:11px;color:var(--ember);margin-left:8px;border:none">Remove</button>
+          <button type="button" class="btn-item-remove" data-idx="${index}" style="font-size:12px;color:var(--ember);margin-left:8px;border:none">Remove</button>
         </div>
       </div>
       <div class="cart-item__price" style="text-align:right">
-        ${item.discount > 0 ? `<div style="text-decoration:line-through;font-size:11px;color:var(--muted)">৳${origTotal.toLocaleString()}</div>` : ''}
+        ${item.discount > 0 ? `<div style="text-decoration:line-through;font-size:12px;color:var(--muted)">৳${origTotal.toLocaleString()}</div>` : ''}
         <div style="font-weight:700">৳${itemTotal.toLocaleString()}</div>
       </div>
     </div>
@@ -766,7 +768,7 @@ function displayOrderReceipt(order, name, phone, address, city, etaHours, finalT
   if (drawerContent) {
     drawerContent.innerHTML = `
       <div style="padding:20px;text-align:center">
-        <div style="font-size:48px;margin-bottom:14px">✨</div>
+        <svg style="width:48px;height:48px;color:var(--gold);margin-bottom:14px" aria-hidden="true"><use href="#g-sun"/></svg>
         <div class="pill pill--gold" style="margin-bottom:12px">ORDER CONFIRMED · DHAKA ATELIER</div>
         <h2 style="font-size:var(--fs-h3);margin-bottom:8px">The ritual has begun.</h2>
         <p style="font-size:var(--fs-sm);color:var(--muted)">Order Reference: <strong style="color:var(--gold);font-family:var(--font-mono)">${orderId}</strong></p>
@@ -786,7 +788,7 @@ function displayOrderReceipt(order, name, phone, address, city, etaHours, finalT
             <span style="font-style:italic;max-width:60%;text-align:right">${escapeHtml(notes)}</span>
           </div>` : ''}
           ${totalDiscount > 0 ? `
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs);color:#22c55e">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs);color:var(--moss)">
             <span style="font-weight:600">Bundle Savings:</span>
             <strong style="font-family:var(--font-mono)">-৳${totalDiscount.toLocaleString()}</strong>
           </div>` : ''}
@@ -920,7 +922,7 @@ function restoreDrawerMarkup() {
             <div>
               <input type="radio" name="delivery_zone" value="inside_dhaka" ${STATE.deliveryZone === 'inside_dhaka' ? 'checked' : ''} />
               <strong style="margin-left:6px">Inside Dhaka (৳80)</strong>
-              <div style="color:var(--muted);font-size:11px;margin-left:22px">24–48 Hours Express Delivery</div>
+              <div style="color:var(--muted);font-size:12px;margin-left:22px">24–48 Hours Express Delivery</div>
             </div>
             <span style="font-family:var(--font-mono);font-weight:600">৳80</span>
           </label>
@@ -928,7 +930,7 @@ function restoreDrawerMarkup() {
             <div>
               <input type="radio" name="delivery_zone" value="outside_dhaka" ${STATE.deliveryZone === 'outside_dhaka' ? 'checked' : ''} />
               <strong style="margin-left:6px">Outside Dhaka (৳150)</strong>
-              <div style="color:var(--muted);font-size:11px;margin-left:22px">48–72 Hours (Chittagong, Sylhet, etc.)</div>
+              <div style="color:var(--muted);font-size:12px;margin-left:22px">48–72 Hours (Chittagong, Sylhet, etc.)</div>
             </div>
             <span style="font-family:var(--font-mono);font-weight:600">৳150</span>
           </label>
@@ -942,24 +944,24 @@ function restoreDrawerMarkup() {
               <input type="radio" name="payment_method" value="cod" ${STATE.paymentMethod === 'cod' ? 'checked' : ''} />
               <strong style="margin-left:6px">Cash on Delivery (COD)</strong>
             </div>
-            <span style="font-size:11px;color:var(--muted)">Pay upon arrival</span>
+            <span style="font-size:12px;color:var(--muted)">Pay upon arrival</span>
           </label>
           <label class="radio-card">
             <div>
               <input type="radio" name="payment_method" value="bkash" ${STATE.paymentMethod === 'bkash' ? 'checked' : ''} />
               <strong style="margin-left:6px">bKash Payment</strong>
             </div>
-            <span style="font-size:11px;color:#e2136e;font-weight:600">Merchant</span>
+            <span class="merchant-badge merchant-badge--bkash">Merchant</span>
           </label>
           <label class="radio-card">
             <div>
               <input type="radio" name="payment_method" value="nagad" ${STATE.paymentMethod === 'nagad' ? 'checked' : ''} />
               <strong style="margin-left:6px">Nagad Payment</strong>
             </div>
-            <span style="font-size:11px;color:#f7941d;font-weight:600">Merchant</span>
+            <span class="merchant-badge merchant-badge--nagad">Merchant</span>
           </label>
         </div>
-        <div id="payment-guide" style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4">
+        <div id="payment-guide" style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4">
           <strong>Cash on Delivery:</strong> Pay safely in cash to our courier upon doorstep delivery in Dhaka or across Bangladesh.
         </div>
       </div>
@@ -981,8 +983,8 @@ function restoreDrawerMarkup() {
             <span id="cart-subtotal" style="font-family:var(--font-mono)">৳0</span>
           </div>
           <div id="cart-discount-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
-            <span style="color:#22c55e;font-weight:600">Combo Bundle Savings:</span>
-            <span id="cart-discounts" style="color:#22c55e;font-family:var(--font-mono);font-weight:700">-৳0</span>
+            <span style="color:var(--moss);font-weight:600">Combo Bundle Savings:</span>
+            <span id="cart-discounts" style="color:var(--moss);font-family:var(--font-mono);font-weight:700">-৳0</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:8px">
             <span class="muted">Delivery Fee:</span>
@@ -1052,8 +1054,8 @@ export function openNotesModal(fragranceId) {
       </div>
       <div>
         <div style="display:flex;align-items:center;gap:8px">
-          <span class="pill pill--gold" style="font-size:10px;padding:3px 10px">${item.rangeLabel || 'Nefertum Expressions'}</span>
-          <span class="pill pill--sm modal-family-badge" style="font-size:10px;padding:2px 8px;border-color:rgba(197,155,39,0.5)">${item.family || 'Fine Fragrance'}</span>
+          <span class="pill pill--gold" style="font-size:12px;padding:3px 10px">${item.rangeLabel || 'Nefertum Expressions'}</span>
+          <span class="pill pill--sm modal-family-badge" style="font-size:12px;padding:2px 8px;border-color:rgba(197,155,39,0.5)">${item.family || 'Fine Fragrance'}</span>
           <button type="button" class="icon-btn modal-wardrobe-btn" style="width:30px;height:30px;margin-left:auto" aria-label="Toggle Scent Wardrobe" title="Save to Scent Wardrobe">
             <svg style="width:14px;height:14px;color:var(--ember)"><use href="#i-heart"/></svg>
           </button>
@@ -1062,8 +1064,8 @@ export function openNotesModal(fragranceId) {
         <p style="font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--gold);margin-top:4px">${item.concentration} · ${item.accord}</p>
         <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:6px">${item.season || 'Dhaka Signature'}</p>
         <div style="display:flex;align-items:center;gap:12px;margin-top:6px;font-size:12px">
-          <span id="modal-stock-status" style="color:#22c55e;font-weight:600;display:inline-flex;align-items:center;gap:4px">
-            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e"></span> In Stock · Dhaka Atelier Reserve (Ready for 24h express dispatch)
+          <span id="modal-stock-status" style="color:var(--moss);font-weight:600;display:inline-flex;align-items:center;gap:6px">
+            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--status-up)"></span> In Stock · Dhaka Atelier Reserve (Ready for 24h express dispatch)
           </span>
           <span style="color:var(--gold);font-weight:600">★ 4.9/5 (48 verified patron reviews)</span>
         </div>
@@ -1104,21 +1106,21 @@ export function openNotesModal(fragranceId) {
         <button type="button" class="radio-card modal-format-opt is-active" data-format="${bottleVolume}" data-price="${bottlePrice}">
           <div>
             <strong>${bottleVolume}</strong>
-            <div style="color:var(--muted);font-size:11px">${item.concentration}</div>
+            <div style="color:var(--muted);font-size:12px">${item.concentration}</div>
           </div>
           <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold)">৳${bottlePrice.toLocaleString()}</div>
         </button>
         <button type="button" class="radio-card modal-format-opt" data-format="${decantVolume}" data-price="${decantPrice}">
           <div>
             <strong>${decantVolume}</strong>
-            <div style="color:var(--muted);font-size:11px">Travel Flacon</div>
+            <div style="color:var(--muted);font-size:12px">Travel Flacon</div>
           </div>
           <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold)">৳${decantPrice.toLocaleString()}</div>
         </button>
         <button type="button" class="radio-card modal-format-opt" data-format="${sampleVolume}" data-price="${samplePrice}">
           <div>
             <strong>${sampleVolume}</strong>
-            <div style="color:var(--muted);font-size:11px">Discovery Vial</div>
+            <div style="color:var(--muted);font-size:12px">Discovery Vial</div>
           </div>
           <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold)">৳${samplePrice.toLocaleString()}</div>
         </button>
@@ -1180,7 +1182,7 @@ export function openNotesModal(fragranceId) {
       selectedFormat = opt.dataset.format;
       selectedPrice = parseInt(opt.dataset.price, 10);
       if (stockStatusEl) {
-        stockStatusEl.innerHTML = `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e"></span> ${getStockLabel(selectedFormat)}`;
+        stockStatusEl.innerHTML = `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--status-up)"></span> ${getStockLabel(selectedFormat)}`;
       }
       updateActionButtons();
     });
@@ -1538,7 +1540,7 @@ function loadCustomerOrders() {
       if (orders.length === 0) {
         container.innerHTML = `
           <div style="text-align:center;padding:32px 16px;color:var(--muted)">
-            <div style="font-size:32px;margin-bottom:8px">🪷</div>
+            <svg style="width:36px;height:36px;color:var(--gold);margin-bottom:8px" aria-hidden="true"><use href="#g-lotus"/></svg>
             <p style="font-weight:600;color:var(--ink)">No orders placed yet.</p>
             <p style="font-size:12px;margin-top:4px">Your bespoke bottles and inspired extraits will appear here.</p>
           </div>
@@ -1563,20 +1565,20 @@ function loadCustomerOrders() {
             <div style="display:flex;justify-content:space-between;align-items:center">
               <div>
                 <strong class="order-card-id" style="font-family:var(--font-mono);font-size:13px;color:var(--gold)">${ord.id}</strong>
-                <span style="font-size:11px;color:var(--muted);margin-left:8px">${dateStr}</span>
+                <span style="font-size:12px;color:var(--muted);margin-left:8px">${dateStr}</span>
               </div>
-              <span class="pill" style="font-size:10px;text-transform:uppercase;color:${statusColor};border-color:${statusColor}">${ord.status || 'pending'}</span>
+              <span class="pill" style="font-size:12px;padding:2px 8px;text-transform:uppercase;color:${statusColor};border-color:${statusColor}">${ord.status || 'pending'}</span>
             </div>
             <div style="font-size:12px;color:var(--ink);line-height:1.4">
               ${itemsList || 'Fragrance Flacon'}
             </div>
-            ${ord.notes ? `<div style="font-size:11px;color:var(--muted);font-style:italic">Order Notes: "${escapeHtml(ord.notes)}"</div>` : ''}
-            ${ord.discount ? `<div style="font-size:11px;color:#22c55e;font-weight:600">Bundle Savings: -৳${Number(ord.discount).toLocaleString()}</div>` : ''}
-            <div style="font-size:11px;color:var(--muted)">Deliver to: ${escapeHtml(ord.address || '')}, ${escapeHtml(ord.city || '')}</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px">
+            ${ord.notes ? `<div style="font-size:12px;color:var(--muted);font-style:italic">Order Notes: "${escapeHtml(ord.notes)}"</div>` : ''}
+            ${ord.discount ? `<div style="font-size:12px;color:var(--moss);font-weight:600">Bundle Savings: -৳${Number(ord.discount).toLocaleString()}</div>` : ''}
+            <div style="font-size:12px;color:var(--muted)">Deliver to: ${escapeHtml(ord.address || '')}, ${escapeHtml(ord.city || '')}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px">
               <span>Total: <strong style="font-family:var(--font-mono);color:var(--ink)">৳${(ord.finalTotal || ord.total || 0).toLocaleString()}</strong> (${ord.paymentMethod?.toUpperCase() || 'COD'})</span>
-              <button type="button" class="btn btn--gold btn-open-order-chat" data-order-id="${ord.id}" style="font-size:11px;padding:4px 12px">
-                Chat with Concierge 💬
+              <button type="button" class="btn btn--gold btn-open-order-chat" data-order-id="${ord.id}" style="font-size:12px;padding:6px 14px">
+                Chat with Concierge
               </button>
             </div>
           </div>
@@ -1660,7 +1662,7 @@ function loadOrderChatMessages(orderId) {
 
         return `
           <div class="chat-message-bubble" style="align-self:${align};max-width:80%;background:${bubbleBg};border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px">
-            <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted);margin-bottom:4px">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:4px">
               <span style="font-weight:600;color:var(--ink)">${escapeHtml(senderName)}</span>
               <span>${timeStr}</span>
             </div>

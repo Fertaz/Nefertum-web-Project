@@ -20,7 +20,18 @@ colors:
   status-up: "#2b9e4a"
   status-down: "#b1412a"
   bkash: "#cf0e60"
-  nagad: "#d46300"
+  nagad: "#b85200"
+  papyrus-warm: "#eee9df"
+  scrim: "#11141c"
+  admin-blue: "#1b3157"
+  admin-gold: "#b08d57"
+  admin-sky: "#ebf3fa"
+  admin-sky-border: "#9fcbef"
+  admin-warn: "#fff3d6"
+  admin-warn-border: "#f1e08f"
+  admin-warn-text: "#8c6a1e"
+  admin-bg: "#f9f7f4"
+  admin-error-bg: "#ffeaea"
 typography:
   display:
     fontFamily: 'Cinzel, "Times New Roman", serif'
@@ -40,6 +51,12 @@ typography:
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "-0.02em"
+  statement:
+    fontFamily: 'Cinzel, "Times New Roman", serif'
+    fontSize: "clamp(1.5rem, 0.85rem + 2.4vw, 3.25rem)"
+    fontWeight: 500
+    lineHeight: 1.15
+    letterSpacing: "-0.025em"
   body:
     fontFamily: '"Schibsted Grotesk", "Helvetica Neue", -apple-system, BlinkMacSystemFont, Arial, sans-serif'
     fontSize: "clamp(1rem, 0.94rem + 0.3vw, 1.25rem)"
@@ -52,6 +69,36 @@ typography:
     fontWeight: 500
     lineHeight: 1
     letterSpacing: "0.18em"
+  admin:
+    fontFamily: 'Urbanist, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif'
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "normal"
+  caption:
+    fontFamily: 'Urbanist, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif'
+    fontSize: "12px"
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: "normal"
+  compact:
+    fontFamily: 'Urbanist, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif'
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "normal"
+  subhead:
+    fontFamily: 'Cinzel, "Times New Roman", serif'
+    fontSize: "16px"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.01em"
+  title-md:
+    fontFamily: 'Cinzel, "Times New Roman", serif'
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "0.08em"
 rounded:
   xs: "8px"
   sm: "12px"
@@ -155,7 +202,7 @@ The palette is derived from ancient Nilotic pigments, sacred resins, and organic
 - **Status Up / Mint** (`#2b9e4a`): Positive metric growth and Dhaka live logistics confirmation.
 - **Status Down / Rust** (`#b1412a`): Low stock alert and payment rejections.
 - **bKash Merchant Rose** (`#cf0e60`): Deep merchant badge color for bKash mobile payments.
-- **Nagad Merchant Amber** (`#d46300`): Deep merchant badge color for Nagad mobile payments.
+- **Nagad Merchant Amber** (`#b85200`): Deep merchant badge color for Nagad mobile payments (calibrated for ≥4.5:1 WCAG AA text contrast).
 
 ### Named Rules
 **The Rarity of Gold Rule.** Solar Crown Gold (`#c59b27`) is never used for generic body prose or large background containers. It is strictly reserved for the royal lotus emblem, active navigation hairlines, tabular price highlights, and focused interaction glows (≤8% of any viewport). On light papyrus surfaces, Burnished Gold Text (`#785904`) is used to guarantee accessible WCAG AA contrast.
