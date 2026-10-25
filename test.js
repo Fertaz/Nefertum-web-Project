@@ -107,19 +107,21 @@ async function runTests() {
   const fragKeys = Object.keys(FRAGRANCES);
   assert(fragKeys.length >= 18, `Catalog must have at least 18 items, found ${fragKeys.length}`);
 
+  const validFamilies = ['Woody', 'Oriental', 'Floral', 'Fresh', 'Amber', 'Gourmand'];
   for (const key of fragKeys) {
     const f = FRAGRANCES[key];
     assert(f.id, `Fragrance ${key} missing id`);
     assert(f.name, `Fragrance ${key} missing name`);
     assert(f.range && ['inspired', 'custom', 'authentic'].includes(f.range), `Fragrance ${key} has invalid range: ${f.range}`);
     assert(f.concentration, `Fragrance ${key} missing concentration`);
+    assert(f.family && validFamilies.includes(f.family), `Fragrance ${key} missing or invalid olfactory family: ${f.family}`);
     assert(typeof f.top === 'string' && f.top.length > 3, `Fragrance ${key} missing top note: ${f.top}`);
     assert(typeof f.heart === 'string' && f.heart.length > 3, `Fragrance ${key} missing heart note: ${f.heart}`);
     assert(typeof f.base === 'string' && f.base.length > 3, `Fragrance ${key} missing base note: ${f.base}`);
     assert(f.prices && f.prices.bottle > 0 && f.prices.decant > 0 && f.prices.sample > 0, `Fragrance ${key} missing valid format prices`);
     assert(f.volumes && f.volumes.bottle && f.volumes.decant && f.volumes.sample, `Fragrance ${key} missing valid format volumes`);
   }
-  console.log(`✔ All ${fragKeys.length} fragrances in catalog verified with complete pyramid notes & format pricing`);
+  console.log(`✔ All ${fragKeys.length} fragrances in catalog verified with complete pyramid notes, format pricing & olfactory families`);
 
   // SVG Syntax validation
   const testSvg = generateArtSVG('A1');
@@ -150,7 +152,6 @@ async function runTests() {
   assert(RANGE_DATA.atelier.length === 6, 'Atelier range must have 6 items');
   assert(RANGE_DATA.curated.length === 6, 'Curated range must have 6 items');
 
-  const validFamilies = ['Woody', 'Oriental', 'Floral', 'Fresh', 'Amber', 'Gourmand'];
   for (const range of ['expressions', 'atelier', 'curated']) {
     for (const item of RANGE_DATA[range]) {
       assert(validFamilies.includes(item.family), `Item ${item.name} has invalid family: ${item.family}`);
@@ -172,6 +173,20 @@ async function runTests() {
   assert(html.includes('id="atelier-notes-pref"'), 'Atelier form must include notes preference input');
   assert(html.includes('id="atelier-email"'), 'Atelier form must include email input');
   console.log('✔ Olfactory family filter pills and enriched Atelier consultation brief DOM verified');
+
+  // Verify Corbel Operations Dashboard Real-time Cross-tab Sync Bridge
+  const adminHtmlPath = path.join(ROOT, 'admin.html');
+  assert(fs.existsSync(adminHtmlPath), 'admin.html must exist');
+  const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
+  assert(adminHtml.includes('window.$ = $'), 'admin.html must assign window.$ for shared state');
+  assert(adminHtml.includes('BroadcastChannel(\'nefertum-sync\')'), 'admin.html must wire BroadcastChannel for real-time cross-tab sync');
+  assert(adminHtml.includes('syncNefertumStore'), 'admin.html must contain syncNefertumStore hydration bridge');
+
+  const nefertumJsContent = fs.readFileSync(path.join(ROOT, 'assets/nefertum.js'), 'utf8');
+  assert(nefertumJsContent.includes('new BroadcastChannel(\'nefertum-sync\')'), 'nefertum.js must wire BroadcastChannel for real-time dispatch');
+  assert(nefertumJsContent.includes('btn-reset-family-filter'), 'nefertum.js must support empty state filter reset');
+  assert(nefertumJsContent.includes('modal-family-badge'), 'nefertum.js must render olfactory family badge in notes modal');
+  console.log('✔ Corbel real-time BroadcastChannel sync bridge and interactive filter resets verified');
 
   // 5. Server Endpoints Test
   await new Promise((resolve, reject) => {

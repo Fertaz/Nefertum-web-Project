@@ -213,14 +213,22 @@ function initVisionTabs() {
       ? baseItems
       : baseItems.filter(item => item.family === STATE.activeFamilyFilter);
 
+    grid.setAttribute('aria-labelledby', `tab-${rangeKey}`);
+
     if (items.length === 0) {
       grid.innerHTML = `
         <div class="empty-family-state" style="grid-column:1/-1;text-align:center;padding:36px 16px;background:rgba(23,20,15,0.03);border-radius:12px;border:1px dashed var(--line-strong)">
           <div style="font-size:32px;margin-bottom:8px">🪷</div>
           <p style="font-weight:600;font-size:13px;color:var(--ink)">No fragrances in this range match "${STATE.activeFamilyFilter}"</p>
           <p style="font-size:11.5px;color:var(--muted);margin-top:4px">Select "All Families" to view the complete collection.</p>
+          <button type="button" class="pill pill--gold" id="btn-reset-family-filter" style="margin-top:12px;cursor:pointer">View All Families</button>
         </div>
       `;
+      grid.querySelector('#btn-reset-family-filter')?.addEventListener('click', () => {
+        STATE.activeFamilyFilter = 'all';
+        familyPills.forEach(p => p.classList.toggle('is-active', p.dataset.family === 'all'));
+        renderGrid(rangeKey);
+      });
       return;
     }
 
@@ -266,7 +274,7 @@ function initVisionTabs() {
     });
   }
 
-  tabs.forEach(tab => {
+  tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => {
       tabs.forEach(t => {
         t.setAttribute('aria-selected', 'false');
@@ -275,6 +283,19 @@ function initVisionTabs() {
       tab.setAttribute('aria-selected', 'true');
       tab.tabIndex = 0;
       renderGrid(tab.id.replace('tab-', ''));
+    });
+
+    tab.addEventListener('keydown', (e) => {
+      let targetIndex = -1;
+      if (e.key === 'ArrowRight') targetIndex = (index + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') targetIndex = (index - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') targetIndex = 0;
+      else if (e.key === 'End') targetIndex = tabs.length - 1;
+      if (targetIndex >= 0) {
+        e.preventDefault();
+        tabs[targetIndex].focus();
+        tabs[targetIndex].click();
+      }
     });
   });
 
@@ -725,6 +746,14 @@ function handleCheckoutSubmission() {
         });
       }
     }
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        const bc = new BroadcastChannel('nefertum-sync');
+        bc.postMessage({ type: 'ORDER_PLACED', order: orderRecord });
+        bc.close();
+      } catch (e) {}
+    }
   } catch (e) {}
 
   // Clear cart
@@ -879,7 +908,8 @@ export function openNotesModal(fragranceId) {
       <div>
         <div style="display:flex;align-items:center;gap:8px">
           <span class="pill pill--gold" style="font-size:10px;padding:3px 10px">${item.rangeLabel || 'Nefertum Expressions'}</span>
-          <button type="button" class="icon-btn modal-wardrobe-btn" style="width:30px;height:30px" aria-label="Toggle Scent Wardrobe" title="Save to Scent Wardrobe">
+          <span class="pill pill--sm modal-family-badge" style="font-size:10px;padding:2px 8px;border-color:rgba(197,155,39,0.5)">${item.family || 'Fine Fragrance'}</span>
+          <button type="button" class="icon-btn modal-wardrobe-btn" style="width:30px;height:30px;margin-left:auto" aria-label="Toggle Scent Wardrobe" title="Save to Scent Wardrobe">
             <svg style="width:14px;height:14px;color:var(--ember)"><use href="#i-heart"/></svg>
           </button>
         </div>
@@ -1059,14 +1089,26 @@ function initAtelierModal() {
             id: `k-at-${Date.now()}`,
             title: `Bespoke Brief: ${name} (${occasion})`,
             tag: 'Atelier',
+            who: 'NF',
             av: 'NF',
+            due: Date.now() + 14 * 86400000,
             days: 14,
             files: 1,
             tasks: 4,
+            total: 4,
             done: 0,
+            comments: 1,
             desc: `Client: ${name}. Phone: ${phone}. Email: ${email}. Accord: ${family}. Inscription: ${inscription}. Preference: ${notesPref}. Format: ${loc === 'gulshan' ? 'Gulshan Studio' : 'Virtual Video'}.`
           });
         }
+      }
+
+      if (typeof BroadcastChannel !== 'undefined') {
+        try {
+          const bc = new BroadcastChannel('nefertum-sync');
+          bc.postMessage({ type: 'ATELIER_BRIEF', brief });
+          bc.close();
+        } catch (e) {}
       }
     } catch (err) {}
 

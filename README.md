@@ -101,7 +101,7 @@ The repository unifies both references into one cohesive project:
 
 2. **Operations & Sales Dashboard (Corbel reference)**:
    - URL: `http://localhost:3000/admin` (or `/#/dashboard`)
-   - Full luxury operations dashboard: Live revenue in BDT (`৳`), order fulfillment (Inside/Outside Dhaka, COD, bKash, Nagad), product catalog, customer CRM, analytics, and the 9-stage **Atelier Custom Perfume Workflow** Kanban board.
+   - Full luxury operations dashboard: Live revenue in BDT (`৳`), order fulfillment (Inside/Outside Dhaka, COD, bKash, Nagad), product catalog, customer CRM, analytics, real-time cross-tab state sync (`BroadcastChannel`), and the 9-stage **Atelier Custom Perfume Workflow** Kanban board.
    - Includes a one-click `Storefront ↗` button in the top navigation bar.
 
 ---

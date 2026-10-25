@@ -128,7 +128,7 @@ The internal operations flagship provides real-time luxury house management:
 
 ### The 9-Stage Atelier Custom Perfume Kanban Workflow
 Custom bespoke orders progress through 9 dedicated stages on the Corbel board:
-1. **Enquiry:** Initial brief submission from storefront.
+1. **Enquiry:** Initial brief submission from storefront (hydrated in real-time via `BroadcastChannel` and `localStorage`).
 2. **Consultation:** Gulshan Studio 1-on-1 session or private video consultation.
 3. **Scent Brief:** Olfactory architecture sign-off (liked accords, occasion, personality).
 4. **Trial Formulation:** Preparation of three 10ml lab test accords.
@@ -137,6 +137,12 @@ Custom bespoke orders progress through 9 dedicated stages on the Corbel board:
 7. **Cold Maceration:** 6-week dark maturation in temperature-controlled room.
 8. **Bottling & Engraving:** Hand-crimping, wax batch sealing, and brass engraving.
 9. **Handover & Archive:** Delivery to client and proprietary formula archiving.
+
+### Real-Time Storefront to Admin Cross-Tab Bridge
+Transactions and bespoke consultations flow seamlessly across open browser tabs:
+- **Zero-Latency Dispatch:** `BroadcastChannel('nefertum-sync')` sends `ORDER_PLACED` and `ATELIER_BRIEF` messages upon patron submission.
+- **Corbel State Ingestion:** `admin.html` imports the shared state instance (`lt as $`) and automatically populates `window.$.orders` and `window.$.boards[0].cols[0].cards`.
+- **Auditable Notifications:** Instant notification pills appear in the dashboard bell icon (`window.$.notices`), alerting operators of incoming BDT revenue and new client consultation bookings.
 
 ---
 

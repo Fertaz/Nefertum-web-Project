@@ -23,6 +23,97 @@
     })(document.documentElement);
   </script>
   <script type="module" crossorigin src="./assets/index-CPU6Hf-a.js"></script>
+  <script type="module">
+    import { lt as $ } from './assets/index-CPU6Hf-a.js';
+    window.$ = $;
+
+    function syncNefertumStore() {
+      if (!window.$) return;
+      try {
+        const orders = JSON.parse(localStorage.getItem('nefertum:orders') || '[]');
+        orders.forEach(ord => {
+          const orderNum = ord.orderId.replace(/[^0-9]/g, '').slice(-5) || '10483';
+          const orderId = `#${orderNum}`;
+          if (!window.$.orders.some(o => o.id === orderId || o.id === ord.orderId)) {
+            window.$.orders.unshift({
+              id: orderId,
+              customerId: 'c1',
+              lines: (ord.items || []).map(i => ({ productId: i.id, qty: i.qty, price: i.price })),
+              shipping: ord.deliveryCost,
+              status: ord.paymentMethod === 'cod' ? 'pending' : 'paid',
+              channel: 'online',
+              payment: ord.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : `${(ord.paymentMethod || '').toUpperCase()} (Test Mode)`,
+              placed: new Date(ord.placedAt).getTime() || Date.now(),
+              address: `${ord.address}, ${ord.city} (Phone: ${ord.phone})`,
+              customerName: ord.customerName,
+              history: [{ status: 'pending', at: Date.now(), by: 'Storefront' }]
+            });
+            if (window.$.notices) {
+              window.$.notices.unshift({
+                id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                ico: 'cart',
+                text: `New order ${ord.orderId} (৳${ord.finalTotal.toLocaleString()}) from ${ord.customerName}`,
+                at: Date.now(),
+                unread: true,
+                href: '#/orders'
+              });
+            }
+          }
+        });
+
+        const briefs = JSON.parse(localStorage.getItem('nefertum:atelier_briefs') || '[]');
+        if (window.$.boards && window.$.boards[0] && window.$.boards[0].cols && window.$.boards[0].cols[0]) {
+          const enquiryCol = window.$.boards[0].cols[0];
+          briefs.forEach(b => {
+            if (!enquiryCol.cards.some(c => c.id === b.id || (c.desc && c.desc.includes(b.phone)))) {
+              enquiryCol.cards.unshift({
+                id: b.id,
+                title: `Bespoke Brief: ${b.name} (${b.occasion || 'Signature'})`,
+                tag: 'Atelier',
+                who: 'NF',
+                av: 'NF',
+                due: Date.now() + 14 * 86400000,
+                days: 14,
+                files: 1,
+                tasks: 4,
+                total: 4,
+                done: 0,
+                comments: 1,
+                desc: `Client: ${b.name}. Phone: ${b.phone}. Email: ${b.email || 'N/A'}. Accord: ${b.family}. Inscription: ${b.inscription || 'N/A'}. Preference: ${b.notesPref || 'None'}. Format: ${b.consultationType === 'gulshan' ? 'Gulshan Studio' : 'Virtual Video'}.`
+              });
+              if (window.$.notices) {
+                window.$.notices.unshift({
+                  id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                  ico: 'spark',
+                  text: `New Bespoke Atelier Brief from ${b.name} (${b.phone})`,
+                  at: Date.now(),
+                  unread: true,
+                  href: '#/workspace'
+                });
+              }
+            }
+          });
+        }
+      } catch (e) {
+        console.warn('Nefertum sync error:', e);
+      }
+    }
+
+    syncNefertumStore();
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      const channel = new BroadcastChannel('nefertum-sync');
+      channel.onmessage = () => {
+        syncNefertumStore();
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'nefertum:orders' || e.key === 'nefertum:atelier_briefs') {
+        syncNefertumStore();
+      }
+    });
+  </script>
   <link rel="stylesheet" crossorigin href="./assets/index-RTUh9KzA.css">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <style>

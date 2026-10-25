@@ -138,6 +138,13 @@ Bangladesh mobile numbers are validated against official operator prefixes (013,
 ^(?:\+?880|0)?1[3-9]\d{8}$
 ```
 
+### 5.3 Real-Time Cross-Tab Synchronization Bridge (`BroadcastChannel`)
+The public storefront (`/`) and the Corbel Operations Dashboard (`/admin`) communicate across browser tabs and windows in real-time via the native `BroadcastChannel` Web API and `StorageEvent` listeners:
+- **Channel Identifier:** `'nefertum-sync'`
+- **Order Placement Event:** When a patron submits an order via the storefront slide-out bag drawer, an `ORDER_PLACED` message is posted. The Corbel admin listener instantly consumes this event and unshifts the order into `window.$.orders` and triggers an unread notification in `window.$.notices`.
+- **Atelier Brief Event:** When a patron submits a bespoke fragrance questionnaire, an `ATELIER_BRIEF` message is posted. Corbel injects a new Kanban ticket into `window.$.boards[0].cols[0].cards` (the Enquiry column) and generates an alert for the master perfumer.
+- **Offline & Cross-Window Persistence:** In addition to active channels, records are stored in `localStorage` keys `nefertum:orders` and `nefertum:atelier_briefs`. On dashboard load or tab refocus, `syncNefertumStore()` hydrates `window.$` state automatically.
+
 ---
 
 ## 6. Algorithmic SVG Flacon Vector Art Engine (`assets/art.js`)

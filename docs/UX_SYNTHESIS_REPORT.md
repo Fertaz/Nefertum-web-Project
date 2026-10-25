@@ -67,6 +67,14 @@ The objective of this synthesis is to combine the best UX patterns, functional i
   - Payment Gateways: COD, bKash Merchant Wallet (`01712-NEFERTUM`), and Nagad Merchant Wallet (`01912-NEFERTUM`).
   - Order ID: Tamper-proof, cryptographically unique `NF-DHAKA-XXXXXX` generated upon confirmation.
 
+### 2.5 Live Cross-Tab Operations Bridge (`BroadcastChannel`)
+- **Previous Pattern:** Independent state instances requiring manual tab refresh to see changes.
+- **Synthesis:** Integrated real-time bidirectional communication via `BroadcastChannel('nefertum-sync')` and `localStorage` state listeners. Placing an order or submitting a bespoke brief in the storefront immediately reflects inside Corbel Operations Dashboard (`/admin`) without page reload.
+
+### 2.6 Olfactory Family Filtering & Interactive Resets
+- **Previous Pattern:** Static list of category pills without empty-state recovery.
+- **Synthesis:** Interactive olfactory family filters (`🪵 Woody`, `✨ Oriental`, `🌸 Floral`, `🌊 Fresh`, `🔥 Amber`, `☕ Gourmand`) across all 25 catalog entries with keyboard-accessible tabs (ArrowLeft, ArrowRight, Home, End) and an automated empty-state reset button ("View All Families") when a filtered family has zero flacons in a specific brand range.
+
 ---
 
 ## 3. Visual Craft & Design System Heuristics
