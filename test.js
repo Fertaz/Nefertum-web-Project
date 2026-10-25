@@ -145,16 +145,33 @@ async function runTests() {
   assert(!isValidBangladeshPhone('abcd-efgh'), 'Alphabet string should be invalid');
   console.log('✔ Bangladesh delivery math logic & phone validation verified');
 
-  // Verify RANGE_DATA integrity
+  // Verify RANGE_DATA integrity & Olfactory Families
   assert(RANGE_DATA.expressions.length === 6, 'Expressions range must have 6 items');
   assert(RANGE_DATA.atelier.length === 6, 'Atelier range must have 6 items');
   assert(RANGE_DATA.curated.length === 6, 'Curated range must have 6 items');
+
+  const validFamilies = ['Woody', 'Oriental', 'Floral', 'Fresh', 'Amber', 'Gourmand'];
+  for (const range of ['expressions', 'atelier', 'curated']) {
+    for (const item of RANGE_DATA[range]) {
+      assert(validFamilies.includes(item.family), `Item ${item.name} has invalid family: ${item.family}`);
+    }
+  }
 
   // Verify unique IDs across atelier
   const atelierIds = RANGE_DATA.atelier.map(i => i.id);
   const uniqueAtelierIds = new Set(atelierIds);
   assert.strictEqual(atelierIds.length, uniqueAtelierIds.size, 'Atelier range must have unique IDs without collisions');
-  console.log('✔ Vision panel range datasets verified with zero ID collisions');
+  console.log('✔ Vision panel range datasets and olfactory family taxonomy verified with zero ID collisions');
+
+  // Verify Olfactory Family Filters & Atelier Brief DOM scaffolding
+  assert(html.includes('id="vision-family-filters"'), 'DOM must contain olfactory family filters bar');
+  for (const fam of validFamilies) {
+    assert(html.includes(`data-family="${fam}"`), `DOM must contain family filter pill for ${fam}`);
+  }
+  assert(html.includes('id="atelier-occasion"'), 'Atelier form must include occasion selector');
+  assert(html.includes('id="atelier-notes-pref"'), 'Atelier form must include notes preference input');
+  assert(html.includes('id="atelier-email"'), 'Atelier form must include email input');
+  console.log('✔ Olfactory family filter pills and enriched Atelier consultation brief DOM verified');
 
   // 5. Server Endpoints Test
   await new Promise((resolve, reject) => {

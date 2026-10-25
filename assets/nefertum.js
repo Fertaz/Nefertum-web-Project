@@ -12,6 +12,7 @@ export const STATE = {
   deliveryFee: 80,
   paymentMethod: 'cod', // 'cod', 'bkash', 'nagad'
   activeRangeTab: 'expressions', // 'expressions', 'atelier', 'curated'
+  activeFamilyFilter: 'all', // 'all', 'Woody', 'Oriental', 'Floral', 'Fresh', 'Amber', 'Gourmand'
   isStudioPlaying: true
 };
 
@@ -174,45 +175,64 @@ function initStudioCanvas() {
 // -----------------------------------------------------------------------------
 export const RANGE_DATA = {
   expressions: [
-    { id: 'A1', name: 'Lotus Sacré', format: '50ml Flacon', price: 2450, note: 'Blue Lotus & White Amber', range: 'Expressions' },
-    { id: 'A2', name: 'Smoked Agarwood 1984', format: '50ml Flacon', price: 2850, note: 'Sylhet Oud & Damask Rose', range: 'Expressions' },
-    { id: 'A3', name: 'Nile Iris & Cashmere', format: '50ml Flacon', price: 2350, note: 'Florentine Orris & Vanilla', range: 'Expressions' },
-    { id: 'A4', name: 'Nefertum Sovereign', format: '50ml Flacon', price: 3200, note: 'Blood Orange & Saffron', range: 'Expressions' },
-    { id: 'B4', name: 'Sylhet Agarwood Noir', format: '50ml Flacon', price: 2950, note: 'Dehn Al Oud & Leather', range: 'Expressions' },
-    { id: 'B5', name: 'Royal Blue Lotus Extrait', format: '50ml Flacon', price: 2650, note: 'Nymphaea & Frankincense', range: 'Expressions' }
+    { id: 'A1', name: 'Lotus Sacré', format: '50ml Flacon', price: 2450, note: 'Blue Lotus & White Amber', range: 'Expressions', family: 'Floral' },
+    { id: 'A2', name: 'Smoked Agarwood 1984', format: '50ml Flacon', price: 2850, note: 'Sylhet Oud & Damask Rose', range: 'Expressions', family: 'Woody' },
+    { id: 'A3', name: 'Nile Iris & Cashmere', format: '50ml Flacon', price: 2350, note: 'Florentine Orris & Vanilla', range: 'Expressions', family: 'Gourmand' },
+    { id: 'A4', name: 'Nefertum Sovereign', format: '50ml Flacon', price: 3200, note: 'Blood Orange & Saffron', range: 'Expressions', family: 'Amber' },
+    { id: 'B4', name: 'Sylhet Agarwood Noir', format: '50ml Flacon', price: 2950, note: 'Dehn Al Oud & Leather', range: 'Expressions', family: 'Woody' },
+    { id: 'B5', name: 'Royal Blue Lotus Extrait', format: '50ml Flacon', price: 2650, note: 'Nymphaea & Frankincense', range: 'Expressions', family: 'Floral' }
   ],
   atelier: [
-    { id: 'A5', name: 'Rose of Thebes Bespoke', format: '50ml Bespoke', price: 4500, note: 'Taif Rose & Incense Smoke', range: 'Atelier' },
-    { id: 'B2', name: 'Gulshan Private Formulation', format: '50ml Custom', price: 4800, note: 'Custom Accord Discovery', range: 'Atelier' },
-    { id: 'B6', name: 'Dhaka Monsoon Petrichor', format: '50ml Bespoke', price: 3800, note: 'Wet Earth & Bourbon Vetiver', range: 'Atelier' },
-    { id: 'C1', name: 'Bespoke Blue Lotus Reserve', format: '50ml Bespoke', price: 4200, note: 'Private 32% Extrait Blend', range: 'Atelier' },
-    { id: 'C2', name: 'Vintage 1984 Barrel Oud', format: '50ml Reserve', price: 5600, note: 'Aged Assam Resin Accord', range: 'Atelier' },
-    { id: 'C3', name: 'Sovereign Royal Attar', format: '30ml Noble Oil', price: 5200, note: 'Pure Macerated Concentrate', range: 'Atelier' }
+    { id: 'A5', name: 'Rose of Thebes Bespoke', format: '50ml Bespoke', price: 4500, note: 'Taif Rose & Incense Smoke', range: 'Atelier', family: 'Floral' },
+    { id: 'B2', name: 'Gulshan Private Formulation', format: '50ml Custom', price: 4800, note: 'Custom Accord Discovery', range: 'Atelier', family: 'Woody' },
+    { id: 'B6', name: 'Dhaka Monsoon Petrichor', format: '50ml Bespoke', price: 3800, note: 'Wet Earth & Bourbon Vetiver', range: 'Atelier', family: 'Fresh' },
+    { id: 'C1', name: 'Bespoke Blue Lotus Reserve', format: '50ml Bespoke', price: 4200, note: 'Private 32% Extrait Blend', range: 'Atelier', family: 'Oriental' },
+    { id: 'C2', name: 'Vintage 1984 Barrel Oud', format: '50ml Reserve', price: 5600, note: 'Aged Assam Resin Accord', range: 'Atelier', family: 'Woody' },
+    { id: 'C3', name: 'Sovereign Royal Attar', format: '30ml Noble Oil', price: 5200, note: 'Pure Macerated Concentrate', range: 'Atelier', family: 'Amber' }
   ],
   curated: [
-    { id: 'A6', name: 'Nishane Hacivat Extrait', format: '100ml Sealed', price: 18200, note: 'Pineapple & Oakmoss', range: 'Curated Authentic' },
-    { id: 'A7', name: 'MFK Baccarat Rouge 540', format: '70ml Sealed', price: 38500, note: 'Almond, Saffron & Ambergris', range: 'Curated Authentic' },
-    { id: 'A8', name: 'Amouage Interlude Black Iris', format: '100ml Sealed', price: 26500, note: 'Smoked Iris & Omani Resin', range: 'Curated Authentic' },
-    { id: 'D1', name: 'Creed Aventus Sovereign', format: '100ml Sealed', price: 34000, note: 'Birch Smoke & Blackcurrant', range: 'Curated Authentic' },
-    { id: 'B3', name: 'Xerjoff Naxos 1861', format: '100ml Sealed', price: 24500, note: 'Honey, Tobacco & Citrus', range: 'Curated Authentic' },
-    { id: 'D2', name: 'Roja Parfums Elysium', format: '100ml Sealed', price: 36000, note: 'Vetiver, Ambergris & Musk', range: 'Curated Authentic' }
+    { id: 'A6', name: 'Nishane Hacivat Extrait', format: '100ml Sealed', price: 18200, note: 'Pineapple & Oakmoss', range: 'Curated Authentic', family: 'Fresh' },
+    { id: 'A7', name: 'MFK Baccarat Rouge 540', format: '70ml Sealed', price: 38500, note: 'Almond, Saffron & Ambergris', range: 'Curated Authentic', family: 'Amber' },
+    { id: 'A8', name: 'Amouage Interlude Black Iris', format: '100ml Sealed', price: 26500, note: 'Smoked Iris & Omani Resin', range: 'Curated Authentic', family: 'Oriental' },
+    { id: 'D1', name: 'Creed Aventus Sovereign', format: '100ml Sealed', price: 34000, note: 'Birch Smoke & Blackcurrant', range: 'Curated Authentic', family: 'Woody' },
+    { id: 'B3', name: 'Xerjoff Naxos 1861', format: '100ml Sealed', price: 24500, note: 'Honey, Tobacco & Citrus', range: 'Curated Authentic', family: 'Gourmand' },
+    { id: 'D2', name: 'Roja Parfums Elysium', format: '100ml Sealed', price: 36000, note: 'Vetiver, Ambergris & Musk', range: 'Curated Authentic', family: 'Fresh' }
   ]
 };
 
 function initVisionTabs() {
   const tabs = document.querySelectorAll('.tabs .tab');
   const grid = document.getElementById('panel-grid');
+  const familyPills = document.querySelectorAll('#vision-family-filters .family-pill');
   if (!tabs.length || !grid) return;
 
   function renderGrid(rangeKey) {
     STATE.activeRangeTab = rangeKey;
-    const items = RANGE_DATA[rangeKey] || RANGE_DATA.expressions;
+    const baseItems = RANGE_DATA[rangeKey] || RANGE_DATA.expressions;
+    const items = STATE.activeFamilyFilter === 'all'
+      ? baseItems
+      : baseItems.filter(item => item.family === STATE.activeFamilyFilter);
+
+    if (items.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-family-state" style="grid-column:1/-1;text-align:center;padding:36px 16px;background:rgba(23,20,15,0.03);border-radius:12px;border:1px dashed var(--line-strong)">
+          <div style="font-size:32px;margin-bottom:8px">🪷</div>
+          <p style="font-weight:600;font-size:13px;color:var(--ink)">No fragrances in this range match "${STATE.activeFamilyFilter}"</p>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:4px">Select "All Families" to view the complete collection.</p>
+        </div>
+      `;
+      return;
+    }
+
     grid.innerHTML = items.map((item, idx) => `
       <figure class="jcard frame" data-id="${item.id}" style="--z:${idx + 1}" title="Click to inspect scent notes">
         <img src="${generateArtSVG(item.id)}" alt="${item.name}" loading="lazy" />
         <div class="jcard__meta">
           <div>
-            <div class="jcard__title">${item.name}</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+              <span class="jcard__title">${item.name}</span>
+              <span class="pill pill--sm" style="font-size:8.5px;padding:1px 6px;opacity:0.9;border-color:rgba(197,155,39,0.4)">${item.family}</span>
+            </div>
             <div style="font-size:10px;opacity:0.8">${item.note}</div>
           </div>
           <div style="text-align:right">
@@ -255,6 +275,15 @@ function initVisionTabs() {
       tab.setAttribute('aria-selected', 'true');
       tab.tabIndex = 0;
       renderGrid(tab.id.replace('tab-', ''));
+    });
+  });
+
+  familyPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      familyPills.forEach(p => p.classList.remove('is-active'));
+      pill.classList.add('is-active');
+      STATE.activeFamilyFilter = pill.dataset.family || 'all';
+      renderGrid(STATE.activeRangeTab);
     });
   });
 
@@ -652,6 +681,52 @@ function handleCheckoutSubmission() {
     });
   }
 
+  // Persist order to local storage for operational record & Corbel sync
+  try {
+    const orderRecord = {
+      orderId,
+      customerName: name,
+      phone,
+      address,
+      city,
+      zone: STATE.deliveryZone,
+      deliveryCost,
+      subtotal,
+      finalTotal,
+      paymentMethod: STATE.paymentMethod,
+      items: [...STATE.cart],
+      placedAt: new Date().toISOString()
+    };
+    const stored = JSON.parse(localStorage.getItem('nefertum:orders') || '[]');
+    stored.unshift(orderRecord);
+    localStorage.setItem('nefertum:orders', JSON.stringify(stored));
+
+    if (typeof window !== 'undefined' && window.$ && window.$.orders) {
+      window.$.orders.unshift({
+        id: `#${orderId.replace(/[^0-9]/g, '').slice(-5) || '10483'}`,
+        customerId: 'c1',
+        lines: STATE.cart.map(i => ({ productId: i.id, qty: i.qty, price: i.price })),
+        shipping: deliveryCost,
+        status: STATE.paymentMethod === 'cod' ? 'pending' : 'paid',
+        channel: 'online',
+        payment: STATE.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : `${STATE.paymentMethod.toUpperCase()} (Test Mode)`,
+        placed: Date.now(),
+        address: `${address}, ${city} (Phone: ${phone})`,
+        customerName: name
+      });
+      if (window.$.notices) {
+        window.$.notices.unshift({
+          id: `n-${Date.now()}`,
+          ico: 'cart',
+          text: `New order ${orderId} (৳${finalTotal.toLocaleString()}) from ${name}`,
+          at: Date.now(),
+          unread: true,
+          href: '#/orders'
+        });
+      }
+    }
+  } catch (e) {}
+
   // Clear cart
   STATE.cart = [];
   saveCart();
@@ -940,6 +1015,12 @@ function initAtelierModal() {
     e.preventDefault();
     const name = document.getElementById('atelier-name')?.value.trim();
     const phone = document.getElementById('atelier-phone')?.value.trim();
+    const family = document.getElementById('atelier-family')?.value;
+    const occasion = document.getElementById('atelier-occasion')?.value || 'Signature Daily';
+    const notesPref = document.getElementById('atelier-notes-pref')?.value.trim() || 'Custom formulation request';
+    const email = document.getElementById('atelier-email')?.value.trim() || '';
+    const inscription = document.getElementById('atelier-inscription')?.value.trim() || '';
+    const loc = form.querySelector('input[name="consult_loc"]:checked')?.value || 'gulshan';
 
     if (!name || !phone) {
       showToast('Please provide your name and phone number.');
@@ -951,6 +1032,43 @@ function initAtelierModal() {
       document.getElementById('atelier-phone')?.focus();
       return;
     }
+
+    try {
+      const brief = {
+        id: `AT-DHAKA-${Date.now()}`,
+        name,
+        phone,
+        email,
+        family,
+        occasion,
+        notesPref,
+        inscription,
+        consultationType: loc,
+        status: 'Enquiry',
+        timestamp: new Date().toISOString()
+      };
+      const stored = JSON.parse(localStorage.getItem('nefertum:atelier_briefs') || '[]');
+      stored.unshift(brief);
+      localStorage.setItem('nefertum:atelier_briefs', JSON.stringify(stored));
+
+      // Push to Corbel Atelier Kanban workflow if active
+      if (typeof window !== 'undefined' && window.$ && window.$.boards && window.$.boards[0]) {
+        const board = window.$.boards[0];
+        if (board.cols && board.cols[0]) {
+          board.cols[0].cards.unshift({
+            id: `k-at-${Date.now()}`,
+            title: `Bespoke Brief: ${name} (${occasion})`,
+            tag: 'Atelier',
+            av: 'NF',
+            days: 14,
+            files: 1,
+            tasks: 4,
+            done: 0,
+            desc: `Client: ${name}. Phone: ${phone}. Email: ${email}. Accord: ${family}. Inscription: ${inscription}. Preference: ${notesPref}. Format: ${loc === 'gulshan' ? 'Gulshan Studio' : 'Virtual Video'}.`
+          });
+        }
+      }
+    } catch (err) {}
 
     showToast(`Atelier consultation reserved for ${name}. Our Gulshan master perfumer will contact you on ${phone}.`);
     modal?.classList.remove('is-open');

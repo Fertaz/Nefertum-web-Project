@@ -330,6 +330,17 @@
               </button>
             </div>
 
+            <!-- Olfactory Family Filters from Storefront Experience -->
+            <div class="panel__family-pills" id="vision-family-filters" role="group" aria-label="Filter by Olfactory Family">
+              <button class="family-pill is-active" type="button" data-family="all">All Families</button>
+              <button class="family-pill" type="button" data-family="Woody">🪵 Woody</button>
+              <button class="family-pill" type="button" data-family="Oriental">✨ Oriental</button>
+              <button class="family-pill" type="button" data-family="Floral">🌸 Floral</button>
+              <button class="family-pill" type="button" data-family="Fresh">🌊 Fresh</button>
+              <button class="family-pill" type="button" data-family="Amber">🔥 Amber</button>
+              <button class="family-pill" type="button" data-family="Gourmand">☕ Gourmand</button>
+            </div>
+
             <div class="panel__grid" id="panel-grid" role="tabpanel" aria-labelledby="tab-expressions">
               <!-- Dynamically populated with interactive fragrance cards by nefertum.js -->
             </div>
@@ -849,6 +860,19 @@
           <input type="tel" id="atelier-phone" required placeholder="+880 17... (WhatsApp enabled)" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)" />
         </div>
         <div>
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Email Address (for Digital Brief &amp; Confirmation):</label>
+          <input type="email" id="atelier-email" placeholder="name@domain.com" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)" />
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Fragrance Intention &amp; Occasion:</label>
+          <select id="atelier-occasion" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)">
+            <option value="Signature Daily">Signature Daily Elegance</option>
+            <option value="Bridal / Wedding">Bridal / Wedding Celebration (Dhaka Event)</option>
+            <option value="Evening Black Tie">Evening Black Tie / Gala Sillage</option>
+            <option value="Seasonal Exclusive">Seasonal Winter / Autumn Reserve</option>
+          </select>
+        </div>
+        <div>
           <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Preferred Olfactive Accord Family:</label>
           <select id="atelier-family" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)">
             <option value="woody_oud">Sacred Resins &amp; Sylhet Wild Agarwood</option>
@@ -857,6 +881,10 @@
             <option value="monsoon_vetiver">Monsoon Petrichor &amp; Haitian Vetiver Roots</option>
             <option value="royal_citrus">Calabrian Bergamot &amp; Saffron Strands</option>
           </select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Notes Adored or Avoided:</label>
+          <input type="text" id="atelier-notes-pref" placeholder="e.g. Adore: Cambodian oud, iris, bergamot. Avoid: sharp synthetic musk." style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)" />
         </div>
         <div>
           <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Brass Nameplate Inscription (Max 18 chars):</label>
