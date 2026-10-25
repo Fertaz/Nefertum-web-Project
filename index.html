@@ -16,7 +16,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Cinzel:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./assets/nefertum.css" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
@@ -537,7 +537,8 @@
     </section>
 
     <!-- 10 · GALLERY WALL: MASTERPIECE CENTERPIECE -->
-    <section class="gallery" id="gallery">
+    <section class="gallery" id="gallery" aria-labelledby="gallery-title">
+      <h2 class="sr-only" id="gallery-title">Masterpiece Fragrance Gallery</h2>
       <div class="wall wrap">
         <div class="dock" aria-hidden="true">
           <span><svg><use href="#i-flower"/></svg></span>
@@ -651,7 +652,8 @@
     </section>
 
     <!-- 13 · CLOSING SPLIT EDITORIAL CARDS -->
-    <section class="closing wrap">
+    <section class="closing wrap" aria-labelledby="closing-title">
+      <h2 class="sr-only" id="closing-title">Atelier Commission &amp; Nationwide Delivery</h2>
       <article class="close-card close-card--atelier reveal">
         <div class="close-card__media frame"><img src="assets/art/A5.svg" data-art="A5" alt="Atelier Consultation" loading="lazy" /></div>
         <div class="close-card__body">

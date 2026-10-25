@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NEFERTUM — Operations Dashboard · Dhaka, Bangladesh</title>
   <meta name="description" content="NEFERTUM luxury perfume operations, sales analytics, atelier workflow, orders, and customer management." />
-  <meta name="theme-color" content="#F4EBDD" />
+  <meta name="theme-color" content="#f4f1ea" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Urbanist:wght@400..700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     (function (d) {
       d.classList.add('js');
@@ -137,12 +137,191 @@
   <link rel="stylesheet" crossorigin href="./assets/index-RTUh9KzA.css">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <style>
+    /* ==========================================================================
+       NEFERTUM OPERATIONS DASHBOARD (CORBEL) TYPOGRAPHY
+       ========================================================================== */
+    body, .app {
+      font-family: "Urbanist", ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: normal;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Headings */
+    .head__title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
     .brand__txt b {
       font-family: "Cinzel", Georgia, serif;
       letter-spacing: 0.14em;
       font-weight: 700;
       text-transform: uppercase;
     }
+
+    .modal__head h2, .sheet__head h2 {
+      font-family: "Urbanist", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    /* Card Labels, Metric Eyebrows & Table Headers */
+    .card__label,
+    .stat__label,
+    .live__label,
+    .dock__tip,
+    .table th,
+    .top__tools label {
+      font-family: "Urbanist", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6f685e;
+      line-height: 1.4;
+    }
+
+    /* Tabular Numerals & Monospace Figures */
+    .tabular,
+    .is-num,
+    .t-num,
+    .num,
+    .table th.num,
+    .table td.num,
+    .ord-id,
+    .stat__val,
+    .live__n,
+    .tab__count,
+    .chip b,
+    .badge,
+    .badge-count,
+    .thumb,
+    .cus-spend,
+    .prd-tstock b,
+    code,
+    kbd {
+      font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
+
+    /* Table Alignment & Typography */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .table th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #6f685e;
+      border-bottom: 1px solid #e2dccf;
+      white-space: nowrap;
+    }
+
+    .table td {
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: middle;
+      border-bottom: 1px solid #e2dccf;
+      text-wrap: pretty;
+    }
+
+    /* Numeric columns right alignment */
+    .table th.num,
+    .table td.num,
+    .table th.t-num,
+    .table td.t-num,
+    .table th.is-num,
+    .table td.is-num,
+    .table td:has(.ord-total),
+    .table td:nth-child(4):has(b),
+    .table td:nth-child(5):has(b) {
+      text-align: right;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .table th.num button.sort,
+    .table th.t-num button.sort,
+    .table th.is-num button.sort {
+      justify-content: flex-end;
+      margin-left: auto;
+    }
+
+    /* Status columns center alignment */
+    .table th.t-status,
+    .table td.t-status,
+    .table th.t-opt,
+    .table td.t-opt {
+      text-align: center;
+    }
+
+    /* Browser Surfaces Theming in Admin */
+    ::selection {
+      background: #1a365d;
+      color: #fbfaf6;
+    }
+
+    input, textarea, select {
+      caret-color: #c59b27;
+    }
+
+    * {
+      scrollbar-color: #c9c1b0 transparent;
+      scrollbar-width: thin;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #c9c1b0;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6f685e;
+    }
+
+    a {
+      text-underline-offset: 0.25em;
+    }
+
+    kbd {
+      border-radius: 8px !important;
+      color: #6f685e !important;
+      font-family: "IBM Plex Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .finder__box {
+      border-radius: 26px !important;
+    }
+
     .top__store-switch {
       display: inline-flex;
       align-items: center;
@@ -156,7 +335,7 @@
       border: 1px solid #B08D57;
       text-decoration: none;
       transition: all 0.2s ease;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      box-shadow: 0 2px 6px rgba(13, 27, 42, 0.12);
     }
     .top__store-switch:hover {
       background: #B08D57;
@@ -183,7 +362,7 @@
       padding: 32px;
       border-radius: 18px;
       border: 1px solid #B08D57;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      box-shadow: 0 24px 60px rgba(13, 27, 42, 0.35);
       font-family: "Urbanist", -apple-system, sans-serif;
     }
     .admin-auth-card h2 {
@@ -193,6 +372,7 @@
       letter-spacing: 0.08em;
       margin: 8px 0 4px;
       text-transform: uppercase;
+      text-wrap: balance;
     }
     .admin-auth-card input {
       width: 100%;
@@ -232,6 +412,7 @@
       border-radius: 999px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
     }
     .role-badge--admin {
       background: #1B3157;
@@ -257,7 +438,7 @@
       background: #ffffff;
       border: 1px solid rgba(27, 49, 87, 0.2);
       border-radius: 14px;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.18);
+      box-shadow: 0 16px 40px rgba(13, 27, 42, 0.18);
       display: flex;
       flex-direction: column;
       z-index: 1000;
@@ -422,10 +603,10 @@
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
   <!-- Floating Button to Open Staff Customer Chat -->
-  <button id="staff-chat-float-btn" type="button" aria-label="Customer Order Chats" style="position:fixed;bottom:24px;right:24px;background:#1B3157;color:#F4EBDD;border:1px solid #B08D57;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,0.25);cursor:pointer;z-index:9000;font-family:'Urbanist',sans-serif">
+  <button id="staff-chat-float-btn" type="button" aria-label="Customer Order Chats" style="position:fixed;bottom:24px;right:24px;background:#1B3157;color:#F4EBDD;border:1px solid #B08D57;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 12px 30px rgba(13,27,42,0.25);cursor:pointer;z-index:9000;font-family:'Urbanist',sans-serif">
     <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></svg>
     <span>Customer Order Chats</span>
-    <span id="staff-chat-badge" style="background:#B08D57;color:#0D1B2A;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:800;display:none">0</span>
+    <span id="staff-chat-badge" style="background:#B08D57;color:#0D1B2A;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:800;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;display:none">0</span>
   </button>
 
   <!-- Staff Customer Chat Panel -->
@@ -656,7 +837,7 @@
                 <div style="font-size:12px;color:#6f685e;margin-bottom:2px;display:flex;align-items:center;gap:4px;${isStaff ? 'justify-content:flex-end' : ''}">
                   <strong>${m.senderName}</strong> ${roleBadge} <span>${timeStr}</span>
                 </div>
-                <div style="padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.4;background:${isStaff ? '#1B3157' : '#ffffff'};color:${isStaff ? '#F4EBDD' : '#0D1B2A'};border:1px solid ${isStaff ? '#B08D57' : '#e2dccf'};box-shadow:0 2px 6px rgba(0,0,0,0.06)">
+                <div style="padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.4;background:${isStaff ? '#1B3157' : '#ffffff'};color:${isStaff ? '#F4EBDD' : '#0D1B2A'};border:1px solid ${isStaff ? '#B08D57' : '#e2dccf'};box-shadow:0 2px 6px rgba(13,27,42,0.06)">
                   ${m.message}
                 </div>
               </div>

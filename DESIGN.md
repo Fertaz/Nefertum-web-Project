@@ -35,7 +35,7 @@ colors:
 typography:
   display:
     fontFamily: 'Cinzel, "Times New Roman", serif'
-    fontSize: "clamp(2.3rem, 1.1rem + 5.6vw, 8rem)"
+    fontSize: "clamp(2.3rem, 1.1rem + 5.6vw, 6rem)"
     fontWeight: 500
     lineHeight: 1.02
     letterSpacing: "-0.04em"
@@ -55,7 +55,7 @@ typography:
     fontFamily: 'Cinzel, "Times New Roman", serif'
     fontSize: "clamp(1.5rem, 0.85rem + 2.4vw, 3.25rem)"
     fontWeight: 500
-    lineHeight: 1.15
+    lineHeight: 1.35
     letterSpacing: "-0.025em"
   body:
     fontFamily: '"Schibsted Grotesk", "Helvetica Neue", -apple-system, BlinkMacSystemFont, Arial, sans-serif'
@@ -99,9 +99,28 @@ typography:
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "0.08em"
+  admin-title:
+    fontFamily: 'Cinzel, Georgia, serif'
+    fontSize: "28px"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.02em"
+  admin-head:
+    fontFamily: 'Urbanist, sans-serif'
+    fontSize: "18px"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "-0.015em"
+  micro:
+    fontFamily: 'Urbanist, sans-serif'
+    fontSize: "11px"
+    fontWeight: 700
+    lineHeight: 1.4
+    letterSpacing: "0.08em"
 rounded:
   xs: "8px"
   sm: "12px"
+  badge: "13px"
   card: "14px"
   md: "18px"
   lg: "26px"
@@ -221,14 +240,24 @@ The typographic hierarchy establishes clear distinction between editorial presti
 **Character:** Architectural Roman proportions meet modern Scandinavian clarity and technical laboratory monospace rigor.
 
 ### Hierarchy
-- **Display** (weight 500, `clamp(2.3rem, 1.1rem + 5.6vw, 8rem)`, line-height 1.02, letter-spacing `-0.04em`): Used for primary hero statements ("The God of Fragrance, Reborn") and major cinematic chapter headlines.
+- **Display** (weight 500, `clamp(2.3rem, 1.1rem + 5.6vw, 6rem)`, line-height 1.02, letter-spacing `-0.04em`): Used for primary hero statements ("The God of Fragrance, Reborn") and major cinematic chapter headlines. Capped at 6rem craft floor.
 - **Headline** (weight 500, `clamp(2.25rem, 1.2rem + 3.9vw, 5rem)`, line-height 1.04, letter-spacing `-0.035em`): Section titles, narrative openers, and gallery centerpiece introductions.
+- **Statement** (weight 500, `clamp(1.5rem, 0.85rem + 2.4vw, 3.25rem)`, line-height 1.35, letter-spacing `-0.025em`): Sacred brand declarations, olfactive journey manifesto callouts, and curated integrity banners.
 - **Title** (weight 600, `clamp(1.25rem, 1.05rem + 0.8vw, 1.85rem)`, line-height 1.2, letter-spacing `-0.02em`): Fragrance names, drawer headers, and bento card titles.
-- **Body** (weight 400, `clamp(1rem, 0.94rem + 0.3vw, 1.25rem)`, line-height 1.55, max line length 44–48ch): Narrative descriptions, atelier consultation briefs, and customer assistance guides.
+- **Body** (weight 400, `clamp(1rem, 0.94rem + 0.3vw, 1.25rem)`, line-height 1.55, reading measure 46–56ch): Narrative descriptions, atelier consultation briefs, and customer assistance guides. Measures: 56ch prose, 46ch narrow columns, 65ch wide callouts.
 - **Label** (weight 500, `clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem)`, letter-spacing `0.18em`, uppercase): Eyebrows, concentration badges, scent pyramid tier headers, and city courier status badges.
+- **Admin Title** (weight 600, `28px`, line-height 1.2, letter-spacing `-0.02em`): Operations dashboard page headers and view titles.
+- **Admin Head** (weight 700, `18px`, line-height 1.25, letter-spacing `-0.015em`): Sheet headers, modal heads, and kanban column titles.
+- **Micro** (weight 700, `11px`, line-height 1.4, letter-spacing `0.08em`, uppercase): Table column headers, card labels, metric eyebrows, and status tags.
 
 ### Named Rules
-**The Tabular Wealth Rule.** All currency amounts in Bangladeshi Taka (`৳` / `BDT`), order timestamps, phone numbers, and scent pyramid evaporation durations (e.g. 0–15m, 15m–4h, 4–24h+) must be formatted using `IBM Plex Mono` with `font-variant-numeric: tabular-nums` to maintain pristine vertical alignment across cards and administrative tables.
+**The Tabular Wealth Rule.** All currency amounts in Bangladeshi Taka (`৳` / `BDT`), order timestamps, phone numbers, and scent pyramid evaporation durations (e.g. 0–15m, 15m–4h, 4–24h+) must be formatted using `IBM Plex Mono` with `font-variant-numeric: tabular-nums lining-nums` to maintain pristine vertical alignment across cards and administrative tables.
+
+**The Butterick Line-Wrap Rule.** Headings and short centered statements must declare `text-wrap: balance` to prevent awkward line breaks and orphaned words. Body paragraphs, story copy, and notes declare `text-wrap: pretty` to pull down adjacent words beside lone trailing tails.
+
+**The Living Scale Rule.** All typography tokens are multiplied against `var(--p-scale, 1)`, enabling coarse live scaling (`0.85` to `1.3`) without breaking layout proportions.
+
+**Browser Surface Theming Rule.** Native surfaces outside custom DOM elements strictly reflect brand materiality: Deep Lapis selection (`#1a365d` with cream text), Solar Gold input caret (`#c59b27`), Sandstone scrollbar thumb (`#c9c1b0`), and 0.25em link underline offsets.
 
 ## Layout
 

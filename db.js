@@ -88,7 +88,15 @@ function loadDb() {
           db.users.push(defUser);
         }
       }
-      if (!db.stock) db.stock = { ...DEFAULT_DB.stock };
+      if (!db.stock) {
+        db.stock = { ...DEFAULT_DB.stock };
+      } else {
+        for (const k of Object.keys(DEFAULT_DB.stock)) {
+          if (db.stock[k] === undefined || db.stock[k] < 5) {
+            db.stock[k] = DEFAULT_DB.stock[k];
+          }
+        }
+      }
       if (!db.chats) db.chats = [];
       if (!db.orders) db.orders = [];
     } else {
