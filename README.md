@@ -90,19 +90,6 @@ The public storefront translates luxury editorial craft into 20 structural secti
 
 ---
 
-## 🚀 Two Unified Experiences
-
-The repository unifies both references into one cohesive project:
-
-1. **Public Luxury Storefront (Gesso reference)**:
-   - URL: `http://localhost:3000/` (or `/#top`)
-   - High-craft editorial perfume experience: 3D Fan Wall, Marketplace Cascade, Maceration visualizer, Olfactory Family Filter Pills (`🪵 Woody`, `✨ Oriental`, `🌸 Floral`, `🌊 Fresh`, `🔥 Amber`, `☕ Gourmand`), Scent Notes Modal with Top/Heart/Base breakdowns, Atelier booking questionnaire, and slide-out Scent Bag with Bangladesh delivery and checkout.
-   - Includes a one-click `Dashboard ↗` button in the navigation header.
-
-2. **Operations & Sales Dashboard (Corbel reference)**:
-   - URL: `http://localhost:3000/admin` (or `/#/dashboard`)
-   - Full luxury operations dashboard: Live revenue in BDT (`৳`), order fulfillment (Inside/Outside Dhaka, COD, bKash, Nagad), product catalog, customer CRM, analytics, real-time cross-tab state sync (`BroadcastChannel`), and the 9-stage **Atelier Custom Perfume Workflow** Kanban board.
-   - Includes a one-click `Storefront ↗` button in the top navigation bar.
 
 ---
 
