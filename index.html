@@ -87,6 +87,10 @@
       <a href="/admin" class="nav__admin-btn" title="Operations & Sales Dashboard">
         <span>Dashboard</span> ↗
       </a>
+      <button class="nav__auth-btn" id="nav-auth-btn" type="button" aria-label="Sign In or Customer Account">
+        <svg style="width:15px;height:15px" aria-hidden="true"><use href="#i-user"/></svg>
+        <span id="nav-auth-label">Sign In</span>
+      </button>
       <button class="icon-btn" type="button" data-open-atelier aria-label="Book Atelier Consultation" title="Bespoke Consultation">
         <svg aria-hidden="true"><use href="#i-user"/></svg>
       </button>
@@ -513,6 +517,21 @@
           </button>
           <span class="rail__bar" aria-hidden="true"><span class="rail__fill"></span></span>
         </div>
+
+        <!-- Combo Offers Exploration (fragverse-bd.com reference) -->
+        <div class="combo-offer-strip" style="margin-top:24px;padding:20px 24px;background:var(--paper-warm);border:1px solid var(--gold);border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+          <div>
+            <span class="pill pill--gold" style="font-size:10px;padding:3px 10px">Fragverse BD Reference · Atelier Combo Sets</span>
+            <h4 style="font-size:var(--fs-h3);margin-top:4px;font-weight:700">Explore &amp; Build Custom Combo Offers</h4>
+            <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:2px">
+              Curate a custom Duo Flacon pairing (Save ৳400) or build a 3-piece Discovery Decant Trio (৳1,250 bundle).
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn btn--gold btn-open-combo" data-combo-type="duo" id="btn-curate-duo">Build Duo Flacons (Save ৳400)</button>
+            <button type="button" class="btn btn-open-combo" data-combo-type="trio" id="btn-curate-trio" style="border:1px solid var(--gold);background:var(--paper);color:var(--ink)">Build Decant Trio (৳1,250)</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -790,11 +809,18 @@
           <input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
           <input type="text" id="cust-address" placeholder="Road, House, Flat Address" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
         </div>
+        <div>
+          <textarea id="cust-notes" placeholder="Optional order notes (e.g. gift wax seal preference, engraving note, delivery instructions)" rows="2" style="width:100%;margin-top:2px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);box-sizing:border-box"></textarea>
+        </div>
 
         <div style="margin-block:12px;border-top:1px solid var(--line);padding-top:10px">
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
             <span class="muted">Subtotal:</span>
             <span id="cart-subtotal" style="font-family:var(--font-mono)">৳0</span>
+          </div>
+          <div id="cart-discount-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
+            <span class="muted" style="color:#22c55e">Applicable Discounts:</span>
+            <span id="cart-discounts" style="color:#22c55e;font-family:var(--font-mono);font-weight:700">-৳0</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:8px">
             <span class="muted">Delivery Fee:</span>
@@ -820,6 +846,12 @@
         <svg aria-hidden="true"><use href="#i-x"/></svg>
       </button>
       <div id="notes-modal-content">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:12px">
+          <span id="modal-stock-status" style="color:#22c55e;font-weight:600;display:inline-flex;align-items:center;gap:4px">
+            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e"></span> In Stock · Dhaka Atelier Reserve
+          </span>
+          <span style="color:var(--gold);font-weight:600">★ 4.9/5 (48 verified patron reviews)</span>
+        </div>
         <div class="pyramid">
           <div class="pyramid-tier pyramid-tier--top">
             <div class="pyramid-tier__title"><span>Top Notes (0 — 15 mins)</span><span style="color:var(--gold-text)">Initial Awakening</span></div>
@@ -908,6 +940,226 @@
           Submit Scent Brief &amp; Reserve Slot
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- 18 · STOREFRONT AUTHENTICATION MODAL (SIGN IN / REGISTER) -->
+  <div class="modal-overlay" id="auth-modal" role="dialog" aria-modal="true" aria-label="Sign In or Register">
+    <div class="modal-card" style="max-width:440px">
+      <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
+        <svg aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+      <div style="text-align:center;margin-bottom:16px">
+        <span class="pill pill--gold" style="font-size:10px;padding:3px 10px">Nefertum Patron Circle</span>
+        <h3 id="auth-modal-title" style="font-size:var(--fs-h3);margin-top:8px;font-weight:600">Enter the Sanctuary</h3>
+        <p id="auth-modal-sub" style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px">
+          Sign in to complete your checkout and track your olfactory orders.
+        </p>
+      </div>
+
+      <!-- Auth Tabs: Sign In vs Register -->
+      <div style="display:flex;border-bottom:1px solid var(--line);margin-bottom:16px">
+        <button type="button" id="tab-auth-login" class="tab is-active" style="flex:1;padding:8px;text-align:center;font-weight:600;font-size:13px;border-bottom:2px solid var(--gold);color:var(--ink)">
+          Sign In
+        </button>
+        <button type="button" id="tab-auth-register" class="tab" style="flex:1;padding:8px;text-align:center;font-weight:600;font-size:13px;color:var(--muted)">
+          Create Account
+        </button>
+      </div>
+
+      <div id="auth-alert" style="display:none;padding:8px 12px;border-radius:8px;font-size:12px;margin-bottom:12px"></div>
+
+      <!-- Sign In Form -->
+      <form id="store-login-form">
+        <div style="margin-bottom:10px">
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Email Address:</label>
+          <input type="email" id="store-login-email" required placeholder="customer@nefertum.com.bd" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)" />
+        </div>
+        <div style="margin-bottom:14px">
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Password:</label>
+          <input type="password" id="store-login-pass" required placeholder="••••••••" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)" />
+        </div>
+        <button type="submit" class="btn btn--gold" style="width:100%;justify-content:center">
+          Sign In &amp; Continue
+        </button>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+          <span>Test account:</span>
+          <button type="button" id="quick-fill-customer" style="text-decoration:underline;color:var(--ink)">Quick Fill Customer</button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="store-register-form" style="display:none">
+        <div style="margin-bottom:10px">
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Full Name:</label>
+          <input type="text" id="store-reg-name" required placeholder="e.g. Navid Chowdhury" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)" />
+        </div>
+        <div style="margin-bottom:10px">
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Email Address:</label>
+          <input type="email" id="store-reg-email" required placeholder="name@domain.com" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)" />
+        </div>
+        <div style="margin-bottom:10px">
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Phone Number (Bangladesh):</label>
+          <input type="tel" id="store-reg-phone" required placeholder="01712-345678" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)" />
+        </div>
+        <div style="margin-bottom:14px">
+          <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Create Password:</label>
+          <input type="password" id="store-reg-pass" required minlength="6" placeholder="••••••••" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:10px;font-size:13px;background:var(--paper)" />
+        </div>
+        <button type="submit" class="btn btn--gold" style="width:100%;justify-content:center">
+          Create Customer Account &amp; Continue
+        </button>
+        <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px">
+          Public registration strictly creates personal Customer accounts with order tracking.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- 19 · CUSTOMER PERSONAL ACCOUNT PORTAL (fragverse-bd.com reference) -->
+  <div class="modal-overlay" id="account-portal-modal" role="dialog" aria-modal="true" aria-label="Customer Account Portal">
+    <div class="modal-card" style="max-width:680px">
+      <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
+        <svg aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+        <div>
+          <span class="pill pill--gold" style="font-size:10px;padding:3px 10px">Nefertum Patron Account</span>
+          <h3 id="portal-user-name" style="font-size:var(--fs-h3);margin-top:4px;font-weight:700">Customer Sanctuary</h3>
+          <p id="portal-user-email" style="font-size:var(--fs-xs);color:var(--muted)"></p>
+        </div>
+        <button type="button" id="btn-portal-signout" class="pill" style="font-size:11px;cursor:pointer">
+          Sign Out
+        </button>
+      </div>
+
+      <!-- Portal Tabs: Orders / Addresses / Profile -->
+      <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:8px">
+        <button type="button" id="portal-tab-orders" class="pill pill--gold portal-nav-btn" data-target="portal-view-orders">Order History</button>
+        <button type="button" id="portal-tab-addresses" class="pill portal-nav-btn" data-target="portal-view-addresses">Delivery Addresses</button>
+        <button type="button" id="portal-tab-profile" class="pill portal-nav-btn" data-target="portal-view-profile">Profile Settings</button>
+      </div>
+
+      <!-- View 1: Order History -->
+      <div id="portal-view-orders" class="portal-view">
+        <div id="portal-orders-list" style="display:flex;flex-direction:column;gap:12px;max-height:420px;overflow-y:auto;padding-right:4px">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- View 2: Saved Delivery Addresses -->
+      <div id="portal-view-addresses" class="portal-view" style="display:none">
+        <p style="font-size:var(--fs-xs);color:var(--muted);margin-bottom:14px">
+          Manage your saved addresses for Inside Dhaka express (৳80) and Outside Dhaka nationwide delivery (৳150).
+        </p>
+        <form id="portal-addresses-form" style="display:flex;flex-direction:column;gap:12px">
+          <div style="background:var(--paper-warm);padding:14px;border-radius:12px;border:1px solid var(--line)">
+            <h4 style="font-size:12px;font-weight:700;margin-bottom:6px">Inside Dhaka Address (Express 24–48h)</h4>
+            <input type="text" id="addr-inside-city" placeholder="City / Area (e.g. Gulshan 2, Dhaka)" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);margin-bottom:6px" />
+            <input type="text" id="addr-inside-detail" placeholder="Road, House, Apartment Details" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+          </div>
+          <div style="background:var(--paper-warm);padding:14px;border-radius:12px;border:1px solid var(--line)">
+            <h4 style="font-size:12px;font-weight:700;margin-bottom:6px">Outside Dhaka Address (Nationwide 48–72h)</h4>
+            <input type="text" id="addr-outside-city" placeholder="District / City (e.g. Chittagong, Sylhet)" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);margin-bottom:6px" />
+            <input type="text" id="addr-outside-detail" placeholder="Road, House, Thana Details" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+          </div>
+          <button type="submit" class="btn btn--gold" style="justify-content:center;margin-top:6px">Save Delivery Addresses</button>
+        </form>
+      </div>
+
+      <!-- View 3: Profile Settings -->
+      <div id="portal-view-profile" class="portal-view" style="display:none">
+        <form id="portal-profile-form" style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Full Name:</label>
+            <input type="text" id="portal-prof-name" required style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;display:block;margin-bottom:4px">Phone Number:</label>
+            <input type="tel" id="portal-prof-phone" required style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+          </div>
+          <button type="submit" class="btn btn--gold" style="justify-content:center;margin-top:6px">Update Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 20 · ORDER-LINKED CUSTOMER & STAFF CHAT MODAL -->
+  <div class="modal-overlay" id="order-chat-modal" role="dialog" aria-modal="true" aria-label="Order Concierge Chat">
+    <div class="modal-card" style="max-width:540px;height:580px;display:flex;flex-direction:column">
+      <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
+        <svg aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+      <div style="padding-bottom:10px;border-bottom:1px solid var(--line)">
+        <span class="pill pill--gold" style="font-size:10px;padding:2px 8px">Order Concierge</span>
+        <h3 id="chat-order-title" style="font-size:16px;font-weight:700;margin-top:4px">Order Conversation</h3>
+        <p id="chat-order-subtitle" style="font-size:11px;color:var(--muted)">Direct private channel with authorized Nefertum atelier staff.</p>
+      </div>
+
+      <div id="order-chat-messages" style="flex:1;overflow-y:auto;padding:12px 0;display:flex;flex-direction:column;gap:10px">
+        <!-- Messages rendered dynamically -->
+      </div>
+
+      <form id="order-chat-form" style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line)">
+        <input type="text" id="order-chat-input" required placeholder="Type your message about this order..." style="flex:1;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+        <button type="submit" class="btn btn--gold" style="font-size:12px;padding:0 16px">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 21 · ATELIER COMBO OFFERS BUILDER MODAL (fragverse-bd.com reference) -->
+  <div class="modal-overlay" id="combo-modal" role="dialog" aria-modal="true" aria-label="Curate Fragrance Combo">
+    <div class="modal-card" style="max-width:580px">
+      <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
+        <svg aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+      <div style="text-align:center;margin-bottom:16px">
+        <span class="pill pill--gold" style="font-size:10px;padding:3px 10px">Tiered Olfactory Bundle</span>
+        <h3 id="combo-modal-title" style="font-size:var(--fs-h3);margin-top:6px;font-weight:700">Curate Your Custom Combo</h3>
+        <p id="combo-modal-desc" style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px">
+          Select your fragrances below to unlock tiered bundle savings and complimentary gift packaging.
+        </p>
+      </div>
+
+      <div id="combo-builder-body" style="display:flex;flex-direction:column;gap:14px">
+        <div>
+          <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px">Select First Fragrance:</label>
+          <select id="combo-frag-1" style="width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)"></select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px">Select Second Fragrance:</label>
+          <select id="combo-frag-2" style="width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)"></select>
+        </div>
+        <div id="combo-frag-3-wrap" style="display:none">
+          <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px">Select Third Fragrance:</label>
+          <select id="combo-frag-3" style="width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)"></select>
+        </div>
+
+        <div style="background:var(--paper-warm);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:6px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span class="muted">Standard Price:</span>
+            <span id="combo-standard-price" style="font-family:var(--font-mono);text-decoration:line-through;color:var(--muted)">৳0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span style="color:#22c55e;font-weight:600">Bundle Savings:</span>
+            <span id="combo-savings-text" style="color:#22c55e;font-family:var(--font-mono);font-weight:700">-৳0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:4px">
+            <span>Special Combo Total:</span>
+            <span id="combo-final-price" style="color:var(--gold);font-family:var(--font-mono)">৳0</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+          <button type="button" id="btn-add-combo-bag" class="btn" style="border:1px solid var(--gold);background:var(--paper);color:var(--ink);justify-content:center">
+            Add Combo to Bag
+          </button>
+          <button type="button" id="btn-buy-now-combo" class="btn btn--gold" style="justify-content:center">
+            Buy Now
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

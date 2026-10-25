@@ -27,20 +27,40 @@
     import { lt as $ } from './assets/index-CPU6Hf-a.js';
     window.$ = $;
 
-    function syncNefertumStore() {
+    async function syncNefertumStore() {
       if (!window.$) return;
       try {
-        const orders = JSON.parse(localStorage.getItem('nefertum:orders') || '[]');
-        orders.forEach(ord => {
+        // Hydrate from localStorage
+        const localOrders = JSON.parse(localStorage.getItem('nefertum:orders') || '[]');
+        
+        // Also fetch from backend API if available
+        let apiOrders = [];
+        try {
+          const res = await fetch('/api/orders');
+          if (res.ok) {
+            const data = await res.json();
+            apiOrders = data.orders || [];
+          }
+        } catch (e) {}
+
+        const allOrders = [...localOrders];
+        for (const ao of apiOrders) {
+          if (!allOrders.some(o => o.orderId === ao.orderId)) {
+            allOrders.push(ao);
+          }
+        }
+
+        allOrders.forEach(ord => {
           const orderNum = ord.orderId.replace(/[^0-9]/g, '').slice(-5) || '10483';
           const orderId = `#${orderNum}`;
           if (!window.$.orders.some(o => o.id === orderId || o.id === ord.orderId)) {
             window.$.orders.unshift({
               id: orderId,
+              orderRef: ord.orderId,
               customerId: 'c1',
               lines: (ord.items || []).map(i => ({ productId: i.id, qty: i.qty, price: i.price })),
               shipping: ord.deliveryCost,
-              status: ord.paymentMethod === 'cod' ? 'pending' : 'paid',
+              status: ord.paymentMethod === 'cod' ? 'pending' : (ord.status || 'paid'),
               channel: 'online',
               payment: ord.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : `${(ord.paymentMethod || '').toUpperCase()} (Test Mode)`,
               placed: new Date(ord.placedAt).getTime() || Date.now(),
@@ -88,7 +108,7 @@
                   text: `New Bespoke Atelier Brief from ${b.name} (${b.phone})`,
                   at: Date.now(),
                   unread: true,
-                  href: '#/workspace'
+                  href: '#/orders'
                 });
               }
             }
@@ -143,6 +163,133 @@
       color: #0D1B2A;
       transform: translateY(-1px);
     }
+    /* Auth Modal Styling */
+    .admin-auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 27, 42, 0.88);
+      backdrop-filter: blur(10px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .admin-auth-card {
+      background: #F4EBDD;
+      color: #0D1B2A;
+      width: 100%;
+      max-width: 440px;
+      padding: 32px;
+      border-radius: 18px;
+      border: 1px solid #B08D57;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      font-family: "Urbanist", -apple-system, sans-serif;
+    }
+    .admin-auth-card h2 {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin: 8px 0 4px;
+      text-transform: uppercase;
+    }
+    .admin-auth-card input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid rgba(27, 49, 87, 0.25);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #ffffff;
+      color: #0D1B2A;
+      margin-top: 4px;
+      box-sizing: border-box;
+    }
+    .admin-auth-card .btn-submit {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      background: #1B3157;
+      color: #F4EBDD;
+      font-weight: 600;
+      border: 1px solid #B08D57;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 16px;
+      transition: background 0.2s;
+    }
+    .admin-auth-card .btn-submit:hover {
+      background: #B08D57;
+      color: #0D1B2A;
+    }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .role-badge--admin {
+      background: #1B3157;
+      color: #F4EBDD;
+      border: 1px solid #B08D57;
+    }
+    .role-badge--worker {
+      background: #EBF3FA;
+      color: #1B3157;
+      border: 1px solid #9fcbef;
+    }
+    .role-badge--cust {
+      background: #FFF3D6;
+      color: #8C6A1E;
+      border: 1px solid #F1E08F;
+    }
+    .staff-chat-panel {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 380px;
+      height: 480px;
+      background: #ffffff;
+      border: 1px solid rgba(27, 49, 87, 0.2);
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      overflow: hidden;
+      font-family: "Urbanist", sans-serif;
+    }
+    .staff-chat-head {
+      background: #1B3157;
+      color: #F4EBDD;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .staff-chat-msgs {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #F9F7F4;
+    }
+    .staff-chat-input-bar {
+      padding: 10px;
+      border-top: 1px solid #E2E2DE;
+      display: flex;
+      gap: 6px;
+      background: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -172,8 +319,8 @@
       <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
-      <symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.4"/><path d="M9.2 4v16M14.8 4v16"/></symbol>
       <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5 11.5V20h14v-8.5M10 20v-5h4v5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     </defs>
   </svg>
 
@@ -199,6 +346,7 @@
         </div>
       </nav>
       <div class="top__tools">
+        <div id="auth-status-bar"></div>
         <a class="top__store-switch" href="/" aria-label="Visit Nefertum Luxury Storefront">
           <svg class="ico" style="width:14px;height:14px"><use href="#i-store"/></svg> Storefront ↗
         </a>
@@ -212,14 +360,12 @@
       </div>
     </header>
 
-    <nav class="dock" aria-label="Workspace and tools">
+    <nav class="dock" aria-label="Operations and tools">
       <button class="dock__btn" type="button" id="open-finder" aria-haspopup="dialog" aria-label="Search (⌘K)"><svg class="ico"><use href="#i-search"/></svg><span class="dock__tip">Search <kbd>&#8984;K</kbd></span></button>
       <span class="dock__sep" aria-hidden="true"></span>
-      <a class="dock__btn" href="#/workspace" data-route="workspace" aria-label="Atelier Workflow"><svg class="ico"><use href="#i-board"/></svg><span class="dock__count" data-count="workspace"></span><span class="dock__tip">Atelier Workflow</span></a>
       <a class="dock__btn" href="#/settings" data-route="settings" aria-label="Settings"><svg class="ico"><use href="#i-gear"/></svg><span class="dock__tip">Settings</span></a>
       <a class="dock__btn" href="#/help" data-route="help" aria-label="Help center"><svg class="ico"><use href="#i-help"/></svg><span class="dock__tip">Help center</span></a>
       <span class="dock__sep" aria-hidden="true"></span>
-      <a class="dock__btn dock__upgrade" href="#/settings/plan" aria-label="Atelier Reserve: active"><svg class="ico"><use href="#i-spark"/></svg><span class="dock__tip">Atelier Reserve</span></a>
       <button class="dock__btn" type="button" id="theme-btn" aria-label="Switch theme"><svg class="ico theme-ico"><use href="#i-moon"/></svg><span class="dock__tip">Theme</span></button>
     </nav>
 
@@ -247,7 +393,6 @@
         <section class="view" data-view="automations" hidden></section>
         <section class="view" data-view="analytics" hidden></section>
         <section class="view" data-view="integrations" hidden></section>
-        <section class="view" data-view="workspace" hidden></section>
         <section class="view" data-view="help" hidden></section>
         <section class="view" data-view="feedback" hidden></section>
         <section class="view" data-view="settings" hidden></section>
@@ -275,5 +420,469 @@
   <dialog class="modal" id="modal"></dialog>
   <dialog class="sheet" id="sheet"></dialog>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <!-- Floating Button to Open Staff Customer Chat -->
+  <button id="staff-chat-float-btn" type="button" aria-label="Customer Order Chats" style="position:fixed;bottom:24px;right:24px;background:#1B3157;color:#F4EBDD;border:1px solid #B08D57;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,0.25);cursor:pointer;z-index:9000;font-family:'Urbanist',sans-serif">
+    <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></svg>
+    <span>Customer Order Chats</span>
+    <span id="staff-chat-badge" style="background:#B08D57;color:#0D1B2A;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;display:none">0</span>
+  </button>
+
+  <!-- Staff Customer Chat Panel -->
+  <div id="staff-chat-panel" class="staff-chat-panel" style="display:none">
+    <div class="staff-chat-head">
+      <div style="display:flex;align-items:center;gap:8px">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></svg>
+        <span id="staff-chat-title">Order Concierge Chat</span>
+      </div>
+      <button type="button" id="staff-chat-close" style="background:none;border:none;color:#F4EBDD;cursor:pointer;font-size:18px;line-height:1">✕</button>
+    </div>
+    <div style="padding:8px 12px;background:#EBF3FA;border-bottom:1px solid rgba(27,49,87,0.15);display:flex;align-items:center;gap:8px">
+      <label style="font-size:11px;font-weight:700;color:#1B3157">Order:</label>
+      <select id="staff-chat-order-select" style="flex:1;padding:4px 8px;border-radius:6px;border:1px solid #B08D57;font-size:12px;background:#ffffff">
+        <option value="">Select an order conversation...</option>
+      </select>
+      <button type="button" id="btn-refresh-staff-chats" style="background:#1B3157;color:#F4EBDD;border:none;border-radius:4px;padding:4px 8px;font-size:11px;cursor:pointer">↻</button>
+    </div>
+    <div id="staff-chat-msgs" class="staff-chat-msgs">
+      <div style="text-align:center;color:#666;font-size:12px;padding:30px 10px">Select an order conversation above to view and send concierge replies.</div>
+    </div>
+    <form id="staff-chat-input-bar" class="staff-chat-input-bar">
+      <input type="text" id="staff-chat-input" placeholder="Type staff reply to customer..." style="flex:1;padding:8px 12px;border:1px solid #ccc;border-radius:6px;font-size:12px" required />
+      <button type="submit" id="staff-chat-send-btn" style="background:#1B3157;color:#F4EBDD;border:1px solid #B08D57;padding:0 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">Send Reply</button>
+    </form>
+  </div>
+
+  <!-- Role-Based Access Control & Staff Auth Management -->
+  <div id="admin-auth-overlay" class="admin-auth-overlay" style="display:flex">
+    <div class="admin-auth-card">
+      <div style="text-align:center;margin-bottom:12px">
+        <span style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:#B08D57;text-transform:uppercase">NEFERTUM ATELIER · DHAKA</span>
+        <h2>Operations Center</h2>
+        <p id="admin-auth-desc" style="font-size:13px;color:#555;margin-top:4px">
+          Authorized staff sign in required to access atelier management tools.
+        </p>
+      </div>
+      
+      <div id="admin-auth-error" style="display:none;background:#FFEAEA;color:#B3261E;padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:12px"></div>
+
+      <form id="admin-login-form">
+        <div style="margin-bottom:12px">
+          <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em">Work Email:</label>
+          <input type="email" id="admin-login-email" required placeholder="worker@nefertum.com.bd" />
+        </div>
+        <div style="margin-bottom:12px">
+          <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em">Password:</label>
+          <input type="password" id="admin-login-pass" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn-submit" id="admin-login-submit">Sign In to Operations</button>
+      </form>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(27,49,87,0.15);display:flex;justify-content:space-between;align-items:center;font-size:12px">
+        <a href="/" style="color:#1B3157;text-decoration:none;font-weight:600">← Return to Storefront</a>
+        <div style="display:flex;gap:6px">
+          <button type="button" id="quick-login-admin" style="font-size:11px;padding:4px 8px;border:1px solid #B08D57;border-radius:4px;background:#ffffff;cursor:pointer">Admin</button>
+          <button type="button" id="quick-login-worker" style="font-size:11px;padding:4px 8px;border:1px solid #1B3157;border-radius:4px;background:#ffffff;cursor:pointer">Worker</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let currentUser = null;
+
+      async function checkAuth() {
+        try {
+          const res = await fetch('/api/auth/me');
+          if (res.ok) {
+            const data = await res.json();
+            currentUser = data.user;
+            currentUser.role = data.role || data.user.role;
+            applyRolePermissions(currentUser);
+          } else {
+            promptLogin();
+          }
+        } catch (e) {
+          promptLogin();
+        }
+      }
+
+      function promptLogin(msg) {
+        const overlay = document.getElementById('admin-auth-overlay');
+        const desc = document.getElementById('admin-auth-desc');
+        if (overlay) {
+          overlay.style.display = 'flex';
+          if (msg) desc.textContent = msg;
+        }
+      }
+
+      function applyRolePermissions(user) {
+        const overlay = document.getElementById('admin-auth-overlay');
+        if (overlay) overlay.style.display = 'none';
+
+        const statusBar = document.getElementById('auth-status-bar');
+        if (statusBar) {
+          const roleClass = user.role === 'admin' ? 'role-badge--admin' : (user.role === 'worker' ? 'role-badge--worker' : 'role-badge--cust');
+          const roleLabel = user.role === 'admin' ? 'Administrator' : (user.role === 'worker' ? 'Worker (Restricted)' : 'Customer');
+          statusBar.innerHTML = `
+            <span class="role-badge ${roleClass}">${roleLabel}: ${user.name}</span>
+            <button id="admin-signout-btn" style="background:transparent;border:1px solid rgba(27,49,87,0.3);padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;color:inherit">Sign Out</button>
+          `;
+          document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            location.href = '/';
+          });
+        }
+
+        if (user.role === 'customer') {
+          // Strictly barred from admin views
+          promptLogin('Access Restricted: You are signed in as a Customer. The Operations Dashboard requires Worker or Admin credentials.');
+          return;
+        }
+
+        if (user.role === 'worker') {
+          // Restrict to: Orders, Products (Stock), Messages (Customer chat)
+          // Barred from: Settings, User management, Analytics, Automations, Dashboard
+          const restrictedRoutes = ['dashboard', 'analytics', 'automations', 'customers', 'settings', 'email', 'integrations'];
+          
+          restrictedRoutes.forEach(route => {
+            const tab = document.querySelector(`.tab[data-route="${route}"]`);
+            if (tab) tab.style.display = 'none';
+          });
+
+          // Hide settings in dock and profile avatar
+          const settingsDock = document.querySelector('.dock__btn[data-route="settings"]');
+          if (settingsDock) settingsDock.style.display = 'none';
+          const meLink = document.querySelector('.me');
+          if (meLink) meLink.style.display = 'none';
+
+          // Route worker to orders if on restricted page
+          const currentHash = location.hash.replace(/^#\/?/, '').split('/')[0] || 'dashboard';
+          if (restrictedRoutes.includes(currentHash) || currentHash === 'dashboard') {
+            location.hash = '#/orders';
+          }
+
+          window.addEventListener('hashchange', () => {
+            const h = location.hash.replace(/^#\/?/, '').split('/')[0];
+            if (restrictedRoutes.includes(h)) {
+              alert('Worker Access Restricted: You are authorized to access Orders, Stock, and Messages only.');
+              location.hash = '#/orders';
+            }
+          });
+        } else if (user.role === 'admin') {
+          // Admin has full control of remaining dashboard
+          // Inject user/worker management into Settings
+          injectAdminUserManagement();
+        }
+
+        // Initialize Staff Customer Concierge Chat for both Worker and Admin
+        initStaffChatUI();
+        loadStaffChats();
+      }
+
+      let selectedChatOrderId = null;
+
+      async function loadStaffChats() {
+        const select = document.getElementById('staff-chat-order-select');
+        const badge = document.getElementById('staff-chat-badge');
+        if (!select) return;
+
+        try {
+          const [chatsRes, ordersRes] = await Promise.all([
+            fetch('/api/admin/chats').then(r => r.ok ? r.json() : { chats: [] }),
+            fetch('/api/orders').then(r => r.ok ? r.json() : { orders: [] })
+          ]);
+
+          const allChats = chatsRes.chats || [];
+          const allOrders = ordersRes.orders || [];
+
+          // Group chats by orderId
+          const chatOrderIds = new Set(allChats.map(c => c.orderId));
+          allOrders.forEach(o => chatOrderIds.add(o.orderId || o.id));
+
+          if (badge) {
+            badge.textContent = allChats.length;
+            badge.style.display = allChats.length > 0 ? 'inline-block' : 'none';
+          }
+
+          let html = '<option value="">Select an order conversation...</option>';
+          chatOrderIds.forEach(ordId => {
+            if (!ordId) return;
+            const ord = allOrders.find(o => (o.orderId || o.id) === ordId);
+            const msgCount = allChats.filter(c => c.orderId === ordId).length;
+            const label = ord ? `${ordId} (${ord.customerName} - ৳${(ord.finalTotal || ord.subtotal || 0).toLocaleString()}) [${msgCount} msgs]` : `${ordId} [${msgCount} msgs]`;
+            html += `<option value="${ordId}" ${ordId === selectedChatOrderId ? 'selected' : ''}>${label}</option>`;
+          });
+          select.innerHTML = html;
+
+          if (selectedChatOrderId) {
+            loadStaffChatMessages(selectedChatOrderId);
+          }
+        } catch (e) {
+          console.warn('Failed to load staff chats:', e);
+        }
+      }
+
+      async function loadStaffChatMessages(orderId) {
+        selectedChatOrderId = orderId;
+        const msgsContainer = document.getElementById('staff-chat-msgs');
+        if (!msgsContainer) return;
+        if (!orderId) {
+          msgsContainer.innerHTML = '<div style="text-align:center;color:#666;font-size:12px;padding:30px 10px">Select an order conversation above to view messages and send concierge replies.</div>';
+          return;
+        }
+
+        try {
+          const res = await fetch(`/api/chat/${orderId}`);
+          if (!res.ok) {
+            msgsContainer.innerHTML = '<div style="color:#b91c1c;padding:12px;font-size:12px">Could not load messages for this order.</div>';
+            return;
+          }
+          const data = await res.json();
+          const msgs = data.messages || [];
+
+          if (msgs.length === 0) {
+            msgsContainer.innerHTML = `<div style="text-align:center;color:#666;font-size:12px;padding:24px 10px">No messages yet for order ${orderId}. Send the first concierge message below.</div>`;
+            return;
+          }
+
+          msgsContainer.innerHTML = msgs.map(m => {
+            const isStaff = m.senderRole === 'worker' || m.senderRole === 'admin';
+            const roleBadge = m.senderRole === 'admin' ? '<span class="role-badge role-badge--admin" style="font-size:9px;padding:1px 6px">Admin</span>' : (m.senderRole === 'worker' ? '<span class="role-badge role-badge--worker" style="font-size:9px;padding:1px 6px">Worker</span>' : '<span class="role-badge role-badge--cust" style="font-size:9px;padding:1px 6px">Customer</span>');
+            const timeStr = new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            return `
+              <div style="display:flex;flex-direction:column;align-self:${isStaff ? 'flex-end' : 'flex-start'};max-width:85%">
+                <div style="font-size:10px;color:#777;margin-bottom:2px;display:flex;align-items:center;gap:4px;${isStaff ? 'justify-content:flex-end' : ''}">
+                  <strong>${m.senderName}</strong> ${roleBadge} <span>${timeStr}</span>
+                </div>
+                <div style="padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.4;background:${isStaff ? '#1B3157' : '#ffffff'};color:${isStaff ? '#F4EBDD' : '#0D1B2A'};border:1px solid ${isStaff ? '#B08D57' : '#E2E2DE'};box-shadow:0 2px 6px rgba(0,0,0,0.06)">
+                  ${m.message}
+                </div>
+              </div>
+            `;
+          }).join('');
+          msgsContainer.scrollTop = msgsContainer.scrollHeight;
+        } catch (e) {
+          msgsContainer.innerHTML = '<div style="color:#b91c1c;padding:12px;font-size:12px">Network error retrieving conversation.</div>';
+        }
+      }
+
+      function initStaffChatUI() {
+        const panel = document.getElementById('staff-chat-panel');
+        const floatBtn = document.getElementById('staff-chat-float-btn');
+        const closeBtn = document.getElementById('staff-chat-close');
+        const select = document.getElementById('staff-chat-order-select');
+        const refreshBtn = document.getElementById('btn-refresh-staff-chats');
+        const form = document.getElementById('staff-chat-input-bar');
+
+        floatBtn?.addEventListener('click', () => {
+          if (panel) {
+            panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+            if (panel.style.display === 'flex') loadStaffChats();
+          }
+        });
+
+        closeBtn?.addEventListener('click', () => {
+          if (panel) panel.style.display = 'none';
+        });
+
+        select?.addEventListener('change', (e) => {
+          loadStaffChatMessages(e.target.value);
+        });
+
+        refreshBtn?.addEventListener('click', loadStaffChats);
+
+        // Open chat when clicking Messages tab
+        document.querySelector('.tab[data-route="messages"]')?.addEventListener('click', () => {
+          if (panel) {
+            panel.style.display = 'flex';
+            loadStaffChats();
+          }
+        });
+
+        form?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const input = document.getElementById('staff-chat-input');
+          const text = input?.value.trim();
+          if (!text || !selectedChatOrderId) {
+            alert('Please select an order conversation first.');
+            return;
+          }
+
+          try {
+            const res = await fetch(`/api/chat/${selectedChatOrderId}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ message: text })
+            });
+            if (res.ok) {
+              if (input) input.value = '';
+              loadStaffChatMessages(selectedChatOrderId);
+              if (typeof BroadcastChannel !== 'undefined') {
+                try {
+                  const bc = new BroadcastChannel('nefertum-sync');
+                  bc.postMessage({ type: 'NEW_CHAT_MESSAGE', orderId: selectedChatOrderId });
+                  bc.close();
+                } catch (e) {}
+              }
+            } else {
+              const errData = await res.json();
+              alert(errData.error || 'Failed to send message');
+            }
+          } catch (err) {
+            alert('Network error sending staff message');
+          }
+        });
+
+        // Listen for incoming customer chat messages via BroadcastChannel
+        if (typeof BroadcastChannel !== 'undefined') {
+          try {
+            const bc = new BroadcastChannel('nefertum-sync');
+            bc.onmessage = (evt) => {
+              if (evt.data && evt.data.type === 'NEW_CHAT_MESSAGE') {
+                loadStaffChats();
+              }
+            };
+          } catch (e) {}
+        }
+      }
+
+      function injectAdminUserManagement() {
+        const checkSettings = setInterval(() => {
+          const teamPanel = document.getElementById('set-panel-team');
+          if (teamPanel && !document.getElementById('admin-role-manager')) {
+            clearInterval(checkSettings);
+            const managerDiv = document.createElement('section');
+            managerDiv.id = 'admin-role-manager';
+            managerDiv.className = 'card set-sec';
+            managerDiv.style.marginTop = '24px';
+            managerDiv.innerHTML = `
+              <header class="set-sec__head set-sec__head--row">
+                <div>
+                  <h2>Worker & Customer Role Assignment</h2>
+                  <p class="card__sub">Assign or revoke Worker access to the operations panel.</p>
+                </div>
+                <button class="btn btn--sm" id="btn-refresh-users" type="button">↻ Refresh Users</button>
+              </header>
+              <div id="admin-users-list" style="margin-top:12px">Loading accounts...</div>
+            `;
+            teamPanel.appendChild(managerDiv);
+
+            document.getElementById('btn-refresh-users')?.addEventListener('click', loadAdminUsers);
+            loadAdminUsers();
+          }
+        }, 500);
+      }
+
+      async function loadAdminUsers() {
+        const listEl = document.getElementById('admin-users-list');
+        if (!listEl) return;
+        try {
+          const res = await fetch('/api/admin/users');
+          if (!res.ok) throw new Error('Failed to fetch user directory');
+          const data = await res.json();
+          const users = data.users || [];
+
+          let html = '<div style="display:flex;flex-direction:column;gap:8px">';
+          users.forEach(u => {
+            const isAdmin = u.role === 'admin';
+            const isWorker = u.role === 'worker';
+            html += `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#ffffff;border:1px solid #E2E2DE;border-radius:10px">
+                <div>
+                  <strong>${u.name}</strong> <span style="font-size:12px;color:#666">(${u.email})</span>
+                  <div style="font-size:11px;margin-top:2px">Phone: ${u.phone || 'N/A'} · Current Role: <b>${u.role.toUpperCase()}</b></div>
+                </div>
+                <div>
+                  ${isAdmin ? '<span class="role-badge role-badge--admin">Admin</span>' : `
+                    <select data-user-id="${u.id}" class="role-select" style="padding:6px 10px;border-radius:6px;border:1px solid #B08D57;font-size:12px;background:#F4EBDD;font-weight:600">
+                      <option value="customer" ${u.role === 'customer' ? 'selected' : ''}>Customer</option>
+                      <option value="worker" ${u.role === 'worker' ? 'selected' : ''}>Worker</option>
+                    </select>
+                  `}
+                </div>
+              </div>
+            `;
+          });
+          html += '</div>';
+          listEl.innerHTML = html;
+
+          listEl.querySelectorAll('.role-select').forEach(sel => {
+            sel.addEventListener('change', async (e) => {
+              const uid = e.target.dataset.userId;
+              const newRole = e.target.value;
+              try {
+                const r = await fetch(`/api/admin/users/${uid}/role`, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ role: newRole })
+                });
+                if (r.ok) {
+                  alert(`Role updated successfully to ${newRole.toUpperCase()}`);
+                  loadAdminUsers();
+                } else {
+                  const errData = await r.json();
+                  alert(`Error: ${errData.error || 'Failed to update role'}`);
+                  loadAdminUsers();
+                }
+              } catch (err) {
+                alert('Network error updating role');
+              }
+            });
+          });
+        } catch (err) {
+          listEl.innerHTML = `<span style="color:#B3261E">Error loading users: ${err.message}</span>`;
+        }
+      }
+
+      // Login form handler
+      document.getElementById('admin-login-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('admin-login-email').value.trim();
+        const password = document.getElementById('admin-login-pass').value;
+        const errEl = document.getElementById('admin-auth-error');
+
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            currentUser = data.user;
+            currentUser.role = data.user.role;
+            if (currentUser.role === 'customer') {
+              errEl.textContent = 'Access Restricted: You are signed in as a Customer. The Operations Dashboard requires Worker or Admin credentials.';
+              errEl.style.display = 'block';
+              return;
+            }
+            errEl.style.display = 'none';
+            applyRolePermissions(currentUser);
+          } else {
+            errEl.textContent = data.error || 'Invalid credentials';
+            errEl.style.display = 'block';
+          }
+        } catch (err) {
+          errEl.textContent = 'Server connection error';
+          errEl.style.display = 'block';
+        }
+      });
+
+      // Quick test buttons
+      document.getElementById('quick-login-admin')?.addEventListener('click', () => {
+        document.getElementById('admin-login-email').value = 'admin@nefertum.com.bd';
+        document.getElementById('admin-login-pass').value = 'Admin@2026';
+      });
+      document.getElementById('quick-login-worker')?.addEventListener('click', () => {
+        document.getElementById('admin-login-email').value = 'worker@nefertum.com.bd';
+        document.getElementById('admin-login-pass').value = 'Worker@2026';
+      });
+
+      // Initialize
+      checkAuth();
+    })();
+  </script>
 </body>
 </html>

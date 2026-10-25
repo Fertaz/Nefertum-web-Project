@@ -1,0 +1,539 @@
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const DATA_DIR = path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
+
+// Sessions store: token -> session object
+const SESSIONS = new Map();
+
+function hashPassword(password, salt) {
+  return crypto.pbkdf2Sync(password, salt, 1000, 32, 'sha256').toString('hex');
+}
+
+function generateSalt() {
+  return crypto.randomBytes(16).toString('hex');
+}
+
+function generateToken() {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+const DEFAULT_DB = {
+  users: [
+    {
+      id: 'usr_admin_1',
+      name: 'Atelier Administrator',
+      email: 'admin@nefertum.com.bd',
+      phone: '01711000001',
+      salt: 'c4ca4238a0b923820dcc509a6f75849b',
+      passwordHash: hashPassword('Admin@2026', 'c4ca4238a0b923820dcc509a6f75849b'),
+      role: 'admin',
+      addresses: [],
+      createdAt: new Date('2026-01-01').toISOString()
+    },
+    {
+      id: 'usr_worker_1',
+      name: 'Atelier Operations Specialist',
+      email: 'worker@nefertum.com.bd',
+      phone: '01711000002',
+      salt: 'c81e728d9d4c2f636f067f89cc14862c',
+      passwordHash: hashPassword('Worker@2026', 'c81e728d9d4c2f636f067f89cc14862c'),
+      role: 'worker',
+      addresses: [],
+      createdAt: new Date('2026-01-02').toISOString()
+    },
+    {
+      id: 'usr_cust_1',
+      name: 'Navid Chowdhury',
+      email: 'customer@nefertum.com.bd',
+      phone: '01712345678',
+      salt: 'eccbc87e4b5ce2fe28308fd9f2a7baf3',
+      passwordHash: hashPassword('Customer@2026', 'eccbc87e4b5ce2fe28308fd9f2a7baf3'),
+      role: 'customer',
+      addresses: {
+        insideDhaka: { city: 'Gulshan 2, Dhaka', detail: 'House 14, Road 45, Apt 5B' },
+        outsideDhaka: { city: 'Nasirabad, Chittagong', detail: 'Villa 8, O.R. Nizam Road' }
+      },
+      createdAt: new Date('2026-01-03').toISOString()
+    }
+  ],
+  orders: [],
+  chats: [],
+  stock: {
+    // 25 structured fragrances with stock counters
+    'A1': 25, 'A2': 18, 'A3': 12, 'A4': 30, 'A5': 22, 'A6': 15,
+    'B1': 10, 'B2': 14, 'B3': 8,  'B4': 16, 'B5': 9,  'B6': 20,
+    'C1': 12, 'C2': 15, 'C3': 10, 'C4': 8,  'C5': 14, 'C6': 11,
+    'F1': 20, 'F2': 25, 'F3': 16, 'F4': 18, 'F5': 14, 'F6': 22,
+    'S1': 30
+  }
+};
+
+let db = null;
+
+function loadDb() {
+  if (db) return db;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (fs.existsSync(DB_FILE)) {
+      const content = fs.readFileSync(DB_FILE, 'utf8');
+      db = JSON.parse(content);
+      // Ensure seed users exist
+      for (const defUser of DEFAULT_DB.users) {
+        if (!db.users.some(u => u.email.toLowerCase() === defUser.email.toLowerCase())) {
+          db.users.push(defUser);
+        }
+      }
+      if (!db.stock) db.stock = { ...DEFAULT_DB.stock };
+      if (!db.chats) db.chats = [];
+      if (!db.orders) db.orders = [];
+    } else {
+      db = JSON.parse(JSON.stringify(DEFAULT_DB));
+      saveDb();
+    }
+  } catch (err) {
+    console.error('Failed to load DB, falling back to in-memory default:', err);
+    db = JSON.parse(JSON.stringify(DEFAULT_DB));
+  }
+  return db;
+}
+
+function saveDb() {
+  if (!db) return;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Failed to save DB file:', err);
+  }
+}
+
+// User & Auth Management
+function sanitizeUser(user) {
+  if (!user) return null;
+  const { passwordHash, salt, ...safe } = user;
+  return safe;
+}
+
+function registerUser({ name, email, phone, password }) {
+  const currentDb = loadDb();
+  if (!email || !password || !name) {
+    throw new Error('Name, email, and password are required');
+  }
+  const cleanEmail = email.trim().toLowerCase();
+  if (currentDb.users.some(u => u.email.toLowerCase() === cleanEmail)) {
+    throw new Error('An account with this email address already exists');
+  }
+
+  // Security enforcement: Public registration is strictly customer role
+  const salt = generateSalt();
+  const newUser = {
+    id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name: name.trim(),
+    email: cleanEmail,
+    phone: (phone || '').trim(),
+    salt,
+    passwordHash: hashPassword(password, salt),
+    role: 'customer',
+    addresses: {
+      insideDhaka: { city: '', detail: '' },
+      outsideDhaka: { city: '', detail: '' }
+    },
+    createdAt: new Date().toISOString()
+  };
+
+  currentDb.users.push(newUser);
+  saveDb();
+  return sanitizeUser(newUser);
+}
+
+function authenticateUser(email, password) {
+  const currentDb = loadDb();
+  if (!email || !password) return null;
+  const cleanEmail = email.trim().toLowerCase();
+  const user = currentDb.users.find(u => u.email.toLowerCase() === cleanEmail);
+  if (!user) return null;
+
+  const inputHash = hashPassword(password, user.salt);
+  if (inputHash !== user.passwordHash) return null;
+
+  return sanitizeUser(user);
+}
+
+function createSession(user) {
+  const token = generateToken();
+  const sessionData = {
+    token,
+    userId: user.id,
+    email: user.email,
+    role: user.role,
+    name: user.name,
+    createdAt: Date.now(),
+    expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000 // 7 days
+  };
+  SESSIONS.set(token, sessionData);
+  return token;
+}
+
+function getSession(token) {
+  if (!token) return null;
+  const session = SESSIONS.get(token);
+  if (!session) return null;
+  if (session.expiresAt < Date.now()) {
+    SESSIONS.delete(token);
+    return null;
+  }
+  return session;
+}
+
+function deleteSession(token) {
+  if (token) SESSIONS.delete(token);
+}
+
+function getUserById(userId) {
+  const currentDb = loadDb();
+  const user = currentDb.users.find(u => u.id === userId);
+  return sanitizeUser(user);
+}
+
+function getUsers() {
+  const currentDb = loadDb();
+  return currentDb.users.map(sanitizeUser);
+}
+
+function updateUserRole(adminUserId, targetUserId, newRole) {
+  const currentDb = loadDb();
+  const adminUser = currentDb.users.find(u => u.id === adminUserId);
+  if (!adminUser || adminUser.role !== 'admin') {
+    throw new Error('Unauthorized: Administrative access required to modify roles');
+  }
+
+  if (!['customer', 'worker'].includes(newRole)) {
+    throw new Error('Invalid role: Can only assign worker or customer roles');
+  }
+
+  const target = currentDb.users.find(u => u.id === targetUserId);
+  if (!target) {
+    throw new Error('Target user not found');
+  }
+
+  // Prevent demoting the primary admin
+  if (target.role === 'admin') {
+    const adminCount = currentDb.users.filter(u => u.role === 'admin').length;
+    if (adminCount <= 1) {
+      throw new Error('Cannot change role: At least one administrator must remain');
+    }
+  }
+
+  target.role = newRole;
+  saveDb();
+
+  // Update active sessions for target user
+  for (const session of SESSIONS.values()) {
+    if (session.userId === targetUserId) {
+      session.role = newRole;
+    }
+  }
+
+  return sanitizeUser(target);
+}
+
+function updateUserProfile(userId, { name, phone, addresses }) {
+  const currentDb = loadDb();
+  const user = currentDb.users.find(u => u.id === userId);
+  if (!user) throw new Error('User not found');
+
+  if (name && name.trim()) user.name = name.trim();
+  if (phone !== undefined) user.phone = phone.trim();
+  if (addresses) {
+    if (typeof addresses === 'object' && !Array.isArray(addresses)) {
+      user.addresses = {
+        insideDhaka: {
+          city: addresses.insideDhaka?.city || '',
+          detail: addresses.insideDhaka?.detail || addresses.insideDhaka?.address || ''
+        },
+        outsideDhaka: {
+          city: addresses.outsideDhaka?.city || '',
+          detail: addresses.outsideDhaka?.detail || addresses.outsideDhaka?.address || ''
+        }
+      };
+    } else if (Array.isArray(addresses)) {
+      const inside = addresses.find(a => a.zone === 'inside_dhaka') || addresses[0] || {};
+      const outside = addresses.find(a => a.zone === 'outside_dhaka') || addresses[1] || {};
+      user.addresses = {
+        insideDhaka: { city: inside.city || '', detail: inside.address || inside.detail || '' },
+        outsideDhaka: { city: outside.city || '', detail: outside.address || outside.detail || '' }
+      };
+    }
+  }
+
+  saveDb();
+  return sanitizeUser(user);
+}
+
+// Authoritative Fragrance Catalog Pricing for Server-Side Price Revalidation
+const CATALOG_PRICES = {
+  A1: { name: 'Lotus Sacré', bottle: 2450, decant: 480, sample: 180 },
+  A2: { name: 'Smoked Agarwood 1984', bottle: 2850, decant: 540, sample: 200 },
+  A3: { name: 'Nile Iris & Cashmere', bottle: 2350, decant: 450, sample: 170 },
+  A4: { name: 'Nefertum Sovereign', bottle: 3200, decant: 620, sample: 220 },
+  B1: { name: 'Lotus Sacré First Press', bottle: 2450, decant: 480, sample: 180 },
+  B4: { name: 'Sylhet Agarwood Noir', bottle: 2950, decant: 580, sample: 220 },
+  B5: { name: 'Royal Blue Lotus Extrait', bottle: 2650, decant: 520, sample: 190 },
+  F1: { name: 'Lotus Sacré No. 1', bottle: 2450, decant: 480, sample: 180 },
+  F2: { name: 'Smoked Agarwood 1984', bottle: 2850, decant: 540, sample: 200 },
+  A5: { name: 'Rose of Thebes Bespoke', bottle: 4500, decant: 850, sample: 320 },
+  B2: { name: 'Gulshan Private Formulation', bottle: 4800, decant: 950, sample: 350 },
+  B6: { name: 'Dhaka Monsoon Petrichor', bottle: 3800, decant: 720, sample: 280 },
+  C1: { name: 'Bespoke Blue Lotus Reserve', bottle: 4200, decant: 820, sample: 300 },
+  C2: { name: 'Vintage 1984 Barrel Oud', bottle: 5600, decant: 1100, sample: 420 },
+  C3: { name: 'Sovereign Royal Attar', bottle: 5200, decant: 1200, sample: 450 },
+  F3: { name: 'Rose of Thebes Bespoke', bottle: 4500, decant: 850, sample: 320 },
+  A6: { name: 'Hacivat Sovereign Extrait', bottle: 18200, decant: 950, sample: 350 },
+  A7: { name: 'Baccarat Rouge 540 Extrait', bottle: 38500, decant: 1450, sample: 450 },
+  A8: { name: 'Interlude Black Iris', bottle: 26500, decant: 1200, sample: 400 },
+  B3: { name: 'Xerjoff Naxos 1861', bottle: 24500, decant: 1100, sample: 380 },
+  D1: { name: 'Creed Aventus Sovereign', bottle: 34000, decant: 1400, sample: 450 },
+  D2: { name: 'Roja Parfums Elysium', bottle: 36000, decant: 1500, sample: 480 },
+  F4: { name: 'MFK Baccarat Rouge 540', bottle: 38500, decant: 1450, sample: 450 },
+  F5: { name: 'Creed Aventus Sovereign', bottle: 34000, decant: 1400, sample: 450 },
+  F6: { name: 'Nishane Hacivat Extrait', bottle: 18200, decant: 950, sample: 350 }
+};
+
+function getAuthoritativePrice(fragId, format) {
+  const cat = CATALOG_PRICES[fragId];
+  if (!cat) return null;
+  const f = (format || '').toLowerCase();
+  if (f.includes('decant') || f.includes('10ml')) return cat.decant;
+  if (f.includes('sample') || f.includes('2ml') || f.includes('discovery') || f.includes('vial')) return cat.sample;
+  return cat.bottle;
+}
+
+// Order Management
+function calculateDeliveryCost(zone, subtotal) {
+  if (subtotal >= 5000) return 0;
+  return zone === 'outside_dhaka' ? 150 : 80;
+}
+
+function createOrder(userId, orderPayload) {
+  const currentDb = loadDb();
+  const user = currentDb.users.find(u => u.id === userId);
+  if (!user) throw new Error('Authentication required to place an order');
+
+  const {
+    customerName,
+    phone,
+    address,
+    city,
+    zone = 'inside_dhaka',
+    paymentMethod = 'cod',
+    items = [],
+    notes = '',
+    discount = 0
+  } = orderPayload;
+
+  if (!items || items.length === 0) {
+    throw new Error('Scent bag is empty. Please select a fragrance to proceed.');
+  }
+
+  if (!customerName || !phone || !address || !city) {
+    throw new Error('Recipient details (name, phone, address, city) are required');
+  }
+
+  // Validate stock and compute item totals with authoritative price revalidation
+  let rawSubtotal = 0;
+  const validatedItems = [];
+
+  for (const item of items) {
+    const qty = Math.max(1, parseInt(item.qty, 10) || 1);
+    const fragId = item.id || 'A1';
+    const authPrice = getAuthoritativePrice(fragId, item.format);
+
+    // Revalidate price against authoritative catalog (enforce catalog price if tampered)
+    let unitPrice = authPrice !== null ? authPrice : Math.max(0, parseInt(item.price, 10) || 0);
+
+    // If item is not a combo bundle and client sent mismatched price, enforce authoritative catalog price
+    if (authPrice !== null && !item.isCombo) {
+      unitPrice = authPrice;
+    }
+
+    // Check stock
+    const currentStock = currentDb.stock[fragId] !== undefined ? currentDb.stock[fragId] : 20;
+    if (currentStock < qty) {
+      throw new Error(`Insufficient stock for fragrance ${item.name || fragId}. Available: ${currentStock}`);
+    }
+
+    // Deduct stock
+    currentDb.stock[fragId] = currentStock - qty;
+
+    rawSubtotal += unitPrice * qty;
+    validatedItems.push({
+      id: fragId,
+      name: item.name || (CATALOG_PRICES[fragId]?.name) || 'Nefertum Fragrance',
+      format: item.format || 'Full Flacon (50ml)',
+      concentration: item.concentration || 'Extrait de Parfum',
+      price: unitPrice,
+      qty,
+      isCombo: !!item.isCombo
+    });
+  }
+
+  // Compute applicable discounts (e.g. combo offer discount)
+  let applicableDiscounts = Math.max(0, parseInt(discount, 10) || 0);
+  // Cap discounts so subtotal never drops below 0
+  if (applicableDiscounts > rawSubtotal) {
+    applicableDiscounts = rawSubtotal;
+  }
+
+  const subtotal = Math.max(0, rawSubtotal - applicableDiscounts);
+  const deliveryCost = calculateDeliveryCost(zone, subtotal);
+  const finalTotal = subtotal + deliveryCost;
+  const orderId = `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`;
+
+  const orderRecord = {
+    id: orderId,
+    orderId,
+    userId,
+    customerName: customerName.trim(),
+    phone: phone.trim(),
+    address: address.trim(),
+    city: city.trim(),
+    zone,
+    deliveryCost,
+    subtotal,
+    discount: applicableDiscounts,
+    finalTotal,
+    paymentMethod,
+    items: validatedItems,
+    notes: (notes || '').trim(),
+    status: paymentMethod === 'cod' ? 'pending' : 'paid',
+    placedAt: new Date().toISOString()
+  };
+
+  currentDb.orders.unshift(orderRecord);
+  saveDb();
+  return orderRecord;
+}
+
+function getOrders(userId, role) {
+  const currentDb = loadDb();
+  if (role === 'customer') {
+    // Strictly scoped to customer's own orders
+    return currentDb.orders.filter(o => o.userId === userId);
+  }
+  // Workers and Admins see all orders
+  return currentDb.orders;
+}
+
+function getOrderById(orderId, userId, role) {
+  const currentDb = loadDb();
+  const order = currentDb.orders.find(o => o.orderId === orderId || o.id === orderId);
+  if (!order) return null;
+
+  // Security enforcement: Customers can only access their own order
+  if (role === 'customer' && order.userId !== userId) {
+    return null;
+  }
+  return order;
+}
+
+function updateOrderStatus(orderId, status, actorRole) {
+  if (!['worker', 'admin'].includes(actorRole)) {
+    throw new Error('Unauthorized: Only staff and administrators can update order status');
+  }
+  const validStatuses = ['pending', 'paid', 'packed', 'shipped'];
+  if (!validStatuses.includes(status)) {
+    throw new Error(`Invalid status: Must be one of ${validStatuses.join(', ')}`);
+  }
+
+  const currentDb = loadDb();
+  const order = currentDb.orders.find(o => o.orderId === orderId || o.id === orderId);
+  if (!order) throw new Error('Order not found');
+
+  order.status = status;
+  saveDb();
+  return order;
+}
+
+// Order-Linked Customer & Staff Chat
+function getOrderChat(orderId, userId, role) {
+  const order = getOrderById(orderId, userId, role);
+  if (!order) {
+    throw new Error('Order not found or unauthorized to view conversations for this order');
+  }
+
+  const currentDb = loadDb();
+  return currentDb.chats.filter(c => c.orderId === order.orderId);
+}
+
+function addOrderChatMessage(orderId, userId, senderName, senderRole, message) {
+  const order = getOrderById(orderId, userId, senderRole);
+  if (!order) {
+    throw new Error('Order not found or unauthorized to participate in this conversation');
+  }
+
+  const text = (message || '').trim();
+  if (!text) {
+    throw new Error('Message content cannot be empty');
+  }
+
+  const currentDb = loadDb();
+  const chatMessage = {
+    id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    orderId: order.orderId,
+    userId,
+    senderName,
+    senderRole, // 'customer', 'worker', or 'admin'
+    message: text,
+    timestamp: new Date().toISOString()
+  };
+
+  currentDb.chats.push(chatMessage);
+  saveDb();
+  return chatMessage;
+}
+
+function getAllChats(role) {
+  if (!['worker', 'admin'].includes(role)) {
+    throw new Error('Unauthorized: Staff access required');
+  }
+  const currentDb = loadDb();
+  return currentDb.chats;
+}
+
+function getStock() {
+  const currentDb = loadDb();
+  return { ...currentDb.stock };
+}
+
+module.exports = {
+  loadDb,
+  saveDb,
+  hashPassword,
+  registerUser,
+  authenticateUser,
+  createSession,
+  getSession,
+  deleteSession,
+  getUserById,
+  getUsers,
+  updateUserRole,
+  updateUserProfile,
+  createOrder,
+  getOrders,
+  getOrderById,
+  updateOrderStatus,
+  getOrderChat,
+  addOrderChatMessage,
+  getAllChats,
+  getStock,
+  calculateDeliveryCost,
+  CATALOG_PRICES,
+  getAuthoritativePrice
+};

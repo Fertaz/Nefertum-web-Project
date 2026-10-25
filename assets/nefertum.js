@@ -13,7 +13,9 @@ export const STATE = {
   paymentMethod: 'cod', // 'cod', 'bkash', 'nagad'
   activeRangeTab: 'expressions', // 'expressions', 'atelier', 'curated'
   activeFamilyFilter: 'all', // 'all', 'Woody', 'Oriental', 'Floral', 'Fresh', 'Amber', 'Gourmand'
-  isStudioPlaying: true
+  isStudioPlaying: true,
+  currentUser: null,
+  activeChatOrderId: null
 };
 
 // -----------------------------------------------------------------------------
@@ -50,6 +52,8 @@ if (typeof document !== 'undefined') {
     initHashRouting();
     initDhakaClock();
     loadSavedCart();
+    initAuthAndAccount();
+    initComboOffers();
   });
 }
 
@@ -414,26 +418,30 @@ function initGalleryFeature() {
 // -----------------------------------------------------------------------------
 // 8. Slide-out Cart & Bangladesh Checkout Drawer
 // -----------------------------------------------------------------------------
+export function openCartDrawer() {
+  const drawer = document.querySelector('.drawer');
+  const backdrop = document.querySelector('.drawer-backdrop');
+  drawer?.classList.add('is-open');
+  backdrop?.classList.add('is-open');
+  prefillCheckoutFields();
+  renderCart();
+}
+
+export function closeCartDrawer() {
+  const drawer = document.querySelector('.drawer');
+  const backdrop = document.querySelector('.drawer-backdrop');
+  drawer?.classList.remove('is-open');
+  backdrop?.classList.remove('is-open');
+}
+
 function initCartDrawer() {
   const openBtns = document.querySelectorAll('[data-open-cart]');
   const closeBtn = document.querySelector('[data-close-cart]');
   const backdrop = document.querySelector('.drawer-backdrop');
-  const drawer = document.querySelector('.drawer');
 
-  function openCart() {
-    drawer?.classList.add('is-open');
-    backdrop?.classList.add('is-open');
-    renderCart();
-  }
-
-  function closeCart() {
-    drawer?.classList.remove('is-open');
-    backdrop?.classList.remove('is-open');
-  }
-
-  openBtns.forEach(b => b.addEventListener('click', openCart));
-  closeBtn?.addEventListener('click', closeCart);
-  backdrop?.addEventListener('click', closeCart);
+  openBtns.forEach(b => b.addEventListener('click', openCartDrawer));
+  closeBtn?.addEventListener('click', closeCartDrawer);
+  backdrop?.addEventListener('click', closeCartDrawer);
 
   // Delivery Zone Radio Buttons
   const deliveryRadios = document.querySelectorAll('input[name="delivery_zone"]');
@@ -441,6 +449,7 @@ function initCartDrawer() {
     radio.addEventListener('change', (e) => {
       STATE.deliveryZone = e.target.value;
       STATE.deliveryFee = STATE.deliveryZone === 'inside_dhaka' ? 80 : 150;
+      prefillCheckoutFields();
       renderCart();
     });
   });
@@ -462,18 +471,42 @@ function initCartDrawer() {
   });
 }
 
+function prefillCheckoutFields() {
+  if (!STATE.currentUser) return;
+  const nameEl = document.getElementById('cust-name');
+  const phoneEl = document.getElementById('cust-phone');
+  const cityEl = document.getElementById('cust-city');
+  const addrEl = document.getElementById('cust-address');
+
+  if (nameEl && !nameEl.value) nameEl.value = STATE.currentUser.name || '';
+  if (phoneEl && !phoneEl.value) phoneEl.value = STATE.currentUser.phone || '';
+
+  const zone = STATE.deliveryZone;
+  const addrs = STATE.currentUser.addresses;
+  if (addrs) {
+    const targetAddr = zone === 'inside_dhaka' ? addrs.insideDhaka : addrs.outsideDhaka;
+    if (targetAddr) {
+      if (cityEl && (!cityEl.value || cityEl.value === 'Gulshan, Dhaka')) cityEl.value = targetAddr.city || '';
+      if (addrEl && !addrEl.value) addrEl.value = targetAddr.detail || '';
+    }
+  }
+}
+
 export function addToCart(item) {
-  const existing = STATE.cart.find(i => i.id === item.id && i.format === item.format);
+  const addQty = Math.max(1, parseInt(item.qty, 10) || 1);
+  const existing = STATE.cart.find(i => i.id === item.id && i.format === item.format && !i.isCombo);
   if (existing) {
-    existing.qty += 1;
+    existing.qty += addQty;
   } else {
     STATE.cart.push({
       id: item.id,
       name: item.name,
       format: item.format || '50ml Flacon',
       price: item.price,
+      discount: item.discount || 0,
       range: item.range || 'Expressions',
-      qty: 1
+      qty: addQty,
+      isCombo: !!item.isCombo
     });
   }
   saveCart();
@@ -484,12 +517,12 @@ export function addToCart(item) {
 
 function updateCartBadge() {
   const count = STATE.cart.reduce((sum, item) => sum + item.qty, 0);
-  const total = STATE.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const total = STATE.cart.reduce((sum, item) => sum + (item.price - (item.discount || 0)) * item.qty, 0);
   document.querySelectorAll('.nav__cart-count').forEach(badge => {
     badge.textContent = count;
   });
   document.querySelectorAll('.nav__cart-total').forEach(el => {
-    el.textContent = `৳${total.toLocaleString()}`;
+    el.textContent = `৳${Math.max(0, total).toLocaleString()}`;
   });
 }
 
@@ -519,6 +552,8 @@ function renderCart() {
     `;
     if (checkoutSection) checkoutSection.style.display = 'none';
     if (subtotalEl) subtotalEl.textContent = '৳0';
+    const discRow = document.getElementById('cart-discount-row');
+    if (discRow) discRow.style.display = 'none';
     if (deliveryEl) deliveryEl.textContent = '৳0';
     if (totalEl) totalEl.textContent = '৳0';
     return;
@@ -526,19 +561,38 @@ function renderCart() {
 
   if (checkoutSection) checkoutSection.style.display = 'flex';
 
-  const subtotal = STATE.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const rawSubtotal = STATE.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const totalDiscount = STATE.cart.reduce((sum, item) => sum + (item.discount || 0) * item.qty, 0);
+  const subtotal = Math.max(0, rawSubtotal - totalDiscount);
   const isFreeDelivery = subtotal >= 5000;
   const deliveryCost = calculateDelivery(STATE.deliveryZone, subtotal);
   const finalTotal = subtotal + deliveryCost;
 
-  itemsContainer.innerHTML = STATE.cart.map((item, index) => `
+  const discountRowEl = document.getElementById('cart-discount-row');
+  const discountValEl = document.getElementById('cart-discounts');
+  if (discountRowEl) {
+    if (totalDiscount > 0) {
+      discountRowEl.style.display = 'flex';
+      if (discountValEl) discountValEl.textContent = `-৳${totalDiscount.toLocaleString()}`;
+    } else {
+      discountRowEl.style.display = 'none';
+    }
+  }
+
+  itemsContainer.innerHTML = STATE.cart.map((item, index) => {
+    const itemTotal = (item.price - (item.discount || 0)) * item.qty;
+    const origTotal = item.price * item.qty;
+    return `
     <div class="cart-item">
       <div class="cart-item__thumb frame">
-        <img src="${generateArtSVG(item.id, 140, 140)}" alt="${item.name}" />
+        <img src="${generateArtSVG(item.id, 140, 140)}" alt="${escapeHtml(item.name)}" />
       </div>
       <div class="cart-item__details">
-        <h4>${item.name}</h4>
-        <p>${item.format} · ${formatRangeLabel(item.range)}</p>
+        <div style="display:flex;align-items:center;gap:6px">
+          <h4>${escapeHtml(item.name)}</h4>
+          ${item.isCombo ? `<span class="pill pill--gold" style="font-size:9px;padding:1px 6px">Bundle Offer</span>` : ''}
+        </div>
+        <p>${escapeHtml(item.format)} · ${formatRangeLabel(item.range)}</p>
         <div class="cart-item__qty">
           <button type="button" class="btn-qty-minus" data-idx="${index}" aria-label="Decrease quantity">−</button>
           <span style="font-family:var(--font-mono);font-size:12px;font-weight:600">${item.qty}</span>
@@ -546,13 +600,15 @@ function renderCart() {
           <button type="button" class="btn-item-remove" data-idx="${index}" style="font-size:11px;color:var(--ember);margin-left:8px;border:none">Remove</button>
         </div>
       </div>
-      <div class="cart-item__price">
-        ৳${(item.price * item.qty).toLocaleString()}
+      <div class="cart-item__price" style="text-align:right">
+        ${item.discount > 0 ? `<div style="text-decoration:line-through;font-size:11px;color:var(--muted)">৳${origTotal.toLocaleString()}</div>` : ''}
+        <div style="font-weight:700">৳${itemTotal.toLocaleString()}</div>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
-  if (subtotalEl) subtotalEl.textContent = `৳${subtotal.toLocaleString()}`;
+  if (subtotalEl) subtotalEl.textContent = `৳${rawSubtotal.toLocaleString()}`;
   if (deliveryEl) {
     deliveryEl.textContent = isFreeDelivery
       ? 'FREE (Orders ৳5,000+)'
@@ -614,9 +670,21 @@ function updatePaymentInstructions() {
   }
 }
 
+let pendingAuthCallback = null;
+
 function handleCheckoutSubmission() {
   if (!STATE.cart || STATE.cart.length === 0) {
     showToast('Your Scent Bag is empty. Please select a fragrance first.');
+    return;
+  }
+
+  // Intercept unauthenticated patrons: preserve cart, prompt login/registration
+  if (!STATE.currentUser) {
+    showToast('Please sign in or register to complete your order.');
+    openAuthModal(() => {
+      prefillCheckoutFields();
+      showToast('Welcome back! You may now confirm your order.');
+    });
     return;
   }
 
@@ -624,6 +692,7 @@ function handleCheckoutSubmission() {
   const phone = document.getElementById('cust-phone')?.value.trim();
   const address = document.getElementById('cust-address')?.value.trim();
   const city = document.getElementById('cust-city')?.value.trim();
+  const notes = document.getElementById('cust-notes')?.value.trim() || '';
 
   if (!name || !phone || !address || !city) {
     showToast('Please fill out all recipient details (Name, Phone, City, Address) for Bangladesh dispatch.');
@@ -640,13 +709,59 @@ function handleCheckoutSubmission() {
     return;
   }
 
-  // Generate official order receipt
-  const orderId = `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`;
-  const subtotal = STATE.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const rawSubtotal = STATE.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const totalDiscount = STATE.cart.reduce((sum, item) => sum + (item.discount || 0) * item.qty, 0);
+  const subtotal = Math.max(0, rawSubtotal - totalDiscount);
   const deliveryCost = calculateDelivery(STATE.deliveryZone, subtotal);
   const finalTotal = subtotal + deliveryCost;
   const etaHours = STATE.deliveryZone === 'inside_dhaka' ? '24–48 Hours' : '48–72 Hours';
 
+  const orderPayload = {
+    customerName: name,
+    phone,
+    address,
+    city,
+    zone: STATE.deliveryZone,
+    deliveryCost,
+    subtotal,
+    discount: totalDiscount,
+    notes,
+    finalTotal,
+    paymentMethod: STATE.paymentMethod,
+    items: STATE.cart.map(i => ({
+      id: i.id,
+      name: i.name,
+      format: i.format,
+      price: i.price,
+      discount: i.discount || 0,
+      qty: i.qty,
+      range: i.range,
+      isCombo: !!i.isCombo
+    }))
+  };
+
+  fetch('/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(orderPayload)
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (!data.ok && data.error) {
+      showToast('Order failed: ' + data.error);
+      return;
+    }
+    const realOrder = data.order || { id: `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}` };
+    displayOrderReceipt(realOrder, name, phone, address, city, etaHours, finalTotal, notes, totalDiscount);
+  })
+  .catch(() => {
+    const offlineOrder = { id: `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}` };
+    displayOrderReceipt(offlineOrder, name, phone, address, city, etaHours, finalTotal, notes, totalDiscount);
+  });
+}
+
+function displayOrderReceipt(order, name, phone, address, city, etaHours, finalTotal, notes = '', totalDiscount = 0) {
+  const orderId = order.id || `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`;
   const drawerContent = document.querySelector('.drawer');
   if (drawerContent) {
     drawerContent.innerHTML = `
@@ -665,6 +780,16 @@ function handleCheckoutSubmission() {
             <span class="muted">Destination:</span>
             <strong>${escapeHtml(address)}, ${escapeHtml(city)}</strong>
           </div>
+          ${notes ? `
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs)">
+            <span class="muted">Order Notes:</span>
+            <span style="font-style:italic;max-width:60%;text-align:right">${escapeHtml(notes)}</span>
+          </div>` : ''}
+          ${totalDiscount > 0 ? `
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs);color:#22c55e">
+            <span style="font-weight:600">Bundle Savings:</span>
+            <strong style="font-family:var(--font-mono)">-৳${totalDiscount.toLocaleString()}</strong>
+          </div>` : ''}
           <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs)">
             <span class="muted">Operations Hub:</span>
             <strong>Dhaka, Bangladesh (Asia/Dhaka)</strong>
@@ -688,16 +813,27 @@ function handleCheckoutSubmission() {
           Our Dhaka concierge is preparing your flacons with protective wax sealing and batch certificates. You will receive an SMS dispatch update on ${escapeHtml(phone)}.
         </p>
 
-        <button type="button" id="btn-continue-shopping" class="btn btn--gold" style="margin-top:24px;width:100%">
-          Continue Exploring Nefertum
-        </button>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:20px">
+          <button type="button" id="btn-view-portal-order" class="btn btn--gold" style="width:100%;justify-content:center">
+            View Order &amp; Chat with Concierge
+          </button>
+          <button type="button" id="btn-continue-shopping" class="pill" style="width:100%;justify-content:center;padding:10px">
+            Continue Exploring Nefertum
+          </button>
+        </div>
       </div>
     `;
+
+    document.getElementById('btn-view-portal-order')?.addEventListener('click', () => {
+      drawerContent.classList.remove('is-open');
+      document.querySelector('.drawer-backdrop')?.classList.remove('is-open');
+      setTimeout(() => restoreDrawerMarkup(), 400);
+      openAccountPortal('orders');
+    });
 
     document.getElementById('btn-continue-shopping')?.addEventListener('click', () => {
       drawerContent.classList.remove('is-open');
       document.querySelector('.drawer-backdrop')?.classList.remove('is-open');
-      // Reset drawer structure
       setTimeout(() => restoreDrawerMarkup(), 400);
     });
   }
@@ -711,8 +847,10 @@ function handleCheckoutSubmission() {
       address,
       city,
       zone: STATE.deliveryZone,
-      deliveryCost,
+      deliveryCost: calculateDelivery(STATE.deliveryZone, subtotal),
       subtotal,
+      discount: totalDiscount,
+      notes,
       finalTotal,
       paymentMethod: STATE.paymentMethod,
       items: [...STATE.cart],
@@ -725,9 +863,9 @@ function handleCheckoutSubmission() {
     if (typeof window !== 'undefined' && window.$ && window.$.orders) {
       window.$.orders.unshift({
         id: `#${orderId.replace(/[^0-9]/g, '').slice(-5) || '10483'}`,
-        customerId: 'c1',
+        customerId: STATE.currentUser ? STATE.currentUser.id : 'c1',
         lines: STATE.cart.map(i => ({ productId: i.id, qty: i.qty, price: i.price })),
-        shipping: deliveryCost,
+        shipping: orderRecord.deliveryCost,
         status: STATE.paymentMethod === 'cod' ? 'pending' : 'paid',
         channel: 'online',
         payment: STATE.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : `${STATE.paymentMethod.toUpperCase()} (Test Mode)`,
@@ -834,10 +972,17 @@ function restoreDrawerMarkup() {
           <input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
           <input type="text" id="cust-address" placeholder="Road, House, Flat Address" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
         </div>
+        <div style="margin-bottom:8px">
+          <textarea id="cust-notes" placeholder="Special delivery instructions or bespoke formulation notes (optional)" rows="2" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);resize:vertical"></textarea>
+        </div>
         <div style="margin-block:12px;border-top:1px solid var(--line);padding-top:10px">
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
             <span class="muted">Subtotal:</span>
             <span id="cart-subtotal" style="font-family:var(--font-mono)">৳0</span>
+          </div>
+          <div id="cart-discount-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
+            <span style="color:#22c55e;font-weight:600">Combo Bundle Savings:</span>
+            <span id="cart-discounts" style="color:#22c55e;font-family:var(--font-mono);font-weight:700">-৳0</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:8px">
             <span class="muted">Delivery Fee:</span>
@@ -916,6 +1061,12 @@ export function openNotesModal(fragranceId) {
         <h3 style="font-size:var(--fs-h3);margin-top:6px;font-weight:600">${item.name}</h3>
         <p style="font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--gold);margin-top:4px">${item.concentration} · ${item.accord}</p>
         <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:6px">${item.season || 'Dhaka Signature'}</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:6px;font-size:12px">
+          <span id="modal-stock-status" style="color:#22c55e;font-weight:600;display:inline-flex;align-items:center;gap:4px">
+            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e"></span> In Stock · Dhaka Atelier Reserve (Ready for 24h express dispatch)
+          </span>
+          <span style="color:var(--gold);font-weight:600">★ 4.9/5 (48 verified patron reviews)</span>
+        </div>
       </div>
     </div>
 
@@ -973,9 +1124,22 @@ export function openNotesModal(fragranceId) {
         </button>
       </div>
 
-      <div style="margin-top:20px;display:flex;gap:12px">
-        <button type="button" id="modal-add-bag" class="btn btn--gold" style="flex:1;justify-content:center">
+      <!-- Quantity Selector -->
+      <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:var(--fs-xs);font-weight:600">Select Quantity:</span>
+        <div class="modal-qty-control" style="display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden">
+          <button type="button" id="modal-qty-minus" aria-label="Decrease quantity" style="padding:6px 14px;background:var(--paper-warm);border:none;cursor:pointer;font-size:14px;font-weight:700">−</button>
+          <span id="modal-qty-val" style="padding:4px 14px;font-family:var(--font-mono);font-size:13px;font-weight:700">1</span>
+          <button type="button" id="modal-qty-plus" aria-label="Increase quantity" style="padding:6px 14px;background:var(--paper-warm);border:none;cursor:pointer;font-size:14px;font-weight:700">+</button>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <button type="button" id="modal-add-bag" class="btn" style="border:1px solid var(--gold);background:var(--paper);color:var(--ink);justify-content:center">
           Add ${bottleVolume} to Bag · ৳${bottlePrice.toLocaleString()}
+        </button>
+        <button type="button" id="modal-buy-now" class="btn btn--gold" style="justify-content:center">
+          Buy Now
         </button>
       </div>
     </div>
@@ -983,8 +1147,31 @@ export function openNotesModal(fragranceId) {
 
   let selectedFormat = bottleVolume;
   let selectedPrice = bottlePrice;
+  let selectedQty = 1;
 
   const addBagBtn = content.querySelector('#modal-add-bag');
+  const buyNowBtn = content.querySelector('#modal-buy-now');
+  const stockStatusEl = content.querySelector('#modal-stock-status');
+  const qtyValEl = content.querySelector('#modal-qty-val');
+
+  function getStockLabel(format) {
+    const f = (format || '').toLowerCase();
+    if (f.includes('decant') || f.includes('10ml')) {
+      return 'In Stock · Hand-Decanted Fresh in Gulshan Salon (Ready in 24h)';
+    }
+    if (f.includes('sample') || f.includes('2ml') || f.includes('discovery') || f.includes('vial')) {
+      return 'In Stock · Complimentary Discovery Kit with orders ৳5,000+';
+    }
+    return 'In Stock · Dhaka Atelier Reserve (Ready for 24h express dispatch)';
+  }
+
+  function updateActionButtons() {
+    const totalItemPrice = selectedPrice * selectedQty;
+    if (addBagBtn) {
+      const qtyPrefix = selectedQty > 1 ? `${selectedQty}x ` : '';
+      addBagBtn.textContent = `Add ${qtyPrefix}${selectedFormat} to Bag · ৳${totalItemPrice.toLocaleString()}`;
+    }
+  }
 
   content.querySelectorAll('.modal-format-opt').forEach(opt => {
     opt.addEventListener('click', () => {
@@ -992,10 +1179,25 @@ export function openNotesModal(fragranceId) {
       opt.classList.add('is-active');
       selectedFormat = opt.dataset.format;
       selectedPrice = parseInt(opt.dataset.price, 10);
-      if (addBagBtn) {
-        addBagBtn.textContent = `Add ${selectedFormat} to Bag · ৳${selectedPrice.toLocaleString()}`;
+      if (stockStatusEl) {
+        stockStatusEl.innerHTML = `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e"></span> ${getStockLabel(selectedFormat)}`;
       }
+      updateActionButtons();
     });
+  });
+
+  content.querySelector('#modal-qty-plus')?.addEventListener('click', () => {
+    selectedQty += 1;
+    if (qtyValEl) qtyValEl.textContent = selectedQty;
+    updateActionButtons();
+  });
+
+  content.querySelector('#modal-qty-minus')?.addEventListener('click', () => {
+    if (selectedQty > 1) {
+      selectedQty -= 1;
+      if (qtyValEl) qtyValEl.textContent = selectedQty;
+      updateActionButtons();
+    }
   });
 
   content.querySelector('.modal-wardrobe-btn')?.addEventListener('click', (e) => {
@@ -1018,9 +1220,23 @@ export function openNotesModal(fragranceId) {
       name: item.name,
       format: selectedFormat,
       price: selectedPrice,
+      qty: selectedQty,
       range: item.range || 'Expressions'
     });
     modal.classList.remove('is-open');
+  });
+
+  buyNowBtn?.addEventListener('click', () => {
+    addToCart({
+      id: item.id,
+      name: item.name,
+      format: selectedFormat,
+      price: selectedPrice,
+      qty: selectedQty,
+      range: item.range || 'Expressions'
+    });
+    modal.classList.remove('is-open');
+    openCartDrawer();
   });
 
   modal.classList.add('is-open');
@@ -1165,6 +1381,10 @@ function initGlobalKeyboard() {
       document.querySelector('.drawer-backdrop')?.classList.remove('is-open');
       document.getElementById('notes-modal')?.classList.remove('is-open');
       document.getElementById('atelier-modal')?.classList.remove('is-open');
+      document.getElementById('auth-modal')?.classList.remove('is-open');
+      document.getElementById('account-portal-modal')?.classList.remove('is-open');
+      document.getElementById('order-chat-modal')?.classList.remove('is-open');
+      document.getElementById('combo-modal')?.classList.remove('is-open');
     }
   });
 }
@@ -1220,6 +1440,647 @@ function initDhakaClock() {
 }
 
 // -----------------------------------------------------------------------------
+// 16. Storefront Auth, Patron Account Portal & Order Concierge Chat
+// -----------------------------------------------------------------------------
+export function openAuthModal(callback) {
+  pendingAuthCallback = typeof callback === 'function' ? callback : null;
+  const modal = document.getElementById('auth-modal');
+  const alertEl = document.getElementById('auth-alert');
+  if (alertEl) { alertEl.style.display = 'none'; alertEl.textContent = ''; }
+  modal?.classList.add('is-open');
+}
+
+export function closeAuthModal() {
+  const modal = document.getElementById('auth-modal');
+  modal?.classList.remove('is-open');
+}
+
+export function switchAuthTab(tab) {
+  const loginTab = document.getElementById('tab-auth-login');
+  const regTab = document.getElementById('tab-auth-register');
+  const loginForm = document.getElementById('store-login-form');
+  const regForm = document.getElementById('store-register-form');
+  const title = document.getElementById('auth-modal-title');
+  const alertEl = document.getElementById('auth-alert');
+  if (alertEl) alertEl.style.display = 'none';
+
+  if (tab === 'login') {
+    loginTab?.classList.add('is-active');
+    loginTab?.style.setProperty('border-bottom', '2px solid var(--gold)');
+    loginTab?.style.setProperty('color', 'var(--ink)');
+    regTab?.classList.remove('is-active');
+    regTab?.style.setProperty('border-bottom', 'none');
+    regTab?.style.setProperty('color', 'var(--muted)');
+    if (loginForm) loginForm.style.display = 'block';
+    if (regForm) regForm.style.display = 'none';
+    if (title) title.textContent = 'Enter the Sanctuary';
+  } else {
+    regTab?.classList.add('is-active');
+    regTab?.style.setProperty('border-bottom', '2px solid var(--gold)');
+    regTab?.style.setProperty('color', 'var(--ink)');
+    loginTab?.classList.remove('is-active');
+    loginTab?.style.setProperty('border-bottom', 'none');
+    loginTab?.style.setProperty('color', 'var(--muted)');
+    if (loginForm) loginForm.style.display = 'none';
+    if (regForm) regForm.style.display = 'block';
+    if (title) title.textContent = 'Join the Scent Circle';
+  }
+}
+
+export function openAccountPortal(defaultTab = 'orders') {
+  if (!STATE.currentUser) {
+    openAuthModal(() => openAccountPortal(defaultTab));
+    return;
+  }
+  const modal = document.getElementById('account-portal-modal');
+  const nameEl = document.getElementById('portal-user-name');
+  const emailEl = document.getElementById('portal-user-email');
+  if (nameEl) nameEl.textContent = STATE.currentUser.name || 'Patron Sanctuary';
+  if (emailEl) emailEl.textContent = `${STATE.currentUser.email} · Role: ${STATE.currentUser.role.toUpperCase()}`;
+
+  populateAddressForm();
+  populateProfileForm();
+  switchPortalTab(defaultTab);
+  modal?.classList.add('is-open');
+}
+
+export function closeAccountPortal() {
+  document.getElementById('account-portal-modal')?.classList.remove('is-open');
+}
+
+export function switchPortalTab(targetView) {
+  const tabs = document.querySelectorAll('.portal-nav-btn');
+  const views = document.querySelectorAll('.portal-view');
+
+  tabs.forEach(tab => {
+    const isTarget = tab.dataset.target === `portal-view-${targetView}` || tab.id === `portal-tab-${targetView}`;
+    tab.classList.toggle('pill--gold', isTarget);
+  });
+
+  views.forEach(v => {
+    v.style.display = (v.id === `portal-view-${targetView}`) ? 'block' : 'none';
+  });
+
+  if (targetView === 'orders') {
+    loadCustomerOrders();
+  }
+}
+
+function loadCustomerOrders() {
+  const container = document.getElementById('portal-orders-list');
+  if (!container) return;
+  container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)">Retrieving your order records...</div>';
+
+  fetch('/api/orders')
+    .then(r => r.json())
+    .then(data => {
+      const orders = data.orders || [];
+      if (orders.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center;padding:32px 16px;color:var(--muted)">
+            <div style="font-size:32px;margin-bottom:8px">🪷</div>
+            <p style="font-weight:600;color:var(--ink)">No orders placed yet.</p>
+            <p style="font-size:12px;margin-top:4px">Your bespoke bottles and inspired extraits will appear here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = orders.map(ord => {
+        const statusColors = {
+          pending: '#f59e0b',
+          confirmed: '#3b82f6',
+          dispatched: '#8b5cf6',
+          delivered: '#10b981',
+          cancelled: '#ef4444'
+        };
+        const statusColor = statusColors[ord.status] || 'var(--gold)';
+        const dateStr = new Date(ord.createdAt || ord.placedAt || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        const itemsList = (ord.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)} (${i.format})`).join(', ');
+
+        return `
+          <div class="portal-order-card" style="background:var(--paper-warm);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <strong class="order-card-id" style="font-family:var(--font-mono);font-size:13px;color:var(--gold)">${ord.id}</strong>
+                <span style="font-size:11px;color:var(--muted);margin-left:8px">${dateStr}</span>
+              </div>
+              <span class="pill" style="font-size:10px;text-transform:uppercase;color:${statusColor};border-color:${statusColor}">${ord.status || 'pending'}</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink);line-height:1.4">
+              ${itemsList || 'Fragrance Flacon'}
+            </div>
+            ${ord.notes ? `<div style="font-size:11px;color:var(--muted);font-style:italic">Order Notes: "${escapeHtml(ord.notes)}"</div>` : ''}
+            ${ord.discount ? `<div style="font-size:11px;color:#22c55e;font-weight:600">Bundle Savings: -৳${Number(ord.discount).toLocaleString()}</div>` : ''}
+            <div style="font-size:11px;color:var(--muted)">Deliver to: ${escapeHtml(ord.address || '')}, ${escapeHtml(ord.city || '')}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px">
+              <span>Total: <strong style="font-family:var(--font-mono);color:var(--ink)">৳${(ord.finalTotal || ord.total || 0).toLocaleString()}</strong> (${ord.paymentMethod?.toUpperCase() || 'COD'})</span>
+              <button type="button" class="btn btn--gold btn-open-order-chat" data-order-id="${ord.id}" style="font-size:11px;padding:4px 12px">
+                Chat with Concierge 💬
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.btn-open-order-chat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openOrderChat(btn.dataset.orderId);
+        });
+      });
+    })
+    .catch(() => {
+      container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--ember)">Failed to load orders. Please try again.</div>';
+    });
+}
+
+function populateAddressForm() {
+  if (!STATE.currentUser) return;
+  const inside = STATE.currentUser.addresses?.insideDhaka || {};
+  const outside = STATE.currentUser.addresses?.outsideDhaka || {};
+
+  const inCity = document.getElementById('addr-inside-city');
+  const inDetail = document.getElementById('addr-inside-detail');
+  const outCity = document.getElementById('addr-outside-city');
+  const outDetail = document.getElementById('addr-outside-detail');
+
+  if (inCity) inCity.value = inside.city || '';
+  if (inDetail) inDetail.value = inside.detail || '';
+  if (outCity) outCity.value = outside.city || '';
+  if (outDetail) outDetail.value = outside.detail || '';
+}
+
+function populateProfileForm() {
+  if (!STATE.currentUser) return;
+  const nameEl = document.getElementById('portal-prof-name');
+  const phoneEl = document.getElementById('portal-prof-phone');
+  if (nameEl) nameEl.value = STATE.currentUser.name || '';
+  if (phoneEl) phoneEl.value = STATE.currentUser.phone || '';
+}
+
+export function openOrderChat(orderId) {
+  STATE.activeChatOrderId = orderId;
+  const modal = document.getElementById('order-chat-modal');
+  const title = document.getElementById('chat-order-title');
+  if (title) title.textContent = `Order Concierge · ${orderId}`;
+  modal?.classList.add('is-open');
+  loadOrderChatMessages(orderId);
+}
+
+export function closeOrderChat() {
+  document.getElementById('order-chat-modal')?.classList.remove('is-open');
+  STATE.activeChatOrderId = null;
+}
+
+function loadOrderChatMessages(orderId) {
+  const container = document.getElementById('order-chat-messages');
+  if (!container) return;
+  container.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:20px">Connecting to concierge channel...</div>';
+
+  fetch(`/api/chat/${orderId}`)
+    .then(r => r.json())
+    .then(data => {
+      const messages = data.messages || [];
+      if (messages.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center;color:var(--muted);font-size:12px;padding:24px">
+            <p style="font-weight:600;color:var(--ink);margin-bottom:4px">Olfactory Concierge Channel</p>
+            <p>Direct staff communication for Order ${orderId}. Inquire about dispatch, custom maceration, or batch seals.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = messages.map(m => {
+        const isSelf = STATE.currentUser && (m.senderId === STATE.currentUser.id || m.senderRole === 'customer');
+        const bubbleBg = isSelf ? 'rgba(197,155,39,0.18)' : 'var(--paper-warm)';
+        const align = isSelf ? 'flex-end' : 'flex-start';
+        const senderName = isSelf ? 'You' : `${m.senderName || 'Atelier Concierge'} (${(m.senderRole || 'staff').toUpperCase()})`;
+        const timeStr = new Date(m.createdAt || Date.now()).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+        return `
+          <div class="chat-message-bubble" style="align-self:${align};max-width:80%;background:${bubbleBg};border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted);margin-bottom:4px">
+              <span style="font-weight:600;color:var(--ink)">${escapeHtml(senderName)}</span>
+              <span>${timeStr}</span>
+            </div>
+            <div style="color:var(--ink);line-height:1.4">${escapeHtml(m.text || m.message || '')}</div>
+          </div>
+        `;
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    })
+    .catch(() => {
+      container.innerHTML = '<div style="color:var(--ember);font-size:12px;text-align:center;padding:20px">Failed to load chat messages.</div>';
+    });
+}
+
+function updateNavAuthUI() {
+  const label = document.getElementById('nav-auth-label');
+  if (!label) return;
+  if (STATE.currentUser) {
+    const firstName = STATE.currentUser.name ? STATE.currentUser.name.split(' ')[0] : 'Account';
+    label.textContent = firstName;
+  } else {
+    label.textContent = 'Sign In';
+  }
+}
+
+function initAuthAndAccount() {
+  // Check active session on server
+  fetch('/api/auth/me')
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok && data.user) {
+        STATE.currentUser = data.user;
+        updateNavAuthUI();
+      }
+    })
+    .catch(() => {});
+
+  // Nav auth button
+  document.getElementById('nav-auth-btn')?.addEventListener('click', () => {
+    if (STATE.currentUser) {
+      openAccountPortal();
+    } else {
+      openAuthModal();
+    }
+  });
+
+  // Modal dismiss buttons
+  document.querySelector('#auth-modal .modal-card__close')?.addEventListener('click', closeAuthModal);
+  document.querySelector('#account-portal-modal .modal-card__close')?.addEventListener('click', closeAccountPortal);
+  document.querySelector('#order-chat-modal .modal-card__close')?.addEventListener('click', closeOrderChat);
+
+  // Tab switching inside auth modal
+  document.getElementById('tab-auth-login')?.addEventListener('click', () => switchAuthTab('login'));
+  document.getElementById('tab-auth-register')?.addEventListener('click', () => switchAuthTab('register'));
+
+  // Quick fill customer button for instant demo
+  document.getElementById('quick-fill-customer')?.addEventListener('click', () => {
+    const emailEl = document.getElementById('store-login-email');
+    const passEl = document.getElementById('store-login-pass');
+    if (emailEl) emailEl.value = 'customer@nefertum.com.bd';
+    if (passEl) passEl.value = 'Customer@2026';
+  });
+
+  // Store login form submission
+  document.getElementById('store-login-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('store-login-email')?.value.trim();
+    const password = document.getElementById('store-login-pass')?.value;
+    const alertEl = document.getElementById('auth-alert');
+
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (!data.ok) {
+        if (alertEl) {
+          alertEl.style.display = 'block';
+          alertEl.style.background = '#fef2f2';
+          alertEl.style.color = '#b91c1c';
+          alertEl.textContent = data.error || 'Invalid credentials';
+        }
+        return;
+      }
+      STATE.currentUser = data.user;
+      updateNavAuthUI();
+      closeAuthModal();
+      showToast(`Welcome back, ${data.user.name} ✨`);
+      if (pendingAuthCallback) {
+        const cb = pendingAuthCallback;
+        pendingAuthCallback = null;
+        cb();
+      }
+    })
+    .catch(() => {
+      if (alertEl) {
+        alertEl.style.display = 'block';
+        alertEl.style.background = '#fef2f2';
+        alertEl.style.color = '#b91c1c';
+        alertEl.textContent = 'Connection error. Please try again.';
+      }
+    });
+  });
+
+  // Store register form submission
+  document.getElementById('store-register-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('store-reg-name')?.value.trim();
+    const email = document.getElementById('store-reg-email')?.value.trim();
+    const phone = document.getElementById('store-reg-phone')?.value.trim();
+    const password = document.getElementById('store-reg-pass')?.value;
+    const alertEl = document.getElementById('auth-alert');
+
+    if (!isValidBangladeshPhone(phone)) {
+      if (alertEl) {
+        alertEl.style.display = 'block';
+        alertEl.style.background = '#fef2f2';
+        alertEl.style.color = '#b91c1c';
+        alertEl.textContent = 'Please enter a valid Bangladesh mobile number (e.g. 01712-345678).';
+      }
+      return;
+    }
+
+    fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, phone, password })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (!data.ok) {
+        if (alertEl) {
+          alertEl.style.display = 'block';
+          alertEl.style.background = '#fef2f2';
+          alertEl.style.color = '#b91c1c';
+          alertEl.textContent = data.error || 'Registration failed';
+        }
+        return;
+      }
+      STATE.currentUser = data.user;
+      updateNavAuthUI();
+      closeAuthModal();
+      showToast(`Welcome to Nefertum, ${data.user.name} 🪷`);
+      if (pendingAuthCallback) {
+        const cb = pendingAuthCallback;
+        pendingAuthCallback = null;
+        cb();
+      }
+    })
+    .catch(() => {
+      if (alertEl) {
+        alertEl.style.display = 'block';
+        alertEl.style.background = '#fef2f2';
+        alertEl.style.color = '#b91c1c';
+        alertEl.textContent = 'Connection error during registration.';
+      }
+    });
+  });
+
+  // Account Portal Tab Navigation
+  document.querySelectorAll('.portal-nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.target?.replace('portal-view-', '');
+      if (target) switchPortalTab(target);
+    });
+  });
+
+  // Account Portal Sign Out
+  document.getElementById('btn-portal-signout')?.addEventListener('click', () => {
+    fetch('/api/auth/logout', { method: 'POST' })
+      .finally(() => {
+        STATE.currentUser = null;
+        updateNavAuthUI();
+        closeAccountPortal();
+        showToast('Signed out of Nefertum account');
+      });
+  });
+
+  // Saved Delivery Addresses Form Submission
+  document.getElementById('portal-addresses-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inCity = document.getElementById('addr-inside-city')?.value.trim();
+    const inDetail = document.getElementById('addr-inside-detail')?.value.trim();
+    const outCity = document.getElementById('addr-outside-city')?.value.trim();
+    const outDetail = document.getElementById('addr-outside-detail')?.value.trim();
+
+    fetch('/api/customer/profile', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        addresses: {
+          insideDhaka: { city: inCity, detail: inDetail },
+          outsideDhaka: { city: outCity, detail: outDetail }
+        }
+      })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok && data.user) {
+        STATE.currentUser = data.user;
+        showToast('Delivery addresses saved successfully ✨');
+      } else {
+        showToast(data.error || 'Failed to save addresses');
+      }
+    });
+  });
+
+  // Profile Form Submission
+  document.getElementById('portal-profile-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('portal-prof-name')?.value.trim();
+    const phone = document.getElementById('portal-prof-phone')?.value.trim();
+
+    fetch('/api/customer/profile', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, phone })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok && data.user) {
+        STATE.currentUser = data.user;
+        updateNavAuthUI();
+        const nameEl = document.getElementById('portal-user-name');
+        if (nameEl) nameEl.textContent = data.user.name;
+        showToast('Profile updated successfully');
+      } else {
+        showToast(data.error || 'Failed to update profile');
+      }
+    });
+  });
+
+  // Order Chat Form Submission
+  document.getElementById('order-chat-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('order-chat-input');
+    const msg = input?.value.trim();
+    if (!msg || !STATE.activeChatOrderId) return;
+
+    fetch(`/api/chat/${STATE.activeChatOrderId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) {
+        if (input) input.value = '';
+        loadOrderChatMessages(STATE.activeChatOrderId);
+      } else {
+        showToast(data.error || 'Could not send message');
+      }
+    });
+  });
+
+  // Real-time Chat Sync BroadcastChannel Listener
+  if (typeof BroadcastChannel !== 'undefined') {
+    try {
+      const bc = new BroadcastChannel('nefertum-sync');
+      bc.onmessage = (evt) => {
+        if (evt.data && evt.data.type === 'NEW_CHAT_MESSAGE') {
+          if (STATE.activeChatOrderId && evt.data.orderId === STATE.activeChatOrderId) {
+            loadOrderChatMessages(STATE.activeChatOrderId);
+          }
+        }
+      };
+    } catch (e) {}
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 17. Atelier Combo Offers Builder (fragverse-bd.com reference)
+// -----------------------------------------------------------------------------
+export function initComboOffers() {
+  const modal = document.getElementById('combo-modal');
+  const openBtns = document.querySelectorAll('.btn-open-combo');
+  const closeBtn = modal?.querySelector('.modal-card__close');
+  if (!modal) return;
+
+  closeBtn?.addEventListener('click', () => modal.classList.remove('is-open'));
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.remove('is-open');
+  });
+
+  const select1 = document.getElementById('combo-frag-1');
+  const select2 = document.getElementById('combo-frag-2');
+  const select3 = document.getElementById('combo-frag-3');
+  const select3Wrap = document.getElementById('combo-frag-3-wrap');
+  const titleEl = document.getElementById('combo-modal-title');
+  const descEl = document.getElementById('combo-modal-desc');
+  const standardPriceEl = document.getElementById('combo-standard-price');
+  const savingsTextEl = document.getElementById('combo-savings-text');
+  const finalPriceEl = document.getElementById('combo-final-price');
+  const addBagBtn = document.getElementById('btn-add-combo-bag');
+  const buyNowBtn = document.getElementById('btn-buy-now-combo');
+
+  let currentComboType = 'duo';
+
+  function populateOptions(type) {
+    const frags = RANGE_DATA.expressions || [];
+    const optionsHtml = frags.map(f => {
+      const price = type === 'duo' ? f.price : (FRAGRANCES[f.id]?.prices?.decant || 480);
+      return `<option value="${f.id}" data-price="${price}" data-name="${escapeHtml(f.name)}">${escapeHtml(f.name)} (৳${price.toLocaleString()})</option>`;
+    }).join('');
+
+    if (select1) select1.innerHTML = optionsHtml;
+    if (select2) {
+      select2.innerHTML = optionsHtml;
+      if (select2.options.length > 1) select2.selectedIndex = 1;
+    }
+    if (select3) {
+      select3.innerHTML = optionsHtml;
+      if (select3.options.length > 2) select3.selectedIndex = 2;
+    }
+  }
+
+  function recalculateCombo() {
+    const opt1 = select1?.selectedOptions[0];
+    const opt2 = select2?.selectedOptions[0];
+    const p1 = parseInt(opt1?.dataset.price || '0', 10);
+    const p2 = parseInt(opt2?.dataset.price || '0', 10);
+
+    let rawPrice = p1 + p2;
+    let savings = 0;
+    let finalPrice = rawPrice;
+
+    if (currentComboType === 'duo') {
+      savings = 400; // Flat ৳400 off for duo flacons
+      finalPrice = Math.max(0, rawPrice - savings);
+    } else {
+      const opt3 = select3?.selectedOptions[0];
+      const p3 = parseInt(opt3?.dataset.price || '0', 10);
+      rawPrice = p1 + p2 + p3;
+      finalPrice = 1250; // Fixed bundle price ৳1,250 for Decant Trio
+      savings = Math.max(0, rawPrice - finalPrice);
+    }
+
+    if (standardPriceEl) standardPriceEl.textContent = `৳${rawPrice.toLocaleString()}`;
+    if (savingsTextEl) savingsTextEl.textContent = `-৳${savings.toLocaleString()}`;
+    if (finalPriceEl) finalPriceEl.textContent = `৳${finalPrice.toLocaleString()}`;
+  }
+
+  select1?.addEventListener('change', recalculateCombo);
+  select2?.addEventListener('change', recalculateCombo);
+  select3?.addEventListener('change', recalculateCombo);
+
+  openBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.comboType || 'duo';
+      currentComboType = type;
+      if (type === 'duo') {
+        if (titleEl) titleEl.textContent = 'Curate Duo Flacons (Save ৳400)';
+        if (descEl) descEl.textContent = 'Pair any two 50ml flacons from the Expressions range with complimentary luxury gift packaging.';
+        if (select3Wrap) select3Wrap.style.display = 'none';
+      } else {
+        if (titleEl) titleEl.textContent = 'Curate Discovery Decant Trio (৳1,250)';
+        if (descEl) descEl.textContent = 'Select any three 10ml travel decants from our artisanal collection for a bundled ৳1,250.';
+        if (select3Wrap) select3Wrap.style.display = 'block';
+      }
+      populateOptions(type);
+      recalculateCombo();
+      modal.classList.add('is-open');
+    });
+  });
+
+  function getSelectedComboData() {
+    const opt1 = select1?.selectedOptions[0];
+    const opt2 = select2?.selectedOptions[0];
+    const name1 = opt1?.dataset.name || 'Lotus Sacré';
+    const name2 = opt2?.dataset.name || 'Smoked Agarwood 1984';
+    const p1 = parseInt(opt1?.dataset.price || '0', 10);
+    const p2 = parseInt(opt2?.dataset.price || '0', 10);
+
+    if (currentComboType === 'duo') {
+      const raw = p1 + p2;
+      return {
+        id: `COMBO-DUO-${Date.now()}`,
+        name: `Duo Flacon Pairing (${name1} + ${name2})`,
+        format: '2x 50ml Flacons',
+        price: raw,
+        discount: 400,
+        range: 'Expressions',
+        qty: 1,
+        isCombo: true
+      };
+    } else {
+      const opt3 = select3?.selectedOptions[0];
+      const name3 = opt3?.dataset.name || 'Nile Iris & Cashmere';
+      const p3 = parseInt(opt3?.dataset.price || '0', 10);
+      const raw = p1 + p2 + p3;
+      return {
+        id: `COMBO-TRIO-${Date.now()}`,
+        name: `Discovery Decant Trio (${name1} + ${name2} + ${name3})`,
+        format: '3x 10ml Travel Decants',
+        price: raw,
+        discount: Math.max(0, raw - 1250),
+        range: 'Expressions',
+        qty: 1,
+        isCombo: true
+      };
+    }
+  }
+
+  addBagBtn?.addEventListener('click', () => {
+    const comboItem = getSelectedComboData();
+    addToCart(comboItem);
+    modal.classList.remove('is-open');
+  });
+
+  buyNowBtn?.addEventListener('click', () => {
+    const comboItem = getSelectedComboData();
+    addToCart(comboItem);
+    modal.classList.remove('is-open');
+    openCartDrawer();
+  });
+}
+
+// -----------------------------------------------------------------------------
 // Toast Notifications
 // -----------------------------------------------------------------------------
 export function showToast(message) {
@@ -1253,4 +2114,13 @@ if (typeof window !== 'undefined') {
   window.STATE = STATE;
   window.calculateDelivery = calculateDelivery;
   window.isValidBangladeshPhone = isValidBangladeshPhone;
+  window.openAuthModal = openAuthModal;
+  window.closeAuthModal = closeAuthModal;
+  window.openAccountPortal = openAccountPortal;
+  window.closeAccountPortal = closeAccountPortal;
+  window.openOrderChat = openOrderChat;
+  window.closeOrderChat = closeOrderChat;
+  window.openCartDrawer = openCartDrawer;
+  window.closeCartDrawer = closeCartDrawer;
+  window.initComboOffers = initComboOffers;
 }

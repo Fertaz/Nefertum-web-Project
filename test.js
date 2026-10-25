@@ -102,6 +102,16 @@ async function runTests() {
   }
   console.log(`✔ All ${requiredAssets.length} static assets verified`);
 
+  const deletedWorkspaceFiles = [
+    'assets/workspace-D4Bm8VGz.js',
+    'assets/workspace-CfQ-bDIx.css'
+  ];
+  for (const rel of deletedWorkspaceFiles) {
+    const p = path.join(ROOT, rel);
+    assert(!fs.existsSync(p), `Deleted planning/workspace asset must NOT exist: ${rel}`);
+  }
+  console.log('✔ Planning/Workspace bundle assets verified completely removed from filesystem');
+
   // 3. Olfactory Catalog Data Integrity Test
   const { FRAGRANCES, generateArtSVG } = await import('./assets/art.js');
   const fragKeys = Object.keys(FRAGRANCES);
@@ -248,6 +258,292 @@ async function runTests() {
         assert(rAdmin.body.includes('Operations Dashboard'));
         assert(rAdmin.body.includes('data-view="dashboard"'));
         console.log('✔ GET /admin -> 200 OK with Corbel Operations Dashboard');
+
+        // 6. Verification: Removal of Planning & Billing Sections from Admin
+        assert(!adminHtml.includes('data-view="workspace"'), 'admin.html must not contain data-view="workspace" (Planning)');
+        assert(!adminHtml.includes('#/workspace'), 'admin.html must not contain #/workspace link');
+        assert(!adminHtml.includes('dock__upgrade'), 'admin.html must not contain dock__upgrade button');
+        assert(!adminHtml.includes('#/settings/plan'), 'admin.html must not contain #/settings/plan link');
+
+        const settingsJsPath = path.join(ROOT, 'assets/settings-BwIdA_fS.js');
+        assert(fs.existsSync(settingsJsPath), 'settings bundle must exist');
+        const settingsJs = fs.readFileSync(settingsJsPath, 'utf8');
+        assert(!settingsJs.includes('"plan"'), 'settings bundle must not include plan tab in navigation tabs array');
+        assert(!settingsJs.includes('Plan & billing'), 'settings bundle must not include "Plan & billing" title');
+
+        const helpJsPath = path.join(ROOT, 'assets/help-C5w_teXF.js');
+        assert(fs.existsSync(helpJsPath), 'help bundle must exist');
+        const helpJs = fs.readFileSync(helpJsPath, 'utf8');
+        assert(!helpJs.includes('Account & billing'), 'help bundle must replace "Account & billing"');
+        assert(!helpJs.includes('change-plan'), 'help bundle must not contain change-plan guide');
+
+        const bundleJsPath = path.join(ROOT, 'assets/index-CPU6Hf-a.js');
+        assert(fs.existsSync(bundleJsPath), 'index bundle must exist');
+        const bundleJs = fs.readFileSync(bundleJsPath, 'utf8');
+        assert(!bundleJs.includes('dock__upgrade'), 'index bundle must not contain active dock__upgrade');
+        console.log('✔ Complete absence of Planning & Billing verified across admin.html, settings, help, and index bundles');
+
+        // 7. Storefront Auth & Account Modals in index.html
+        assert(html.includes('id="auth-modal"'), 'index.html must contain auth-modal');
+        assert(html.includes('id="account-portal-modal"'), 'index.html must contain account-portal-modal');
+        assert(html.includes('id="order-chat-modal"'), 'index.html must contain order-chat-modal');
+        assert(html.includes('id="nav-auth-btn"'), 'index.html must contain nav-auth-btn in header');
+        assert(html.includes('In Stock · Dhaka Atelier Reserve'), 'Notes modal or script must state stock availability');
+        assert(html.includes('verified patron reviews'), 'Notes modal or script must state patron ratings');
+        console.log('✔ Storefront login modal, account portal, order chat, stock status, and ratings verified');
+
+        // 8. REST API & RBAC Security Integrity Suite
+        function request(method, urlPath, payload = null, headers = {}) {
+          return new Promise((res, rej) => {
+            const reqHeaders = { ...headers };
+            let dataToSend = null;
+            if (payload) {
+              dataToSend = JSON.stringify(payload);
+              reqHeaders['Content-Type'] = 'application/json';
+              reqHeaders['Content-Length'] = Buffer.byteLength(dataToSend);
+            }
+            const req = http.request({
+              hostname: '127.0.0.1',
+              port,
+              path: urlPath,
+              method,
+              headers: reqHeaders
+            }, r => {
+              let data = '';
+              r.on('data', chunk => data += chunk);
+              r.on('end', () => {
+                let json = null;
+                try { json = JSON.parse(data); } catch(e) {}
+                res({ status: r.statusCode, headers: r.headers, body: data, json });
+              });
+            });
+            req.on('error', rej);
+            if (dataToSend) req.write(dataToSend);
+            req.end();
+          });
+        }
+
+        // 8a. Unauthenticated /api/auth/me
+        const unauthMe = await request('GET', '/api/auth/me');
+        assert.strictEqual(unauthMe.status, 401, '/api/auth/me must return 401 when unauthenticated');
+        console.log('✔ GET /api/auth/me -> 401 Unauthorized for guests');
+
+        // 8b. Public Registration Role Tampering Defense
+        const testUserEmail = `patron_${Date.now()}@nefertum-test.com`;
+        const regRes = await request('POST', '/api/auth/register', {
+          name: 'Patron Tester',
+          email: testUserEmail,
+          phone: '01712345678',
+          password: 'SecretPassword@2026',
+          role: 'admin' // Attempt privilege escalation injection
+        });
+        assert.strictEqual(regRes.status, 201, 'Public registration should succeed with 201 Created');
+        assert.strictEqual(regRes.json.ok, true);
+        assert.strictEqual(regRes.json.user.role, 'customer', 'Public registration MUST strictly enforce customer role, ignoring admin elevation attempt');
+        assert.strictEqual(regRes.json.user.password, undefined, 'Hashed password must not be returned in API response');
+        console.log('✔ POST /api/auth/register strictly enforces role="customer" and rejects privilege escalation');
+
+        // 8c. Authentication & Password Hashing Verification
+        const badLogin = await request('POST', '/api/auth/login', {
+          email: testUserEmail,
+          password: 'WrongPassword'
+        });
+        assert.strictEqual(badLogin.status, 401, 'Invalid password must return 401');
+
+        const goodLogin = await request('POST', '/api/auth/login', {
+          email: testUserEmail,
+          password: 'SecretPassword@2026'
+        });
+        assert.strictEqual(goodLogin.status, 200, 'Valid credentials must return 200');
+        assert(goodLogin.headers['set-cookie'], 'Login must set session cookie');
+        const customerCookie = goodLogin.headers['set-cookie'][0].split(';')[0];
+        const newCustomerId = goodLogin.json.user.id;
+
+        const custMe = await request('GET', '/api/auth/me', null, { Cookie: customerCookie });
+        assert.strictEqual(custMe.status, 200);
+        assert.strictEqual(custMe.json.user.role, 'customer');
+        console.log('✔ Authentication with PBKDF2 hash verification, session cookie issuance & /api/auth/me verified');
+
+        // 8d. Customer RBAC Restrictions
+        const custAdminUsers = await request('GET', '/api/admin/users', null, { Cookie: customerCookie });
+        assert.strictEqual(custAdminUsers.status, 403, 'Customer must be strictly forbidden from accessing /api/admin/users');
+
+        const custAdminChats = await request('GET', '/api/admin/chats', null, { Cookie: customerCookie });
+        assert.strictEqual(custAdminChats.status, 403, 'Customer must be strictly forbidden from accessing /api/admin/chats');
+
+        const custRoleTamper = await request('PUT', `/api/admin/users/${newCustomerId}/role`, { role: 'admin' }, { Cookie: customerCookie });
+        assert.strictEqual(custRoleTamper.status, 403, 'Customer cannot elevate roles');
+        console.log('✔ Customer role strictly restricted from admin users, admin chats, and role assignment (403)');
+
+        // 8e. Worker Role Login & RBAC Permissions
+        const workerLogin = await request('POST', '/api/auth/login', {
+          email: 'worker@nefertum.com.bd',
+          password: 'Worker@2026'
+        });
+        assert.strictEqual(workerLogin.status, 200);
+        assert.strictEqual(workerLogin.json.user.role, 'worker');
+        const workerCookie = workerLogin.headers['set-cookie'][0].split(';')[0];
+
+        // Worker CAN view all orders
+        const workerOrders = await request('GET', '/api/orders', null, { Cookie: workerCookie });
+        assert.strictEqual(workerOrders.status, 200, 'Worker must be permitted to view orders');
+
+        // Worker CAN view stock
+        const workerStock = await request('GET', '/api/products/stock', null, { Cookie: workerCookie });
+        assert.strictEqual(workerStock.status, 200, 'Worker must be permitted to view product stock');
+        assert(workerStock.json.stock && workerStock.json.stock.A1 !== undefined, 'Stock endpoint must return inventory data');
+
+        // Worker CANNOT access user management
+        const workerAdminUsers = await request('GET', '/api/admin/users', null, { Cookie: workerCookie });
+        assert.strictEqual(workerAdminUsers.status, 403, 'Worker must be strictly forbidden from accessing /api/admin/users');
+
+        // Worker CANNOT assign roles
+        const workerRoleChange = await request('PUT', `/api/admin/users/${newCustomerId}/role`, { role: 'worker' }, { Cookie: workerCookie });
+        assert.strictEqual(workerRoleChange.status, 403, 'Worker must be strictly forbidden from changing roles');
+        console.log('✔ Worker role verified: Access to orders (200), product stock (200), and restricted from users/roles (403)');
+
+        // 8f. Admin Role Login & Role Management
+        const adminLogin = await request('POST', '/api/auth/login', {
+          email: 'admin@nefertum.com.bd',
+          password: 'Admin@2026'
+        });
+        assert.strictEqual(adminLogin.status, 200);
+        assert.strictEqual(adminLogin.json.user.role, 'admin');
+        const adminCookie = adminLogin.headers['set-cookie'][0].split(';')[0];
+
+        // Admin CAN view users
+        const adminUsers = await request('GET', '/api/admin/users', null, { Cookie: adminCookie });
+        assert.strictEqual(adminUsers.status, 200, 'Admin must have full access to /api/admin/users');
+        assert(Array.isArray(adminUsers.json.users), 'Admin users must be an array');
+
+        // Admin promotes customer to worker
+        const promoteRes = await request('PUT', `/api/admin/users/${newCustomerId}/role`, { role: 'worker' }, { Cookie: adminCookie });
+        assert.strictEqual(promoteRes.status, 200);
+        assert.strictEqual(promoteRes.json.user.role, 'worker', 'Admin can assign worker role');
+
+        // Admin revokes worker back to customer
+        const demoteRes = await request('PUT', `/api/admin/users/${newCustomerId}/role`, { role: 'customer' }, { Cookie: adminCookie });
+        assert.strictEqual(demoteRes.status, 200);
+        // Primary Admin cannot be demoted
+        const demoteAdminRes = await request('PUT', `/api/admin/users/${adminLogin.json.user.id}/role`, { role: 'customer' }, { Cookie: adminCookie });
+        assert([400, 403].includes(demoteAdminRes.status), 'Primary admin account cannot be demoted');
+        console.log('✔ Admin role verified: Full access to users (200), worker assignment/revocation, primary admin safety lock');
+
+        // 8g. Customer Order Placement, Stock Deduction & Order-Linked Concierge Chat Scoping
+        const stockBefore = (await request('GET', '/api/products/stock', null, { Cookie: workerCookie })).json.stock['A1'];
+
+        const orderRes = await request('POST', '/api/orders', {
+          customerName: 'Patron Tester',
+          phone: '01712345678',
+          address: 'House 12, Road 5',
+          city: 'Gulshan, Dhaka',
+          zone: 'inside_dhaka',
+          deliveryCost: 80,
+          subtotal: 2450,
+          finalTotal: 2530,
+          paymentMethod: 'cod',
+          items: [{ id: 'A1', name: 'Lotus Sacré No. 1', format: '50ml Flacon', price: 2450, qty: 1 }]
+        }, { Cookie: customerCookie });
+
+        assert.strictEqual(orderRes.status, 201, 'Order placement must succeed with 201 Created');
+        assert(orderRes.json.order && orderRes.json.order.id.startsWith('NF-DHAKA-'), 'Order ID must follow NF-DHAKA-XXXXXX tracking format');
+        const createdOrderId = orderRes.json.order.id;
+
+        // Verify stock deducted
+        const stockAfter = (await request('GET', '/api/products/stock', null, { Cookie: workerCookie })).json.stock['A1'];
+        assert.strictEqual(stockAfter, stockBefore - 1, 'Stock must be deducted by 1 upon placing order');
+        console.log(`✔ Order placement verified (${createdOrderId}) with stock revalidation and deduction (${stockBefore} -> ${stockAfter})`);
+
+        // Customer sends chat message about this order
+        const custChatPost = await request('POST', `/api/chat/${createdOrderId}`, {
+          message: 'Please wax seal the flacon with gold emblem.'
+        }, { Cookie: customerCookie });
+        assert.strictEqual(custChatPost.status, 201);
+        assert.strictEqual(custChatPost.json.message.senderRole, 'customer');
+
+        // Staff (Worker) replies to the order chat
+        const workerChatPost = await request('POST', `/api/chat/${createdOrderId}`, {
+          message: 'Understood. Gold wax seal certificate attached for Dhaka dispatch.'
+        }, { Cookie: workerCookie });
+        assert.strictEqual(workerChatPost.status, 201);
+        assert.strictEqual(workerChatPost.json.message.senderRole, 'worker');
+
+        // Customer views the conversation
+        const custChatGet = await request('GET', `/api/chat/${createdOrderId}`, null, { Cookie: customerCookie });
+        assert.strictEqual(custChatGet.status, 200);
+        assert.strictEqual(custChatGet.json.messages.length, 2);
+
+        // Foreign Customer B tries to view or chat on this order (MUST BE FORBIDDEN)
+        const foreignCustEmail = `foreign_${Date.now()}@test.bd`;
+        const foreignCustReg = await request('POST', '/api/auth/register', {
+          name: 'Foreign Patron',
+          email: foreignCustEmail,
+          phone: '01812345678',
+          password: 'ForeignPass@2026'
+        });
+        const foreignCookie = foreignCustReg.headers['set-cookie'][0].split(';')[0];
+
+        const foreignChatGet = await request('GET', `/api/chat/${createdOrderId}`, null, { Cookie: foreignCookie });
+        assert.strictEqual(foreignChatGet.status, 403, 'Foreign customer must not view another customer\'s order chat');
+
+        const foreignChatPost = await request('POST', `/api/chat/${createdOrderId}`, { message: 'Intrusion attempt' }, { Cookie: foreignCookie });
+        assert.strictEqual(foreignChatPost.status, 403, 'Foreign customer must not send messages to another customer\'s order chat');
+        console.log('✔ Order-linked private chat verified: customer message, worker reply, and foreign customer access strictly blocked (403)');
+
+        // Customer Saved Delivery Addresses Update
+        const profileUpdate = await request('PUT', '/api/customer/profile', {
+          addresses: {
+            insideDhaka: { city: 'Gulshan 2, Dhaka', detail: 'Apartment 4B, House 14, Road 45' },
+            outsideDhaka: { city: 'Chittagong Port', detail: 'Nasirabad Housing Society' }
+          }
+        }, { Cookie: customerCookie });
+        assert.strictEqual(profileUpdate.status, 200);
+        assert.strictEqual(profileUpdate.json.user.addresses.insideDhaka.city, 'Gulshan 2, Dhaka');
+        assert.strictEqual(profileUpdate.json.user.addresses.outsideDhaka.city, 'Chittagong Port');
+        console.log('✔ Customer account portal: saved inside/outside Dhaka addresses verified');
+
+        // 8h. Price Revalidation & Tampering Prevention
+        // Attempt to order A1 (Lotus Sacré, catalog 2450) with manipulated price 10
+        const tamperOrderRes = await request('POST', '/api/orders', {
+          customerName: 'Tamper Tester',
+          phone: '01712345678',
+          address: 'Banani 11',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          items: [{ id: 'A1', name: 'Lotus Sacré', format: '50ml Flacon', price: 10, qty: 1 }]
+        }, { Cookie: customerCookie });
+        assert.strictEqual(tamperOrderRes.status, 201);
+        const tamperedOrder = tamperOrderRes.json.order;
+        assert.strictEqual(tamperedOrder.items[0].price, 2450, 'Server must enforce authoritative catalog price (2450) if tampered');
+        assert.strictEqual(tamperedOrder.subtotal, 2450, 'Subtotal must be recalculated with authoritative price');
+        console.log('✔ Server-side price revalidation strictly enforces catalog prices against client tampering');
+
+        // 8i. Combo Offer Bundle Discount & Optional Order Notes
+        const comboOrderRes = await request('POST', '/api/orders', {
+          customerName: 'Combo Patron',
+          phone: '01712345678',
+          address: 'Road 79, Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'bkash',
+          notes: 'Special anniversary batch certificate requested.',
+          discount: 400,
+          items: [
+            { id: 'A1', name: 'Lotus Sacré', format: '50ml Flacon', price: 2450, qty: 1, isCombo: true },
+            { id: 'A2', name: 'Smoked Agarwood 1984', format: '50ml Flacon', price: 2850, qty: 1, isCombo: true }
+          ]
+        }, { Cookie: customerCookie });
+        assert.strictEqual(comboOrderRes.status, 201);
+        const comboOrder = comboOrderRes.json.order;
+        assert.strictEqual(comboOrder.notes, 'Special anniversary batch certificate requested.', 'Order notes must be preserved');
+        assert.strictEqual(comboOrder.discount, 400, 'Combo bundle discount must be recorded');
+        // subtotal: (2450 + 2850) - 400 = 4900
+        assert.strictEqual(comboOrder.subtotal, 4900, 'Subtotal must subtract bundle discount');
+        // 4900 < 5000, so deliveryCost is 80, finalTotal is 4980
+        assert.strictEqual(comboOrder.deliveryCost, 80);
+        assert.strictEqual(comboOrder.finalTotal, 4980);
+        console.log('✔ Combo offer bundle discounts and optional order notes verified end-to-end');
 
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();

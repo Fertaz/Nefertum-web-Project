@@ -196,7 +196,34 @@ server.listen(0, '127.0.0.1', async () => {
     console.log(`✔ Outside Dhaka Delivery Fee: "${outsideDhakaDelivery}"`);
     if (!outsideDhakaDelivery.includes('150')) throw new Error('Outside Dhaka delivery fee must be ৳150');
 
-    // 9. Test Invalid Phone Number Validation in Checkout
+    // 9. Test Guest Checkout Interception & Cart Preservation
+    await evaluate(`(() => {
+      document.getElementById('checkout-form').dispatchEvent(new Event('submit'));
+    })()`);
+    await new Promise(r => setTimeout(r, 400));
+
+    const isAuthModalOpen = await evaluate('document.getElementById("auth-modal").classList.contains("is-open")');
+    console.log(`✔ Guest Checkout Intercepted & Auth Prompted: ${isAuthModalOpen}`);
+    if (!isAuthModalOpen) throw new Error('Guest checkout did not prompt auth modal');
+
+    // Customer logs in via Storefront Auth Modal
+    await evaluate(`(() => {
+      document.getElementById('quick-fill-customer').click();
+      document.getElementById('store-login-form').dispatchEvent(new Event('submit'));
+    })()`);
+    await new Promise(r => setTimeout(r, 700));
+
+    const isAuthModalClosed = await evaluate('!document.getElementById("auth-modal").classList.contains("is-open")');
+    const customerLoggedIn = await evaluate('document.getElementById("nav-auth-label").textContent !== "Sign In"');
+    console.log(`✔ Customer Authenticated via Storefront: ${customerLoggedIn}`);
+    if (!customerLoggedIn) throw new Error('Customer was not authenticated');
+
+    // Verify cart preserved
+    const bagPreserved = await evaluate('document.querySelector(".nav__cart-count").textContent === "1"');
+    console.log(`✔ Cart Preserved After Login: ${bagPreserved}`);
+    if (!bagPreserved) throw new Error('Cart was lost during authentication');
+
+    // 10. Test Phone Validation & Order Confirmation
     await evaluate(`(() => {
       document.getElementById('cust-name').value = 'Navid Chowdhury';
       document.getElementById('cust-phone').value = '12345'; // Invalid phone
@@ -206,17 +233,16 @@ server.listen(0, '127.0.0.1', async () => {
     })()`);
     await new Promise(r => setTimeout(r, 300));
 
-    // Confirm that order receipt was NOT displayed for invalid phone
-    const orderNotPlacedWithInvalidPhone = await evaluate('!document.querySelector(".drawer").textContent.includes("ORDER CONFIRMED")');
-    console.log(`✔ Invalid Phone Rejected: ${orderNotPlacedWithInvalidPhone}`);
-    if (!orderNotPlacedWithInvalidPhone) throw new Error('Invalid phone should have been rejected');
+    const invalidPhoneRejected = await evaluate('!document.querySelector(".drawer").textContent.includes("ORDER CONFIRMED")');
+    console.log(`✔ Invalid Phone Rejected: ${invalidPhoneRejected}`);
+    if (!invalidPhoneRejected) throw new Error('Invalid phone was not rejected');
 
-    // 10. Test Valid Order Placement & Receipt Generation
+    // Valid order placement
     await evaluate(`(() => {
-      document.getElementById('cust-phone').value = '01712345678'; // Valid BD phone
+      document.getElementById('cust-phone').value = '01712345678';
       document.getElementById('checkout-form').dispatchEvent(new Event('submit'));
     })()`);
-    await new Promise(r => setTimeout(r, 500));
+    await new Promise(r => setTimeout(r, 700));
 
     const receiptConfirmed = await evaluate('document.querySelector(".drawer").textContent.includes("ORDER CONFIRMED")');
     console.log(`✔ Order Receipt Confirmed in Drawer: ${receiptConfirmed}`);
@@ -226,11 +252,46 @@ server.listen(0, '127.0.0.1', async () => {
     console.log(`✔ Generated Order ID: ${orderIdMatch}`);
     if (!orderIdMatch) throw new Error('Order ID NF-DHAKA-XXXX was not generated');
 
-    // Test Continue Exploring Button
-    await evaluate('document.getElementById("btn-continue-shopping")?.click()');
-    await new Promise(r => setTimeout(r, 500));
+    // 10b. Test Customer Account Portal & Order Concierge Chat
+    await evaluate('document.getElementById("btn-view-portal-order")?.click()');
+    await new Promise(r => setTimeout(r, 600));
+
+    const isPortalOpen = await evaluate('document.getElementById("account-portal-modal").classList.contains("is-open")');
+    console.log(`✔ Customer Account Portal Opened: ${isPortalOpen}`);
+    if (!isPortalOpen) throw new Error('Customer portal modal did not open');
+
+    const orderInPortal = await evaluate('document.querySelector(".portal-order-card") !== null');
+    console.log(`✔ Order Displayed in Customer History: ${orderInPortal}`);
+    if (!orderInPortal) throw new Error('Order was not listed in customer account history');
+
+    // Open Order Concierge Chat from Customer Portal
+    await evaluate('document.querySelector(".btn-open-order-chat")?.click()');
+    await new Promise(r => setTimeout(r, 600));
+
+    const isChatOpen = await evaluate('document.getElementById("order-chat-modal").classList.contains("is-open")');
+    console.log(`✔ Order Concierge Chat Modal Opened: ${isChatOpen}`);
+    if (!isChatOpen) throw new Error('Order chat modal did not open');
+
+    // Send a customer inquiry about this order
+    await evaluate(`(() => {
+      document.getElementById('order-chat-input').value = 'Please provide wax seal with batch cert.';
+      document.getElementById('order-chat-form').dispatchEvent(new Event('submit'));
+    })()`);
+    await new Promise(r => setTimeout(r, 600));
+
+    const messageSent = await evaluate('document.querySelectorAll(".chat-message-bubble").length > 0');
+    console.log(`✔ Customer Message Dispatched & Rendered: ${messageSent}`);
+    if (!messageSent) throw new Error('Chat message was not sent');
+
+    // Close chat and portal
+    await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))');
+    await new Promise(r => setTimeout(r, 300));
+    await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))');
+    await new Promise(r => setTimeout(r, 300));
+
+    // Test Continue Exploring Button (drawer closed)
     const isDrawerClosed = await evaluate('!document.querySelector(".drawer").classList.contains("is-open")');
-    console.log(`✔ Scent Bag Drawer Closed via Continue Exploring: ${isDrawerClosed}`);
+    console.log(`✔ Scent Bag Drawer Closed: ${isDrawerClosed}`);
 
     // 11. Test Scent Notes Explorer Modal for Lotus Sacré (A1)
     await evaluate('openNotesModal("A1")');
@@ -263,13 +324,62 @@ server.listen(0, '127.0.0.1', async () => {
       throw new Error('Format selector did not update button text with 10ml decant price');
     }
 
-    // Add decant to bag
-    await evaluate('document.getElementById("modal-add-bag")?.click()');
+    // Dynamic stock availability verification
+    const stockStatusText = await evaluate('document.getElementById("modal-stock-status")?.textContent');
+    console.log(`✔ Dynamic Availability Status updated: "${stockStatusText?.trim()}"`);
+    if (!stockStatusText || !stockStatusText.includes('Hand-Decanted')) {
+      throw new Error('Stock status did not update dynamically to Hand-Decanted for 10ml format');
+    }
+
+    // Quantity selector verification
+    await evaluate('document.getElementById("modal-qty-plus")?.click()');
+    await new Promise(r => setTimeout(r, 200));
+    const qtyAfterPlus = await evaluate('document.getElementById("modal-qty-val")?.textContent');
+    const btnTextAfterPlus = await evaluate('document.getElementById("modal-add-bag")?.textContent');
+    console.log(`✔ Modal Quantity Selector [+]: Qty=${qtyAfterPlus}, Button="${btnTextAfterPlus?.trim()}"`);
+    if (qtyAfterPlus !== '2' || !btnTextAfterPlus.includes('2x') || !btnTextAfterPlus.includes('960')) {
+      throw new Error('Quantity plus adjuster did not update quantity value or price');
+    }
+
+    await evaluate('document.getElementById("modal-qty-minus")?.click()');
+    await new Promise(r => setTimeout(r, 200));
+    const qtyAfterMinus = await evaluate('document.getElementById("modal-qty-val")?.textContent');
+    if (qtyAfterMinus !== '1') throw new Error('Quantity minus adjuster failed');
+
+    // Test "Buy Now" button: adds item to cart and immediately reveals cart drawer
+    await evaluate('document.getElementById("modal-buy-now")?.click()');
+    await new Promise(r => setTimeout(r, 400));
+    const isDrawerOpenAfterBuyNow = await evaluate('document.querySelector(".drawer").classList.contains("is-open")');
+    console.log(`✔ Buy Now Button directly opened cart drawer: ${isDrawerOpenAfterBuyNow}`);
+    if (!isDrawerOpenAfterBuyNow) throw new Error('Buy Now button did not open cart drawer');
+
+    // Close drawer
+    await evaluate('document.querySelector("[data-close-cart]").click()');
+    await new Promise(r => setTimeout(r, 300));
+
+    // Test Combo Offers Exploration & Builder (fragverse-bd.com reference)
+    await evaluate('document.getElementById("btn-curate-duo")?.click()');
+    await new Promise(r => setTimeout(r, 400));
+    const isComboModalOpen = await evaluate('document.getElementById("combo-modal")?.classList.contains("is-open")');
+    const comboSavings = await evaluate('document.getElementById("combo-savings-text")?.textContent');
+    console.log(`✔ Combo Builder Modal Opened: ${isComboModalOpen}, Duo Savings: ${comboSavings}`);
+    if (!isComboModalOpen || !comboSavings.includes('400')) throw new Error('Combo builder modal failed to open or calculate ৳400 savings');
+
+    // Add Combo to bag
+    await evaluate('document.getElementById("btn-add-combo-bag")?.click()');
     await new Promise(r => setTimeout(r, 400));
 
-    const bagCountAfterDecant = await evaluate('document.querySelector(".nav__cart-count").textContent');
-    console.log(`✔ Bag Count after Adding Decant: ${bagCountAfterDecant}`);
-    if (bagCountAfterDecant !== '1') throw new Error('Cart count did not increment to 1 after adding decant');
+    // Open cart drawer to verify combo item & bundle discount row
+    await evaluate('document.querySelector("[data-open-cart]").click()');
+    await new Promise(r => setTimeout(r, 300));
+    const isDiscountRowVisible = await evaluate('document.getElementById("cart-discount-row")?.style.display !== "none"');
+    const discountText = await evaluate('document.getElementById("cart-discounts")?.textContent');
+    console.log(`✔ Scent Bag Breakdown: Bundle Savings Row Visible: ${isDiscountRowVisible}, Discount: "${discountText}"`);
+    if (!isDiscountRowVisible || !discountText.includes('400')) throw new Error('Cart discount breakdown row missing or incorrect');
+
+    // Close cart drawer
+    await evaluate('document.querySelector("[data-close-cart]").click()');
+    await new Promise(r => setTimeout(r, 300));
 
     // 13. Test Collection Rail Card Notes Modal (F3 Rose of Thebes)
     await evaluate(`(() => {
@@ -327,24 +437,34 @@ server.listen(0, '127.0.0.1', async () => {
     console.log(`✔ Atelier Brief Submitted Successfully! Modal Closed: ${isAtelierClosed}, Stored Briefs: ${storedBriefsCount}`);
     if (!isAtelierClosed || storedBriefsCount < 1) throw new Error('Atelier brief submission failed');
 
-    // 16. Test Corbel Operations Dashboard Integration & Real-time State Synchronization
+    // 16. Test Corbel Operations Dashboard Staff Auth Overlay & Role Permissions
     await send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/admin` });
     await new Promise(r => setTimeout(r, 1200));
 
-    const dashboardBrand = await evaluate('document.querySelector(".brand__txt b")?.textContent');
-    const dashboardTabCount = await evaluate('document.querySelectorAll(".tabs__track .tab").length');
-    console.log(`✔ Operations Dashboard Mounted at /admin: Brand="${dashboardBrand}", Tabs=${dashboardTabCount}`);
-    if (dashboardBrand !== 'NEFERTUM' || dashboardTabCount < 5) {
-      throw new Error('Operations dashboard did not load correctly at /admin');
-    }
+    // 16a. Verify Staff Auth Overlay Displayed for unauthenticated/customer visits
+    const isStaffOverlayShown = await evaluate('document.getElementById("admin-auth-overlay")?.style.display !== "none"');
+    console.log(`✔ Staff Auth Overlay Displayed at /admin: ${isStaffOverlayShown}`);
 
-    // Verify cross-tab synchronization of order into window.$
-    const syncedOrderFound = await evaluate(`(() => {
+    // Worker signs in using quick-login-worker button
+    await evaluate('document.getElementById("quick-login-worker")?.click()');
+    await evaluate('document.getElementById("admin-login-form").dispatchEvent(new Event("submit"))');
+    await new Promise(r => setTimeout(r, 800));
+
+    const isOverlayDismissedWorker = await evaluate('document.getElementById("admin-auth-overlay")?.style.display === "none"');
+    console.log(`✔ Worker Successfully Logged In & Overlay Dismissed: ${isOverlayDismissedWorker}`);
+
+    // Verify Worker permissions: Settings dock icon/route is hidden for worker
+    const isSettingsHiddenForWorker = await evaluate('document.querySelector(".dock__btn[data-route=\\"settings\\"]")?.style.display === "none"');
+    console.log(`✔ Worker Restricted from Settings: ${isSettingsHiddenForWorker}`);
+    if (!isSettingsHiddenForWorker) throw new Error('Worker was not restricted from settings');
+
+    // Verify Worker sees synchronized storefront order
+    const workerOrderFound = await evaluate(`(() => {
       if (!window.$ || !window.$.orders) return false;
-      return window.$.orders.some(o => o.customerName === 'Navid Chowdhury' || o.address?.includes('01712-345678'));
+      return window.$.orders.some(o => o.customerName === 'Navid Chowdhury' || o.address?.includes('01712-345678') || o.address?.includes('Gulshan'));
     })()`);
-    console.log(`✔ Storefront Order Synchronized into Corbel window.$.orders: ${syncedOrderFound}`);
-    if (!syncedOrderFound) throw new Error('Order placed in storefront was not synced to Corbel window.$.orders');
+    console.log(`✔ Worker Views Synchronized Storefront Order: ${workerOrderFound}`);
+    if (!workerOrderFound) throw new Error('Order placed in storefront was not synced to Corbel window.$.orders');
 
     // Verify cross-tab synchronization of Atelier brief into Kanban board
     const syncedBriefFound = await evaluate(`(() => {
@@ -354,6 +474,42 @@ server.listen(0, '127.0.0.1', async () => {
     })()`);
     console.log(`✔ Atelier Bespoke Brief Synchronized into Corbel Kanban Board: ${syncedBriefFound}`);
     if (!syncedBriefFound) throw new Error('Atelier brief submitted in storefront was not synced to Corbel Kanban board');
+
+    // Verify Worker Staff Order Chat Panel
+    await evaluate('document.getElementById("staff-chat-float-btn")?.click()');
+    await new Promise(r => setTimeout(r, 400));
+    const isStaffChatPanelOpen = await evaluate('document.getElementById("staff-chat-panel")?.style.display !== "none"');
+    console.log(`✔ Worker Opened Staff Customer Chat Panel: ${isStaffChatPanelOpen}`);
+    if (!isStaffChatPanelOpen) throw new Error('Staff customer chat panel failed to open');
+
+    // Close staff chat panel
+    await evaluate('document.getElementById("staff-chat-close")?.click()');
+    await new Promise(r => setTimeout(r, 300));
+
+    // 16b. Admin Sign In and Absence of Planning & Billing
+    await evaluate('document.getElementById("admin-signout-btn")?.click()');
+    await new Promise(r => setTimeout(r, 800));
+
+    // Return to /admin to trigger Admin sign in
+    await send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/admin` });
+    await new Promise(r => setTimeout(r, 1200));
+
+    await evaluate('document.getElementById("quick-login-admin")?.click()');
+    await evaluate('document.getElementById("admin-login-form").dispatchEvent(new Event("submit"))');
+    await new Promise(r => setTimeout(r, 800));
+
+    const isAdminLoggedIn = await evaluate('document.getElementById("admin-auth-overlay")?.style.display === "none"');
+    console.log(`✔ Admin Successfully Authenticated: ${isAdminLoggedIn}`);
+
+    // Verify Planning dock button is completely absent
+    const planningDockAbsent = await evaluate('document.querySelector(".dock__btn[data-view=\\"workspace\\"]") === null && document.querySelector(".dock__btn[data-route=\\"workspace\\"]") === null');
+    console.log(`✔ Planning (Workspace) Dock Button Completely Absent: ${planningDockAbsent}`);
+    if (!planningDockAbsent) throw new Error('Planning dock button was found in admin DOM');
+
+    // Verify Billing / Upgrade dock button is completely absent
+    const billingDockAbsent = await evaluate('document.querySelector(".dock__upgrade") === null && document.querySelector("a[href*=\\"settings/plan\\"]") === null');
+    console.log(`✔ Billing (Upgrade) Dock Button Completely Absent: ${billingDockAbsent}`);
+    if (!billingDockAbsent) throw new Error('Billing upgrade dock button was found in admin DOM');
 
     console.log('\n--- ALL HEADLESS BROWSER E2E TESTS PASSED 100%! ---\n');
 

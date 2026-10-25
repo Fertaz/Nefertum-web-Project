@@ -716,7 +716,7 @@
           text: `New Atelier brief received from ${clientName} (${occasion})`,
           at: Date.now(),
           unread: true,
-          href: '#/workspace'
+          href: '#/orders'
         });
       }
     }
