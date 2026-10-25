@@ -32,7 +32,14 @@ const server = http.createServer((req, res) => {
     cleanUrl = cleanUrl.slice(7) || '/';
   }
 
-  let filePath = path.join(ROOT, cleanUrl === '/' ? 'index.html' : cleanUrl);
+  let filePath;
+  if (cleanUrl === '/admin' || cleanUrl === '/dashboard') {
+    filePath = path.join(ROOT, 'admin.html');
+  } else if (cleanUrl.startsWith('/admin/') || cleanUrl.startsWith('/dashboard/')) {
+    filePath = path.join(ROOT, 'admin.html');
+  } else {
+    filePath = path.join(ROOT, cleanUrl === '/' ? 'index.html' : cleanUrl);
+  }
 
   // Prevent directory traversal
   const safeRoot = ROOT.endsWith(path.sep) ? ROOT : ROOT + path.sep;

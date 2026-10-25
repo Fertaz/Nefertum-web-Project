@@ -210,6 +210,13 @@ async function runTests() {
         assert.strictEqual(r404.status, 404);
         console.log('✔ GET /assets/nonexistent.js -> 404 Not Found');
 
+        // Operations Dashboard endpoint
+        const rAdmin = await get('/admin');
+        assert.strictEqual(rAdmin.status, 200);
+        assert(rAdmin.body.includes('Operations Dashboard'));
+        assert(rAdmin.body.includes('data-view="dashboard"'));
+        console.log('✔ GET /admin -> 200 OK with Corbel Operations Dashboard');
+
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();
       } catch (err) {

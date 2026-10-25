@@ -261,6 +261,17 @@ server.listen(0, '127.0.0.1', async () => {
     await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
     await new Promise(r => setTimeout(r, 300));
 
+    // 16. Test Corbel Operations Dashboard Integration
+    await send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/admin` });
+    await new Promise(r => setTimeout(r, 1200));
+
+    const dashboardBrand = await evaluate('document.querySelector(".brand__txt b")?.textContent');
+    const dashboardTabCount = await evaluate('document.querySelectorAll(".tabs__track .tab").length');
+    console.log(`✔ Operations Dashboard Mounted at /admin: Brand="${dashboardBrand}", Tabs=${dashboardTabCount}`);
+    if (dashboardBrand !== 'NEFERTUM' || dashboardTabCount < 5) {
+      throw new Error('Operations dashboard did not load correctly at /admin');
+    }
+
     console.log('\n--- ALL HEADLESS BROWSER E2E TESTS PASSED 100%! ---\n');
 
     ws.close();

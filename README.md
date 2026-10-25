@@ -70,14 +70,29 @@ Dhaka, Bangladesh · Luxury Perfume House & Bespoke Atelier
 
 ---
 
-## 🚀 Running & Verification
+## 🚀 Two Unified Experiences
+
+The project unifies both references into one repository:
+
+1. **Public Luxury Storefront (Gesso reference)**:
+   - URL: `http://localhost:3000/` (or `/#top`)
+   - High-craft editorial perfume experience: 3D Fan Wall, Marketplace Cascade, Maceration visualizer, Scent Notes Modal with Top/Heart/Base breakdowns, Atelier booking questionnaire, and slide-out Scent Bag with Bangladesh delivery and checkout.
+   - Includes a one-click `Dashboard ↗` button in the navigation header.
+
+2. **Operations & Sales Dashboard (Corbel reference)**:
+   - URL: `http://localhost:3000/admin` (or `/#/dashboard`)
+   - Full luxury operations dashboard: Live revenue in BDT (`৳`), order fulfillment (Inside/Outside Dhaka, COD, bKash, Nagad), product catalog, customer CRM, analytics, and the 9-stage **Atelier Custom Perfume Workflow** Kanban board.
+   - Includes a one-click `Storefront ↗` button in the top navigation bar.
+
+---
+
+## 🛠️ Running & Verification
 
 Zero runtime npm dependencies (built with standard Node.js built-ins and modern vanilla web standards).
 
 ```bash
 # Start server
 node server.js
-# Access at http://localhost:3000/
 
 # Run unit & brand integrity tests
 node test.js

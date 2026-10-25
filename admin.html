@@ -1,0 +1,188 @@
+<!doctype html>
+<!-- Nefertum — Luxury Perfume House & Atelier Operations Dashboard — Dhaka, Bangladesh -->
+<html lang="en" data-theme="light" data-palette="mono">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NEFERTUM — Operations Dashboard · Dhaka, Bangladesh</title>
+  <meta name="description" content="NEFERTUM luxury perfume operations, sales analytics, atelier workflow, orders, and customer management." />
+  <meta name="theme-color" content="#F4EBDD" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Urbanist:wght@400..700&display=swap" rel="stylesheet" />
+  <script>
+    (function (d) {
+      d.classList.add('js');
+      try {
+        var t = JSON.parse(localStorage.getItem('corbel:theme') || '"light"');
+        d.dataset.theme = t === 'dark' ? 'dark' : 'light';
+        var p = JSON.parse(localStorage.getItem('corbel:palette') || '"mono"');
+        d.dataset.palette = /^(mono|pastel|ocean|sage)$/.test(p) ? p : 'mono';
+      } catch (e) {}
+      setTimeout(function () { d.classList.add('failsafe'); }, 4000);
+    })(document.documentElement);
+  </script>
+  <script type="module" crossorigin src="./assets/index-CPU6Hf-a.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-RTUh9KzA.css">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <style>
+    .brand__txt b {
+      font-family: "Cinzel", Georgia, serif;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .top__store-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #F4EBDD;
+      background: #1B3157;
+      border: 1px solid #B08D57;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .top__store-switch:hover {
+      background: #B08D57;
+      color: #0D1B2A;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 24 24">
+        <!-- Nefertum Royal Lotus Emblem -->
+        <path d="M12 3.5c1.4 2.8 3.8 5.6 3.8 8.5 0 2.8-1.8 4.6-3.8 5.5-2-.9-3.8-2.7-3.8-5.5 0-2.9 2.4-5.7 3.8-8.5z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 17.5c2.8-.8 5.5-3.6 6-7.2.4 2.7-.4 5.4-2.8 7.2-1.3 1-3.2.9-3.2.9z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <path d="M12 17.5c-2.8-.8-5.5-3.6-6-7.2-.4 2.7.4 5.4 2.8 7.2 1.3 1 3.2.9 3.2.9z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <circle cx="12" cy="18.5" r="1.1" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11h10.6l2-8H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
+      <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2.5v5M15 2.5v5M6.5 7.5h11V11a5.5 5.5 0 0 1-11 0zM12 16.5v5"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.7M12 17.2v.1"/></symbol>
+      <symbol id="i-feedback" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12h4"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7zM19 16c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3z"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+      <symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.4"/><path d="M9.2 4v16M14.8 4v16"/></symbol>
+      <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5 11.5V20h14v-8.5M10 20v-5h4v5"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="mesh" aria-hidden="true"><i class="mesh__a"></i><i class="mesh__b"></i><i class="mesh__c"></i></div>
+
+  <div class="app">
+    <header class="top">
+      <a class="brand" href="#/dashboard" aria-label="NEFERTUM: luxury perfume dashboard">
+        <span class="brand__mark"><svg class="ico"><use href="#i-logo"/></svg></span>
+        <span class="brand__txt"><b>NEFERTUM</b><small>The god of fragrance, reborn</small></span>
+      </a>
+      <nav class="tabs" aria-label="Primary">
+        <div class="tabs__track">
+          <a class="tab" href="#/dashboard" data-route="dashboard">Dashboard</a>
+          <a class="tab" href="#/orders" data-route="orders">Orders<span class="tab__count" data-count="orders"></span></a>
+          <a class="tab" href="#/products" data-route="products">Products</a>
+          <a class="tab" href="#/customers" data-route="customers">Customers</a>
+          <a class="tab" href="#/messages" data-route="messages">Messages<span class="tab__count" data-count="messages"></span></a>
+          <a class="tab" href="#/analytics" data-route="analytics">Analytics</a>
+          <a class="tab" href="#/automations" data-route="automations">Automations</a>
+          <span class="tabs__pill" aria-hidden="true"></span>
+        </div>
+      </nav>
+      <div class="top__tools">
+        <a class="top__store-switch" href="/" aria-label="Visit Nefertum Luxury Storefront">
+          <svg class="ico" style="width:14px;height:14px"><use href="#i-store"/></svg> Storefront ↗
+        </a>
+        <button class="ibtn ibtn--glass" type="button" id="bell-btn" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false">
+          <svg class="ico"><use href="#i-bell"/></svg><span class="bell__dot" hidden></span>
+        </button>
+        <div class="team" aria-label="Team online: 4 people">
+          <span class="av av--sm" style="--h:42">NF</span><span class="av av--sm" style="--h:215">ZT</span><span class="av av--sm" style="--h:165">TA</span><span class="av av--sm av--more">+2</span>
+        </div>
+        <a class="me" href="#/settings" aria-label="Your profile: Nefertum Concierge"><span class="av" style="--h:42">NF</span></a>
+      </div>
+    </header>
+
+    <nav class="dock" aria-label="Workspace and tools">
+      <button class="dock__btn" type="button" id="open-finder" aria-haspopup="dialog" aria-label="Search (⌘K)"><svg class="ico"><use href="#i-search"/></svg><span class="dock__tip">Search <kbd>&#8984;K</kbd></span></button>
+      <span class="dock__sep" aria-hidden="true"></span>
+      <a class="dock__btn" href="#/workspace" data-route="workspace" aria-label="Atelier Workflow"><svg class="ico"><use href="#i-board"/></svg><span class="dock__count" data-count="workspace"></span><span class="dock__tip">Atelier Workflow</span></a>
+      <a class="dock__btn" href="#/settings" data-route="settings" aria-label="Settings"><svg class="ico"><use href="#i-gear"/></svg><span class="dock__tip">Settings</span></a>
+      <a class="dock__btn" href="#/help" data-route="help" aria-label="Help center"><svg class="ico"><use href="#i-help"/></svg><span class="dock__tip">Help center</span></a>
+      <span class="dock__sep" aria-hidden="true"></span>
+      <a class="dock__btn dock__upgrade" href="#/settings/plan" aria-label="Atelier Reserve: active"><svg class="ico"><use href="#i-spark"/></svg><span class="dock__tip">Atelier Reserve</span></a>
+      <button class="dock__btn" type="button" id="theme-btn" aria-label="Switch theme"><svg class="ico theme-ico"><use href="#i-moon"/></svg><span class="dock__tip">Theme</span></button>
+    </nav>
+
+    <main class="main" id="main" tabindex="-1">
+      <div class="head">
+        <h1 class="head__title" id="page-title" tabindex="-1">Dashboard</h1>
+        <nav class="subtabs" aria-label="In this section" hidden>
+          <div class="subtabs__track"><span class="subtabs__pill" aria-hidden="true"></span></div>
+        </nav>
+        <div class="live" title="Patrons browsing and ordering in Dhaka right now">
+          <span class="live__dot" aria-hidden="true"></span>
+          <span class="live__n" id="live-n" aria-hidden="true"></span>
+          <span class="sr-only" id="live-sr"></span>
+          <span class="live__label">live in Dhaka</span>
+        </div>
+      </div>
+
+      <div class="views">
+        <section class="view" data-view="dashboard" hidden></section>
+        <section class="view" data-view="products" hidden></section>
+        <section class="view" data-view="orders" hidden></section>
+        <section class="view" data-view="customers" hidden></section>
+        <section class="view" data-view="messages" hidden></section>
+        <section class="view" data-view="email" hidden></section>
+        <section class="view" data-view="automations" hidden></section>
+        <section class="view" data-view="analytics" hidden></section>
+        <section class="view" data-view="integrations" hidden></section>
+        <section class="view" data-view="workspace" hidden></section>
+        <section class="view" data-view="help" hidden></section>
+        <section class="view" data-view="feedback" hidden></section>
+        <section class="view" data-view="settings" hidden></section>
+      </div>
+    </main>
+  </div>
+
+  <div class="pop" id="bell-pop" role="dialog" aria-label="Notifications" hidden>
+    <div class="pop__head"><b>Notifications</b><button class="link-btn" type="button" id="read-all">Mark all read</button></div>
+    <ul class="pop__list" id="bell-list"></ul>
+  </div>
+
+  <dialog class="finder" id="finder" aria-label="Search">
+    <div class="finder__box">
+      <label class="finder__field">
+        <svg class="ico"><use href="#i-search"/></svg>
+        <input id="finder-q" type="text" placeholder="Search fragrances, orders, customers…" autocomplete="off" spellcheck="false"
+          role="combobox" aria-expanded="true" aria-controls="finder-list" aria-autocomplete="list" />
+        <kbd>Esc</kbd>
+      </label>
+      <ul class="finder__list" id="finder-list" role="listbox" aria-label="Results"></ul>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="modal"></dialog>
+  <dialog class="sheet" id="sheet"></dialog>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>
