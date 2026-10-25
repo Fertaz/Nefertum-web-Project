@@ -1,0 +1,24 @@
+{
+  "name": "nefertum",
+  "version": "1.0.0",
+  "description": "NEFERTUM — The god of fragrance, reborn. Dhaka, Bangladesh luxury perfume house and atelier.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js",
+    "test:e2e": "node test-e2e.js"
+  },
+  "keywords": [
+    "nefertum",
+    "perfume",
+    "fragrance",
+    "luxury",
+    "gesso",
+    "bangladesh",
+    "dhaka",
+    "bdt",
+    "extrait"
+  ],
+  "author": "Nefertum Fragrance House",
+  "license": "MIT"
+}
