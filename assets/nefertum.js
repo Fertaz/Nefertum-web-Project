@@ -2127,12 +2127,9 @@ function escapeHtml(str) {
 // Scent Sizes Interactive Selector
 // -----------------------------------------------------------------------------
 export function initScentSizes() {
-  const sizeBtns = document.querySelectorAll('.btn-select-size, .membership .plan');
-  sizeBtns.forEach(el => {
-    el.addEventListener('click', (e) => {
-      if (el.classList.contains('plan') && e.target.closest('.btn-select-size')) {
-        return;
-      }
+  const sizeCards = document.querySelectorAll('.membership .plan, .btn-select-size');
+  sizeCards.forEach(el => {
+    const handleSelect = (e) => {
       const size = el.dataset.size || el.closest('.plan')?.dataset.size || '30ml';
       const label = size === '15ml' ? '15ml Travel / Discovery' : (size === '30ml' ? '30ml Signature' : '50ml Grand Extrait');
       const itemKey = size === '15ml' ? 'A3' : (size === '30ml' ? 'C3' : 'A1');
@@ -2145,6 +2142,14 @@ export function initScentSizes() {
       setTimeout(() => {
         openNotesModal(itemKey, size);
       }, 450);
+    };
+
+    el.addEventListener('click', handleSelect);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleSelect(e);
+      }
     });
   });
 }
