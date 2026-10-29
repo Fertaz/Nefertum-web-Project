@@ -45,6 +45,7 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" fill="currentColor"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <!-- Olfactory Craft Icons -->
     <symbol id="i-flacon" viewBox="0 0 24 24"><path d="M9 3h6v3H9zM10 6v2h4V6M6 8h12v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
@@ -89,19 +90,75 @@
         <span>Dashboard</span> ↗
       </a>
       <button class="nav__auth-btn" id="nav-auth-btn" type="button" aria-label="Sign In or Customer Account">
-        <svg style="width:15px;height:15px" aria-hidden="true"><use href="#i-user"/></svg>
+        <svg style="width:16px;height:16px" aria-hidden="true"><use href="#i-user"/></svg>
         <span id="nav-auth-label">Sign In</span>
       </button>
-      <button class="icon-btn" type="button" data-open-atelier aria-label="Inquire In-House Atelier Formulation" title="Atelier Custom Series">
-        <svg aria-hidden="true"><use href="#i-user"/></svg>
-      </button>
       <button class="nav__cart-btn" type="button" data-open-cart aria-label="Open Shopping Bag">
-        <svg style="width:16px;height:16px"><use href="#i-bag"/></svg>
+        <svg style="width:16px;height:16px" aria-hidden="true"><use href="#i-bag"/></svg>
         <span class="nav__cart-total">৳0</span>
         <span class="nav__cart-count">0</span>
       </button>
+      <button class="icon-btn nav__menu-btn" type="button" aria-label="Open Navigation Menu" aria-expanded="false" data-toggle-nav>
+        <svg style="width:20px;height:20px" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
     </div>
   </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" aria-hidden="true"></div>
+  <aside class="mobile-nav" id="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Site Navigation">
+    <div class="mobile-nav__head">
+      <div class="brand">
+        <svg class="brand__mark" aria-hidden="true"><use href="#i-mark"/></svg>
+        <span>NEFERTUM</span>
+        <span class="brand__tag">Dhaka</span>
+      </div>
+      <button class="icon-btn mobile-nav__close" type="button" data-close-nav aria-label="Close navigation">
+        <svg aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <nav class="mobile-nav__links" aria-label="Mobile Navigation Links">
+      <a href="#expressions" class="mobile-nav__link">
+        <span class="mobile-nav__title">Expressions</span>
+        <span class="mobile-nav__sub">Inspired Perfumes · 25–30% Extrait</span>
+      </a>
+      <a href="#atelier" class="mobile-nav__link">
+        <span class="mobile-nav__title">Atelier Custom Series</span>
+        <span class="mobile-nav__sub">In-House Dhaka Compounding</span>
+      </a>
+      <a href="#curated" class="mobile-nav__link">
+        <span class="mobile-nav__title">Curated Niche</span>
+        <span class="mobile-nav__sub">Authentic Collector Bottles</span>
+      </a>
+      <a href="#notes" class="mobile-nav__link">
+        <span class="mobile-nav__title">Scent Architecture</span>
+        <span class="mobile-nav__sub">Top, Heart & Base Pyramid</span>
+      </a>
+      <a href="#studio" class="mobile-nav__link">
+        <span class="mobile-nav__title">Dhaka Salon & Studio</span>
+        <span class="mobile-nav__sub">Private Gulshan Fragrance Sessions</span>
+      </a>
+      <a href="#collection" class="mobile-nav__link">
+        <span class="mobile-nav__title">Full Collection</span>
+        <span class="mobile-nav__sub">Explore All Flacons & Decants</span>
+      </a>
+      <a href="#membership" class="mobile-nav__link">
+        <span class="mobile-nav__title">The Scent Sizes</span>
+        <span class="mobile-nav__sub">15ml, 30ml Popular, 50ml Master</span>
+      </a>
+    </nav>
+
+    <div class="mobile-nav__footer">
+      <a href="/admin" class="btn btn--ink mobile-nav__admin-link" style="width:100%;justify-content:center;gap:8px">
+        <span>Operations Dashboard</span> ↗
+      </a>
+      <div class="mobile-nav__meta">
+        <p><strong>Dhaka Atelier Salon</strong> · Gulshan Avenue, Dhaka</p>
+        <p>Concierge: concierge@nefertum.bd</p>
+      </div>
+    </div>
+  </aside>
 
   <main id="main">
 

@@ -55,6 +55,7 @@ if (typeof document !== 'undefined') {
     initAuthAndAccount();
     initComboOffers();
     initScentSizes();
+  initMobileNav();
   });
 }
 
@@ -1049,13 +1050,13 @@ export function openNotesModal(fragranceId, preferredSize) {
   const samplePrice = item.prices?.sample || 180;
 
   content.innerHTML = `
-    <div style="display:grid;grid-template-columns:140px 1fr;gap:20px;align-items:center;margin-bottom:20px">
-      <div class="frame" style="width:140px;height:140px;border-radius:12px">
+    <div class="modal-header-grid">
+      <div class="frame modal-header-artwork">
         <img src="${generateArtSVG(item.id, 280, 280)}" alt="${item.name}" />
       </div>
       <div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="pill pill--gold" style="font-size:12px;padding:3px 10px">${item.rangeLabel || 'Nefertum Expressions'}</span>
+        <div class="modal-header-pills">
+          <span class="pill pill--gold" style="font-size:12px;padding:4px 12px;white-space:nowrap">${item.rangeLabel || 'Nefertum Expressions'}</span>
           <span class="pill pill--sm modal-family-badge" style="font-size:12px;padding:2px 8px;border-color:rgba(197,155,39,0.5)">${item.family || 'Fine Fragrance'}</span>
           <button type="button" class="icon-btn modal-wardrobe-btn" style="width:30px;height:30px;margin-left:auto" aria-label="Toggle Scent Wardrobe" title="Save to Scent Wardrobe">
             <svg style="width:14px;height:14px;color:var(--ember)"><use href="#i-heart"/></svg>
@@ -1103,7 +1104,7 @@ export function openNotesModal(fragranceId, preferredSize) {
     <!-- Format and Concentration Selection -->
     <div style="margin-top:24px;border-top:1px solid var(--line);padding-top:20px">
       <h4 style="font-size:var(--fs-sm);font-weight:600;margin-bottom:12px">Select Concentration & Format:</h4>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div class="modal-format-grid">
         <button type="button" class="radio-card modal-format-opt is-active" data-format="${bottleVolume}" data-price="${bottlePrice}">
           <div>
             <strong>${bottleVolume}</strong>
@@ -1137,7 +1138,7 @@ export function openNotesModal(fragranceId, preferredSize) {
         </div>
       </div>
 
-      <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="modal-action-grid">
         <button type="button" id="modal-add-bag" class="btn" style="border:1px solid var(--gold);background:var(--paper);color:var(--ink);justify-content:center">
           Add ${bottleVolume} to Bag · ৳${bottlePrice.toLocaleString()}
         </button>
@@ -2126,6 +2127,49 @@ function escapeHtml(str) {
 // -----------------------------------------------------------------------------
 // Scent Sizes Interactive Selector
 // -----------------------------------------------------------------------------
+
+// -----------------------------------------------------------------------------
+// Mobile Navigation Drawer Controller
+// -----------------------------------------------------------------------------
+export function initMobileNav() {
+  const toggleBtn = document.querySelector('[data-toggle-nav]');
+  const closeBtn = document.querySelector('[data-close-nav]');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const backdrop = document.getElementById('mobile-nav-backdrop');
+
+  if (!toggleBtn || !drawer || !backdrop) return;
+
+  const openDrawer = () => {
+    drawer.classList.add('is-open');
+    backdrop.classList.add('is-open');
+    toggleBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeDrawer = () => {
+    drawer.classList.remove('is-open');
+    backdrop.classList.remove('is-open');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  };
+
+  toggleBtn.addEventListener('click', openDrawer);
+  closeBtn?.addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+
+  drawer.querySelectorAll('.mobile-nav__link, .mobile-nav__admin-link').forEach(link => {
+    link.addEventListener('click', () => {
+      closeDrawer();
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+      closeDrawer();
+    }
+  });
+}
+
 export function initScentSizes() {
   const sizeCards = document.querySelectorAll('.membership .plan, .btn-select-size');
   sizeCards.forEach(el => {
