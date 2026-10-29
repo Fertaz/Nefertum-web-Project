@@ -2919,3 +2919,154 @@ button, a.btn, .icon-btn, .radio-card, .plan {
     max-width: 100%;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Plan Refinements: Free Delivery Bar, Gifting Suite, Brass Plate & Pyramids
+   -------------------------------------------------------------------------- */
+
+/* Free Delivery Threshold Bar */
+.free-shipping-bar {
+  padding: 10px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.free-shipping-bar__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+.free-shipping-bar__title {
+  font-weight: 500;
+  color: var(--ink);
+}
+.free-shipping-bar__status {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--gold-text);
+  font-size: 11px;
+}
+.free-shipping-bar__track {
+  width: 100%;
+  height: 4px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.free-shipping-bar__fill {
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.35s ease, background-color 0.35s ease;
+}
+
+/* Luxury Gifting Suite */
+.gift-options {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.gift-options__header {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+.gift-options__body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Atelier Brass Plate Preview */
+.brass-plate-preview {
+  margin-bottom: 8px;
+  padding: 12px;
+  background: linear-gradient(135deg, #2b261f 0%, #17140f 100%);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.brass-plate-preview__label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.brass-plate-preview__engraving {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.15em;
+  color: #e6c564;
+  text-transform: uppercase;
+  min-height: 22px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.brass-plate-preview__counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Interactive Scent Pyramid Stepped Tabs */
+.pyramid-stepped-nav {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.pyramid-tab {
+  flex: 1;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+.pyramid-tab:hover {
+  border-color: var(--line-strong);
+  background: var(--card);
+}
+.pyramid-tab.is-active {
+  border-color: var(--gold);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+.pyramid-tier.is-highlighted {
+  border-color: var(--gold);
+  background: rgba(197, 155, 39, 0.08);
+}
+
+/* Standardized h-14 Format Matrix & Discovery Card */
+.modal-format-opt {
+  min-height: 56px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.work--discovery {
+  border: 1px solid rgba(197, 155, 39, 0.35);
+  border-radius: var(--r-card);
+}
+
+/* Mobile Drawer Safe Area Inset */
+.drawer__checkout {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}

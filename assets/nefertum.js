@@ -569,6 +569,26 @@ function renderCart() {
   const totalDiscount = STATE.cart.reduce((sum, item) => sum + (item.discount || 0) * item.qty, 0);
   const subtotal = Math.max(0, rawSubtotal - totalDiscount);
   const isFreeDelivery = subtotal >= 5000;
+
+  // Update Free Shipping Progress Bar
+  const freeBar = document.getElementById('free-shipping-bar');
+  const freeProgress = document.getElementById('free-shipping-progress');
+  const freeAmount = document.getElementById('free-shipping-amount');
+  if (freeBar && freeProgress && freeAmount) {
+    if (isFreeDelivery) {
+      freeProgress.style.width = '100%';
+      freeProgress.style.background = 'var(--status-up)';
+      freeAmount.textContent = 'Unlocked! (Complimentary)';
+      freeAmount.style.color = 'var(--status-up)';
+    } else {
+      const remaining = 5000 - subtotal;
+      const pct = Math.min(100, Math.round((subtotal / 5000) * 100));
+      freeProgress.style.width = pct + '%';
+      freeProgress.style.background = 'var(--gold)';
+      freeAmount.textContent = '৳' + remaining.toLocaleString() + ' away';
+      freeAmount.style.color = 'var(--gold-text)';
+    }
+  }
   const deliveryCost = calculateDelivery(STATE.deliveryZone, subtotal);
   const finalTotal = subtotal + deliveryCost;
 
@@ -657,6 +677,14 @@ function renderCart() {
         saveCart();
         updateCartBadge();
         renderCart();
+        // Focus preservation: restore focus to adjacent item remove button or drawer title
+        const remainingRemoveBtns = itemsContainer.querySelectorAll('.btn-item-remove');
+        if (remainingRemoveBtns.length > 0) {
+          const targetIdx = Math.min(idx, remainingRemoveBtns.length - 1);
+          remainingRemoveBtns[targetIdx]?.focus();
+        } else {
+          document.querySelector('.drawer__title')?.focus();
+        }
       }
     });
   });
@@ -698,6 +726,18 @@ function handleCheckoutSubmission() {
   const city = document.getElementById('cust-city')?.value.trim();
   const notes = document.getElementById('cust-notes')?.value.trim() || '';
 
+  // Luxury Gifting Suite Options
+  const giftToggle = document.getElementById('gift-toggle')?.checked || false;
+  const giftConceal = document.getElementById('gift-conceal-price')?.checked || false;
+  const giftWaxSeal = document.getElementById('gift-wax-seal')?.checked || false;
+  const giftMsg = document.getElementById('gift-message')?.value.trim() || '';
+  const giftOptions = {
+    isGift: giftToggle,
+    concealPrice: giftConceal,
+    waxSeal: giftWaxSeal,
+    message: giftMsg
+  };
+
   if (!name || !phone || !address || !city) {
     showToast('Please fill out all recipient details (Name, Phone, City, Address) for Bangladesh dispatch.');
     return;
@@ -730,6 +770,7 @@ function handleCheckoutSubmission() {
     subtotal,
     discount: totalDiscount,
     notes,
+    giftOptions,
     finalTotal,
     paymentMethod: STATE.paymentMethod,
     items: STATE.cart.map(i => ({
@@ -756,15 +797,15 @@ function handleCheckoutSubmission() {
       return;
     }
     const realOrder = data.order || { id: `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}` };
-    displayOrderReceipt(realOrder, name, phone, address, city, etaHours, finalTotal, notes, totalDiscount);
+    displayOrderReceipt(realOrder, name, phone, address, city, etaHours, finalTotal, notes, totalDiscount, giftOptions);
   })
   .catch(() => {
     const offlineOrder = { id: `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}` };
-    displayOrderReceipt(offlineOrder, name, phone, address, city, etaHours, finalTotal, notes, totalDiscount);
+    displayOrderReceipt(offlineOrder, name, phone, address, city, etaHours, finalTotal, notes, totalDiscount, giftOptions, true);
   });
 }
 
-function displayOrderReceipt(order, name, phone, address, city, etaHours, finalTotal, notes = '', totalDiscount = 0) {
+function displayOrderReceipt(order, name, phone, address, city, etaHours, finalTotal, notes = '', totalDiscount = 0, giftOptions = null, isOffline = false) {
   const orderId = order.id || `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`;
   const drawerContent = document.querySelector('.drawer');
   if (drawerContent) {
@@ -915,6 +956,16 @@ function restoreDrawerMarkup() {
         <svg aria-hidden="true"><use href="#i-x"/></svg>
       </button>
     </div>
+    <!-- Free Delivery Threshold Progress Bar -->
+    <div class="free-shipping-bar" id="free-shipping-bar">
+      <div class="free-shipping-bar__meta">
+        <span class="free-shipping-bar__title">Complimentary White-Glove Dhaka Delivery</span>
+        <span class="free-shipping-bar__status" id="free-shipping-amount">৳5,000 away</span>
+      </div>
+      <div class="free-shipping-bar__track">
+        <div class="free-shipping-bar__fill" id="free-shipping-progress" style="width:0%"></div>
+      </div>
+    </div>
     <div class="drawer__items"></div>
     <div class="drawer__checkout">
       <div>
@@ -978,6 +1029,29 @@ function restoreDrawerMarkup() {
         </div>
         <div style="margin-bottom:8px">
           <textarea id="cust-notes" placeholder="Special delivery instructions or custom formulation notes (optional)" rows="2" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);resize:vertical"></textarea>
+        </div>
+        <div class="gift-options" id="gift-suite">
+          <label class="gift-options__header" style="font-size:var(--fs-xs);font-weight:600;display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+            <span>🎁 Complimentary Luxury Gifting Suite</span>
+            <input type="checkbox" id="gift-toggle" />
+          </label>
+          <div class="gift-options__body" id="gift-fields" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);flex-direction:column;gap:8px">
+            <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="gift-conceal-price" checked />
+              <span>Conceal itemized pricing on physical courier dispatch slip</span>
+            </label>
+            <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="gift-wax-seal" checked />
+              <span>Black Wax Seal &amp; Gold Foil Papyrus Envelope</span>
+            </label>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:2px">
+                <span>Handwritten Calligraphy Message:</span>
+                <span id="gift-msg-count" style="font-family:var(--font-mono)">0/140</span>
+              </div>
+              <textarea id="gift-message" maxlength="140" placeholder="Type personalized message to accompany the flacon..." rows="2" style="width:100%;padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);box-sizing:border-box"></textarea>
+            </div>
+          </div>
         </div>
         <div style="margin-block:12px;border-top:1px solid var(--line);padding-top:10px">
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
@@ -1076,6 +1150,22 @@ export function openNotesModal(fragranceId, preferredSize) {
 
     <p style="font-size:var(--fs-sm);line-height:1.55;color:var(--muted)">${item.desc || 'Handcrafted luxury fragrance formulated for deep sillage in Bangladesh.'}</p>
 
+    <!-- Interactive Scent Evaporation Stepped Tabs -->
+    <div class="pyramid-stepped-nav" role="tablist" aria-label="Evaporation Stage">
+      <button type="button" class="pyramid-tab is-active" data-tier="top" role="tab" aria-selected="true">
+        <span>Top Notes</span>
+        <span style="display:block;font-size:11px;font-family:var(--font-mono);color:var(--gold-text)">0–30 mins</span>
+      </button>
+      <button type="button" class="pyramid-tab" data-tier="heart" role="tab" aria-selected="false">
+        <span>Heart Notes</span>
+        <span style="display:block;font-size:11px;font-family:var(--font-mono);color:var(--moss)">30m–4h</span>
+      </button>
+      <button type="button" class="pyramid-tab" data-tier="base" role="tab" aria-selected="false">
+        <span>Base Notes</span>
+        <span style="display:block;font-size:11px;font-family:var(--font-mono);color:var(--cobalt)">4–12h+</span>
+      </button>
+    </div>
+
     <!-- Scent Pyramid -->
     <div class="pyramid">
       <div class="pyramid-tier pyramid-tier--top">
@@ -1110,21 +1200,30 @@ export function openNotesModal(fragranceId, preferredSize) {
             <strong>${bottleVolume}</strong>
             <div style="color:var(--muted);font-size:12px">${item.concentration}</div>
           </div>
-          <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold)">৳${bottlePrice.toLocaleString()}</div>
+          <div style="text-align:right">
+            <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold)">৳${bottlePrice.toLocaleString()}</div>
+            <div style="font-size:11px;font-family:var(--font-mono);color:var(--muted)">৳${Math.round(bottlePrice / 50)}/ml</div>
+          </div>
         </button>
         <button type="button" class="radio-card modal-format-opt" data-format="${decantVolume}" data-price="${decantPrice}">
           <div>
             <strong>${decantVolume}</strong>
             <div style="color:var(--muted);font-size:12px">Travel Flacon</div>
           </div>
-          <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold)">৳${decantPrice.toLocaleString()}</div>
+          <div style="text-align:right">
+            <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold)">৳${decantPrice.toLocaleString()}</div>
+            <div style="font-size:11px;font-family:var(--font-mono);color:var(--muted)">৳${Math.round(decantPrice / 10)}/ml</div>
+          </div>
         </button>
         <button type="button" class="radio-card modal-format-opt" data-format="${sampleVolume}" data-price="${samplePrice}">
           <div>
             <strong>${sampleVolume}</strong>
             <div style="color:var(--muted);font-size:12px">Discovery Vial</div>
           </div>
-          <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold)">৳${samplePrice.toLocaleString()}</div>
+          <div style="text-align:right">
+            <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold)">৳${samplePrice.toLocaleString()}</div>
+            <div style="font-size:11px;font-family:var(--font-mono);color:var(--muted)">৳${Math.round(samplePrice / 2)}/ml</div>
+          </div>
         </button>
       </div>
 
@@ -1176,6 +1275,25 @@ export function openNotesModal(fragranceId, preferredSize) {
       addBagBtn.textContent = `Add ${qtyPrefix}${selectedFormat} to Bag · ৳${totalItemPrice.toLocaleString()}`;
     }
   }
+
+  // Interactive Scent Pyramid Tier Switching
+  content.querySelectorAll('.pyramid-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      content.querySelectorAll('.pyramid-tab').forEach(t => {
+        t.classList.remove('is-active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('is-active');
+      tab.setAttribute('aria-selected', 'true');
+      const tier = tab.dataset.tier;
+      content.querySelectorAll('.pyramid-tier').forEach(pt => pt.classList.remove('is-highlighted'));
+      const targetTierEl = content.querySelector('.pyramid-tier--' + tier);
+      if (targetTierEl) {
+        targetTierEl.classList.add('is-highlighted');
+        targetTierEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  });
 
   content.querySelectorAll('.modal-format-opt').forEach(opt => {
     opt.addEventListener('click', () => {
@@ -1271,6 +1389,16 @@ function initAtelierModal() {
   closeBtn?.addEventListener('click', () => modal?.classList.remove('is-open'));
   modal?.addEventListener('click', (e) => {
     if (e.target === modal) modal.classList.remove('is-open');
+  });
+
+  // Live Brass Plate Inscription Preview
+  const inscriptionInput = document.getElementById('atelier-inscription');
+  const platePreview = document.getElementById('plate-text-preview');
+  const plateCount = document.getElementById('plate-char-count');
+  inscriptionInput?.addEventListener('input', () => {
+    const val = inscriptionInput.value.trim().toUpperCase();
+    if (platePreview) platePreview.textContent = val || 'YOUR NAME 2026';
+    if (plateCount) plateCount.textContent = val.length + ' / 18 CHARACTERS';
   });
 
   const form = document.getElementById('atelier-form');
