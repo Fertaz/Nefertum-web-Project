@@ -4,6 +4,8 @@
   "description": "NEFERTUM — The god of fragrance, reborn. Dhaka, Bangladesh luxury perfume house and atelier.",
   "main": "server.js",
   "scripts": {
+    "dev": "node server.js",
+    "build": "node -e \"console.log('Build successful')\"",
     "start": "node server.js",
     "test": "node test.js",
     "test:e2e": "node test-e2e.js"

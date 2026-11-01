@@ -516,14 +516,6 @@
 
       <div class="collection__rail">
         <ul class="rail" tabindex="0" aria-label="Featured Fragrance Collection">
-          <li class="work work--discovery">
-            <div class="work__frame frame"><img src="assets/art/F1.svg" data-art="F1" alt="Nefertum Discovery Flight" loading="lazy" /></div>
-            <p class="work__name">Nefertum Discovery Flight</p>
-            <p class="work__meta">5 × 2ml Extraits · <span class="work__price">৳850</span></p>
-            <div class="work__actions">
-              <button class="pill pill--gold btn-discovery-flight" type="button" data-id="DISCOVERY_SET">Add ৳850</button>
-            </div>
-          </li>
           <li class="work">
             <div class="work__frame frame"><img src="assets/art/F1.svg" data-art="F1" alt="Lotus Sacré No. 1" loading="lazy" /></div>
             <p class="work__name">Lotus Sacré No. 1</p>
@@ -804,17 +796,6 @@
       </button>
     </div>
 
-    <!-- Free Delivery Threshold Progress Bar -->
-    <div class="free-shipping-bar" id="free-shipping-bar">
-      <div class="free-shipping-bar__meta">
-        <span class="free-shipping-bar__title">Complimentary White-Glove Dhaka Delivery</span>
-        <span class="free-shipping-bar__status" id="free-shipping-amount">৳5,000 away</span>
-      </div>
-      <div class="free-shipping-bar__track">
-        <div class="free-shipping-bar__fill" id="free-shipping-progress" style="width:0%"></div>
-      </div>
-    </div>
-
     <div class="drawer__items">
       <!-- Populated dynamically by nefertum.js -->
     </div>
@@ -884,31 +865,6 @@
         </div>
         <div>
           <textarea id="cust-notes" placeholder="Optional order notes (e.g. gift wax seal preference, engraving note, delivery instructions)" rows="2" style="width:100%;margin-top:2px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);box-sizing:border-box"></textarea>
-        </div>
-
-        <!-- Luxury Gifting Suite -->
-        <div class="gift-options" id="gift-suite">
-          <label class="gift-options__header" style="font-size:var(--fs-xs);font-weight:600;display:flex;align-items:center;justify-content:space-between;cursor:pointer">
-            <span>🎁 Complimentary Luxury Gifting Suite</span>
-            <input type="checkbox" id="gift-toggle" />
-          </label>
-          <div class="gift-options__body" id="gift-fields" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);flex-direction:column;gap:8px">
-            <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
-              <input type="checkbox" id="gift-conceal-price" checked />
-              <span>Conceal itemized pricing on physical courier dispatch slip</span>
-            </label>
-            <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
-              <input type="checkbox" id="gift-wax-seal" checked />
-              <span>Black Wax Seal &amp; Gold Foil Papyrus Envelope</span>
-            </label>
-            <div>
-              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:2px">
-                <span>Handwritten Calligraphy Message:</span>
-                <span id="gift-msg-count" style="font-family:var(--font-mono)">0/140</span>
-              </div>
-              <textarea id="gift-message" maxlength="140" placeholder="Type personalized message to accompany the flacon..." rows="2" style="width:100%;padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);box-sizing:border-box"></textarea>
-            </div>
-          </div>
         </div>
 
         <div style="margin-block:12px;border-top:1px solid var(--line);padding-top:10px">
@@ -1018,11 +974,6 @@
         </div>
         <div>
           <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">In-House Flacon Inscription (Max 18 chars):</label>
-          <div class="brass-plate-preview" id="brass-plate-card" style="margin-bottom:8px;padding:12px;background:linear-gradient(135deg,#2b261f 0%,#17140f 100%);border:1px solid var(--gold);border-radius:8px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,0.1)">
-            <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:4px">In-House Flacon Brass Plate Preview</div>
-            <div id="plate-text-preview" style="font-family:var(--font-display);font-size:16px;letter-spacing:0.15em;color:#e6c564;text-transform:uppercase;min-height:22px">YOUR NAME 2026</div>
-            <div id="plate-char-count" style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-top:4px">0 / 18 CHARACTERS</div>
-          </div>
           <input type="text" id="atelier-inscription" maxlength="18" placeholder="e.g. N. CHOWDHURY 2026" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper);font-family:var(--font-mono)" />
         </div>
         <div>
