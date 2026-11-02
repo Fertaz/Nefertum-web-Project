@@ -4,12 +4,13 @@ const crypto = require('crypto');
 
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
+const DB_TEMP_FILE = path.join(DATA_DIR, 'db.json.tmp');
 
-// Sessions store: token -> session object
-const SESSIONS = new Map();
+const PBKDF2_ITERATIONS = 100000;
+const LEGACY_ITERATIONS = 1000;
 
-function hashPassword(password, salt) {
-  return crypto.pbkdf2Sync(password, salt, 1000, 32, 'sha256').toString('hex');
+function hashPassword(password, salt, iterations = PBKDF2_ITERATIONS) {
+  return crypto.pbkdf2Sync(password, salt, iterations, 32, 'sha256').toString('hex');
 }
 
 function generateSalt() {
@@ -61,6 +62,7 @@ const DEFAULT_DB = {
   ],
   orders: [],
   chats: [],
+  sessions: {},
   stock: {
     // 25 structured fragrances with stock counters
     'A1': 25, 'A2': 18, 'A3': 12, 'A4': 30, 'A5': 22, 'A6': 15,
@@ -99,6 +101,14 @@ function loadDb() {
       }
       if (!db.chats) db.chats = [];
       if (!db.orders) db.orders = [];
+      if (!db.sessions) db.sessions = {};
+      // Evict expired sessions on load
+      const now = Date.now();
+      for (const token of Object.keys(db.sessions)) {
+        if (db.sessions[token].expiresAt < now) {
+          delete db.sessions[token];
+        }
+      }
     } else {
       db = JSON.parse(JSON.stringify(DEFAULT_DB));
       saveDb();
@@ -116,7 +126,10 @@ function saveDb() {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+    // Atomic disk write: write to temp file then rename to avoid partial writes or corruption
+    const payload = JSON.stringify(db);
+    fs.writeFileSync(DB_TEMP_FILE, payload, 'utf8');
+    fs.renameSync(DB_TEMP_FILE, DB_FILE);
   } catch (err) {
     console.error('Failed to save DB file:', err);
   }
@@ -147,7 +160,8 @@ function registerUser({ name, email, phone, password }) {
     email: cleanEmail,
     phone: (phone || '').trim(),
     salt,
-    passwordHash: hashPassword(password, salt),
+    iterations: PBKDF2_ITERATIONS,
+    passwordHash: hashPassword(password, salt, PBKDF2_ITERATIONS),
     role: 'customer',
     addresses: {
       insideDhaka: { city: '', detail: '' },
@@ -168,13 +182,26 @@ function authenticateUser(email, password) {
   const user = currentDb.users.find(u => u.email.toLowerCase() === cleanEmail);
   if (!user) return null;
 
-  const inputHash = hashPassword(password, user.salt);
-  if (inputHash !== user.passwordHash) return null;
+  const iterations = user.iterations || PBKDF2_ITERATIONS;
+  let inputHash = hashPassword(password, user.salt, iterations);
+  if (inputHash !== user.passwordHash) {
+    // Backward compatibility fallback for legacy 1000-iteration hashes
+    const legacyHash = hashPassword(password, user.salt, LEGACY_ITERATIONS);
+    if (legacyHash === user.passwordHash) {
+      user.iterations = PBKDF2_ITERATIONS;
+      user.passwordHash = hashPassword(password, user.salt, PBKDF2_ITERATIONS);
+      saveDb();
+      return sanitizeUser(user);
+    }
+    return null;
+  }
 
   return sanitizeUser(user);
 }
 
 function createSession(user) {
+  const currentDb = loadDb();
+  if (!currentDb.sessions) currentDb.sessions = {};
   const token = generateToken();
   const sessionData = {
     token,
@@ -185,23 +212,32 @@ function createSession(user) {
     createdAt: Date.now(),
     expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000 // 7 days
   };
-  SESSIONS.set(token, sessionData);
+  currentDb.sessions[token] = sessionData;
+  saveDb();
   return token;
 }
 
 function getSession(token) {
   if (!token) return null;
-  const session = SESSIONS.get(token);
+  const currentDb = loadDb();
+  if (!currentDb.sessions) return null;
+  const session = currentDb.sessions[token];
   if (!session) return null;
   if (session.expiresAt < Date.now()) {
-    SESSIONS.delete(token);
+    delete currentDb.sessions[token];
+    saveDb();
     return null;
   }
   return session;
 }
 
 function deleteSession(token) {
-  if (token) SESSIONS.delete(token);
+  if (!token) return;
+  const currentDb = loadDb();
+  if (currentDb.sessions && currentDb.sessions[token]) {
+    delete currentDb.sessions[token];
+    saveDb();
+  }
 }
 
 function getUserById(userId) {
@@ -243,9 +279,11 @@ function updateUserRole(adminUserId, targetUserId, newRole) {
   saveDb();
 
   // Update active sessions for target user
-  for (const session of SESSIONS.values()) {
-    if (session.userId === targetUserId) {
-      session.role = newRole;
+  if (currentDb.sessions) {
+    for (const session of Object.values(currentDb.sessions)) {
+      if (session.userId === targetUserId) {
+        session.role = newRole;
+      }
     }
   }
 
@@ -700,6 +738,25 @@ function getAllChats(role) {
 function getStock() {
   const currentDb = loadDb();
   return { ...currentDb.stock };
+}
+
+// Background TTL cleanup for dead sessions
+if (typeof setInterval !== 'undefined') {
+  const sessionCleanupTimer = setInterval(() => {
+    try {
+      if (!db || !db.sessions) return;
+      const now = Date.now();
+      let changed = false;
+      for (const [token, session] of Object.entries(db.sessions)) {
+        if (session.expiresAt < now) {
+          delete db.sessions[token];
+          changed = true;
+        }
+      }
+      if (changed) saveDb();
+    } catch (e) {}
+  }, 60 * 60 * 1000); // Hourly
+  if (sessionCleanupTimer.unref) sessionCleanupTimer.unref();
 }
 
 module.exports = {

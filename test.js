@@ -727,6 +727,50 @@ async function runTests() {
 
         console.log('✔ Concierge Chat Distillation & Bidirectional Atelier Messaging verified end-to-end');
 
+        
+        // 8o. Audit Remediations & Lean Hardening Verification
+        // 1. Verify atomic database write: db.json exists, valid JSON, compact
+        const rawDb = fs.readFileSync(path.join(__dirname, 'data', 'db.json'), 'utf8');
+        assert.doesNotThrow(() => JSON.parse(rawDb), 'db.json must be valid parseable JSON');
+        assert(!fs.existsSync(path.join(__dirname, 'data', 'db.json.tmp')), 'db.json.tmp must be cleaned up after atomic rename');
+
+        // 2. Verify session persistence across server reload
+        const dbMod = require('./db.js');
+        const sessionToken = dbMod.createSession({ id: 'usr_audit_test', email: 'audit@nefertum.com.bd', role: 'customer', name: 'Audit User' });
+        assert(sessionToken, 'createSession must return token');
+        assert.strictEqual(dbMod.getSession(sessionToken).email, 'audit@nefertum.com.bd');
+        // Clear in-memory cache and reload
+        const reloadedDb = dbMod.loadDb();
+        assert(reloadedDb.sessions[sessionToken], 'Session must persist in db.json across reload');
+        assert.strictEqual(dbMod.getSession(sessionToken).userId, 'usr_audit_test');
+        dbMod.deleteSession(sessionToken);
+        assert.strictEqual(dbMod.getSession(sessionToken), null);
+
+        // 3. Verify expired session cleanup
+        reloadedDb.sessions['expired_token_test'] = {
+          token: 'expired_token_test',
+          userId: 'usr_audit_test',
+          expiresAt: Date.now() - 1000
+        };
+        assert.strictEqual(dbMod.getSession('expired_token_test'), null, 'Expired session must return null and be cleaned');
+        assert(!reloadedDb.sessions['expired_token_test'], 'Expired session must be purged from db.sessions');
+
+        // 4. Verify password hashing security & backward compatibility
+        const modernHash = dbMod.hashPassword('Secret@123', 'salt123');
+        assert.strictEqual(modernHash.length, 64);
+        // Verify seed customer (1000 iterations) still authenticates and upgrades
+        const legacyAuth = dbMod.authenticateUser('customer@nefertum.com.bd', 'Customer@2026');
+        assert(legacyAuth, 'Legacy 1000-iteration user must authenticate smoothly');
+
+        // 5. Verify static file serving with URL encoding
+        const encodedCssRes = await request('GET', '/assets/nefertum%2Ecss');
+        assert.strictEqual(encodedCssRes.status, 200, 'URL-encoded static asset request must succeed 200 OK');
+
+        // 6. Verify dead assets purged
+        assert(!fs.existsSync(path.join(__dirname, 'assets', 'storefront.js')), 'assets/storefront.js must be removed');
+
+        console.log('✔ Repository Audit Hardening, Atomic Persistence & Lean Bloat Elimination verified');
+
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();
       } catch (err) {

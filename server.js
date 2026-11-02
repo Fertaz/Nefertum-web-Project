@@ -209,16 +209,6 @@ const server = http.createServer(async (req, res) => {
           }
           return sendJson(res, 200, { order });
         }
-
-        if (req.method === 'PUT' && cleanUrl.endsWith('/status')) {
-          // Worker & Admin only
-          if (!['worker', 'admin'].includes(session.role)) {
-            return sendJson(res, 403, { error: 'Unauthorized: Only staff can update fulfillment status' });
-          }
-          const body = await readBody(req);
-          const updated = db.updateOrderStatus(orderId, body.status, session.role);
-          return sendJson(res, 200, { order: updated });
-        }
       }
 
       // 8. Order Status update endpoint: PUT /api/orders/:id/status
@@ -354,11 +344,18 @@ const server = http.createServer(async (req, res) => {
   }
 
   // ==================== STATIC FILE & PAGE SERVING ====================
+  let decodedUrl;
+  try {
+    decodedUrl = decodeURIComponent(cleanUrl);
+  } catch (e) {
+    decodedUrl = cleanUrl;
+  }
+
   let filePath;
-  if (cleanUrl === '/admin' || cleanUrl === '/dashboard' || cleanUrl.startsWith('/admin/') || cleanUrl.startsWith('/dashboard/')) {
+  if (decodedUrl === '/admin' || decodedUrl === '/dashboard' || decodedUrl.startsWith('/admin/') || decodedUrl.startsWith('/dashboard/')) {
     filePath = path.join(ROOT, 'admin.html');
   } else {
-    filePath = path.join(ROOT, cleanUrl === '/' ? 'index.html' : cleanUrl);
+    filePath = path.join(ROOT, decodedUrl === '/' ? 'index.html' : decodedUrl);
   }
 
   // Prevent directory traversal
