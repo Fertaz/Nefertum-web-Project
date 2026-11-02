@@ -2919,3 +2919,44 @@ button, a.btn, .icon-btn, .radio-card, .plan {
     max-width: 100%;
   }
 }
+
+
+/* Fixed Header Offset for In-Page Anchor Jumps */
+#collection,
+#works,
+#expressions,
+#curated,
+#atelier,
+#membership,
+#vision,
+#wall,
+#story,
+#visit {
+  scroll-margin-top: calc(var(--nav-h, 64px) + 20px);
+}
+
+
+/* Mobile Input Touch Targets (44px min height) and iOS Safari auto-zoom prevention */
+@media (max-width: 640px) {
+  .checkout-grid input,
+  .checkout-grid select,
+  #cust-notes,
+  #atelier-form input,
+  #atelier-form select,
+  #atelier-form textarea,
+  #auth-modal input,
+  #account-portal-modal input,
+  #account-portal-modal select,
+  #account-portal-modal textarea,
+  #combo-modal select,
+  #order-chat-modal input {
+    min-height: 44px;
+    font-size: 16px !important;
+    padding: 10px 14px;
+    box-sizing: border-box;
+  }
+  .nav__cart-btn {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+}

@@ -656,23 +656,23 @@
       </div>
 
       <div class="plans" role="region" aria-label="Available Flacon Sizes">
-        <article class="plan btn-select-size" style="--t:-5deg" data-size="15ml" tabindex="0" role="button" aria-label="Explore 15ml Flacon">
+        <div class="plan btn-select-size" style="--t:-5deg" data-size="15ml" tabindex="0" role="button" aria-label="Explore 15ml Flacon">
           <p class="plan__name">15ml Flacon</p>
           <p class="plan__price"><sup>৳</sup>750<span>from</span></p>
           <p class="plan__note">Portable artisanal pocket flacon engineered for effortless re-application and intimate discovery on the move.</p>
-        </article>
+        </div>
 
-        <article class="plan plan--popular btn-select-size" style="--t:3deg" data-size="30ml" tabindex="0" role="button" aria-label="Explore 30ml Signature Flacon">
+        <div class="plan plan--popular btn-select-size" style="--t:3deg" data-size="30ml" tabindex="0" role="button" aria-label="Explore 30ml Signature Flacon">
           <p class="plan__name"><span>30ml Flacon</span> <span class="plan__badge">Popular</span></p>
           <p class="plan__price"><sup>৳</sup>1,450<span>from</span></p>
           <p class="plan__note">The house signature volume. The ideal balance of presence, sillage longevity, and everyday ritual devotion.</p>
-        </article>
+        </div>
 
-        <article class="plan btn-select-size" style="--t:6deg" data-size="50ml" tabindex="0" role="button" aria-label="Explore 50ml Grand Extrait Flacon">
+        <div class="plan btn-select-size" style="--t:6deg" data-size="50ml" tabindex="0" role="button" aria-label="Explore 50ml Grand Extrait Flacon">
           <p class="plan__name">50ml Flacon</p>
           <p class="plan__price"><sup>৳</sup>2,350<span>from</span></p>
           <p class="plan__note">Heavy glass master flacon with brass collar ring, black wax seal stamp, and enduring cold-macerated sillage.</p>
-        </article>
+        </div>
       </div>
     </section>
 
@@ -856,15 +856,15 @@
       <!-- Customer Checkout Details Form -->
       <form id="checkout-form" style="margin-top:8px">
         <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-          <input type="text" id="cust-name" placeholder="Full Name" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
-          <input type="tel" id="cust-phone" placeholder="Phone (017...)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+          <div><label for="cust-name" class="sr-only">Full Name</label><input type="text" id="cust-name" placeholder="Full Name" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
+          <div><label for="cust-phone" class="sr-only">Phone (017...)</label><input type="tel" id="cust-phone" placeholder="Phone (017...)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
         </div>
         <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-          <input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
-          <input type="text" id="cust-address" placeholder="Road, House, Flat Address" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+          <div><label for="cust-city" class="sr-only">City / Area (e.g. Gulshan, Dhaka)</label><input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
+          <div><label for="cust-address" class="sr-only">Road, House, Flat Address</label><input type="text" id="cust-address" placeholder="Road, House, Flat Address" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
         </div>
         <div>
-          <textarea id="cust-notes" placeholder="Optional order notes (e.g. gift wax seal preference, engraving note, delivery instructions)" rows="2" style="width:100%;margin-top:2px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);box-sizing:border-box"></textarea>
+          <label for="cust-notes" class="sr-only">Optional Order Notes</label><textarea id="cust-notes" placeholder="Optional order notes (e.g. gift wax seal preference, engraving note, delivery instructions)" rows="2" style="width:100%;margin-top:2px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);box-sizing:border-box"></textarea>
         </div>
 
         <div style="margin-block:12px;border-top:1px solid var(--line);padding-top:10px">
@@ -938,19 +938,19 @@
 
       <form id="atelier-form" style="margin-top:20px;display:flex;flex-direction:column;gap:12px">
         <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Your Full Name:</label>
+          <label for="atelier-name" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Your Full Name:</label>
           <input type="text" id="atelier-name" required placeholder="e.g. Navid Chowdhury" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Phone Number (Bangladesh):</label>
+          <label for="atelier-phone" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Phone Number (Bangladesh):</label>
           <input type="tel" id="atelier-phone" required placeholder="+880 17... (WhatsApp enabled)" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Email Address (for Batch Details &amp; Confirmation):</label>
+          <label for="atelier-email" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Email Address (for Batch Details &amp; Confirmation):</label>
           <input type="email" id="atelier-email" placeholder="name@domain.com" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Custom Series Intention &amp; Occasion:</label>
+          <label for="atelier-occasion" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Custom Series Intention &amp; Occasion:</label>
           <select id="atelier-occasion" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)">
             <option value="Signature Daily">Signature House Compounding</option>
             <option value="Bridal / Wedding">Bridal &amp; Celebration Artisanal Batch</option>
@@ -959,7 +959,7 @@
           </select>
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">In-House Accord Profile:</label>
+          <label for="atelier-family" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">In-House Accord Profile:</label>
           <select id="atelier-family" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)">
             <option value="woody_oud">Sacred Resins &amp; Sylhet Wild Agarwood</option>
             <option value="blue_lotus">Egyptian Blue Water Lily &amp; White Ambergris</option>
@@ -969,11 +969,11 @@
           </select>
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Custom Formulations Notes &amp; Olfactive Direction:</label>
+          <label for="atelier-notes-pref" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Custom Formulations Notes &amp; Olfactive Direction:</label>
           <input type="text" id="atelier-notes-pref" placeholder="e.g. Adore: Cambodian oud, iris, bergamot. Direction: warm resinous base." style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
         </div>
         <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">In-House Flacon Inscription (Max 18 chars):</label>
+          <label for="atelier-inscription" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">In-House Flacon Inscription (Max 18 chars):</label>
           <input type="text" id="atelier-inscription" maxlength="18" placeholder="e.g. N. CHOWDHURY 2026" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper);font-family:var(--font-mono)" />
         </div>
         <div>
@@ -1026,11 +1026,11 @@
       <!-- Sign In Form -->
       <form id="store-login-form">
         <div style="margin-bottom:10px">
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Email Address:</label>
+          <label for="store-login-email" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Email Address:</label>
           <input type="email" id="store-login-email" required placeholder="customer@nefertum.com.bd" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
         </div>
         <div style="margin-bottom:14px">
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Password:</label>
+          <label for="store-login-pass" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Password:</label>
           <input type="password" id="store-login-pass" required placeholder="••••••••" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
         </div>
         <button type="submit" class="btn btn--gold" style="width:100%;justify-content:center">
@@ -1045,19 +1045,19 @@
       <!-- Register Form -->
       <form id="store-register-form" style="display:none">
         <div style="margin-bottom:10px">
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Full Name:</label>
+          <label for="store-reg-name" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Full Name:</label>
           <input type="text" id="store-reg-name" required placeholder="e.g. Navid Chowdhury" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
         </div>
         <div style="margin-bottom:10px">
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Email Address:</label>
+          <label for="store-reg-email" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Email Address:</label>
           <input type="email" id="store-reg-email" required placeholder="name@domain.com" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
         </div>
         <div style="margin-bottom:10px">
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Phone Number (Bangladesh):</label>
+          <label for="store-reg-phone" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Phone Number (Bangladesh):</label>
           <input type="tel" id="store-reg-phone" required placeholder="01712-345678" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
         </div>
         <div style="margin-bottom:14px">
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Create Password:</label>
+          <label for="store-reg-pass" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Create Password:</label>
           <input type="password" id="store-reg-pass" required minlength="6" placeholder="••••••••" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
         </div>
         <button type="submit" class="btn btn--gold" style="width:100%;justify-content:center">
@@ -1110,13 +1110,13 @@
         <form id="portal-addresses-form" style="display:flex;flex-direction:column;gap:12px">
           <div style="background:var(--paper-warm);padding:14px;border-radius:12px;border:1px solid var(--line)">
             <h4 style="font-size:12px;font-weight:700;margin-bottom:6px">Inside Dhaka Address (Express 24–48h)</h4>
-            <input type="text" id="addr-inside-city" placeholder="City / Area (e.g. Gulshan 2, Dhaka)" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);margin-bottom:6px" />
-            <input type="text" id="addr-inside-detail" placeholder="Road, House, Apartment Details" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+            <label for="addr-inside-city" class="sr-only">Inside Dhaka City</label><input type="text" id="addr-inside-city" placeholder="City / Area (e.g. Gulshan 2, Dhaka)" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);margin-bottom:6px" />
+            <label for="addr-inside-detail" class="sr-only">Inside Dhaka Road / House Details</label><input type="text" id="addr-inside-detail" placeholder="Road, House, Apartment Details" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
           </div>
           <div style="background:var(--paper-warm);padding:14px;border-radius:12px;border:1px solid var(--line)">
             <h4 style="font-size:12px;font-weight:700;margin-bottom:6px">Outside Dhaka Address (Nationwide 48–72h)</h4>
-            <input type="text" id="addr-outside-city" placeholder="District / City (e.g. Chittagong, Sylhet)" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);margin-bottom:6px" />
-            <input type="text" id="addr-outside-detail" placeholder="Road, House, Thana Details" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+            <label for="addr-outside-city" class="sr-only">Outside Dhaka District / City</label><input type="text" id="addr-outside-city" placeholder="District / City (e.g. Chittagong, Sylhet)" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);margin-bottom:6px" />
+            <label for="addr-outside-detail" class="sr-only">Outside Dhaka Road / Thana Details</label><input type="text" id="addr-outside-detail" placeholder="Road, House, Thana Details" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
           </div>
           <button type="submit" class="btn btn--gold" style="justify-content:center;margin-top:6px">Save Delivery Addresses</button>
         </form>
@@ -1126,11 +1126,11 @@
       <div id="portal-view-profile" class="portal-view" style="display:none">
         <form id="portal-profile-form" style="display:flex;flex-direction:column;gap:12px">
           <div>
-            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Full Name:</label>
+            <label for="portal-prof-name" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Full Name:</label>
             <input type="text" id="portal-prof-name" required style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
           </div>
           <div>
-            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Phone Number:</label>
+            <label for="portal-prof-phone" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Phone Number:</label>
             <input type="tel" id="portal-prof-phone" required style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
           </div>
           <button type="submit" class="btn btn--gold" style="justify-content:center;margin-top:6px">Update Profile</button>
@@ -1156,7 +1156,7 @@
       </div>
 
       <form id="order-chat-form" style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line)">
-        <input type="text" id="order-chat-input" required placeholder="Type your message about this order..." style="flex:1;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+        <label for="order-chat-input" class="sr-only">Order chat message</label><input type="text" id="order-chat-input" aria-label="Type your message about this order..." required placeholder="Type your message about this order..." style="flex:1;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
         <button type="submit" class="btn btn--gold" style="font-size:12px;padding:0 16px">Send</button>
       </form>
     </div>
@@ -1178,15 +1178,15 @@
 
       <div id="combo-builder-body" style="display:flex;flex-direction:column;gap:14px">
         <div>
-          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Select First Fragrance:</label>
+          <label for="combo-frag-1" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Select First Fragrance:</label>
           <select id="combo-frag-1" style="width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)"></select>
         </div>
         <div>
-          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Select Second Fragrance:</label>
+          <label for="combo-frag-2" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Select Second Fragrance:</label>
           <select id="combo-frag-2" style="width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)"></select>
         </div>
         <div id="combo-frag-3-wrap" style="display:none">
-          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Select Third Fragrance:</label>
+          <label for="combo-frag-3" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Select Third Fragrance:</label>
           <select id="combo-frag-3" style="width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)"></select>
         </div>
 

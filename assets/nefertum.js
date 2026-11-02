@@ -969,15 +969,15 @@ function restoreDrawerMarkup() {
       </div>
       <form id="checkout-form" style="margin-top:8px">
         <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-          <input type="text" id="cust-name" placeholder="Full Name" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
-          <input type="tel" id="cust-phone" placeholder="Phone (017...)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+          <div><label for="cust-name" class="sr-only">Full Name</label><input type="text" id="cust-name" placeholder="Full Name" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
+          <div><label for="cust-phone" class="sr-only">Phone (017...)</label><input type="tel" id="cust-phone" placeholder="Phone (017...)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
         </div>
         <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-          <input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
-          <input type="text" id="cust-address" placeholder="Road, House, Flat Address" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+          <div><label for="cust-city" class="sr-only">City / Area (e.g. Gulshan, Dhaka)</label><input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
+          <div><label for="cust-address" class="sr-only">Road, House, Flat Address</label><input type="text" id="cust-address" placeholder="Road, House, Flat Address" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
         </div>
         <div style="margin-bottom:8px">
-          <textarea id="cust-notes" placeholder="Special delivery instructions or custom formulation notes (optional)" rows="2" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);resize:vertical"></textarea>
+          <label for="cust-notes" class="sr-only">Delivery Instructions or Notes</label><textarea id="cust-notes" placeholder="Special delivery instructions or custom formulation notes (optional)" rows="2" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);resize:vertical"></textarea>
         </div>
         <div style="margin-block:12px;border-top:1px solid var(--line);padding-top:10px">
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
@@ -1069,7 +1069,7 @@ export function openNotesModal(fragranceId, preferredSize) {
           <span id="modal-stock-status" style="color:var(--moss);font-weight:600;display:inline-flex;align-items:center;gap:6px">
             <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--status-up)"></span> In Stock · Dhaka Atelier Reserve (Ready for 24h express dispatch)
           </span>
-          <span style="color:var(--gold);font-weight:600">★ 4.9/5 (48 verified patron reviews)</span>
+          <span style="color:var(--gold-text);font-weight:600">★ 4.9/5 (48 verified patron reviews)</span>
         </div>
       </div>
     </div>
