@@ -3,6 +3,7 @@ const path = require('path');
 const http = require('http');
 const assert = require('assert');
 const server = require('./server.js');
+const db = require('./db.js');
 
 const ROOT = __dirname;
 
@@ -578,6 +579,44 @@ async function runTests() {
         const guestStockAfter = (await request('GET', '/api/products/stock', null, { Cookie: workerCookie })).json.stock['A3'];
         assert.strictEqual(guestStockAfter, guestStockBefore - 1, 'Stock must deduct for guest order');
         console.log(`✔ Seamless Guest Checkout verified (${guestOrderRes.json.order.id}, userId="guest", stock ${guestStockBefore} -> ${guestStockAfter})`);
+
+        // 8k. Authoritative Delivery Zone Engine & Anti-Tamper Cross-Validation
+        assert.strictEqual(db.resolveDeliveryZone('Gulshan, Dhaka', 'outside_dhaka'), 'inside_dhaka', 'Gulshan, Dhaka must resolve to inside_dhaka');
+        assert.strictEqual(db.resolveDeliveryZone('Sylhet', 'inside_dhaka'), 'outside_dhaka', 'Sylhet must resolve to outside_dhaka');
+        assert.strictEqual(db.resolveDeliveryZone('Chittagong GEC Circle', 'inside_dhaka'), 'outside_dhaka', 'Chittagong must resolve to outside_dhaka');
+        assert.strictEqual(db.calculateDeliveryCost('inside_dhaka', 2450), 80, 'Inside Dhaka delivery fee must be ৳80');
+        assert.strictEqual(db.calculateDeliveryCost('outside_dhaka', 2450), 150, 'Outside Dhaka delivery fee must be ৳150');
+        assert.strictEqual(db.calculateDeliveryCost('outside_dhaka', 5200), 0, 'Orders ৳5000+ must receive free delivery nationwide');
+
+        // Test API anti-tampering: customer sends city="Chittagong" with manipulated zone="inside_dhaka"
+        const tamperZoneRes = await request('POST', '/api/orders', {
+          customerName: 'Chittagong Patron',
+          phone: '01812345678',
+          address: 'GEC Circle, Nasirabad',
+          city: 'Chittagong',
+          zone: 'inside_dhaka', // Manipulated client zone
+          paymentMethod: 'cod',
+          items: [{ id: 'A1', name: 'Lotus Sacré', format: '50ml Flacon', price: 2450, qty: 1 }]
+        });
+        assert.strictEqual(tamperZoneRes.status, 201);
+        assert.strictEqual(tamperZoneRes.json.order.zone, 'outside_dhaka', 'Server must authoritatively override manipulated zone for Chittagong');
+        assert.strictEqual(tamperZoneRes.json.order.deliveryCost, 150, 'Delivery fee must be ৳150 for outside Dhaka order');
+        assert.strictEqual(tamperZoneRes.json.order.finalTotal, 2450 + 150, 'Final total must include ৳150 delivery tariff');
+        console.log('✔ Authoritative Delivery Zone Engine & Anti-Tamper Cross-Validation verified');
+
+        // 8l. Olfactory Note Search DOM & Quick Accords Verification
+        assert(html.includes('id="olfactory-search-input"'), 'Olfactory note search input must be present in Section 5');
+        assert(html.includes('id="btn-clear-note-search"'), 'Clear search button must be present in Section 5');
+        assert(html.includes('data-accord="Oud"'), 'Sylhet Oud quick accord chip must be present');
+        assert(html.includes('data-accord="Blue Lotus"'), 'Blue Lotus quick accord chip must be present');
+        assert(html.includes('data-accord="Rose"'), 'Taif Rose quick accord chip must be present');
+        console.log('✔ Olfactory Note Search & Quick Accord Presets verified in Section 5 DOM');
+
+        // 8m. The Collector\'s Duet Haute Parfumerie Presentation
+        assert(html.includes("The Collector's Duet"), "Section 10 and Modal must feature 'The Collector's Duet'");
+        assert(html.includes("Atelier Duet Courtesy"), "Modal must feature Atelier Duet Courtesy phrasing");
+        assert(html.includes('id="combo-visual-preview"'), 'Modal must feature side-by-side dual flacon visual preview');
+        console.log("✔ The Collector's Duet Haute Parfumerie Presentation verified");
 
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();

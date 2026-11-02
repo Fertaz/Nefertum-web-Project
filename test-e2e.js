@@ -152,6 +152,39 @@ server.listen(0, '127.0.0.1', async () => {
     console.log(`✔ Filter Reset Restored ${restoredCardCount} Cards, All Families Active: ${isAllActive}`);
     if (restoredCardCount !== 6 || !isAllActive) throw new Error('Filter reset button did not restore complete range cards');
 
+    // 5c. Test Olfactory Note Search & Quick Accord Presets (Section 5)
+    await evaluate(`(() => {
+      const searchInput = document.getElementById('olfactory-search-input');
+      if (searchInput) {
+        searchInput.value = 'oud';
+        searchInput.dispatchEvent(new Event('input'));
+      }
+    })()`);
+    await new Promise(r => setTimeout(r, 300));
+    const oudMatchesCount = await evaluate('document.querySelectorAll("#panel-grid .jcard").length');
+    const matchedNoteBadge = await evaluate('document.querySelector("#panel-grid .jcard .pill--gold")?.textContent');
+    console.log(`✔ Olfactory Note Search for "oud": ${oudMatchesCount} cards, Badge: "${matchedNoteBadge}"`);
+    if (oudMatchesCount === 0 || !matchedNoteBadge?.toLowerCase().includes('oud')) {
+      throw new Error('Olfactory note search for "oud" failed to filter or display matched badge');
+    }
+
+    // Test Quick Accord Chip Preset
+    await evaluate('document.querySelector(\'.accord-chip[data-accord="Blue Lotus"]\')?.click()');
+    await new Promise(r => setTimeout(r, 300));
+    const lotusMatchesCount = await evaluate('document.querySelectorAll("#panel-grid .jcard").length');
+    const lotusSearchVal = await evaluate('document.getElementById("olfactory-search-input")?.value');
+    console.log(`✔ Quick Accord Chip [Blue Lotus] Clicked: Search Val="${lotusSearchVal}", ${lotusMatchesCount} cards`);
+    if (lotusSearchVal !== 'Blue Lotus' || lotusMatchesCount === 0) {
+      throw new Error('Quick accord chip failed to filter cards by Blue Lotus');
+    }
+
+    // Reset Note Search
+    await evaluate('document.getElementById("btn-clear-note-search")?.click()');
+    await new Promise(r => setTimeout(r, 300));
+    const resetCount = await evaluate('document.querySelectorAll("#panel-grid .jcard").length');
+    console.log(`✔ Clear Note Search Restored ${resetCount} cards`);
+    if (resetCount < 6) throw new Error('Clear note search did not restore collection');
+
     // Switch back to Atelier for +Bag test
     await evaluate('document.getElementById("tab-atelier")?.click()');
     await new Promise(r => setTimeout(r, 300));
@@ -195,6 +228,27 @@ server.listen(0, '127.0.0.1', async () => {
     const outsideDhakaDelivery = await evaluate('document.getElementById("cart-delivery").textContent');
     console.log(`✔ Outside Dhaka Delivery Fee: "${outsideDhakaDelivery}"`);
     if (!outsideDhakaDelivery.includes('150')) throw new Error('Outside Dhaka delivery fee must be ৳150');
+
+    // 8b. Test Predictive Delivery Zone Auto-Detection via City Input
+    await evaluate(`(() => {
+      const cityInput = document.getElementById('cust-city');
+      cityInput.value = 'Chittagong GEC';
+      cityInput.dispatchEvent(new Event('input'));
+    })()`);
+    await new Promise(r => setTimeout(r, 200));
+    const predictedOutside = await evaluate('document.querySelector(\'input[value="outside_dhaka"]\').checked');
+    console.log(`✔ Predictive Zone for Chittagong (outside_dhaka): ${predictedOutside}`);
+    if (!predictedOutside) throw new Error('City input "Chittagong" did not auto-predict outside_dhaka');
+
+    await evaluate(`(() => {
+      const cityInput = document.getElementById('cust-city');
+      cityInput.value = 'Gulshan, Dhaka';
+      cityInput.dispatchEvent(new Event('input'));
+    })()`);
+    await new Promise(r => setTimeout(r, 200));
+    const predictedInside = await evaluate('document.querySelector(\'input[value="inside_dhaka"]\').checked');
+    console.log(`✔ Predictive Zone for Gulshan, Dhaka (inside_dhaka): ${predictedInside}`);
+    if (!predictedInside) throw new Error('City input "Gulshan, Dhaka" did not auto-predict inside_dhaka');
 
     // 9. Test Seamless Guest Checkout (No Blocking Auth Intercept), Custom Validation, and Escape Backdrop Dismissal
     await evaluate(`(() => {
@@ -382,6 +436,11 @@ server.listen(0, '127.0.0.1', async () => {
     const comboSavings = await evaluate('document.getElementById("combo-savings-text")?.textContent');
     console.log(`✔ Combo Builder Modal Opened: ${isComboModalOpen}, Duo Savings: ${comboSavings}`);
     if (!isComboModalOpen || !comboSavings.includes('400')) throw new Error('Combo builder modal failed to open or calculate ৳400 savings');
+
+    const hasDualFlacons = await evaluate('document.getElementById("combo-preview-img-1") !== null && document.getElementById("combo-preview-img-2") !== null');
+    const harmonyText = await evaluate('document.getElementById("combo-harmony-text")?.textContent');
+    console.log(`✔ The Collector's Duet Visual Preview Rendered: ${hasDualFlacons}, Harmony: "${harmonyText.trim()}"`);
+    if (!hasDualFlacons || !harmonyText.includes('Harmonious Layering')) throw new Error("Collector's Duet visual preview or harmony text missing");
 
     // Add Combo to bag
     await evaluate('document.getElementById("btn-add-combo-bag")?.click()');

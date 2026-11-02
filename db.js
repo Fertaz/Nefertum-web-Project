@@ -325,7 +325,49 @@ function getAuthoritativePrice(fragId, format) {
   return cat.flacon50 || cat.bottle;
 }
 
-// Order Management
+// Order Management & Bangladesh Logistics Taxonomy
+const DHAKA_METRO_AREAS = [
+  'dhaka', 'gulshan', 'banani', 'baridhara', 'dhanmondi', 'uttara', 'mirpur',
+  'mohammadpur', 'motijheel', 'tejgaon', 'badda', 'bashundhara', 'rampura',
+  'khilgaon', 'shantinagar', 'malibagh', 'moghbazar', 'shahbagh', 'farmgate',
+  'mohakhali', 'cantonment', 'lalbagh', 'puran dhaka', 'old dhaka', 'jatrabari',
+  'wari', 'sutrapur', 'keraniganj', 'savar', 'dhamrai', 'ashulia', 'niketan',
+  'bhatara', 'kuril', 'azimpur', 'pallabi', 'kafrul', 'khilkhet', 'aftabnagar'
+];
+
+const OUTSIDE_DHAKA_DISTRICTS = [
+  'chittagong', 'chattogram', 'sylhet', 'rajshahi', 'khulna', 'barisal', 'barishal',
+  'rangpur', 'mymensingh', 'comilla', 'cumilla', "cox's bazar", 'coxs bazar',
+  'bogra', 'bogura', 'jessore', 'jashore', 'dinajpur', 'kushtia', 'pabna',
+  'tangail', 'faridpur', 'gazipur', 'narayanganj', 'narsingdi', 'brahmanbaria',
+  'feni', 'noakhali', 'lakshmipur', 'chandpur', 'sunamganj', 'habiganj',
+  'moulvibazar', 'maulvibazar', 'netrokona', 'kishoreganj', 'sherpur', 'jamalpur',
+  'natore', 'naogaon', 'chapai', 'chapainawabganj', 'joypurhat', 'sirajganj',
+  'bagerhat', 'satkhira', 'chuadanga', 'meherpur', 'jhenaidah', 'magura',
+  'narail', 'patuakhali', 'bhola', 'pirojpur', 'barguna', 'jhalokati',
+  'panchagarh', 'thakurgaon', 'nilphamari', 'lalmonirhat', 'kurigram',
+  'gaibandha', 'munshiganj', 'manikganj', 'rajbari', 'gopalganj', 'madaripur',
+  'shariatpur', 'bandarban', 'rangamati', 'khagrachhari'
+];
+
+function resolveDeliveryZone(city, requestedZone) {
+  if (!city || typeof city !== 'string') return requestedZone || 'inside_dhaka';
+  const val = city.toLowerCase().trim();
+  if (!val) return requestedZone || 'inside_dhaka';
+
+  // 1. Authoritative check for Outside Dhaka districts
+  for (const dist of OUTSIDE_DHAKA_DISTRICTS) {
+    if (val.includes(dist)) return 'outside_dhaka';
+  }
+
+  // 2. Authoritative check for Dhaka Metropolitan areas
+  for (const dhaka of DHAKA_METRO_AREAS) {
+    if (val.includes(dhaka)) return 'inside_dhaka';
+  }
+
+  return requestedZone || 'inside_dhaka';
+}
+
 function calculateDeliveryCost(zone, subtotal) {
   if (subtotal >= 5000) return 0;
   return zone === 'outside_dhaka' ? 150 : 80;
@@ -404,8 +446,9 @@ function createOrder(userId, orderPayload) {
     applicableDiscounts = rawSubtotal;
   }
 
+  const authoritativeZone = resolveDeliveryZone(city, zone);
   const subtotal = Math.max(0, rawSubtotal - applicableDiscounts);
-  const deliveryCost = calculateDeliveryCost(zone, subtotal);
+  const deliveryCost = calculateDeliveryCost(authoritativeZone, subtotal);
   const finalTotal = subtotal + deliveryCost;
   const orderId = `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`;
 
@@ -417,7 +460,7 @@ function createOrder(userId, orderPayload) {
     phone: phone.trim(),
     address: address.trim(),
     city: city.trim(),
-    zone,
+    zone: authoritativeZone,
     deliveryCost,
     subtotal,
     discount: applicableDiscounts,
@@ -547,6 +590,9 @@ module.exports = {
   getAllChats,
   getStock,
   calculateDeliveryCost,
+  resolveDeliveryZone,
+  DHAKA_METRO_AREAS,
+  OUTSIDE_DHAKA_DISTRICTS,
   CATALOG_PRICES,
   getAuthoritativePrice
 };

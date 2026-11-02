@@ -403,6 +403,25 @@
               <button class="family-pill" type="button" data-family="Gourmand">☕ Gourmand</button>
             </div>
 
+            <!-- Olfactory Note Search & Quick Accord Presets (Zero-Dependency Inverted Matcher) -->
+            <div class="olfactory-search-wrapper" aria-label="Olfactory Note Explorer">
+              <div class="olfactory-search-box">
+                <svg aria-hidden="true" style="position:absolute;left:14px;width:15px;height:15px;color:var(--gold);pointer-events:none"><use href="#i-search"/></svg>
+                <input type="search" id="olfactory-search-input" placeholder="Search by note or accord (e.g. oud, rose, bergamot, amber, vanilla)..." aria-label="Search fragrance notes and accords" autocomplete="off" />
+                <button type="button" id="btn-clear-note-search" style="display:none;position:absolute;right:14px;background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:4px" aria-label="Clear note search">✕</button>
+              </div>
+              <div class="quick-accord-chips" role="group" aria-label="Quick Accord Presets">
+                <button type="button" class="accord-chip" data-accord="Blue Lotus">🪷 Blue Lotus</button>
+                <button type="button" class="accord-chip" data-accord="Oud">🪵 Sylhet Oud</button>
+                <button type="button" class="accord-chip" data-accord="Rose">🌹 Taif Rose</button>
+                <button type="button" class="accord-chip" data-accord="Ambergris">✨ Ambergris</button>
+                <button type="button" class="accord-chip" data-accord="Bergamot">🍊 Bergamot</button>
+                <button type="button" class="accord-chip" data-accord="Vanilla">🍦 Bourbon Vanilla</button>
+                <button type="button" class="accord-chip" data-accord="Vetiver">🌿 Vetiver</button>
+              </div>
+              <div id="olfactory-search-status" class="sr-only" aria-live="polite"></div>
+            </div>
+
             <div class="panel__grid" id="panel-grid" role="tabpanel" aria-labelledby="tab-expressions">
               <!-- Dynamically populated with interactive fragrance cards by nefertum.js -->
             </div>
@@ -576,18 +595,18 @@
           <span class="rail__bar" aria-hidden="true"><span class="rail__fill"></span></span>
         </div>
 
-        <!-- Combo Offers Exploration · Atelier Combo Sets -->
+        <!-- The Collector's Duet & Discovery Coffret Exploration · Atelier Pairings -->
         <div class="combo-offer-strip" style="margin-top:24px;padding:20px 24px;background:var(--card);border:1px solid var(--gold);border-radius:var(--r-card);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
           <div>
-            <span class="pill pill--gold" style="font-size:12px;padding:4px 12px">Nefertum Curation · Duo &amp; Trio Sets</span>
-            <h3 style="font-size:var(--fs-h3);margin-top:4px;font-weight:700">Explore &amp; Build Custom Combo Offers</h3>
+            <span class="pill pill--gold" style="font-size:12px;padding:4px 12px">Atelier Curation · The Collector's Duet</span>
+            <h3 style="font-size:var(--fs-h3);margin-top:4px;font-weight:700">The Collector's Duet &amp; Discovery Coffret</h3>
             <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:2px">
-              Curate a custom Duo Flacon pairing (Save ৳400) or build a 3-piece Discovery Decant Trio (৳1,250 bundle).
+              Pair two signature 50ml flacons to craft a personal layering signature with Atelier Duet Courtesy (-৳400), accompanied by complimentary handcrafted coffret and wax seal.
             </p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button type="button" class="btn btn--gold btn-open-combo" data-combo-type="duo" id="btn-curate-duo">Build Duo Flacons (Save ৳400)</button>
-            <button type="button" class="btn btn-open-combo" data-combo-type="trio" id="btn-curate-trio" style="border:1px solid var(--gold);background:var(--paper);color:var(--ink)">Build Decant Trio (৳1,250)</button>
+            <button type="button" class="btn btn-open-combo" data-combo-type="trio" id="btn-curate-trio" style="border:1px solid var(--gold);background:var(--paper);color:var(--ink)">Curate Discovery Triptych (৳1,250)</button>
           </div>
         </div>
       </div>
@@ -860,7 +879,33 @@
           <div><label for="cust-phone" class="sr-only">Phone (017...)</label><input type="tel" id="cust-phone" placeholder="Phone (017...)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
         </div>
         <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-          <div><label for="cust-city" class="sr-only">City / Area (e.g. Gulshan, Dhaka)</label><input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
+          <div>
+            <label for="cust-city" class="sr-only">City / Area (e.g. Gulshan, Dhaka)</label>
+            <input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required list="bd-cities-list" style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+            <datalist id="bd-cities-list">
+              <option value="Gulshan, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Banani, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Dhanmondi, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Uttara, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Mirpur, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Mohammadpur, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Bashundhara R/A, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Baridhara, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Motijheel, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Old Dhaka, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Chittagong">Outside Dhaka (৳150)</option>
+              <option value="Sylhet">Outside Dhaka (৳150)</option>
+              <option value="Rajshahi">Outside Dhaka (৳150)</option>
+              <option value="Khulna">Outside Dhaka (৳150)</option>
+              <option value="Barishal">Outside Dhaka (৳150)</option>
+              <option value="Rangpur">Outside Dhaka (৳150)</option>
+              <option value="Mymensingh">Outside Dhaka (৳150)</option>
+              <option value="Comilla">Outside Dhaka (৳150)</option>
+              <option value="Cox's Bazar">Outside Dhaka (৳150)</option>
+              <option value="Gazipur">Outside Dhaka (৳150)</option>
+              <option value="Narayanganj">Outside Dhaka (৳150)</option>
+            </datalist>
+          </div>
           <div><label for="cust-address" class="sr-only">Road, House, Flat Address</label><input type="text" id="cust-address" placeholder="Road, House, Flat Address" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
         </div>
         <div>
@@ -873,7 +918,7 @@
             <span id="cart-subtotal" style="font-family:var(--font-mono)">৳0</span>
           </div>
           <div id="cart-discount-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
-            <span class="muted" style="color:var(--moss)">Applicable Discounts:</span>
+            <span class="muted" style="color:var(--moss)">Atelier Duet Courtesy:</span>
             <span id="cart-discounts" style="color:var(--moss);font-family:var(--font-mono);font-weight:700">-৳0</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:8px">
@@ -1162,18 +1207,34 @@
     </div>
   </div>
 
-  <!-- 21 · ATELIER COMBO OFFERS BUILDER MODAL -->
+  <!-- 21 · THE COLLECTOR'S DUET BUILDER MODAL -->
   <div class="modal-overlay" id="combo-modal" role="dialog" aria-modal="true" aria-label="Curate Fragrance Combo">
     <div class="modal-card" style="max-width:580px">
       <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
         <svg aria-hidden="true"><use href="#i-x"/></svg>
       </button>
-      <div style="text-align:center;margin-bottom:16px">
-        <span class="pill pill--gold" style="font-size:12px;padding:4px 12px">Tiered Olfactory Bundle</span>
-        <h3 id="combo-modal-title" style="font-size:var(--fs-h3);margin-top:6px;font-weight:700">Curate Your Custom Combo</h3>
+      <div style="text-align:center;margin-bottom:14px">
+        <span class="pill pill--gold" style="font-size:12px;padding:4px 12px">The Art of Olfactory Diptych</span>
+        <h3 id="combo-modal-title" style="font-size:var(--fs-h3);margin-top:6px;font-weight:700">The Collector's Duet</h3>
         <p id="combo-modal-desc" style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px">
-          Select your fragrances below to unlock tiered bundle savings and complimentary gift packaging.
+          Harmonize two signature flacons into an evocative olfactory layering diptych, accompanied by Atelier Duet Courtesy (-৳400) and presentation coffret.
         </p>
+      </div>
+
+      <!-- Live Dual-Flacon Visual Preview Frame -->
+      <div class="combo-visual-preview" id="combo-visual-preview" aria-hidden="true">
+        <div class="combo-preview-flacon">
+          <div class="frame"><img id="combo-preview-img-1" src="assets/art/A1.svg" alt="Flacon I" /></div>
+          <span id="combo-preview-name-1">Lotus Sacré</span>
+        </div>
+        <div style="color:var(--gold);font-size:20px;font-weight:300">+</div>
+        <div class="combo-preview-flacon">
+          <div class="frame"><img id="combo-preview-img-2" src="assets/art/A2.svg" alt="Flacon II" /></div>
+          <span id="combo-preview-name-2">Smoked Agarwood 1984</span>
+        </div>
+      </div>
+      <div id="combo-harmony-text" style="text-align:center;font-size:12px;font-style:italic;color:var(--muted);margin-bottom:10px">
+        Harmonious Layering Diptych: Aquatic Lotus &amp; Resinous Oud
       </div>
 
       <div id="combo-builder-body" style="display:flex;flex-direction:column;gap:14px">
@@ -1192,22 +1253,22 @@
 
         <div style="background:var(--paper-warm);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:6px">
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-            <span class="muted">Standard Price:</span>
+            <span class="muted">Individual Flacons:</span>
             <span id="combo-standard-price" style="font-family:var(--font-mono);text-decoration:line-through;color:var(--muted)">৳0</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-            <span style="color:var(--moss);font-weight:600">Bundle Savings:</span>
+            <span style="color:var(--moss);font-weight:600">Atelier Duet Courtesy:</span>
             <span id="combo-savings-text" style="color:var(--moss);font-family:var(--font-mono);font-weight:700">-৳0</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:4px">
-            <span>Special Combo Total:</span>
+            <span>Curated Duet Assemblage:</span>
             <span id="combo-final-price" style="color:var(--gold);font-family:var(--font-mono)">৳0</span>
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
           <button type="button" id="btn-add-combo-bag" class="btn" style="border:1px solid var(--gold);background:var(--paper);color:var(--ink);justify-content:center">
-            Add Combo to Bag
+            Acquire Duet for Scent Bag
           </button>
           <button type="button" id="btn-buy-now-combo" class="btn btn--gold" style="justify-content:center">
             Buy Now

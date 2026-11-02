@@ -13,6 +13,7 @@ export const STATE = {
   paymentMethod: 'cod', // 'cod', 'bkash', 'nagad'
   activeRangeTab: 'expressions', // 'expressions', 'atelier', 'curated'
   activeFamilyFilter: 'all', // 'all', 'Woody', 'Oriental', 'Floral', 'Fresh', 'Amber', 'Gourmand'
+  noteSearchQuery: '',
   isStudioPlaying: true,
   currentUser: null,
   activeChatOrderId: null
@@ -21,6 +22,46 @@ export const STATE = {
 // -----------------------------------------------------------------------------
 // Delivery Math & Phone Validation Helpers
 // -----------------------------------------------------------------------------
+export const DHAKA_METRO_AREAS = [
+  'dhaka', 'gulshan', 'banani', 'baridhara', 'dhanmondi', 'uttara', 'mirpur',
+  'mohammadpur', 'motijheel', 'tejgaon', 'badda', 'bashundhara', 'rampura',
+  'khilgaon', 'shantinagar', 'malibagh', 'moghbazar', 'shahbagh', 'farmgate',
+  'mohakhali', 'cantonment', 'lalbagh', 'puran dhaka', 'old dhaka', 'jatrabari',
+  'wari', 'sutrapur', 'keraniganj', 'savar', 'dhamrai', 'ashulia', 'niketan',
+  'bhatara', 'kuril', 'azimpur', 'pallabi', 'kafrul', 'khilkhet', 'aftabnagar'
+];
+
+export const OUTSIDE_DHAKA_DISTRICTS = [
+  'chittagong', 'chattogram', 'sylhet', 'rajshahi', 'khulna', 'barisal', 'barishal',
+  'rangpur', 'mymensingh', 'comilla', 'cumilla', "cox's bazar", 'coxs bazar',
+  'bogra', 'bogura', 'jessore', 'jashore', 'dinajpur', 'kushtia', 'pabna',
+  'tangail', 'faridpur', 'gazipur', 'narayanganj', 'narsingdi', 'brahmanbaria',
+  'feni', 'noakhali', 'lakshmipur', 'chandpur', 'sunamganj', 'habiganj',
+  'moulvibazar', 'maulvibazar', 'netrokona', 'kishoreganj', 'sherpur', 'jamalpur',
+  'natore', 'naogaon', 'chapai', 'chapainawabganj', 'joypurhat', 'sirajganj',
+  'bagerhat', 'satkhira', 'chuadanga', 'meherpur', 'jhenaidah', 'magura',
+  'narail', 'patuakhali', 'bhola', 'pirojpur', 'barguna', 'jhalokati',
+  'panchagarh', 'thakurgaon', 'nilphamari', 'lalmonirhat', 'kurigram',
+  'gaibandha', 'munshiganj', 'manikganj', 'rajbari', 'gopalganj', 'madaripur',
+  'shariatpur', 'bandarban', 'rangamati', 'khagrachhari'
+];
+
+export function predictDeliveryZone(cityInput) {
+  if (!cityInput || typeof cityInput !== 'string') return null;
+  const val = cityInput.toLowerCase().trim();
+  if (!val) return null;
+
+  for (const dist of OUTSIDE_DHAKA_DISTRICTS) {
+    if (val.includes(dist)) return 'outside_dhaka';
+  }
+
+  for (const dhaka of DHAKA_METRO_AREAS) {
+    if (val.includes(dhaka)) return 'inside_dhaka';
+  }
+
+  return null;
+}
+
 export function calculateDelivery(zone, subtotal) {
   if (subtotal >= 5000) return 0;
   return zone === 'outside_dhaka' ? 150 : 80;
@@ -301,33 +342,113 @@ export const RANGE_DATA = {
   ]
 };
 
+export function searchFragrancesByNote(query, rangeKey = 'expressions') {
+  const baseItems = RANGE_DATA[rangeKey] || RANGE_DATA.expressions;
+  const q = (query || '').trim().toLowerCase();
+  if (!q) {
+    return baseItems.map(item => ({ ...item, _matchedNote: null }));
+  }
+
+  const tokens = q.split(/\s+/).filter(Boolean);
+
+  const results = [];
+  for (const item of baseItems) {
+    const frag = FRAGRANCES[item.id] || {};
+    const notesPool = [
+      ...(frag.top ? frag.top.split(',') : []),
+      ...(frag.heart ? frag.heart.split(',') : []),
+      ...(frag.base ? frag.base.split(',') : []),
+      ...(frag.accord ? [frag.accord] : []),
+      ...(item.note ? [item.note] : [])
+    ].map(n => n.trim()).filter(Boolean);
+
+    const fullSearchable = [
+      item.name,
+      item.note,
+      frag.accord,
+      frag.top,
+      frag.heart,
+      frag.base,
+      frag.family,
+      frag.description
+    ].filter(Boolean).join(' ').toLowerCase();
+
+    const matchesAllTokens = tokens.every(token => fullSearchable.includes(token));
+    if (matchesAllTokens) {
+      let matchedSnippet = null;
+      for (const note of notesPool) {
+        const nLower = note.toLowerCase();
+        if (tokens.some(t => nLower.includes(t))) {
+          matchedSnippet = note;
+          break;
+        }
+      }
+      results.push({
+        ...item,
+        _matchedNote: matchedSnippet || tokens.join(' ')
+      });
+    }
+  }
+  return results;
+}
+
 function initVisionTabs() {
   const tabs = document.querySelectorAll('.tabs .tab');
   const grid = document.getElementById('panel-grid');
   const familyPills = document.querySelectorAll('#vision-family-filters .family-pill');
+  const searchInput = document.getElementById('olfactory-search-input');
+  const clearBtn = document.getElementById('btn-clear-note-search');
+  const searchStatus = document.getElementById('olfactory-search-status');
+  const accordChips = document.querySelectorAll('.accord-chip');
+
   if (!tabs.length || !grid) return;
 
   function renderGrid(rangeKey) {
     STATE.activeRangeTab = rangeKey;
-    const baseItems = RANGE_DATA[rangeKey] || RANGE_DATA.expressions;
+    const baseItems = searchFragrancesByNote(STATE.noteSearchQuery, rangeKey);
     const items = STATE.activeFamilyFilter === 'all'
       ? baseItems
       : baseItems.filter(item => item.family === STATE.activeFamilyFilter);
 
     grid.setAttribute('aria-labelledby', `tab-${rangeKey}`);
 
+    // Screen reader announcement
+    if (searchStatus) {
+      const q = STATE.noteSearchQuery.trim();
+      const count = items.length;
+      if (q) {
+        searchStatus.textContent = `Found ${count} fragrance${count === 1 ? '' : 's'} matching "${q}" in ${rangeKey}`;
+      } else {
+        searchStatus.textContent = `Showing ${count} fragrances in ${rangeKey}`;
+      }
+    }
+
     if (items.length === 0) {
+      const isSearchActive = !!STATE.noteSearchQuery.trim();
       grid.innerHTML = `
         <div class="empty-family-state" style="grid-column:1/-1;text-align:center;padding:36px 16px;background:rgba(23,20,15,0.03);border-radius:12px;border:1px dashed var(--line-strong)">
           <svg style="width:36px;height:36px;color:var(--gold);margin-bottom:8px" aria-hidden="true"><use href="#g-lotus"/></svg>
-          <p style="font-weight:600;font-size:13px;color:var(--ink)">No fragrances in this range match "${STATE.activeFamilyFilter}"</p>
-          <p style="font-size:12px;color:var(--muted);margin-top:4px">Select "All Families" to view the complete collection.</p>
-          <button type="button" class="pill pill--gold" id="btn-reset-family-filter" style="margin-top:12px;cursor:pointer">View All Families</button>
+          <p style="font-weight:600;font-size:13px;color:var(--ink)">
+            ${isSearchActive ? `No fragrances match note "${escapeHtml(STATE.noteSearchQuery)}"` : `No fragrances in this range match "${STATE.activeFamilyFilter}"`}
+          </p>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px">
+            ${isSearchActive ? 'Try searching for oud, rose, bergamot, amber, or reset the olfactory filter.' : 'Select "All Families" to view the complete collection.'}
+          </p>
+          <button type="button" class="pill pill--gold" id="btn-reset-family-filter" style="margin-top:12px;cursor:pointer">
+            ${isSearchActive ? 'Clear Note Search' : 'View All Families'}
+          </button>
         </div>
       `;
       grid.querySelector('#btn-reset-family-filter')?.addEventListener('click', () => {
-        STATE.activeFamilyFilter = 'all';
-        familyPills.forEach(p => p.classList.toggle('is-active', p.dataset.family === 'all'));
+        if (isSearchActive) {
+          STATE.noteSearchQuery = '';
+          if (searchInput) searchInput.value = '';
+          if (clearBtn) clearBtn.style.display = 'none';
+          accordChips.forEach(c => c.classList.remove('is-active'));
+        } else {
+          STATE.activeFamilyFilter = 'all';
+          familyPills.forEach(p => p.classList.toggle('is-active', p.dataset.family === 'all'));
+        }
         renderGrid(rangeKey);
       });
       return;
@@ -335,18 +456,19 @@ function initVisionTabs() {
 
     grid.innerHTML = items.map((item, idx) => `
       <figure class="jcard frame" data-id="${item.id}" style="--z:${idx + 1}" title="Click to inspect scent notes">
-        <img src="${generateArtSVG(item.id)}" alt="${item.name}" loading="lazy" />
+        <img src="${generateArtSVG(item.id)}" alt="${escapeHtml(item.name)}" loading="lazy" />
         <div class="jcard__meta">
           <div>
-            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
-              <span class="jcard__title">${item.name}</span>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
+              <span class="jcard__title">${escapeHtml(item.name)}</span>
               <span class="pill pill--sm" style="font-size:12px;padding:2px 8px;opacity:0.9;border-color:rgba(197,155,39,0.4)">${item.family}</span>
+              ${item._matchedNote ? `<span class="pill pill--gold" style="font-size:10.5px;padding:1px 7px;background:rgba(197,155,39,0.25)">Matched: ${escapeHtml(item._matchedNote)}</span>` : ''}
             </div>
-            <div style="font-size:12px;opacity:0.85">${item.note}</div>
+            <div style="font-size:12px;opacity:0.85">${escapeHtml(item.note)}</div>
           </div>
           <div style="text-align:right">
             <div class="jcard__price">৳${item.price.toLocaleString()}</div>
-            <button class="pill pill--gold quick-add" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}" data-format="${item.format}" style="font-size:12px;min-height:28px;padding:0 12px;margin-top:4px">+ Bag</button>
+            <button class="pill pill--gold quick-add" data-id="${item.id}" data-name="${escapeHtml(item.name)}" data-price="${item.price}" data-format="${escapeHtml(item.format)}" style="font-size:12px;min-height:28px;padding:0 12px;margin-top:4px">+ Bag</button>
           </div>
         </div>
       </figure>
@@ -374,6 +496,50 @@ function initVisionTabs() {
       });
     });
   }
+
+  // Olfactory Search Input & Accord Chips Wiring
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      STATE.noteSearchQuery = e.target.value;
+      if (clearBtn) clearBtn.style.display = STATE.noteSearchQuery ? 'block' : 'none';
+      accordChips.forEach(chip => {
+        const val = chip.dataset.accord || '';
+        chip.classList.toggle('is-active', val.toLowerCase() === STATE.noteSearchQuery.trim().toLowerCase());
+      });
+      renderGrid(STATE.activeRangeTab);
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      STATE.noteSearchQuery = '';
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      clearBtn.style.display = 'none';
+      accordChips.forEach(chip => chip.classList.remove('is-active'));
+      renderGrid(STATE.activeRangeTab);
+    });
+  }
+
+  accordChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const accord = chip.dataset.accord || '';
+      if (STATE.noteSearchQuery.toLowerCase() === accord.toLowerCase()) {
+        STATE.noteSearchQuery = '';
+        if (searchInput) searchInput.value = '';
+        if (clearBtn) clearBtn.style.display = 'none';
+        chip.classList.remove('is-active');
+      } else {
+        STATE.noteSearchQuery = accord;
+        if (searchInput) searchInput.value = accord;
+        if (clearBtn) clearBtn.style.display = 'block';
+        accordChips.forEach(c => c.classList.toggle('is-active', c === chip));
+      }
+      renderGrid(STATE.activeRangeTab);
+    });
+  });
 
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => {
@@ -554,6 +720,23 @@ function initCartDrawer() {
     });
   });
 
+  // Predictive Delivery Zone Auto-Detection based on City Input
+  const cityInput = document.getElementById('cust-city');
+  if (cityInput) {
+    const handleCityInput = () => {
+      const predicted = predictDeliveryZone(cityInput.value);
+      if (predicted && predicted !== STATE.deliveryZone) {
+        STATE.deliveryZone = predicted;
+        STATE.deliveryFee = predicted === 'inside_dhaka' ? 80 : 150;
+        const matchingRadio = document.querySelector(`input[name="delivery_zone"][value="${predicted}"]`);
+        if (matchingRadio) matchingRadio.checked = true;
+        renderCart();
+      }
+    };
+    cityInput.addEventListener('input', handleCityInput);
+    cityInput.addEventListener('change', handleCityInput);
+  }
+
   // Payment Method Radios
   const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
   paymentRadios.forEach(radio => {
@@ -693,7 +876,7 @@ function renderCart() {
       <div class="cart-item__details">
         <div style="display:flex;align-items:center;gap:6px">
           <h4>${escapeHtml(item.name)}</h4>
-          ${item.isCombo ? `<span class="pill pill--gold" style="font-size:12px;padding:2px 8px">Bundle Offer</span>` : ''}
+          ${item.isCombo ? `<span class="pill pill--gold" style="font-size:12px;padding:2px 8px">${escapeHtml(item.format?.includes('3x') ? 'Discovery Triptych' : "The Collector's Duet")}</span>` : ''}
         </div>
         <p>${escapeHtml(item.format)} · ${formatRangeLabel(item.range)}</p>
         <div class="cart-item__qty">
@@ -1131,7 +1314,33 @@ function restoreDrawerMarkup() {
           <div><label for="cust-phone" class="sr-only">Phone (017...)</label><input type="tel" id="cust-phone" placeholder="Phone (017...)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
         </div>
         <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-          <div><label for="cust-city" class="sr-only">City / Area (e.g. Gulshan, Dhaka)</label><input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
+          <div>
+            <label for="cust-city" class="sr-only">City / Area (e.g. Gulshan, Dhaka)</label>
+            <input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required list="bd-cities-list" style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
+            <datalist id="bd-cities-list">
+              <option value="Gulshan, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Banani, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Dhanmondi, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Uttara, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Mirpur, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Mohammadpur, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Bashundhara R/A, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Baridhara, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Motijheel, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Old Dhaka, Dhaka">Inside Dhaka (৳80)</option>
+              <option value="Chittagong">Outside Dhaka (৳150)</option>
+              <option value="Sylhet">Outside Dhaka (৳150)</option>
+              <option value="Rajshahi">Outside Dhaka (৳150)</option>
+              <option value="Khulna">Outside Dhaka (৳150)</option>
+              <option value="Barishal">Outside Dhaka (৳150)</option>
+              <option value="Rangpur">Outside Dhaka (৳150)</option>
+              <option value="Mymensingh">Outside Dhaka (৳150)</option>
+              <option value="Comilla">Outside Dhaka (৳150)</option>
+              <option value="Cox's Bazar">Outside Dhaka (৳150)</option>
+              <option value="Gazipur">Outside Dhaka (৳150)</option>
+              <option value="Narayanganj">Outside Dhaka (৳150)</option>
+            </datalist>
+          </div>
           <div><label for="cust-address" class="sr-only">Road, House, Flat Address</label><input type="text" id="cust-address" placeholder="Road, House, Flat Address" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
         </div>
         <div style="margin-bottom:8px">
@@ -1143,7 +1352,7 @@ function restoreDrawerMarkup() {
             <span id="cart-subtotal" style="font-family:var(--font-mono)">৳0</span>
           </div>
           <div id="cart-discount-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
-            <span style="color:var(--moss);font-weight:600">Combo Bundle Savings:</span>
+            <span style="color:var(--moss);font-weight:600">Atelier Duet Courtesy:</span>
             <span id="cart-discounts" style="color:var(--moss);font-family:var(--font-mono);font-weight:700">-৳0</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:8px">
@@ -2170,6 +2379,12 @@ export function initComboOffers() {
   const finalPriceEl = document.getElementById('combo-final-price');
   const addBagBtn = document.getElementById('btn-add-combo-bag');
   const buyNowBtn = document.getElementById('btn-buy-now-combo');
+  const visualPreviewWrap = document.getElementById('combo-visual-preview');
+  const previewImg1 = document.getElementById('combo-preview-img-1');
+  const previewName1 = document.getElementById('combo-preview-name-1');
+  const previewImg2 = document.getElementById('combo-preview-img-2');
+  const previewName2 = document.getElementById('combo-preview-name-2');
+  const harmonyTextEl = document.getElementById('combo-harmony-text');
 
   let currentComboType = 'duo';
 
@@ -2194,6 +2409,10 @@ export function initComboOffers() {
   function recalculateCombo() {
     const opt1 = select1?.selectedOptions[0];
     const opt2 = select2?.selectedOptions[0];
+    const id1 = select1?.value || 'A1';
+    const id2 = select2?.value || 'A2';
+    const name1 = opt1?.dataset.name || 'Lotus Sacré';
+    const name2 = opt2?.dataset.name || 'Smoked Agarwood 1984';
     const p1 = parseInt(opt1?.dataset.price || '0', 10);
     const p2 = parseInt(opt2?.dataset.price || '0', 10);
 
@@ -2204,12 +2423,28 @@ export function initComboOffers() {
     if (currentComboType === 'duo') {
       savings = 400; // Flat ৳400 off for duo flacons
       finalPrice = Math.max(0, rawPrice - savings);
+      if (visualPreviewWrap) visualPreviewWrap.style.display = 'flex';
+      if (previewImg1) previewImg1.src = generateArtSVG(id1, 180, 180);
+      if (previewName1) previewName1.textContent = name1;
+      if (previewImg2) previewImg2.src = generateArtSVG(id2, 180, 180);
+      if (previewName2) previewName2.textContent = name2;
+      if (harmonyTextEl) {
+        const frag1 = FRAGRANCES[id1] || {};
+        const frag2 = FRAGRANCES[id2] || {};
+        harmonyTextEl.textContent = `Harmonious Layering Diptych: ${frag1.accord || name1} & ${frag2.accord || name2}`;
+        harmonyTextEl.style.display = 'block';
+      }
     } else {
       const opt3 = select3?.selectedOptions[0];
       const p3 = parseInt(opt3?.dataset.price || '0', 10);
       rawPrice = p1 + p2 + p3;
       finalPrice = 1250; // Fixed bundle price ৳1,250 for Decant Trio
       savings = Math.max(0, rawPrice - finalPrice);
+      if (visualPreviewWrap) visualPreviewWrap.style.display = 'none';
+      if (harmonyTextEl) {
+        harmonyTextEl.textContent = 'Discovery Coffret: Three 10ml Hand-Decanted Travel Vials';
+        harmonyTextEl.style.display = 'block';
+      }
     }
 
     if (standardPriceEl) standardPriceEl.textContent = `৳${rawPrice.toLocaleString()}`;
@@ -2226,12 +2461,12 @@ export function initComboOffers() {
       const type = btn.dataset.comboType || 'duo';
       currentComboType = type;
       if (type === 'duo') {
-        if (titleEl) titleEl.textContent = 'Curate Duo Flacons (Save ৳400)';
-        if (descEl) descEl.textContent = 'Pair any two 50ml flacons from the Expressions range with complimentary luxury gift packaging.';
+        if (titleEl) titleEl.textContent = "The Collector's Duet (Save ৳400)";
+        if (descEl) descEl.textContent = 'Harmonize two signature flacons into an evocative olfactory layering diptych, accompanied by Atelier Duet Courtesy (-৳400) and presentation coffret.';
         if (select3Wrap) select3Wrap.style.display = 'none';
       } else {
-        if (titleEl) titleEl.textContent = 'Curate Discovery Decant Trio (৳1,250)';
-        if (descEl) descEl.textContent = 'Select any three 10ml travel decants from our artisanal collection for a bundled ৳1,250.';
+        if (titleEl) titleEl.textContent = 'Curate Discovery Triptych (৳1,250)';
+        if (descEl) descEl.textContent = 'Select any three 10ml travel decants from our artisanal collection for a curated discovery coffret at ৳1,250.';
         if (select3Wrap) select3Wrap.style.display = 'block';
       }
       populateOptions(type);
@@ -2252,7 +2487,7 @@ export function initComboOffers() {
       const raw = p1 + p2;
       return {
         id: `COMBO-DUO-${Date.now()}`,
-        name: `Duo Flacon Pairing (${name1} + ${name2})`,
+        name: `The Collector's Duet (${name1} + ${name2})`,
         format: '2x 50ml Flacons',
         price: raw,
         discount: 400,
@@ -2267,7 +2502,7 @@ export function initComboOffers() {
       const raw = p1 + p2 + p3;
       return {
         id: `COMBO-TRIO-${Date.now()}`,
-        name: `Discovery Decant Trio (${name1} + ${name2} + ${name3})`,
+        name: `The Discovery Triptych (${name1} + ${name2} + ${name3})`,
         format: '3x 10ml Travel Decants',
         price: raw,
         discount: Math.max(0, raw - 1250),
@@ -2371,10 +2606,7 @@ export function initScentSizes() {
       if (coll) coll.scrollIntoView({ behavior: 'smooth' });
 
       showToast(`Selected ${label} Flacon · Compounded in Dhaka Atelier`);
-
-      setTimeout(() => {
-        openNotesModal(itemKey, size, el);
-      }, 450);
+      openNotesModal(itemKey, size, el);
     };
 
     el.addEventListener('click', handleSelect);
