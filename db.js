@@ -287,40 +287,42 @@ function updateUserProfile(userId, { name, phone, addresses }) {
 
 // Authoritative Fragrance Catalog Pricing for Server-Side Price Revalidation
 const CATALOG_PRICES = {
-  A1: { name: 'Lotus Sacré', bottle: 2450, decant: 480, sample: 180 },
-  A2: { name: 'Smoked Agarwood 1984', bottle: 2850, decant: 540, sample: 200 },
-  A3: { name: 'Nile Iris & Cashmere', bottle: 2350, decant: 450, sample: 170 },
-  A4: { name: 'Nefertum Sovereign', bottle: 3200, decant: 620, sample: 220 },
-  B1: { name: 'Lotus Sacré First Press', bottle: 2450, decant: 480, sample: 180 },
-  B4: { name: 'Sylhet Agarwood Noir', bottle: 2950, decant: 580, sample: 220 },
-  B5: { name: 'Royal Blue Lotus Extrait', bottle: 2650, decant: 520, sample: 190 },
-  F1: { name: 'Lotus Sacré No. 1', bottle: 2450, decant: 480, sample: 180 },
-  F2: { name: 'Smoked Agarwood 1984', bottle: 2850, decant: 540, sample: 200 },
-  A5: { name: 'Rose of Thebes Custom Extrait', bottle: 4500, decant: 850, sample: 320 },
-  B2: { name: 'Gulshan Private Formulation', bottle: 4800, decant: 950, sample: 350 },
-  B6: { name: 'Dhaka Monsoon Petrichor', bottle: 3800, decant: 720, sample: 280 },
-  C1: { name: 'Atelier Blue Lotus Reserve', bottle: 4200, decant: 820, sample: 300 },
-  C2: { name: 'Vintage 1984 Barrel Oud', bottle: 5600, decant: 1100, sample: 420 },
-  C3: { name: 'Sovereign Royal Attar', bottle: 5200, decant: 1200, sample: 450 },
-  F3: { name: 'Rose of Thebes Custom Extrait', bottle: 4500, decant: 850, sample: 320 },
-  A6: { name: 'Hacivat Sovereign Extrait', bottle: 18200, decant: 950, sample: 350 },
-  A7: { name: 'Baccarat Rouge 540 Extrait', bottle: 38500, decant: 1450, sample: 450 },
-  A8: { name: 'Interlude Black Iris', bottle: 26500, decant: 1200, sample: 400 },
-  B3: { name: 'Xerjoff Naxos 1861', bottle: 24500, decant: 1100, sample: 380 },
-  D1: { name: 'Creed Aventus Sovereign', bottle: 34000, decant: 1400, sample: 450 },
-  D2: { name: 'Roja Parfums Elysium', bottle: 36000, decant: 1500, sample: 480 },
-  F4: { name: 'MFK Baccarat Rouge 540', bottle: 38500, decant: 1450, sample: 450 },
-  F5: { name: 'Creed Aventus Sovereign', bottle: 34000, decant: 1400, sample: 450 },
-  F6: { name: 'Nishane Hacivat Extrait', bottle: 18200, decant: 950, sample: 350 }
+  A1: { name: 'Lotus Sacré', bottle: 2450, flacon50: 2450, flacon30: 1450, flacon15: 750, decant: 480, sample: 180 },
+  A2: { name: 'Smoked Agarwood 1984', bottle: 2850, flacon50: 2850, flacon30: 1650, flacon15: 850, decant: 540, sample: 200 },
+  A3: { name: 'Nile Iris & Cashmere', bottle: 2350, flacon50: 2350, flacon30: 1450, flacon15: 750, decant: 450, sample: 170 },
+  A4: { name: 'Nefertum Sovereign', bottle: 3200, flacon50: 3200, flacon30: 1850, flacon15: 950, decant: 620, sample: 220 },
+  B1: { name: 'Lotus Sacré First Press', bottle: 2450, flacon50: 2450, flacon30: 1450, flacon15: 750, decant: 480, sample: 180 },
+  B4: { name: 'Sylhet Agarwood Noir', bottle: 2950, flacon50: 2950, flacon30: 1650, flacon15: 850, decant: 580, sample: 220 },
+  B5: { name: 'Royal Blue Lotus Extrait', bottle: 2650, flacon50: 2650, flacon30: 1550, flacon15: 800, decant: 520, sample: 190 },
+  F1: { name: 'Lotus Sacré No. 1', bottle: 2450, flacon50: 2450, flacon30: 1450, flacon15: 750, decant: 480, sample: 180 },
+  F2: { name: 'Smoked Agarwood 1984', bottle: 2850, flacon50: 2850, flacon30: 1650, flacon15: 850, decant: 540, sample: 200 },
+  A5: { name: 'Rose of Thebes Custom Extrait', bottle: 4500, flacon50: 4500, flacon30: 2600, flacon15: 1250, decant: 850, sample: 320 },
+  B2: { name: 'Gulshan Private Formulation', bottle: 4800, flacon50: 4800, flacon30: 2800, flacon15: 1350, decant: 950, sample: 350 },
+  B6: { name: 'Dhaka Monsoon Petrichor', bottle: 3800, flacon50: 3800, flacon30: 2200, flacon15: 1100, decant: 720, sample: 280 },
+  C1: { name: 'Atelier Blue Lotus Reserve', bottle: 4200, flacon50: 4200, flacon30: 2400, flacon15: 1200, decant: 820, sample: 300 },
+  C2: { name: 'Vintage 1984 Barrel Oud', bottle: 5600, flacon50: 5600, flacon30: 3200, flacon15: 1600, decant: 1100, sample: 420 },
+  C3: { name: 'Sovereign Royal Attar', bottle: 5200, flacon50: 5200, flacon30: 3000, flacon15: 1500, decant: 1200, sample: 450 },
+  F3: { name: 'Rose of Thebes Custom Extrait', bottle: 4500, flacon50: 4500, flacon30: 2600, flacon15: 1250, decant: 850, sample: 320 },
+  A6: { name: 'Hacivat Sovereign Extrait', bottle: 18200, flacon50: 18200, flacon30: 9500, flacon15: 4500, decant: 950, sample: 350 },
+  A7: { name: 'Baccarat Rouge 540 Extrait', bottle: 38500, flacon50: 38500, flacon30: 19500, flacon15: 8500, decant: 1450, sample: 450 },
+  A8: { name: 'Interlude Black Iris', bottle: 26500, flacon50: 26500, flacon30: 14000, flacon15: 6500, decant: 1200, sample: 400 },
+  B3: { name: 'Xerjoff Naxos 1861', bottle: 24500, flacon50: 24500, flacon30: 13000, flacon15: 6000, decant: 1100, sample: 380 },
+  D1: { name: 'Creed Aventus Sovereign', bottle: 34000, flacon50: 34000, flacon30: 18000, flacon15: 8000, decant: 1400, sample: 450 },
+  D2: { name: 'Roja Parfums Elysium', bottle: 36000, flacon50: 36000, flacon30: 19000, flacon15: 8500, decant: 1500, sample: 480 },
+  F4: { name: 'MFK Baccarat Rouge 540', bottle: 38500, flacon50: 38500, flacon30: 19500, flacon15: 8500, decant: 1450, sample: 450 },
+  F5: { name: 'Creed Aventus Sovereign', bottle: 34000, flacon50: 34000, flacon30: 18000, flacon15: 8000, decant: 1400, sample: 450 },
+  F6: { name: 'Nishane Hacivat Extrait', bottle: 18200, flacon50: 18200, flacon30: 9500, flacon15: 4500, decant: 950, sample: 350 }
 };
 
 function getAuthoritativePrice(fragId, format) {
   const cat = CATALOG_PRICES[fragId];
   if (!cat) return null;
   const f = (format || '').toLowerCase();
+  if (f.includes('15ml')) return cat.flacon15 || 750;
+  if (f.includes('30ml')) return cat.flacon30 || 1450;
   if (f.includes('decant') || f.includes('10ml')) return cat.decant;
   if (f.includes('sample') || f.includes('2ml') || f.includes('discovery') || f.includes('vial')) return cat.sample;
-  return cat.bottle;
+  return cat.flacon50 || cat.bottle;
 }
 
 // Order Management
@@ -331,8 +333,11 @@ function calculateDeliveryCost(zone, subtotal) {
 
 function createOrder(userId, orderPayload) {
   const currentDb = loadDb();
-  const user = currentDb.users.find(u => u.id === userId);
-  if (!user) throw new Error('Authentication required to place an order');
+  const isGuest = !userId || userId === 'guest';
+  let user = null;
+  if (!isGuest) {
+    user = currentDb.users.find(u => u.id === userId);
+  }
 
   const {
     customerName,
@@ -407,7 +412,7 @@ function createOrder(userId, orderPayload) {
   const orderRecord = {
     id: orderId,
     orderId,
-    userId,
+    userId: (!user || isGuest) ? 'guest' : userId,
     customerName: customerName.trim(),
     phone: phone.trim(),
     address: address.trim(),

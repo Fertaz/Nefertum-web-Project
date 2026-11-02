@@ -188,10 +188,10 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (cleanUrl === '/api/orders' && req.method === 'POST') {
-        const session = requireAuth(req, res);
-        if (!session) return;
+        const session = getAuthSession(req);
+        const userId = session ? session.userId : 'guest';
         const body = await readBody(req);
-        const order = db.createOrder(session.userId, body);
+        const order = db.createOrder(userId, body);
         return sendJson(res, 201, { ok: true, order });
       }
 
@@ -303,7 +303,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 404, { error: 'API endpoint not found' });
     } catch (err) {
       console.error('API Error:', err);
-      return sendJson(res, 400, { error: err.message || 'Internal Server Error' });
+      return sendJson(res, 400, { ok: false, error: err.message || 'Internal Server Error' });
     }
   }
 

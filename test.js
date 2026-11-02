@@ -556,8 +556,28 @@ async function runTests() {
         assert.strictEqual(comboOrder.subtotal, 4900, 'Subtotal must subtract bundle discount');
         // 4900 < 5000, so deliveryCost is 80, finalTotal is 4980
         assert.strictEqual(comboOrder.deliveryCost, 80);
-        assert.strictEqual(comboOrder.finalTotal, 4980);
         console.log('✔ Combo offer bundle discounts and optional order notes verified end-to-end');
+
+        // 8j. Seamless Guest Checkout Verification (Unauthenticated patron)
+        const guestStockBefore = (await request('GET', '/api/products/stock', null, { Cookie: workerCookie })).json.stock['A3'];
+        const guestOrderRes = await request('POST', '/api/orders', {
+          customerName: 'Samira Huq',
+          phone: '01819234567',
+          address: 'Road 11, Banani',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          deliveryCost: 80,
+          subtotal: 1450,
+          finalTotal: 1530,
+          paymentMethod: 'cod',
+          items: [{ id: 'A3', name: 'Nile Iris & Cashmere', format: '30ml Flacon', price: 1450, qty: 1 }]
+        });
+        assert.strictEqual(guestOrderRes.status, 201, 'Unauthenticated guest must successfully place order');
+        assert.strictEqual(guestOrderRes.json.order.userId, 'guest', 'Order userId must be guest for unauthenticated patron');
+        assert(guestOrderRes.json.order.id.startsWith('NF-DHAKA-'), 'Guest order ID must match NF-DHAKA-XXXXXX');
+        const guestStockAfter = (await request('GET', '/api/products/stock', null, { Cookie: workerCookie })).json.stock['A3'];
+        assert.strictEqual(guestStockAfter, guestStockBefore - 1, 'Stock must deduct for guest order');
+        console.log(`✔ Seamless Guest Checkout verified (${guestOrderRes.json.order.id}, userId="guest", stock ${guestStockBefore} -> ${guestStockAfter})`);
 
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();

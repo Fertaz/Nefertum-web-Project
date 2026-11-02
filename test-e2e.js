@@ -196,17 +196,31 @@ server.listen(0, '127.0.0.1', async () => {
     console.log(`✔ Outside Dhaka Delivery Fee: "${outsideDhakaDelivery}"`);
     if (!outsideDhakaDelivery.includes('150')) throw new Error('Outside Dhaka delivery fee must be ৳150');
 
-    // 9. Test Guest Checkout Interception & Cart Preservation
+    // 9. Test Seamless Guest Checkout (No Blocking Auth Intercept), Custom Validation, and Escape Backdrop Dismissal
     await evaluate(`(() => {
-      document.getElementById('checkout-form').dispatchEvent(new Event('submit'));
+      document.querySelector('#checkout-form button[type="submit"]').click();
     })()`);
     await new Promise(r => setTimeout(r, 400));
 
-    const isAuthModalOpen = await evaluate('document.getElementById("auth-modal").classList.contains("is-open")');
-    console.log(`✔ Guest Checkout Intercepted & Auth Prompted: ${isAuthModalOpen}`);
-    if (!isAuthModalOpen) throw new Error('Guest checkout did not prompt auth modal');
+    const isAuthModalOpenOnCheckout = await evaluate('document.getElementById("auth-modal").classList.contains("is-open")');
+    console.log(`✔ Seamless Guest Checkout Allowed (No Auth Intercept): ${!isAuthModalOpenOnCheckout}`);
+    if (isAuthModalOpenOnCheckout) throw new Error('Guest checkout was blocked by auth modal intercept');
 
-    // Customer logs in via Storefront Auth Modal
+    const nameFieldHighlighted = await evaluate('document.getElementById("cust-name").style.border.includes("var(--ember)")');
+    console.log(`✔ Empty Required Field Highlighted: ${nameFieldHighlighted}`);
+    if (!nameFieldHighlighted) throw new Error('Empty required field did not show ember border validation');
+
+    // Test Escape key closes drawer AND removes backdrop
+    await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+    await new Promise(r => setTimeout(r, 400));
+    const isBackdropDismissed = await evaluate('!document.querySelector(".drawer-backdrop").classList.contains("is-open") && !document.querySelector(".drawer").classList.contains("is-open")');
+    console.log(`✔ Escape Key Dismissed Drawer & Backdrop: ${isBackdropDismissed}`);
+    if (!isBackdropDismissed) throw new Error('Escape key failed to dismiss drawer and backdrop');
+
+    // Customer authenticates via Storefront Nav Auth Button
+    await evaluate('document.getElementById("nav-auth-btn").click()');
+    await new Promise(r => setTimeout(r, 400));
+
     await evaluate(`(() => {
       document.getElementById('quick-fill-customer').click();
       document.getElementById('store-login-form').dispatchEvent(new Event('submit'));
@@ -222,6 +236,10 @@ server.listen(0, '127.0.0.1', async () => {
     const bagPreserved = await evaluate('document.querySelector(".nav__cart-count").textContent === "1"');
     console.log(`✔ Cart Preserved After Login: ${bagPreserved}`);
     if (!bagPreserved) throw new Error('Cart was lost during authentication');
+
+    // Ensure cart drawer is open for order placement
+    await evaluate(`openCartDrawer()`);
+    await new Promise(r => setTimeout(r, 400));
 
     // 10. Test Phone Validation & Order Confirmation
     await evaluate(`(() => {
