@@ -17,6 +17,7 @@ server.listen(0, '127.0.0.1', async () => {
     '--headless=new',
     '--disable-gpu',
     '--no-first-run',
+    '--force-prefers-reduced-motion',
     '--window-size=1440,900',
     `--remote-debugging-port=${debugPort}`,
     `--user-data-dir=${userDataDir}`,
@@ -53,6 +54,15 @@ server.listen(0, '127.0.0.1', async () => {
 
     ws.onmessage = (e) => {
       const msg = JSON.parse(e.data);
+      if (msg.method === 'Runtime.consoleAPICalled') {
+        const text = (msg.params.args || []).map(a => a.value || a.description).join(' ');
+        if (text.includes('couldn') || text.includes('Error') || text.includes('error') || text.includes('fail')) {
+          console.log('[BROWSER CONSOLE]', text);
+        }
+      }
+      if (msg.method === 'Runtime.exceptionThrown') {
+        console.log('[BROWSER EXCEPTION]', msg.params.exceptionDetails?.exception?.description || msg.params.exceptionDetails?.text);
+      }
       if (msg.id && callbacks.has(msg.id)) {
         const cb = callbacks.get(msg.id);
         callbacks.delete(msg.id);
@@ -365,6 +375,33 @@ server.listen(0, '127.0.0.1', async () => {
     const isDrawerClosed = await evaluate('!document.querySelector(".drawer").classList.contains("is-open")');
     console.log(`✔ Scent Bag Drawer Closed: ${isDrawerClosed}`);
 
+    // 10c. Test Storefront Customer Atelier Concierge Chat
+    const isConciergeLauncherVisible = await evaluate('document.getElementById("customer-concierge-launcher")?.style.display !== "none"');
+    console.log(`✔ Storefront Customer Concierge Launcher Visible for Authenticated Patron: ${isConciergeLauncherVisible}`);
+    if (!isConciergeLauncherVisible) throw new Error('Customer concierge launcher was not visible');
+
+    await evaluate('document.getElementById("customer-concierge-launcher")?.click()');
+    await new Promise(r => setTimeout(r, 400));
+
+    const isConciergePanelOpen = await evaluate('document.getElementById("customer-concierge-panel")?.style.display === "flex"');
+    console.log(`✔ Customer Concierge Chat Drawer Opened: ${isConciergePanelOpen}`);
+    if (!isConciergePanelOpen) throw new Error('Customer concierge chat panel failed to open');
+
+    // Customer sends an inquiry
+    await evaluate(`(() => {
+      document.getElementById('customer-concierge-input').value = 'Inquiring about Cambodian oud batch certificate.';
+      document.getElementById('customer-concierge-form').dispatchEvent(new Event('submit'));
+    })()`);
+    await new Promise(r => setTimeout(r, 700));
+
+    const customerMsgRendered = await evaluate('document.querySelector("#customer-concierge-msgs")?.textContent.includes("Cambodian oud")');
+    console.log(`✔ Storefront Concierge Message Dispatched & Rendered: ${customerMsgRendered}`);
+    if (!customerMsgRendered) throw new Error('Concierge message was not rendered in drawer');
+
+    // Close concierge panel
+    await evaluate('document.getElementById("customer-concierge-close")?.click()');
+    await new Promise(r => setTimeout(r, 300));
+
     // 11. Test Scent Notes Explorer Modal for Lotus Sacré (A1)
     await evaluate('openNotesModal("A1")');
     await new Promise(r => setTimeout(r, 400));
@@ -586,21 +623,98 @@ server.listen(0, '127.0.0.1', async () => {
     console.log(`✔ Atelier In-House Custom Brief Synchronized into Operations Kanban Board: ${syncedBriefFound}`);
     if (!syncedBriefFound) throw new Error('Atelier brief submitted in storefront was not synced to Operations Kanban board');
 
-    // Verify Worker Staff Order Chat Panel
-    await evaluate('document.getElementById("staff-chat-float-btn")?.click()');
-    await new Promise(r => setTimeout(r, 400));
-    const isStaffChatPanelOpen = await evaluate('document.getElementById("staff-chat-panel")?.style.display !== "none"');
-    console.log(`✔ Worker Opened Staff Customer Chat Panel: ${isStaffChatPanelOpen}`);
-    if (!isStaffChatPanelOpen) throw new Error('Staff customer chat panel failed to open');
+    // 16b. Verify Complete Absence of Small White Chat Box from Operations Dashboard
+    const isOldStaffChatGone = await evaluate('!document.getElementById("staff-chat-float-btn") && !document.getElementById("staff-chat-panel")');
+    console.log(`✔ Small White Staff Chat Box Completely Absent from Operations Dashboard: ${isOldStaffChatGone}`);
+    if (!isOldStaffChatGone) throw new Error('Old staff-chat-panel or staff-chat-float-btn still present in admin.html');
 
-    // Close staff chat panel
-    await evaluate('document.getElementById("staff-chat-close")?.click()');
+    // 16c. Test Native Big Messages Dashboard View (/admin#/messages)
+    await evaluate(`(() => {
+      const tab = document.querySelector('.tab[data-route="messages"]');
+      if (tab) tab.click();
+      else location.hash = '#/messages';
+    })()`);
+    await new Promise(r => setTimeout(r, 1500));
+
+    const debugInfo = await evaluate(`(() => {
+      const v = document.querySelector('.view[data-view="messages"]');
+      return {
+        hash: location.hash,
+        route: document.documentElement.dataset.route,
+        messagesHidden: v?.hidden,
+        innerHTML: v?.innerHTML ? v.innerHTML.slice(0, 60) : 'EMPTY',
+        activeView: Array.from(document.querySelectorAll('.view')).find(v => !v.hidden)?.dataset.view
+      };
+    })()`);
+    console.log('DEBUG INFO:', debugInfo);
+
+    const isBigMessagesViewActive = await evaluate('document.querySelector(".view[data-view=\\"messages\\"]")?.hidden === false');
+    console.log(`✔ Big Native Messages Dashboard View Active: ${isBigMessagesViewActive}`);
+    if (!isBigMessagesViewActive) throw new Error('Big native messages view is not active');
+
+    // Verify threads are populated in big messages view
+    const bigThreadCount = await evaluate('document.querySelectorAll(".msg-row").length');
+    console.log(`✔ Big Messages View Loaded Customer Threads: ${bigThreadCount}`);
+    if (bigThreadCount === 0) throw new Error('No customer threads found in big messages view');
+
+    // Select customer thread and reply using native composer
+    await evaluate(`(() => {
+      const custBtn = document.querySelector('[data-open="th-usr_cust_1"]') || 
+                      Array.from(document.querySelectorAll('.msg-row')).find(r => r.textContent.includes('Navid') || r.textContent.includes('01712-345678'))?.querySelector('.msg-row__open') ||
+                      document.querySelector('.msg-row__open');
+      if (custBtn) custBtn.click();
+      else if (window.__openThread) window.__openThread('th-usr_cust_1');
+    })()`);
+    await new Promise(r => setTimeout(r, 600));
+
+    // Type reply into native #msg-input and submit
+    await evaluate(`(() => {
+      const input = document.getElementById('msg-input');
+      if (input) {
+        input.value = 'Our master perfumer compounds each flacon with a signed certificate.';
+        const form = document.querySelector('.msg-compose');
+        if (form) form.dispatchEvent(new Event('submit'));
+      }
+    })()`);
+    await new Promise(r => setTimeout(r, 1000));
+
+    const replyInBigLog = await evaluate('document.querySelector(".msg-log")?.textContent.includes("signed certificate")');
+    console.log(`✔ Staff Reply Dispatched via Big Messages View: ${replyInBigLog}`);
+    if (!replyInBigLog) throw new Error('Staff reply was not rendered in big messages log');
+
+    // 16d. Return to Storefront & Verify Bidirectional Live Sync of Staff Reply
+    await send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/` });
+    await new Promise(r => setTimeout(r, 1200));
+
+    // Restore customer session in browser so storefront chat fetches customer messages
+    await evaluate(`(async () => {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'customer@nefertum.com.bd', password: 'Customer@2026' })
+      });
+      const data = await res.json();
+      if (window.STATE) {
+        window.STATE.currentUser = data.user;
+        if (window.__updateConciergeChatUI) window.__updateConciergeChatUI();
+      }
+    })()`);
+    await new Promise(r => setTimeout(r, 600));
+
+    // Open Customer Concierge Drawer
+    await evaluate('document.getElementById("customer-concierge-launcher")?.click()');
+    await new Promise(r => setTimeout(r, 600));
+
+    const replyReceivedOnStorefront = await evaluate('document.querySelector("#customer-concierge-msgs")?.textContent.includes("signed certificate")');
+    console.log(`✔ Customer Storefront Received Staff Reply Live: ${replyReceivedOnStorefront}`);
+    if (!replyReceivedOnStorefront) throw new Error('Staff reply was not received on storefront concierge chat');
+
+    // Close storefront concierge drawer
+    await evaluate('document.getElementById("customer-concierge-close")?.click()');
     await new Promise(r => setTimeout(r, 300));
 
-    // 16b. Admin Sign In and Absence of Planning & Billing
-    await evaluate('document.getElementById("admin-signout-btn")?.click()');
-    await new Promise(r => setTimeout(r, 800));
-
+    // 16e. Admin Sign In and Absence of Planning & Billing
     // Return to /admin to trigger Admin sign in
     await send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/admin` });
     await new Promise(r => setTimeout(r, 1200));

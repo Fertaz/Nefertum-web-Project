@@ -232,9 +232,55 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { order: updated });
       }
 
-      // 9. Order-Linked Chat
+      // 9a. Concierge Chat Threads (Worker & Admin only)
+      if (cleanUrl === '/api/chat/threads' && req.method === 'GET') {
+        const session = requireRole(req, res, ['worker', 'admin']);
+        if (!session) return;
+        const threads = db.getConciergeThreads(session.role);
+        return sendJson(res, 200, { ok: true, threads });
+      }
+
+      // 9b. Customer & Staff Concierge Chat: GET & POST /api/chat
+      if (cleanUrl === '/api/chat') {
+        const session = requireAuth(req, res);
+        if (!session) return;
+
+        if (req.method === 'GET') {
+          try {
+            const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+            const queryCustId = urlObj.searchParams.get('customerId');
+            const targetCustId = (['worker', 'admin'].includes(session.role) && queryCustId)
+              ? queryCustId
+              : session.userId;
+            const messages = db.getCustomerChat(targetCustId, session.userId, session.role);
+            return sendJson(res, 200, { ok: true, messages });
+          } catch (err) {
+            return sendJson(res, 403, { ok: false, error: err.message });
+          }
+        }
+
+        if (req.method === 'POST') {
+          try {
+            const body = await readBody(req);
+            const targetCustId = session.role === 'customer' ? session.userId : body.customerId;
+            const chatMsg = db.addChatMessage({
+              customerId: targetCustId,
+              orderId: body.orderId || null,
+              senderId: session.userId,
+              senderName: session.name,
+              senderRole: session.role,
+              message: body.message
+            });
+            return sendJson(res, 201, { ok: true, message: chatMsg });
+          } catch (err) {
+            return sendJson(res, 400, { ok: false, error: err.message });
+          }
+        }
+      }
+
+      // 9c. Order-Linked Chat (Legacy & Specific order modal)
       const chatMatch = cleanUrl.match(/^\/api\/chat\/([^/]+)$/);
-      if (chatMatch) {
+      if (chatMatch && cleanUrl !== '/api/chat/threads') {
         const orderId = chatMatch[1];
         const session = requireAuth(req, res);
         if (!session) return;

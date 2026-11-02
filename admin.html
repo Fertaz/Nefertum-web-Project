@@ -429,48 +429,6 @@
       color: #8C6A1E;
       border: 1px solid #F1E08F;
     }
-    .staff-chat-panel {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      width: 380px;
-      height: 480px;
-      background: #ffffff;
-      border: 1px solid rgba(27, 49, 87, 0.2);
-      border-radius: 14px;
-      box-shadow: 0 16px 40px rgba(13, 27, 42, 0.18);
-      display: flex;
-      flex-direction: column;
-      z-index: 1000;
-      overflow: hidden;
-      font-family: "Urbanist", sans-serif;
-    }
-    .staff-chat-head {
-      background: #1B3157;
-      color: #F4EBDD;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      font-size: 13px;
-    }
-    .staff-chat-msgs {
-      flex: 1;
-      padding: 12px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: #F9F7F4;
-    }
-    .staff-chat-input-bar {
-      padding: 10px;
-      border-top: 1px solid #e2dccf;
-      display: flex;
-      gap: 6px;
-      background: #ffffff;
-    }
   </style>
 </head>
 <body>
@@ -602,38 +560,6 @@
   <dialog class="sheet" id="sheet"></dialog>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-  <!-- Floating Button to Open Staff Customer Chat -->
-  <button id="staff-chat-float-btn" type="button" aria-label="Customer Order Chats" style="position:fixed;bottom:24px;right:24px;background:#1B3157;color:#F4EBDD;border:1px solid #B08D57;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 12px 30px rgba(13,27,42,0.25);cursor:pointer;z-index:9000;font-family:'Urbanist',sans-serif">
-    <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></svg>
-    <span>Customer Order Chats</span>
-    <span id="staff-chat-badge" style="background:#B08D57;color:#0D1B2A;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:800;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;display:none">0</span>
-  </button>
-
-  <!-- Staff Customer Chat Panel -->
-  <div id="staff-chat-panel" class="staff-chat-panel" style="display:none">
-    <div class="staff-chat-head">
-      <div style="display:flex;align-items:center;gap:8px">
-        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/></svg>
-        <span id="staff-chat-title">Order Concierge Chat</span>
-      </div>
-      <button type="button" id="staff-chat-close" style="background:none;border:none;color:#F4EBDD;cursor:pointer;font-size:16px;line-height:1" aria-label="Close concierge chat">✕</button>
-    </div>
-    <div style="padding:8px 12px;background:#EBF3FA;border-bottom:1px solid rgba(27,49,87,0.15);display:flex;align-items:center;gap:8px">
-      <label style="font-size:12px;font-weight:700;color:#1B3157">Order:</label>
-      <select id="staff-chat-order-select" style="flex:1;padding:4px 8px;border-radius:8px;border:1px solid #B08D57;font-size:12px;background:#ffffff">
-        <option value="">Select an order conversation...</option>
-      </select>
-      <button type="button" id="btn-refresh-staff-chats" style="background:#1B3157;color:#F4EBDD;border:none;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer">↻</button>
-    </div>
-    <div id="staff-chat-msgs" class="staff-chat-msgs">
-      <div style="text-align:center;color:#6f685e;font-size:12px;padding:30px 10px">Select an order conversation above to view and send concierge replies.</div>
-    </div>
-    <form id="staff-chat-input-bar" class="staff-chat-input-bar">
-      <input type="text" id="staff-chat-input" placeholder="Type staff reply to customer..." style="flex:1;padding:8px 12px;border:1px solid #c9c1b0;border-radius:8px;font-size:12px" required />
-      <button type="submit" id="staff-chat-send-btn" style="background:#1B3157;color:#F4EBDD;border:1px solid #B08D57;padding:0 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">Send Reply</button>
-    </form>
-  </div>
-
   <!-- Role-Based Access Control & Staff Auth Management -->
   <div id="admin-auth-overlay" class="admin-auth-overlay" style="display:flex">
     <div class="admin-auth-card">
@@ -757,176 +683,121 @@
           injectAdminUserManagement();
         }
 
-        // Initialize Staff Customer Concierge Chat for both Worker and Admin
-        initStaffChatUI();
-        loadStaffChats();
+        // Initialize Big Native Messages Sync for Worker and Admin
+        loadDashboardThreads();
+        initBigMessagesSync();
       }
 
-      let selectedChatOrderId = null;
-
-      async function loadStaffChats() {
-        const select = document.getElementById('staff-chat-order-select');
-        const badge = document.getElementById('staff-chat-badge');
-        if (!select) return;
-
+      async function loadDashboardThreads() {
+        window.loadDashboardThreads = loadDashboardThreads;
+        if (!window.$) return;
         try {
-          const [chatsRes, ordersRes] = await Promise.all([
-            fetch('/api/admin/chats').then(r => r.ok ? r.json() : { chats: [] }),
-            fetch('/api/orders').then(r => r.ok ? r.json() : { orders: [] })
-          ]);
-
-          const allChats = chatsRes.chats || [];
-          const allOrders = ordersRes.orders || [];
-
-          // Group chats by orderId
-          const chatOrderIds = new Set(allChats.map(c => c.orderId));
-          allOrders.forEach(o => chatOrderIds.add(o.orderId || o.id));
-
-          if (badge) {
-            badge.textContent = allChats.length;
-            badge.style.display = allChats.length > 0 ? 'inline-block' : 'none';
-          }
-
-          let html = '<option value="">Select an order conversation...</option>';
-          chatOrderIds.forEach(ordId => {
-            if (!ordId) return;
-            const ord = allOrders.find(o => (o.orderId || o.id) === ordId);
-            const msgCount = allChats.filter(c => c.orderId === ordId).length;
-            const label = ord ? `${ordId} (${ord.customerName} - ৳${(ord.finalTotal || ord.subtotal || 0).toLocaleString()}) [${msgCount} msgs]` : `${ordId} [${msgCount} msgs]`;
-            html += `<option value="${ordId}" ${ordId === selectedChatOrderId ? 'selected' : ''}>${label}</option>`;
-          });
-          select.innerHTML = html;
-
-          if (selectedChatOrderId) {
-            loadStaffChatMessages(selectedChatOrderId);
-          }
-        } catch (e) {
-          console.warn('Failed to load staff chats:', e);
-        }
-      }
-
-      async function loadStaffChatMessages(orderId) {
-        selectedChatOrderId = orderId;
-        const msgsContainer = document.getElementById('staff-chat-msgs');
-        if (!msgsContainer) return;
-        if (!orderId) {
-          msgsContainer.innerHTML = '<div style="text-align:center;color:#6f685e;font-size:12px;padding:30px 10px">Select an order conversation above to view messages and send concierge replies.</div>';
-          return;
-        }
-
-        try {
-          const res = await fetch(`/api/chat/${orderId}`);
-          if (!res.ok) {
-            msgsContainer.innerHTML = '<div style="color:#b1412a;padding:12px;font-size:12px">Could not load messages for this order.</div>';
-            return;
-          }
+          const res = await fetch('/api/chat/threads');
+          if (!res.ok) return;
           const data = await res.json();
-          const msgs = data.messages || [];
+          const threads = data.threads || [];
 
-          if (msgs.length === 0) {
-            msgsContainer.innerHTML = `<div style="text-align:center;color:#6f685e;font-size:12px;padding:24px 10px">No messages yet for order ${orderId}. Send the first concierge message below.</div>`;
-            return;
+          threads.forEach(th => {
+            // Ensure customer is registered in window.$.customers
+            let cust = window.$.customers ? window.$.customers.find(c => c.id === th.customerId) : null;
+            if (!cust && window.$.customers) {
+              cust = {
+                id: th.customerId,
+                name: th.customerName || 'Valued Patron',
+                city: th.customerCity || 'Dhaka',
+                tags: ['vip'],
+                hue: 45,
+                channel: 'online',
+                note: 'Customer via Atelier Concierge',
+                email: th.customerEmail || 'customer@nefertum.com.bd',
+                phone: th.customerPhone || '+880 1712-345678',
+                joined: Date.now() - 30 * 86400000
+              };
+              window.$.customers.push(cust);
+            }
+
+            const threadId = 'th-' + th.customerId;
+            const mappedMsgs = (th.messages || []).map((m, idx) => ({
+              id: m.id || `m-${idx}`,
+              from: m.senderRole === 'customer' ? 'them' : 'me',
+              text: m.message,
+              at: new Date(m.timestamp || Date.now()).getTime(),
+              by: m.senderName || (m.senderRole === 'customer' ? th.customerName : 'Staff')
+            }));
+
+            if (window.$.threads) {
+              const existing = window.$.threads.find(t => t.id === threadId || t.customerId === th.customerId);
+              if (existing) {
+                existing.msgs = mappedMsgs;
+                existing.unread = th.unreadCount > 0;
+                existing.subject = 'Order & Fragrance Concierge';
+              } else {
+                window.$.threads.unshift({
+                  id: threadId,
+                  customerId: th.customerId,
+                  channel: 'chat',
+                  subject: 'Order & Fragrance Concierge',
+                  unread: th.unreadCount > 0,
+                  done: false,
+                  starred: false,
+                  orderId: (th.messages.find(m => m.orderId)?.orderId) || null,
+                  msgs: mappedMsgs
+                });
+              }
+            }
+          });
+
+          if (window.__refreshMessages) {
+            window.__refreshMessages();
           }
-
-          msgsContainer.innerHTML = msgs.map(m => {
-            const isStaff = m.senderRole === 'worker' || m.senderRole === 'admin';
-            const roleBadge = m.senderRole === 'admin' ? '<span class="role-badge role-badge--admin" style="font-size:12px;padding:1px 6px">Admin</span>' : (m.senderRole === 'worker' ? '<span class="role-badge role-badge--worker" style="font-size:12px;padding:1px 6px">Worker</span>' : '<span class="role-badge role-badge--cust" style="font-size:12px;padding:1px 6px">Customer</span>');
-            const timeStr = new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            return `
-              <div style="display:flex;flex-direction:column;align-self:${isStaff ? 'flex-end' : 'flex-start'};max-width:85%">
-                <div style="font-size:12px;color:#6f685e;margin-bottom:2px;display:flex;align-items:center;gap:4px;${isStaff ? 'justify-content:flex-end' : ''}">
-                  <strong>${m.senderName}</strong> ${roleBadge} <span>${timeStr}</span>
-                </div>
-                <div style="padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.4;background:${isStaff ? '#1B3157' : '#ffffff'};color:${isStaff ? '#F4EBDD' : '#0D1B2A'};border:1px solid ${isStaff ? '#B08D57' : '#e2dccf'};box-shadow:0 2px 6px rgba(13,27,42,0.06)">
-                  ${m.message}
-                </div>
-              </div>
-            `;
-          }).join('');
-          msgsContainer.scrollTop = msgsContainer.scrollHeight;
         } catch (e) {
-          msgsContainer.innerHTML = '<div style="color:#b1412a;padding:12px;font-size:12px">Network error retrieving conversation.</div>';
+          console.warn('Failed to load dashboard threads:', e);
         }
       }
 
-      function initStaffChatUI() {
-        const panel = document.getElementById('staff-chat-panel');
-        const floatBtn = document.getElementById('staff-chat-float-btn');
-        const closeBtn = document.getElementById('staff-chat-close');
-        const select = document.getElementById('staff-chat-order-select');
-        const refreshBtn = document.getElementById('btn-refresh-staff-chats');
-        const form = document.getElementById('staff-chat-input-bar');
-
-        floatBtn?.addEventListener('click', () => {
-          if (panel) {
-            panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
-            if (panel.style.display === 'flex') loadStaffChats();
-          }
-        });
-
-        closeBtn?.addEventListener('click', () => {
-          if (panel) panel.style.display = 'none';
-        });
-
-        select?.addEventListener('change', (e) => {
-          loadStaffChatMessages(e.target.value);
-        });
-
-        refreshBtn?.addEventListener('click', loadStaffChats);
-
-        // Open chat when clicking Messages tab
-        document.querySelector('.tab[data-route="messages"]')?.addEventListener('click', () => {
-          if (panel) {
-            panel.style.display = 'flex';
-            loadStaffChats();
-          }
-        });
-
-        form?.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const input = document.getElementById('staff-chat-input');
-          const text = input?.value.trim();
-          if (!text || !selectedChatOrderId) {
-            alert('Please select an order conversation first.');
-            return;
-          }
-
+      function initBigMessagesSync() {
+        // Staff reply callback triggered from native big Messages view composer
+        window.__onStaffChatMessage = async (thread, text) => {
+          if (!thread || !text || !currentUser) return;
+          const custId = thread.customerId;
           try {
-            const res = await fetch(`/api/chat/${selectedChatOrderId}`, {
+            const res = await fetch('/api/chat', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ message: text })
+              body: JSON.stringify({
+                customerId: custId,
+                message: text
+              })
             });
             if (res.ok) {
-              if (input) input.value = '';
-              loadStaffChatMessages(selectedChatOrderId);
               if (typeof BroadcastChannel !== 'undefined') {
                 try {
                   const bc = new BroadcastChannel('nefertum-sync');
-                  bc.postMessage({ type: 'NEW_CHAT_MESSAGE', orderId: selectedChatOrderId });
+                  bc.postMessage({ type: 'NEW_CHAT_MESSAGE', customerId: custId });
                   bc.close();
                 } catch (e) {}
               }
-            } else {
-              const errData = await res.json();
-              alert(errData.error || 'Failed to send message');
+              loadDashboardThreads();
             }
           } catch (err) {
-            alert('Network error sending staff message');
+            console.warn('Network error dispatching staff reply:', err);
           }
-        });
+        };
 
-        // Listen for incoming customer chat messages via BroadcastChannel
+        // Real-time broadcast listener
         if (typeof BroadcastChannel !== 'undefined') {
           try {
             const bc = new BroadcastChannel('nefertum-sync');
             bc.onmessage = (evt) => {
               if (evt.data && evt.data.type === 'NEW_CHAT_MESSAGE') {
-                loadStaffChats();
+                loadDashboardThreads();
               }
             };
           } catch (e) {}
         }
+
+        // Active background sync polling
+        setInterval(loadDashboardThreads, 3500);
       }
 
       function injectAdminUserManagement() {

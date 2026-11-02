@@ -189,7 +189,8 @@ if (typeof document !== 'undefined') {
     initAuthAndAccount();
     initComboOffers();
     initScentSizes();
-  initMobileNav();
+    initMobileNav();
+    initCustomerConciergeChat();
   });
 }
 
@@ -2087,12 +2088,16 @@ function loadOrderChatMessages(orderId) {
 
 function updateNavAuthUI() {
   const label = document.getElementById('nav-auth-label');
-  if (!label) return;
-  if (STATE.currentUser) {
-    const firstName = STATE.currentUser.name ? STATE.currentUser.name.split(' ')[0] : 'Account';
-    label.textContent = firstName;
-  } else {
-    label.textContent = 'Sign In';
+  if (label) {
+    if (STATE.currentUser) {
+      const firstName = STATE.currentUser.name ? STATE.currentUser.name.split(' ')[0] : 'Account';
+      label.textContent = firstName;
+    } else {
+      label.textContent = 'Sign In';
+    }
+  }
+  if (window.__updateConciergeChatUI) {
+    window.__updateConciergeChatUI();
   }
 }
 
@@ -2619,6 +2624,156 @@ export function initScentSizes() {
   });
 }
 
+// -----------------------------------------------------------------------------
+// Storefront Customer Atelier Concierge Chat
+// -----------------------------------------------------------------------------
+export function initCustomerConciergeChat() {
+  const launcher = document.getElementById('customer-concierge-launcher');
+  const panel = document.getElementById('customer-concierge-panel');
+  const closeBtn = document.getElementById('customer-concierge-close');
+  const form = document.getElementById('customer-concierge-form');
+  const input = document.getElementById('customer-concierge-input');
+  const msgsContainer = document.getElementById('customer-concierge-msgs');
+  const chipsContainer = document.getElementById('customer-concierge-chips');
+
+  if (!launcher || !panel) return;
+
+  function updateConciergeChatUI() {
+    if (STATE.currentUser) {
+      launcher.style.display = 'flex';
+    } else {
+      launcher.style.display = 'none';
+      panel.style.display = 'none';
+    }
+  }
+
+  updateConciergeChatUI();
+  window.__updateConciergeChatUI = updateConciergeChatUI;
+
+  async function loadConciergeChat() {
+    if (!STATE.currentUser) return;
+    try {
+      const res = await fetch('/api/chat');
+      if (!res.ok) return;
+      const data = await res.json();
+      const msgs = data.messages || [];
+
+      if (msgs.length === 0) {
+        msgsContainer.innerHTML = `
+          <div style="text-align:center;color:var(--muted,#6f685e);font-size:12px;padding:24px 12px;line-height:1.5">
+            Welcome to the Nefertum Atelier Concierge. Our master perfumers and specialists in Gulshan, Dhaka are here to assist with custom compounding, fragrance consultations, and order inquiries.
+          </div>
+        `;
+        return;
+      }
+
+      msgsContainer.innerHTML = msgs.map(m => {
+        const isSelf = m.senderRole === 'customer';
+        const roleBadge = m.senderRole === 'admin' 
+          ? '<span style="background:#2b5944;color:#fbfaf6;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700">Admin</span>'
+          : (m.senderRole === 'worker'
+            ? '<span style="background:#b08d57;color:#0d1b2a;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700">Atelier Specialist</span>'
+            : '<span style="background:#FFF3D6;color:#8C6A1E;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700">You</span>');
+        const timeStr = new Date(m.timestamp || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        return `
+          <div class="concierge-msg" style="display:flex;flex-direction:column;align-self:${isSelf ? 'flex-end' : 'flex-start'};max-width:85%">
+            <div style="font-size:11px;color:var(--muted,#6f685e);margin-bottom:3px;display:flex;align-items:center;gap:5px;${isSelf ? 'justify-content:flex-end' : ''}">
+              <strong>${isSelf ? 'You' : escapeHtml(m.senderName || 'Staff')}</strong> ${roleBadge} <span style="font-family:'IBM Plex Mono',monospace;font-size:10px">${timeStr}</span>
+            </div>
+            <div style="padding:10px 14px;border-radius:14px;font-size:12px;line-height:1.45;background:${isSelf ? '#1B3157' : '#F4EBDD'};color:${isSelf ? '#F4EBDD' : '#0D1B2A'};border:1px solid ${isSelf ? '#B08D57' : '#e2dccf'};box-shadow:0 3px 10px rgba(13,27,42,0.06)">
+              ${escapeHtml(m.message || '')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      msgsContainer.scrollTop = msgsContainer.scrollHeight;
+    } catch (e) {
+      console.warn('Error loading concierge chat:', e);
+    }
+  }
+
+  launcher.addEventListener('click', () => {
+    const isOpen = panel.style.display === 'flex';
+    if (isOpen) {
+      panel.style.display = 'none';
+    } else {
+      panel.style.display = 'flex';
+      loadConciergeChat();
+      input?.focus();
+    }
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    panel.style.display = 'none';
+  });
+
+  chipsContainer?.querySelectorAll('.concierge-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (input) {
+        input.value = chip.dataset.chip || chip.textContent.trim();
+        input.focus();
+      }
+    });
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!STATE.currentUser) {
+      openAuthModal();
+      return;
+    }
+    const text = input?.value.trim();
+    if (!text) return;
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text })
+      });
+      if (res.ok) {
+        input.value = '';
+        await loadConciergeChat();
+        if (typeof BroadcastChannel !== 'undefined') {
+          try {
+            const bc = new BroadcastChannel('nefertum-sync');
+            bc.postMessage({ type: 'NEW_CHAT_MESSAGE', customerId: STATE.currentUser.id });
+            bc.close();
+          } catch (err) {}
+        }
+      } else {
+        const errData = await res.json();
+        showToast(errData.error || 'Failed to send message');
+      }
+    } catch (err) {
+      showToast('Network error sending message');
+    }
+  });
+
+  if (typeof BroadcastChannel !== 'undefined') {
+    try {
+      const bc = new BroadcastChannel('nefertum-sync');
+      bc.onmessage = (evt) => {
+        if (evt.data && evt.data.type === 'NEW_CHAT_MESSAGE') {
+          if (panel.style.display === 'flex') {
+            loadConciergeChat();
+          }
+        }
+      };
+    } catch (e) {}
+  }
+
+  window.openCustomerConciergeChat = () => {
+    panel.style.display = 'flex';
+    loadConciergeChat();
+  };
+  window.closeCustomerConciergeChat = () => {
+    panel.style.display = 'none';
+  };
+  window.loadCustomerConciergeChat = loadConciergeChat;
+}
+
 // Global window exposure for tests and event hooks
 if (typeof window !== 'undefined') {
   window.openNotesModal = openNotesModal;
@@ -2636,4 +2791,5 @@ if (typeof window !== 'undefined') {
   window.closeCartDrawer = closeCartDrawer;
   window.initComboOffers = initComboOffers;
   window.initScentSizes = initScentSizes;
+  window.initCustomerConciergeChat = initCustomerConciergeChat;
 }

@@ -275,6 +275,8 @@ async function runTests() {
         console.log('✔ GET /admin -> 200 OK with Nefertum Operations Dashboard');
 
         // 6. Verification: Removal of Planning & Billing Sections from Admin
+        const adminHtmlPath = path.join(ROOT, 'admin.html');
+        const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
         assert(!adminHtml.includes('data-view="workspace"'), 'admin.html must not contain data-view="workspace" (Planning)');
         assert(!adminHtml.includes('#/workspace'), 'admin.html must not contain #/workspace link');
         assert(!adminHtml.includes('dock__upgrade'), 'admin.html must not contain dock__upgrade button');
@@ -617,6 +619,58 @@ async function runTests() {
         assert(html.includes("Atelier Duet Courtesy"), "Modal must feature Atelier Duet Courtesy phrasing");
         assert(html.includes('id="combo-visual-preview"'), 'Modal must feature side-by-side dual flacon visual preview');
         console.log("✔ The Collector's Duet Haute Parfumerie Presentation verified");
+
+        // 8n. Concierge Chat Distillation & Bidirectional Atelier Messaging
+        // Verify complete removal of small white floating chat box from admin.html
+        assert(!adminHtml.includes('id="staff-chat-panel"'), 'admin.html must have staff-chat-panel completely removed');
+        assert(!adminHtml.includes('id="staff-chat-float-btn"'), 'admin.html must have staff-chat-float-btn completely removed');
+        assert(!adminHtml.includes('.staff-chat-panel'), 'admin.html must have .staff-chat-panel styles removed');
+
+        // Verify native big Messages view and synchronization logic in admin.html
+        assert(adminHtml.includes('data-view="messages"'), 'admin.html must preserve big native Messages view');
+        assert(adminHtml.includes('loadDashboardThreads'), 'admin.html must implement loadDashboardThreads for big Messages view');
+
+        // Verify storefront customer concierge launcher and drawer in index.html
+        assert(html.includes('id="customer-concierge-launcher"'), 'index.html must have customer concierge launcher button');
+        assert(html.includes('id="customer-concierge-panel"'), 'index.html must have customer concierge slide-up panel');
+        assert(html.includes('id="customer-concierge-msgs"'), 'index.html must have customer concierge messages transcript');
+
+        // Test API: Customer sends inquiry via POST /api/chat
+        const custChatMsg = await request('POST', '/api/chat', {
+          message: 'Inquiring about Cambodian oud batch certificate.'
+        }, { Cookie: customerCookie });
+        assert(custChatMsg.status === 200 || custChatMsg.status === 201, 'Customer POST /api/chat must succeed');
+        assert.strictEqual(custChatMsg.json.message.senderRole, 'customer');
+        assert.strictEqual(custChatMsg.json.message.message, 'Inquiring about Cambodian oud batch certificate.');
+
+        // Test API: Customer is forbidden from accessing GET /api/chat/threads
+        const custBlockedThreads = await request('GET', '/api/chat/threads', null, { Cookie: customerCookie });
+        assert.strictEqual(custBlockedThreads.status, 403, 'Customer must be strictly forbidden from accessing /api/chat/threads');
+
+        // Test API: Worker accesses GET /api/chat/threads
+        const workerThreads = await request('GET', '/api/chat/threads', null, { Cookie: workerCookie });
+        assert.strictEqual(workerThreads.status, 200, 'Worker must be authorized to access /api/chat/threads');
+        assert(Array.isArray(workerThreads.json.threads), 'Threads must be an array');
+        const activeCustThread = workerThreads.json.threads.find(t => t.customerId === newCustomerId);
+        assert(activeCustThread, `Threads list must contain customer thread for ${newCustomerId}`);
+        assert(activeCustThread.messages.some(m => m.message.includes('Cambodian oud')), 'Thread must contain customer message');
+
+        // Test API: Worker sends staff reply via POST /api/chat
+        const workerReply = await request('POST', '/api/chat', {
+          customerId: newCustomerId,
+          message: 'Our master perfumer compounds each flacon with a signed certificate.'
+        }, { Cookie: workerCookie });
+        assert(workerReply.status === 200 || workerReply.status === 201, 'Worker POST /api/chat reply must succeed');
+        assert.strictEqual(workerReply.json.message.senderRole, 'worker');
+
+        // Test API: Customer retrieves conversation via GET /api/chat and sees worker reply
+        const custConvo = await request('GET', '/api/chat', null, { Cookie: customerCookie });
+        assert.strictEqual(custConvo.status, 200, 'Customer GET /api/chat must succeed');
+        assert(Array.isArray(custConvo.json.messages), 'Messages must be an array');
+        assert(custConvo.json.messages.some(m => m.senderRole === 'worker' && m.message.includes('signed certificate')),
+          'Customer conversation must include worker reply');
+
+        console.log('✔ Concierge Chat Distillation & Bidirectional Atelier Messaging verified end-to-end');
 
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();

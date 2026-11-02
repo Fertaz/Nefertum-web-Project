@@ -542,8 +542,10 @@ function addOrderChatMessage(orderId, userId, senderName, senderRole, message) {
   const currentDb = loadDb();
   const chatMessage = {
     id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    customerId: (order.userId && order.userId !== 'guest') ? order.userId : null,
     orderId: order.orderId,
     userId,
+    senderId: userId,
     senderName,
     senderRole, // 'customer', 'worker', or 'admin'
     message: text,
@@ -553,6 +555,138 @@ function addOrderChatMessage(orderId, userId, senderName, senderRole, message) {
   currentDb.chats.push(chatMessage);
   saveDb();
   return chatMessage;
+}
+
+// Concierge Customer & Staff Chat Engine
+function getCustomerChat(customerId, requestingUserId, requestingRole) {
+  if (requestingRole === 'customer' && customerId !== requestingUserId) {
+    throw new Error('Unauthorized to view this conversation');
+  }
+
+  const currentDb = loadDb();
+  const customerOrders = new Set(
+    currentDb.orders.filter(o => o.userId === customerId).map(o => o.orderId)
+  );
+
+  return currentDb.chats.filter(c => {
+    if (c.customerId === customerId) return true;
+    if (c.orderId && customerOrders.has(c.orderId)) return true;
+    if (c.userId === customerId && c.senderRole === 'customer') return true;
+    return false;
+  }).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+}
+
+function addChatMessage({ customerId, orderId = null, senderId, senderName, senderRole, message }) {
+  const text = (message || '').trim();
+  if (!text) {
+    throw new Error('Message content cannot be empty');
+  }
+
+  const currentDb = loadDb();
+  let targetCustomerId = customerId;
+
+  if (senderRole === 'customer') {
+    targetCustomerId = senderId;
+  } else if (!targetCustomerId) {
+    if (orderId) {
+      const order = currentDb.orders.find(o => o.orderId === orderId || o.id === orderId);
+      if (order && order.userId && order.userId !== 'guest') targetCustomerId = order.userId;
+    }
+    if (!targetCustomerId) {
+      throw new Error('Customer ID is required for staff replies');
+    }
+  }
+
+  const chatMessage = {
+    id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    customerId: targetCustomerId,
+    orderId: orderId || null,
+    userId: senderId,
+    senderId,
+    senderName,
+    senderRole, // 'customer', 'worker', 'admin'
+    message: text,
+    timestamp: new Date().toISOString()
+  };
+
+  currentDb.chats.push(chatMessage);
+  saveDb();
+  return chatMessage;
+}
+
+function getConciergeThreads(requestingRole) {
+  if (!['worker', 'admin'].includes(requestingRole)) {
+    throw new Error('Unauthorized: Staff access required');
+  }
+
+  const currentDb = loadDb();
+  const threadsMap = new Map();
+
+  function ensureThread(custUser, fallbackId) {
+    const cId = custUser ? custUser.id : fallbackId;
+    if (!threadsMap.has(cId)) {
+      const city = custUser?.addresses?.insideDhaka?.city || custUser?.addresses?.outsideDhaka?.city || 'Dhaka';
+      threadsMap.set(cId, {
+        customerId: cId,
+        customerName: custUser?.name || 'Valued Patron',
+        customerEmail: custUser?.email || '',
+        customerCity: city,
+        customerPhone: custUser?.phone || '',
+        latestMessage: '',
+        latestTimestamp: '',
+        unreadCount: 0,
+        messages: []
+      });
+    }
+    return threadsMap.get(cId);
+  }
+
+  // Pre-populate threads from customer users
+  for (const user of currentDb.users) {
+    if (user.role === 'customer') {
+      ensureThread(user, user.id);
+    }
+  }
+
+  // Associate all chat messages
+  for (const c of currentDb.chats) {
+    let cId = c.customerId;
+    if (!cId && c.orderId) {
+      const order = currentDb.orders.find(o => o.orderId === c.orderId || o.id === c.orderId);
+      if (order && order.userId && order.userId !== 'guest') cId = order.userId;
+    }
+    if (!cId && c.senderRole === 'customer') {
+      cId = c.userId || c.senderId;
+    }
+    if (!cId) continue;
+
+    const user = currentDb.users.find(u => u.id === cId);
+    const thread = ensureThread(user, cId);
+    thread.messages.push(c);
+  }
+
+  const result = [];
+  for (const thread of threadsMap.values()) {
+    thread.messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+    if (thread.messages.length > 0) {
+      const latest = thread.messages[thread.messages.length - 1];
+      thread.latestMessage = latest.message;
+      thread.latestTimestamp = latest.timestamp;
+      thread.unreadCount = thread.messages.filter(m => m.senderRole === 'customer').length;
+      result.push(thread);
+    } else {
+      result.push(thread);
+    }
+  }
+
+  result.sort((a, b) => {
+    if (!a.latestTimestamp && !b.latestTimestamp) return 0;
+    if (!a.latestTimestamp) return 1;
+    if (!b.latestTimestamp) return -1;
+    return new Date(b.latestTimestamp) - new Date(a.latestTimestamp);
+  });
+
+  return result;
 }
 
 function getAllChats(role) {
@@ -587,6 +721,9 @@ module.exports = {
   updateOrderStatus,
   getOrderChat,
   addOrderChatMessage,
+  getCustomerChat,
+  addChatMessage,
+  getConciergeThreads,
   getAllChats,
   getStock,
   calculateDeliveryCost,
