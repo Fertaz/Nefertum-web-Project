@@ -18,6 +18,26 @@ const MIME = {
   '.woff': 'font/woff'
 };
 
+const DEFAULT_SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin'
+};
+
+const loginAttempts = new Map();
+function checkLoginRateLimit(ip) {
+  const now = Date.now();
+  const record = loginAttempts.get(ip) || { count: 0, resetAt: now + 15 * 60 * 1000 };
+  if (now > record.resetAt) {
+    record.count = 0;
+    record.resetAt = now + 15 * 60 * 1000;
+  }
+  if (record.count >= 5) return false;
+  record.count++;
+  loginAttempts.set(ip, record);
+  return true;
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let data = '';
@@ -44,6 +64,7 @@ function sendJson(res, statusCode, payload, extraHeaders = {}) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    ...DEFAULT_SECURITY_HEADERS,
     ...extraHeaders
   });
   res.end(JSON.stringify(payload));
@@ -55,7 +76,12 @@ function parseCookies(req) {
   if (rc) {
     rc.split(';').forEach(cookie => {
       const parts = cookie.split('=');
-      list[parts.shift().trim()] = decodeURI(parts.join('='));
+      const key = parts.shift().trim();
+      try {
+        list[key] = decodeURIComponent(parts.join('='));
+      } catch (e) {
+        list[key] = parts.join('=');
+      }
     });
   }
   return list;
@@ -131,11 +157,16 @@ const server = http.createServer(async (req, res) => {
 
       // 2. Auth Login (Customer, Worker, Admin)
       if (req.method === 'POST' && cleanUrl === '/api/auth/login') {
+        const clientIp = req.socket.remoteAddress || '127.0.0.1';
+        if (!checkLoginRateLimit(clientIp)) {
+          return sendJson(res, 429, { ok: false, error: 'Too many login attempts. Please wait 15 minutes.' });
+        }
         const body = await readBody(req);
         const user = db.authenticateUser(body.email, body.password);
         if (!user) {
           return sendJson(res, 401, { ok: false, error: 'Invalid email or password' });
         }
+        loginAttempts.delete(clientIp);
         const token = db.createSession(user);
         return sendJson(res, 200, { ok: true, user, token }, {
           'Set-Cookie': `nefertum_session=${token}; Path=/; HttpOnly; SameSite=Lax`
@@ -378,7 +409,8 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': 'no-cache'
+      'Cache-Control': 'no-cache',
+      ...DEFAULT_SECURITY_HEADERS
     });
     fs.createReadStream(filePath).pipe(res);
   });

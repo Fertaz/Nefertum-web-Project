@@ -618,6 +618,17 @@
         }
       }
 
+      function escapeHtml(str) {
+        if (str == null) return '';
+        return String(str).replace(/[&<>"']/g, m => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[m]));
+      }
+
       function promptLogin(msg) {
         const overlay = document.getElementById('admin-auth-overlay');
         const desc = document.getElementById('admin-auth-desc');
@@ -636,7 +647,7 @@
           const roleClass = user.role === 'admin' ? 'role-badge--admin' : (user.role === 'worker' ? 'role-badge--worker' : 'role-badge--cust');
           const roleLabel = user.role === 'admin' ? 'Administrator' : (user.role === 'worker' ? 'Worker (Restricted)' : 'Customer');
           statusBar.innerHTML = `
-            <span class="role-badge ${roleClass}">${roleLabel}: ${user.name}</span>
+            <span class="role-badge ${roleClass}">${roleLabel}: ${escapeHtml(user.name)}</span>
             <button id="admin-signout-btn" style="background:transparent;border:1px solid rgba(27,49,87,0.3);padding:4px 8px;border-radius:8px;font-size:12px;cursor:pointer;color:inherit">Sign Out</button>
           `;
           document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
@@ -861,12 +872,12 @@
             html += `
               <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#ffffff;border:1px solid #e2dccf;border-radius:12px">
                 <div>
-                  <strong>${u.name}</strong> <span style="font-size:12px;color:#6f685e">(${u.email})</span>
-                  <div style="font-size:12px;margin-top:2px">Phone: ${u.phone || 'N/A'} · Current Role: <b>${u.role.toUpperCase()}</b></div>
+                  <strong>${escapeHtml(u.name)}</strong> <span style="font-size:12px;color:#6f685e">(${escapeHtml(u.email)})</span>
+                  <div style="font-size:12px;margin-top:2px">Phone: ${escapeHtml(u.phone || 'N/A')} · Current Role: <b>${escapeHtml(u.role ? u.role.toUpperCase() : '')}</b></div>
                 </div>
                 <div>
                   ${isAdmin ? '<span class="role-badge role-badge--admin">Admin</span>' : `
-                    <select data-user-id="${u.id}" class="role-select" style="padding:6px 10px;border-radius:8px;border:1px solid #B08D57;font-size:12px;background:#F4EBDD;font-weight:600">
+                    <select data-user-id="${escapeHtml(u.id)}" class="role-select" style="padding:6px 10px;border-radius:8px;border:1px solid #B08D57;font-size:12px;background:#F4EBDD;font-weight:600">
                       <option value="customer" ${u.role === 'customer' ? 'selected' : ''}>Customer</option>
                       <option value="worker" ${u.role === 'worker' ? 'selected' : ''}>Worker</option>
                     </select>
@@ -902,7 +913,7 @@
             });
           });
         } catch (err) {
-          listEl.innerHTML = `<span style="color:#b1412a">Error loading users: ${err.message}</span>`;
+          listEl.innerHTML = `<span style="color:#b1412a">Error loading users: ${escapeHtml(err.message)}</span>`;
         }
       }
 

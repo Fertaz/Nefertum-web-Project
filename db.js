@@ -477,11 +477,11 @@ function createOrder(userId, orderPayload) {
     });
   }
 
-  // Compute applicable discounts (e.g. combo offer discount)
-  let applicableDiscounts = Math.max(0, parseInt(discount, 10) || 0);
-  // Cap discounts so subtotal never drops below 0
-  if (applicableDiscounts > rawSubtotal) {
-    applicableDiscounts = rawSubtotal;
+  // Authoritative server-side discount calculation: verified combo pairs receive ৳400 discount
+  let applicableDiscounts = 0;
+  const comboCount = validatedItems.filter(i => i.isCombo).reduce((acc, i) => acc + i.qty, 0);
+  if (comboCount >= 2) {
+    applicableDiscounts = Math.min(rawSubtotal, Math.floor(comboCount / 2) * 400);
   }
 
   const authoritativeZone = resolveDeliveryZone(city, zone);
