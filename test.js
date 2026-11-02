@@ -199,6 +199,45 @@ async function runTests() {
   assert(html.includes('id="atelier-email"'), 'Atelier form must include email input');
   console.log('✔ Olfactory family filter pills and enriched Atelier consultation brief DOM verified');
 
+  // Olfactory Ritual Engine & Scent Matcher Tests
+  const { matchFragrances, RITUAL_VIBE_KEYWORDS } = await import('./assets/nefertum.js');
+
+  // DOM Scaffolding for Olfactory Ritual Modal & Triggers
+  assert(html.includes('id="modal-ritual"'), 'index.html must contain #modal-ritual');
+  assert(html.includes('id="btn-open-ritual"'), 'index.html must contain #btn-open-ritual trigger in collection');
+  assert(html.includes('data-open-ritual'), 'index.html must contain data-open-ritual triggers');
+  assert(html.includes('id="ritual-title"'), 'Ritual modal must contain ritual title');
+  assert(html.includes('data-vibe="sovereign"'), 'Ritual must contain sovereign vibe option');
+  assert(html.includes('data-vibe="radiant"'), 'Ritual must contain radiant vibe option');
+  assert(html.includes('data-vibe="meditative"'), 'Ritual must contain meditative vibe option');
+  assert(html.includes('data-vibe="enigmatic"'), 'Ritual must contain enigmatic vibe option');
+  assert(html.includes('data-occasion="evening"'), 'Ritual must contain evening occasion option');
+  assert(html.includes('data-occasion="daily"'), 'Ritual must contain daily occasion option');
+  assert(html.includes('data-format="bottle"'), 'Ritual must contain bottle format option');
+  assert(html.includes('data-format="decant"'), 'Ritual must contain decant format option');
+  assert(html.includes('id="ritual-results-grid"'), 'Ritual must contain results grid');
+
+  // Tag Intersection Matcher Unit Tests
+  const sovereignEveningBottle = matchFragrances({ vibe: 'sovereign', occasion: 'evening', format: 'bottle' });
+  assert.strictEqual(sovereignEveningBottle.length, 2, 'matchFragrances must always return exactly 2 flacons');
+  assert(sovereignEveningBottle[0].score > 0, 'Matched flacon must have positive score');
+  assert(sovereignEveningBottle[0].rationale.includes('Sylhet oud') || sovereignEveningBottle[0].rationale.includes('resins'), 'Sovereign match must provide resonant rationale');
+  assert.strictEqual(sovereignEveningBottle[0].formatKey, 'bottle', 'Selected format must be bottle');
+  assert(sovereignEveningBottle[0].price > 1000, 'Bottle price should reflect full flacon');
+
+  const meditativeDailyDecant = matchFragrances({ vibe: 'meditative', occasion: 'daily', format: 'decant' });
+  assert.strictEqual(meditativeDailyDecant.length, 2, 'Meditative daily match must return exactly 2 flacons');
+  assert(meditativeDailyDecant.some(m => m.fragrance.id === 'A1' || m.fragrance.family === 'Floral'), 'Meditative match must include Lotus Sacré or Floral family');
+  assert.strictEqual(meditativeDailyDecant[0].formatKey, 'decant', 'Selected format must be decant');
+  assert(meditativeDailyDecant[0].formatLabel.includes('Decant'), 'Format label must specify decant');
+  assert(meditativeDailyDecant[0].price < 1000, 'Decant price should reflect travel decant');
+
+  const radiantDaily = matchFragrances({ vibe: 'radiant', occasion: 'daily', format: 'bottle' });
+  assert.strictEqual(radiantDaily.length, 2);
+  assert(radiantDaily[0].rationale.includes('bergamot') || radiantDaily[0].rationale.includes('papyrus'));
+
+  console.log('✔ Lightweight 3-Question Olfactory Ritual modal DOM & Tag-Intersection Matcher verified');
+
   // Verify Operations Dashboard Real-time Cross-tab Sync Bridge
   const adminHtmlPath = path.join(ROOT, 'admin.html');
   assert(fs.existsSync(adminHtmlPath), 'admin.html must exist');

@@ -1,0 +1,6 @@
+{
+  "summary": "Revised implementation plan for the Lightweight 3-Question Olfactory Ritual Modal. Completely removes homepage blocking and complex vector math, replacing them with a non-intrusive modal trigger in the collection toolbar, a 3-question sensory flow, a clean ~35-line tag intersection matcher, and top-2 flacon recommendations with decant checkout and concierge integration.",
+  "updatedAt": "2026-11-02T14:11:02.163306652Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

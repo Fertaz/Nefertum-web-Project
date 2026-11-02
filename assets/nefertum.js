@@ -191,6 +191,7 @@ if (typeof document !== 'undefined') {
     initScentSizes();
     initMobileNav();
     initCustomerConciergeChat();
+    initOlfactoryRitual();
   });
 }
 
@@ -2839,6 +2840,304 @@ export function initCustomerConciergeChat() {
   window.loadCustomerConciergeChat = loadConciergeChat;
 }
 
+// -----------------------------------------------------------------------------
+// 23. The 3-Question Olfactory Ritual & Tag-Intersection Matcher
+// -----------------------------------------------------------------------------
+export const RITUAL_VIBE_KEYWORDS = {
+  sovereign: ['oud', 'agarwood', 'amber', 'ambergris', 'resin', 'frankincense', 'smoke', 'woody', 'oriental', 'leather', 'sandalwood'],
+  radiant: ['citrus', 'bergamot', 'papyrus', 'fresh', 'neroli', 'mandarin', 'vetiver', 'aquatic', 'pink pepper', 'lemon', 'cedar'],
+  meditative: ['lotus', 'water lily', 'rose', 'jasmine', 'floral', 'orris', 'kyphi', 'incense', 'iris', 'lily', 'neroli', 'musk'],
+  enigmatic: ['leather', 'vanilla', 'bourbon', 'gourmand', 'tobacco', 'dark', 'benzoin', 'spicy', 'cardamom', 'tonka', 'cacao']
+};
+
+export function matchFragrances(answers) {
+  const { vibe = 'sovereign', occasion = 'evening', format = 'bottle' } = answers || {};
+  const vibeKeywords = RITUAL_VIBE_KEYWORDS[vibe] || RITUAL_VIBE_KEYWORDS.sovereign;
+
+  const catalog = Object.values(FRAGRANCES);
+  if (!catalog.length) return [];
+
+  const scored = catalog.map(f => {
+    let score = 0;
+    const textCorpus = [
+      f.name || '',
+      f.family || '',
+      f.accord || '',
+      f.top || '',
+      f.heart || '',
+      f.base || '',
+      f.desc || '',
+      f.season || ''
+    ].join(' ').toLowerCase();
+
+    // 1. Tag & keyword intersections
+    for (const kw of vibeKeywords) {
+      if (textCorpus.includes(kw)) {
+        score += 3;
+      }
+    }
+
+    // 2. Occasion alignment
+    if (occasion === 'evening') {
+      if (/evening|night|festive|winter|autumn|16\+|commanding/.test(textCorpus)) score += 4;
+      if (f.family === 'Woody' || f.family === 'Oriental' || f.family === 'Amber') score += 3;
+    } else if (occasion === 'daily') {
+      if (/year-round|daily|signature|spring|summer|radiant|enveloping/.test(textCorpus)) score += 4;
+      if (f.family === 'Fresh' || f.family === 'Floral' || f.family === 'Gourmand') score += 3;
+    }
+
+    // 3. Format alignment bonus
+    if (format === 'decant') {
+      if (f.prices && f.prices.decant) score += 1;
+    } else {
+      if (f.prices && f.prices.bottle) score += 1;
+    }
+
+    return { fragrance: f, score };
+  });
+
+  // Sort descending by score, tiebreak by price
+  scored.sort((a, b) => b.score - a.score || (b.fragrance.prices?.bottle || 0) - (a.fragrance.prices?.bottle || 0));
+
+  const topTwo = scored.slice(0, 2);
+  const selectedFormatKey = format === 'decant' ? 'decant' : 'bottle';
+
+  return topTwo.map(({ fragrance, score }) => {
+    let rationale = '';
+    if (vibe === 'sovereign') rationale = 'Resonant with Sylhet oud, noble resins & evening sillage';
+    else if (vibe === 'radiant') rationale = 'Harmonized with sunlit bergamot, crisp papyrus & fresh aura';
+    else if (vibe === 'meditative') rationale = 'Rooted in sacred blue water lily, floral dew & temple incense';
+    else if (vibe === 'enigmatic') rationale = 'Enriched with dark smoked leather, bourbon vanilla & spice';
+
+    const formatLabel = fragrance.volumes?.[selectedFormatKey] || (format === 'decant' ? '10ml Travel Decant' : '50ml Flacon');
+    const price = fragrance.prices?.[selectedFormatKey] || (format === 'decant' ? 480 : 2450);
+
+    return {
+      fragrance,
+      score,
+      rationale,
+      formatKey: selectedFormatKey,
+      formatLabel,
+      price
+    };
+  });
+}
+
+export function openRitualModal(trigger) {
+  const modal = document.getElementById('modal-ritual');
+  if (!modal) return;
+  openDialog(modal, trigger);
+}
+
+export function closeRitualModal() {
+  const modal = document.getElementById('modal-ritual');
+  if (!modal) return;
+  closeDialog(modal);
+}
+
+export function initOlfactoryRitual() {
+  const modal = document.getElementById('modal-ritual');
+  if (!modal) return;
+
+  const triggerBtns = document.querySelectorAll('[data-open-ritual]');
+  const closeBtn = document.getElementById('btn-close-ritual');
+  const restartBtn = document.getElementById('btn-restart-ritual');
+  const browseBtn = document.getElementById('btn-ritual-browse');
+
+  const ritualState = {
+    vibe: null,
+    occasion: null,
+    format: null
+  };
+
+  function setStep(stepNum) {
+    const pane1 = document.getElementById('ritual-pane-1');
+    const pane2 = document.getElementById('ritual-pane-2');
+    const pane3 = document.getElementById('ritual-pane-3');
+    const paneRes = document.getElementById('ritual-pane-results');
+    const indicators = document.querySelectorAll('[data-step-indicator]');
+
+    if (pane1) pane1.style.display = stepNum === 1 ? 'block' : 'none';
+    if (pane2) pane2.style.display = stepNum === 2 ? 'block' : 'none';
+    if (pane3) pane3.style.display = stepNum === 3 ? 'block' : 'none';
+    if (paneRes) paneRes.style.display = stepNum === 4 ? 'block' : 'none';
+
+    indicators.forEach(ind => {
+      const stepVal = parseInt(ind.dataset.stepIndicator, 10);
+      ind.classList.toggle('is-active', stepVal === stepNum);
+      ind.classList.toggle('is-completed', stepVal < stepNum);
+    });
+
+    if (stepNum === 4) {
+      renderRitualResults();
+    }
+  }
+
+  function resetRitual() {
+    ritualState.vibe = null;
+    ritualState.occasion = null;
+    ritualState.format = null;
+    document.querySelectorAll('.ritual-card').forEach(c => c.classList.remove('is-selected'));
+    setStep(1);
+  }
+
+  function renderRitualResults() {
+    const resultsGrid = document.getElementById('ritual-results-grid');
+    const summaryText = document.getElementById('ritual-results-summary');
+    if (!resultsGrid) return;
+
+    const matches = matchFragrances(ritualState);
+    if (summaryText) {
+      const vibeMap = {
+        sovereign: 'Sovereign Oud & Resins',
+        radiant: 'Radiant Citrus & Papyrus',
+        meditative: 'Meditative Lotus & Flora',
+        enigmatic: 'Enigmatic Leather & Gourmand'
+      };
+      const occMap = {
+        evening: 'Grand Evening Assemblies',
+        daily: 'Daily Signature Aura'
+      };
+      summaryText.textContent = `Matched for ${vibeMap[ritualState.vibe] || 'Sovereign'} · ${occMap[ritualState.occasion] || 'Evening'}`;
+    }
+
+    resultsGrid.innerHTML = matches.map(item => `
+      <div class="ritual-result-card" data-id="${item.fragrance.id}">
+        <div class="ritual-result-card__media">
+          <img src="${generateArtSVG(item.fragrance.id)}" alt="${escapeHtml(item.fragrance.name)}" loading="lazy" />
+        </div>
+        <div class="ritual-result-card__info">
+          <div class="ritual-result-card__eyebrow">${escapeHtml(item.fragrance.rangeLabel || 'Nefertum Expressions')}</div>
+          <h4 class="ritual-result-card__name">${escapeHtml(item.fragrance.name)}</h4>
+          <div class="ritual-result-card__accord">${escapeHtml(item.fragrance.accord || item.fragrance.family)}</div>
+          <p class="ritual-result-card__rationale">${escapeHtml(item.rationale)}</p>
+          <div class="ritual-result-card__pricing">
+            <span class="ritual-result-card__format">${escapeHtml(item.formatLabel)}</span>
+            <span class="ritual-result-card__price">৳${item.price.toLocaleString()}</span>
+          </div>
+          <div class="ritual-result-card__actions" style="margin-top:10px">
+            <button type="button" class="btn btn--gold btn-ritual-add" data-id="${item.fragrance.id}" data-name="${escapeHtml(item.fragrance.name)}" data-format="${escapeHtml(item.formatLabel)}" data-price="${item.price}" data-range="${item.fragrance.range || 'Expressions'}" style="width:100%;justify-content:center;font-size:12px;padding:8px 12px">
+              Add ${item.formatKey === 'decant' ? '10ml Decant' : 'Flacon'} (৳${item.price.toLocaleString()})
+            </button>
+            <div style="display:flex;gap:6px;margin-top:6px">
+              <button type="button" class="pill btn-ritual-concierge" data-name="${escapeHtml(item.fragrance.name)}" style="flex:1;justify-content:center;font-size:11px;padding:6px 8px;cursor:pointer">
+                💬 Ask Concierge
+              </button>
+              <button type="button" class="pill btn-ritual-inspect" data-id="${item.fragrance.id}" style="font-size:11px;padding:6px 10px;cursor:pointer">
+                Inspect Notes
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    // Attach button listeners
+    resultsGrid.querySelectorAll('.btn-ritual-add').forEach(btn => {
+      btn.addEventListener('click', () => {
+        addToCart({
+          id: btn.dataset.id,
+          name: btn.dataset.name,
+          format: btn.dataset.format,
+          price: parseInt(btn.dataset.price, 10),
+          range: btn.dataset.range
+        });
+        closeRitualModal();
+        openCartDrawer();
+      });
+    });
+
+    resultsGrid.querySelectorAll('.btn-ritual-concierge').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const fragName = btn.dataset.name || 'Nefertum Fragrance';
+        closeRitualModal();
+        if (typeof window.openCustomerConciergeChat === 'function') {
+          window.openCustomerConciergeChat();
+          const chatInput = document.getElementById('customer-concierge-input');
+          if (chatInput) {
+            chatInput.value = `Assalamu Alaikum. I was matched with ${fragName} during the Olfactory Ritual and would love to consult before ordering.`;
+            chatInput.focus();
+          }
+        }
+      });
+    });
+
+    resultsGrid.querySelectorAll('.btn-ritual-inspect').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const fragId = btn.dataset.id;
+        closeRitualModal();
+        openNotesModal(fragId);
+      });
+    });
+  }
+
+  // Open triggers
+  triggerBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      openRitualModal(e.currentTarget);
+      if (!ritualState.vibe) {
+        resetRitual();
+      }
+    });
+  });
+
+  // Close triggers
+  closeBtn?.addEventListener('click', closeRitualModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeRitualModal();
+  });
+
+  // Step 1: Vibe clicks
+  modal.querySelectorAll('#ritual-pane-1 .ritual-card').forEach(card => {
+    card.addEventListener('click', () => {
+      ritualState.vibe = card.dataset.vibe;
+      modal.querySelectorAll('#ritual-pane-1 .ritual-card').forEach(c => c.classList.remove('is-selected'));
+      card.classList.add('is-selected');
+      setTimeout(() => setStep(2), 160);
+    });
+  });
+
+  // Step 2: Occasion clicks
+  modal.querySelectorAll('#ritual-pane-2 .ritual-card').forEach(card => {
+    card.addEventListener('click', () => {
+      ritualState.occasion = card.dataset.occasion;
+      modal.querySelectorAll('#ritual-pane-2 .ritual-card').forEach(c => c.classList.remove('is-selected'));
+      card.classList.add('is-selected');
+      setTimeout(() => setStep(3), 160);
+    });
+  });
+
+  // Step 3: Format clicks
+  modal.querySelectorAll('#ritual-pane-3 .ritual-card').forEach(card => {
+    card.addEventListener('click', () => {
+      ritualState.format = card.dataset.format;
+      modal.querySelectorAll('#ritual-pane-3 .ritual-card').forEach(c => c.classList.remove('is-selected'));
+      card.classList.add('is-selected');
+      setTimeout(() => setStep(4), 160);
+    });
+  });
+
+  // Back buttons
+  modal.querySelectorAll('[data-ritual-back]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetStep = parseInt(btn.dataset.ritualBack, 10);
+      setStep(targetStep);
+    });
+  });
+
+  // Restart button
+  restartBtn?.addEventListener('click', resetRitual);
+
+  // Browse all button
+  browseBtn?.addEventListener('click', () => {
+    closeRitualModal();
+    const collectionEl = document.getElementById('collection');
+    if (collectionEl) {
+      collectionEl.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+}
+
 // Global window exposure for tests and event hooks
 if (typeof window !== 'undefined') {
   window.openNotesModal = openNotesModal;
@@ -2857,4 +3156,8 @@ if (typeof window !== 'undefined') {
   window.initComboOffers = initComboOffers;
   window.initScentSizes = initScentSizes;
   window.initCustomerConciergeChat = initCustomerConciergeChat;
+  window.openRitualModal = openRitualModal;
+  window.closeRitualModal = closeRitualModal;
+  window.matchFragrances = matchFragrances;
+  window.initOlfactoryRitual = initOlfactoryRitual;
 }

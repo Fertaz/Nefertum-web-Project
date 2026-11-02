@@ -3094,3 +3094,300 @@ button, a.btn, .icon-btn, .radio-card, .plan {
     padding-inline: 12px;
   }
 }
+
+/* ==========================================================================
+   23. The 3-Question Olfactory Ritual & Scent Matcher Modal
+   ========================================================================== */
+
+.btn-ritual-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(197, 155, 39, 0.08);
+  border: 1px solid var(--gold);
+  border-radius: var(--r-sm, 8px);
+  padding: 8px 16px;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+}
+
+.btn-ritual-trigger em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.btn-ritual-trigger:hover {
+  background: rgba(197, 155, 39, 0.18);
+  border-color: var(--gold-glow);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(197, 155, 39, 0.2);
+}
+
+.pill--ritual {
+  background: rgba(197, 155, 39, 0.12);
+  border: 1px solid var(--gold);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+}
+
+.pill--ritual:hover {
+  background: rgba(197, 155, 39, 0.25);
+  border-color: var(--gold-glow);
+  transform: translateY(-1px);
+}
+
+/* Modal Card Overrides for Ritual */
+.modal-card--ritual {
+  max-width: 620px;
+  background: var(--paper, #f4f1ea);
+  border: 1px solid var(--gold);
+  border-radius: var(--r-lg, 16px);
+  box-shadow: 0 28px 70px rgba(13, 27, 42, 0.35);
+  padding: 30px 24px;
+}
+
+.ritual-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.ritual-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.ritual-step {
+  color: var(--muted);
+  padding: 3px 10px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.ritual-step.is-active {
+  color: var(--gold-text);
+  background: rgba(197, 155, 39, 0.16);
+  font-weight: 700;
+  border: 1px solid rgba(197, 155, 39, 0.3);
+}
+
+.ritual-step.is-completed {
+  color: var(--moss);
+  font-weight: 600;
+}
+
+.ritual-step-divider {
+  color: var(--line-strong);
+}
+
+.ritual-prompt {
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+  font-weight: 600;
+  text-align: center;
+  margin: 0 0 16px;
+  color: var(--ink);
+}
+
+.ritual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 540px) {
+  .ritual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ritual-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--card, #fbfaf6);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  width: 100%;
+}
+
+.ritual-card:hover,
+.ritual-card.is-selected {
+  border-color: var(--gold);
+  background: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(197, 155, 39, 0.16);
+}
+
+.ritual-card__glyph {
+  font-size: 24px;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ritual-card__content {
+  flex: 1;
+}
+
+.ritual-card__title {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.ritual-card__desc {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.ritual-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 16px;
+}
+
+.btn-ritual-back {
+  background: transparent;
+  border: none;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  transition: color 0.18s ease;
+}
+
+.btn-ritual-back:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* Results Stage */
+.ritual-results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 560px) {
+  .ritual-results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ritual-result-card {
+  background: var(--card, #fbfaf6);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 16px rgba(13, 27, 42, 0.05);
+}
+
+.ritual-result-card__media {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper-warm);
+}
+
+.ritual-result-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ritual-result-card__info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.ritual-result-card__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--gold-text);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.ritual-result-card__name {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  margin: 3px 0;
+  color: var(--ink);
+}
+
+.ritual-result-card__accord {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.ritual-result-card__rationale {
+  font-size: 11px;
+  color: var(--moss);
+  line-height: 1.35;
+  font-weight: 500;
+  background: rgba(43, 89, 68, 0.06);
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin: 4px 0 8px;
+}
+
+.ritual-result-card__pricing {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  margin-top: auto;
+}
+
+.ritual-result-card__format {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.ritual-result-card__price {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-text);
+  font-family: var(--font-mono);
+}
+

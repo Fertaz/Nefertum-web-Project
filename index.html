@@ -386,10 +386,16 @@
                 <button class="tab" type="button" role="tab" id="tab-atelier" aria-selected="false" aria-controls="panel-grid" tabindex="-1">Atelier (Custom Series)</button>
                 <button class="tab" type="button" role="tab" id="tab-curated" aria-selected="false" aria-controls="panel-grid" tabindex="-1">Curated (Authentic)</button>
               </div>
-              <button class="pill pill--gold" type="button" data-open-atelier>
-                <svg aria-hidden="true"><use href="#i-plus"/></svg>
-                <span>Atelier Series</span>
-              </button>
+              <div style="display:flex;align-items:center;gap:8px">
+                <button class="pill pill--ritual" type="button" data-open-ritual title="Take the 3-question fragrance matcher ritual">
+                  <svg aria-hidden="true" style="width:13px;height:13px"><use href="#i-dropper"/></svg>
+                  <span>Olfactory Ritual</span>
+                </button>
+                <button class="pill pill--gold" type="button" data-open-atelier>
+                  <svg aria-hidden="true"><use href="#i-plus"/></svg>
+                  <span>Atelier Series</span>
+                </button>
+              </div>
             </div>
 
             <!-- Olfactory Family Filters from Storefront Experience -->
@@ -530,7 +536,14 @@
         <p class="body reveal">
           Handcrafted extraits and curated collector bottles. Select your format: Full Bottle (50ml/100ml), Travel Decant (10ml), or Discovery Vial (2ml).
         </p>
-        <button class="btn btn--gold reveal" type="button" data-open-cart>Open Scent Bag</button>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px">
+          <button class="btn btn--gold reveal" type="button" data-open-cart>Open Scent Bag</button>
+          <button id="btn-open-ritual" class="btn-ritual-trigger" type="button" data-open-ritual aria-haspopup="dialog" aria-controls="modal-ritual">
+            <svg class="icon icon-sm" aria-hidden="true" style="width:15px;height:15px"><use href="#i-dropper"/></svg>
+            <span>Unsure where to start? <em>Take the 3-Question Olfactory Ritual</em></span>
+            <svg class="icon icon-xs" aria-hidden="true" style="width:12px;height:12px"><use href="#i-arrow"/></svg>
+          </button>
+        </div>
       </div>
 
       <div class="collection__rail">
@@ -1273,6 +1286,142 @@
           <button type="button" id="btn-buy-now-combo" class="btn btn--gold" style="justify-content:center">
             Buy Now
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 23 · THE 3-QUESTION OLFACTORY RITUAL MODAL -->
+  <div class="modal-overlay" id="modal-ritual" role="dialog" aria-modal="true" aria-labelledby="ritual-title">
+    <div class="modal-card modal-card--ritual" style="max-width:620px;padding:30px 24px">
+      <button class="icon-btn modal-card__close" type="button" id="btn-close-ritual" aria-label="Close Olfactory Ritual">
+        <svg aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+
+      <!-- Ritual Brand Header -->
+      <div class="ritual-header">
+        <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:6px">
+          <svg style="width:18px;height:18px;color:var(--gold)" aria-hidden="true"><use href="#i-mark"/></svg>
+          <span style="font-size:11px;font-family:var(--font-mono);letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-text);font-weight:600">The Sacred Consultation</span>
+        </div>
+        <h3 id="ritual-title" style="font-family:var(--font-serif);font-size:clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);font-weight:600;margin:0 0 4px">The Olfactory Ritual</h3>
+        <p style="font-size:var(--fs-xs);color:var(--muted);margin:0">Discover your signature extrait in 3 intuitive steps</p>
+      </div>
+
+      <!-- Step Counter / Progress -->
+      <div class="ritual-progress" id="ritual-progress-bar" aria-hidden="true">
+        <span class="ritual-step is-active" data-step-indicator="1">1. Vibe</span>
+        <span class="ritual-step-divider">›</span>
+        <span class="ritual-step" data-step-indicator="2">2. Occasion</span>
+        <span class="ritual-step-divider">›</span>
+        <span class="ritual-step" data-step-indicator="3">3. Format</span>
+      </div>
+
+      <!-- Step Panes Container -->
+      <div class="ritual-panes">
+        <!-- Step 1: Vibe / Mood -->
+        <div class="ritual-pane is-active" id="ritual-pane-1">
+          <p class="ritual-prompt">Which sensory atmosphere resonates with your skin?</p>
+          <div class="ritual-grid">
+            <button type="button" class="ritual-card" data-vibe="sovereign">
+              <span class="ritual-card__glyph">🪵</span>
+              <div class="ritual-card__content">
+                <span class="ritual-card__title">Sovereign Oud &amp; Resins</span>
+                <span class="ritual-card__desc">Warm Sylhet agarwood, rare amber, sacred frankincense &amp; spice</span>
+              </div>
+            </button>
+            <button type="button" class="ritual-card" data-vibe="radiant">
+              <span class="ritual-card__glyph">🍊</span>
+              <div class="ritual-card__content">
+                <span class="ritual-card__title">Radiant Citrus &amp; Papyrus</span>
+                <span class="ritual-card__desc">Calabrian bergamot, solar florals &amp; crisp Nile reeds</span>
+              </div>
+            </button>
+            <button type="button" class="ritual-card" data-vibe="meditative">
+              <span class="ritual-card__glyph">🪷</span>
+              <div class="ritual-card__content">
+                <span class="ritual-card__title">Meditative Lotus &amp; Flora</span>
+                <span class="ritual-card__desc">Sacred blue water lily, Taif rose dew &amp; creamy orris butter</span>
+              </div>
+            </button>
+            <button type="button" class="ritual-card" data-vibe="enigmatic">
+              <span class="ritual-card__glyph">☕</span>
+              <div class="ritual-card__content">
+                <span class="ritual-card__title">Enigmatic Leather &amp; Gourmand</span>
+                <span class="ritual-card__desc">Smoked leather, dark bourbon vanilla, benzoin &amp; vetiver</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Occasion / Setting -->
+        <div class="ritual-pane" id="ritual-pane-2" style="display:none">
+          <p class="ritual-prompt">When will you summon this fragrance?</p>
+          <div class="ritual-grid">
+            <button type="button" class="ritual-card" data-occasion="evening">
+              <span class="ritual-card__glyph">🌙</span>
+              <div class="ritual-card__content">
+                <span class="ritual-card__title">Grand Evening Assembly</span>
+                <span class="ritual-card__desc">Commanding projection, festive weddings &amp; nocturnal sillage</span>
+              </div>
+            </button>
+            <button type="button" class="ritual-card" data-occasion="daily">
+              <span class="ritual-card__glyph">☀️</span>
+              <div class="ritual-card__content">
+                <span class="ritual-card__title">Daily Signature Aura</span>
+                <span class="ritual-card__desc">Refined intimate skin scent, versatile for daytime assemblies</span>
+              </div>
+            </button>
+          </div>
+          <div class="ritual-actions">
+            <button type="button" class="btn-ritual-back" data-ritual-back="1">‹ Back to Vibe</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Format & Concentration -->
+        <div class="ritual-pane" id="ritual-pane-3" style="display:none">
+          <p class="ritual-prompt">Which flacon format do you desire?</p>
+          <div class="ritual-grid">
+            <button type="button" class="ritual-card" data-format="bottle">
+              <span class="ritual-card__glyph">🏺</span>
+              <div class="ritual-card__content">
+                <span class="ritual-card__title">Noble Extrait Flacon (50ml Masterpiece)</span>
+                <span class="ritual-card__desc">Full extrait flacon with custom wax seal and presentation box</span>
+              </div>
+            </button>
+            <button type="button" class="ritual-card" data-format="decant">
+              <span class="ritual-card__glyph">🧪</span>
+              <div class="ritual-card__content">
+                <span class="ritual-card__title">Discovery Travel Decant (10ml)</span>
+                <span class="ritual-card__desc">Portable flacon for intimate skin-testing and travel elegance</span>
+              </div>
+            </button>
+          </div>
+          <div class="ritual-actions">
+            <button type="button" class="btn-ritual-back" data-ritual-back="2">‹ Back to Occasion</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Immediate Results Stage -->
+        <div class="ritual-pane" id="ritual-pane-results" style="display:none">
+          <div style="text-align:center;margin-bottom:18px">
+            <span style="display:inline-block;padding:3px 10px;background:rgba(197,155,39,0.12);border:1px solid var(--gold);border-radius:4px;font-size:11px;font-family:var(--font-mono);color:var(--gold-text);font-weight:700">🪷 Harmonized Olfactory Matches</span>
+            <h4 style="font-family:var(--font-serif);font-size:var(--fs-sm);margin:8px 0 4px;font-weight:700">Your Two Resonant Flacons</h4>
+            <p id="ritual-results-summary" style="font-size:12px;color:var(--muted);margin:0"></p>
+          </div>
+
+          <div id="ritual-results-grid" class="ritual-results-grid">
+            <!-- Dynamically populated with top 2 flacons -->
+          </div>
+
+          <div class="ritual-results-actions" style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);padding-top:14px">
+            <button type="button" id="btn-restart-ritual" class="btn" style="border:1px solid var(--line-strong);background:var(--paper);font-size:12px">
+              Recalibrate Ritual
+            </button>
+            <button type="button" id="btn-ritual-browse" class="btn btn--gold" style="font-size:12px">
+              Explore Complete Collection
+            </button>
+          </div>
         </div>
       </div>
     </div>
