@@ -641,13 +641,6 @@ function getConciergeThreads(requestingRole) {
     return threadsMap.get(cId);
   }
 
-  // Pre-populate threads from customer users
-  for (const user of currentDb.users) {
-    if (user.role === 'customer') {
-      ensureThread(user, user.id);
-    }
-  }
-
   // Associate all chat messages
   for (const c of currentDb.chats) {
     let cId = c.customerId;
@@ -667,16 +660,23 @@ function getConciergeThreads(requestingRole) {
 
   const result = [];
   for (const thread of threadsMap.values()) {
+    if (thread.messages.length === 0) continue;
     thread.messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-    if (thread.messages.length > 0) {
-      const latest = thread.messages[thread.messages.length - 1];
-      thread.latestMessage = latest.message;
-      thread.latestTimestamp = latest.timestamp;
-      thread.unreadCount = thread.messages.filter(m => m.senderRole === 'customer').length;
-      result.push(thread);
-    } else {
-      result.push(thread);
+    const latest = thread.messages[thread.messages.length - 1];
+    thread.latestMessage = latest.message;
+    thread.latestTimestamp = latest.timestamp;
+
+    // Accurate unread count: count customer messages sent after the latest staff reply
+    let unread = 0;
+    for (let i = thread.messages.length - 1; i >= 0; i--) {
+      if (thread.messages[i].senderRole === 'customer') {
+        unread++;
+      } else {
+        break; // Reached staff reply
+      }
     }
+    thread.unreadCount = unread;
+    result.push(thread);
   }
 
   result.sort((a, b) => {

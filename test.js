@@ -647,12 +647,22 @@ async function runTests() {
         const custBlockedThreads = await request('GET', '/api/chat/threads', null, { Cookie: customerCookie });
         assert.strictEqual(custBlockedThreads.status, 403, 'Customer must be strictly forbidden from accessing /api/chat/threads');
 
+        // Test API: Unauthenticated user blocked from POST /api/chat
+        const unauthChat = await request('POST', '/api/chat', { message: 'Unauthorized message attempt' });
+        assert.strictEqual(unauthChat.status, 401, 'Unauthenticated user must be barred with 401 from POST /api/chat');
+
+        // Test API: Empty message rejected
+        const emptyMsgRes = await request('POST', '/api/chat', { message: '   ' }, { Cookie: customerCookie });
+        assert.strictEqual(emptyMsgRes.status, 400, 'Empty message must return 400 Bad Request');
+
         // Test API: Worker accesses GET /api/chat/threads
         const workerThreads = await request('GET', '/api/chat/threads', null, { Cookie: workerCookie });
         assert.strictEqual(workerThreads.status, 200, 'Worker must be authorized to access /api/chat/threads');
         assert(Array.isArray(workerThreads.json.threads), 'Threads must be an array');
+        assert(workerThreads.json.threads.every(t => t.messages.length > 0), 'Every thread in list must have at least one message');
         const activeCustThread = workerThreads.json.threads.find(t => t.customerId === newCustomerId);
         assert(activeCustThread, `Threads list must contain customer thread for ${newCustomerId}`);
+        assert.strictEqual(activeCustThread.unreadCount, 1, 'Unread count must be 1 prior to worker reply');
         assert(activeCustThread.messages.some(m => m.message.includes('Cambodian oud')), 'Thread must contain customer message');
 
         // Test API: Worker sends staff reply via POST /api/chat
@@ -662,6 +672,12 @@ async function runTests() {
         }, { Cookie: workerCookie });
         assert(workerReply.status === 200 || workerReply.status === 201, 'Worker POST /api/chat reply must succeed');
         assert.strictEqual(workerReply.json.message.senderRole, 'worker');
+
+        // Verify unreadCount drops to 0 after worker reply
+        const workerThreadsAfter = await request('GET', '/api/chat/threads', null, { Cookie: workerCookie });
+        const threadAfterReply = workerThreadsAfter.json.threads.find(t => t.customerId === newCustomerId);
+        assert(threadAfterReply, 'Thread must still be present after reply');
+        assert.strictEqual(threadAfterReply.unreadCount, 0, 'Unread count must reset to 0 after staff reply');
 
         // Test API: Customer retrieves conversation via GET /api/chat and sees worker reply
         const custConvo = await request('GET', '/api/chat', null, { Cookie: customerCookie });

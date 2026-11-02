@@ -2629,34 +2629,75 @@ export function initScentSizes() {
 // -----------------------------------------------------------------------------
 export function initCustomerConciergeChat() {
   const launcher = document.getElementById('customer-concierge-launcher');
+  const badge = document.getElementById('customer-concierge-badge');
   const panel = document.getElementById('customer-concierge-panel');
   const closeBtn = document.getElementById('customer-concierge-close');
   const form = document.getElementById('customer-concierge-form');
   const input = document.getElementById('customer-concierge-input');
   const msgsContainer = document.getElementById('customer-concierge-msgs');
   const chipsContainer = document.getElementById('customer-concierge-chips');
+  let pollInterval = null;
+  let lastMsgsSig = '';
 
   if (!launcher || !panel) return;
 
   function updateConciergeChatUI() {
     if (STATE.currentUser) {
       launcher.style.display = 'flex';
+      loadConciergeChat(false);
     } else {
       launcher.style.display = 'none';
       panel.style.display = 'none';
+      if (badge) badge.style.display = 'none';
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
     }
   }
 
   updateConciergeChatUI();
   window.__updateConciergeChatUI = updateConciergeChatUI;
 
-  async function loadConciergeChat() {
+  async function loadConciergeChat(isUserViewing = null) {
     if (!STATE.currentUser) return;
+    const isPanelOpen = isUserViewing !== null ? isUserViewing : (panel.style.display === 'flex');
     try {
       const res = await fetch('/api/chat');
       if (!res.ok) return;
       const data = await res.json();
       const msgs = data.messages || [];
+
+      // Check signature to avoid redundant re-renders
+      const currentSig = msgs.map(m => `${m.id}:${m.timestamp}`).join('|');
+      const hasChanged = currentSig !== lastMsgsSig;
+      lastMsgsSig = currentSig;
+
+      // Handle unread staff replies badge
+      const lastRead = localStorage.getItem(`nefertum:chat_read_${STATE.currentUser.id}`) || '';
+      if (isPanelOpen) {
+        if (msgs.length > 0) {
+          localStorage.setItem(`nefertum:chat_read_${STATE.currentUser.id}`, msgs[msgs.length - 1].timestamp || new Date().toISOString());
+        }
+        if (badge) badge.style.display = 'none';
+      } else {
+        const unreadStaffMsgs = msgs.filter(m => {
+          if (m.senderRole === 'customer') return false;
+          if (!lastRead) return true;
+          return new Date(m.timestamp) > new Date(lastRead);
+        }).length;
+
+        if (badge) {
+          if (unreadStaffMsgs > 0) {
+            badge.textContent = unreadStaffMsgs;
+            badge.style.display = 'inline-block';
+          } else {
+            badge.style.display = 'none';
+          }
+        }
+      }
+
+      if (!isPanelOpen || !hasChanged) return;
 
       if (msgs.length === 0) {
         msgsContainer.innerHTML = `
@@ -2693,20 +2734,35 @@ export function initCustomerConciergeChat() {
     }
   }
 
+  function openConciergeDrawer() {
+    panel.style.display = 'flex';
+    if (badge) badge.style.display = 'none';
+    lastMsgsSig = '';
+    loadConciergeChat(true);
+    input?.focus();
+    if (!pollInterval) {
+      pollInterval = setInterval(() => loadConciergeChat(true), 3000);
+    }
+  }
+
+  function closeConciergeDrawer() {
+    panel.style.display = 'none';
+    if (pollInterval) {
+      clearInterval(pollInterval);
+      pollInterval = null;
+    }
+  }
+
   launcher.addEventListener('click', () => {
     const isOpen = panel.style.display === 'flex';
     if (isOpen) {
-      panel.style.display = 'none';
+      closeConciergeDrawer();
     } else {
-      panel.style.display = 'flex';
-      loadConciergeChat();
-      input?.focus();
+      openConciergeDrawer();
     }
   });
 
-  closeBtn?.addEventListener('click', () => {
-    panel.style.display = 'none';
-  });
+  closeBtn?.addEventListener('click', closeConciergeDrawer);
 
   chipsContainer?.querySelectorAll('.concierge-chip').forEach(chip => {
     chip.addEventListener('click', () => {
@@ -2734,7 +2790,8 @@ export function initCustomerConciergeChat() {
       });
       if (res.ok) {
         input.value = '';
-        await loadConciergeChat();
+        lastMsgsSig = '';
+        await loadConciergeChat(true);
         if (typeof BroadcastChannel !== 'undefined') {
           try {
             const bc = new BroadcastChannel('nefertum-sync');
@@ -2751,26 +2808,34 @@ export function initCustomerConciergeChat() {
     }
   });
 
+  // Global Escape key dismisses concierge drawer
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel.style.display === 'flex') {
+      closeConciergeDrawer();
+      launcher.focus();
+    }
+  });
+
+  // Dismiss drawer when clicking outside
+  document.addEventListener('click', (e) => {
+    if (panel.style.display === 'flex' && !panel.contains(e.target) && !launcher.contains(e.target)) {
+      closeConciergeDrawer();
+    }
+  });
+
   if (typeof BroadcastChannel !== 'undefined') {
     try {
       const bc = new BroadcastChannel('nefertum-sync');
       bc.onmessage = (evt) => {
         if (evt.data && evt.data.type === 'NEW_CHAT_MESSAGE') {
-          if (panel.style.display === 'flex') {
-            loadConciergeChat();
-          }
+          loadConciergeChat();
         }
       };
     } catch (e) {}
   }
 
-  window.openCustomerConciergeChat = () => {
-    panel.style.display = 'flex';
-    loadConciergeChat();
-  };
-  window.closeCustomerConciergeChat = () => {
-    panel.style.display = 'none';
-  };
+  window.openCustomerConciergeChat = openConciergeDrawer;
+  window.closeCustomerConciergeChat = closeConciergeDrawer;
   window.loadCustomerConciergeChat = loadConciergeChat;
 }
 

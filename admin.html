@@ -26,6 +26,9 @@
   <script type="module">
     import { lt as $ } from './assets/index-CPU6Hf-a.js';
     window.$ = $;
+    if (window.loadDashboardThreads) {
+      window.loadDashboardThreads(true);
+    }
 
     async function syncNefertumStore() {
       if (!window.$) return;
@@ -688,16 +691,28 @@
         initBigMessagesSync();
       }
 
-      async function loadDashboardThreads() {
+      let lastThreadsSig = '';
+      async function loadDashboardThreads(force = false) {
         window.loadDashboardThreads = loadDashboardThreads;
-        if (!window.$) return;
+        if (!window.$) {
+          setTimeout(() => loadDashboardThreads(force), 100);
+          return;
+        }
         try {
           const res = await fetch('/api/chat/threads');
           if (!res.ok) return;
           const data = await res.json();
           const threads = data.threads || [];
 
-          threads.forEach(th => {
+          // Compare signature to prevent unnecessary DOM re-renders and draft wiping
+          const currentSig = threads.map(t => `${t.customerId}:${t.latestTimestamp}:${t.unreadCount}:${t.messages.length}`).join('|');
+          if (!force && currentSig === lastThreadsSig) {
+            return;
+          }
+          lastThreadsSig = currentSig;
+
+          // Process in reverse so that threads[0] (most recent) ends up at index 0 of window.$.threads
+          threads.slice().reverse().forEach(th => {
             // Ensure customer is registered in window.$.customers
             let cust = window.$.customers ? window.$.customers.find(c => c.id === th.customerId) : null;
             if (!cust && window.$.customers) {
@@ -726,11 +741,14 @@
             }));
 
             if (window.$.threads) {
-              const existing = window.$.threads.find(t => t.id === threadId || t.customerId === th.customerId);
-              if (existing) {
+              const existingIdx = window.$.threads.findIndex(t => t.id === threadId || t.customerId === th.customerId);
+              if (existingIdx !== -1) {
+                const existing = window.$.threads[existingIdx];
                 existing.msgs = mappedMsgs;
                 existing.unread = th.unreadCount > 0;
                 existing.subject = 'Order & Fragrance Concierge';
+                window.$.threads.splice(existingIdx, 1);
+                window.$.threads.unshift(existing);
               } else {
                 window.$.threads.unshift({
                   id: threadId,
@@ -777,7 +795,7 @@
                   bc.close();
                 } catch (e) {}
               }
-              loadDashboardThreads();
+              loadDashboardThreads(true);
             }
           } catch (err) {
             console.warn('Network error dispatching staff reply:', err);
@@ -790,14 +808,14 @@
             const bc = new BroadcastChannel('nefertum-sync');
             bc.onmessage = (evt) => {
               if (evt.data && evt.data.type === 'NEW_CHAT_MESSAGE') {
-                loadDashboardThreads();
+                loadDashboardThreads(true);
               }
             };
           } catch (e) {}
         }
 
         // Active background sync polling
-        setInterval(loadDashboardThreads, 3500);
+        setInterval(() => loadDashboardThreads(false), 3500);
       }
 
       function injectAdminUserManagement() {
