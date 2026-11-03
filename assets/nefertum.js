@@ -582,6 +582,168 @@ function initVisionTabs() {
 }
 
 // -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
+// Sillage Projection & Longevity Profile Engine (Olfactory Concentration Metrics)
+// -----------------------------------------------------------------------------
+export function computeFragranceMetrics(fragrance = {}) {
+  const concStr = fragrance.concentration || '';
+  const match = concStr.match(/(\d+)%/);
+  let oilPercent = match ? parseInt(match[1], 10) : null;
+
+  if (!oilPercent) {
+    const lower = concStr.toLowerCase();
+    if (lower.includes('pure extrait') || lower.includes('attar')) {
+      oilPercent = 35;
+    } else if (lower.includes('extrait') || lower.includes('reserve') || lower.includes('custom')) {
+      oilPercent = 30;
+    } else if (lower.includes('eau de parfum') || lower.includes('edp')) {
+      oilPercent = 22;
+    } else if (lower.includes('cologne') || lower.includes('toilette') || lower.includes('edt')) {
+      oilPercent = 18;
+    } else {
+      oilPercent = 25;
+    }
+  }
+
+  // Parse longevity hours
+  const longStr = fragrance.longevity || '';
+  const longMatch = longStr.match(/(\d+)/);
+  const hours = longMatch ? parseInt(longMatch[1], 10) : Math.round(oilPercent * 0.5);
+
+  let longevityScore = Math.min(98, Math.max(45, Math.round((hours / 24) * 60 + 38)));
+  if (hours >= 24) longevityScore = 98;
+  else if (hours >= 18) longevityScore = 92;
+  else if (hours >= 16) longevityScore = 88;
+  else if (hours >= 14) longevityScore = 82;
+  else if (hours >= 12) longevityScore = 74;
+  else if (hours >= 8) longevityScore = 60;
+
+  // Sillage scoring based on concentration and explicit sillage
+  const sillageStr = (fragrance.sillage || '').toLowerCase();
+  let sillageScore = 75;
+  let sillageRadius = '4–6 ft';
+  let sillageRating = 'Pronounced';
+
+  if (sillageStr.includes('trailing') || sillageStr.includes('cloud') || sillageStr.includes('enormous')) {
+    sillageScore = 98;
+    sillageRadius = '8–10+ ft';
+    sillageRating = 'Trailing Cloud';
+  } else if (sillageStr.includes('commanding') || sillageStr.includes('majestic')) {
+    sillageScore = 92;
+    sillageRadius = '6–8 ft';
+    sillageRating = 'Commanding';
+  } else if (sillageStr.includes('enveloping')) {
+    sillageScore = 88;
+    sillageRadius = '6–8 ft';
+    sillageRating = 'Enveloping';
+  } else if (sillageStr.includes('potent') || sillageStr.includes('radiant')) {
+    sillageScore = 86;
+    sillageRadius = '5–7 ft';
+    sillageRating = 'Potent';
+  } else if (sillageStr.includes('magnetic') || sillageStr.includes('opulent')) {
+    sillageScore = 80;
+    sillageRadius = '4–6 ft';
+    sillageRating = 'Magnetic';
+  } else if (sillageStr.includes('luminous') || sillageStr.includes('atmospheric') || sillageStr.includes('sparkling')) {
+    sillageScore = 74;
+    sillageRadius = '3–5 ft';
+    sillageRating = 'Luminous';
+  } else if (sillageStr.includes('subtle') || sillageStr.includes('intimate')) {
+    sillageScore = 70;
+    sillageRadius = '2–3 ft';
+    sillageRating = 'Intimate Aura';
+  } else {
+    if (oilPercent >= 32) {
+      sillageScore = 92;
+      sillageRadius = '6–8 ft';
+      sillageRating = 'Enveloping';
+    } else if (oilPercent >= 28) {
+      sillageScore = 85;
+      sillageRadius = '5–7 ft';
+      sillageRating = 'Pronounced';
+    } else if (oilPercent >= 22) {
+      sillageScore = 78;
+      sillageRadius = '4–6 ft';
+      sillageRating = 'Moderate-Pronounced';
+    } else {
+      sillageScore = 65;
+      sillageRadius = '2–4 ft';
+      sillageRating = 'Moderate';
+    }
+  }
+
+  // Concentration category badge
+  let concBadge = 'Extrait';
+  const cLower = concStr.toLowerCase();
+  if (cLower.includes('pure extrait')) concBadge = 'Pure Extrait';
+  else if (cLower.includes('custom')) concBadge = 'Atelier Custom';
+  else if (cLower.includes('eau de parfum') || cLower.includes('edp')) concBadge = 'Eau de Parfum';
+  else if (cLower.includes('cologne') || cLower.includes('edt')) concBadge = 'Cologne';
+  else if (oilPercent >= 30) concBadge = 'Atelier Extrait';
+
+  return {
+    oilPercent,
+    concentration: concStr || `Extrait (${oilPercent}%)`,
+    concBadge,
+    sillage: {
+      score: sillageScore,
+      rating: sillageRating,
+      radius: sillageRadius,
+      display: `${sillageRating} · ${sillageScore}%`
+    },
+    longevity: {
+      score: longevityScore,
+      hours: `${hours}+ Hours`,
+      display: `${hours}+ Hours · ${longevityScore}%`
+    }
+  };
+}
+
+export function createFragranceProfileHTML(fragranceId, fragrance) {
+  const f = fragrance || FRAGRANCES[fragranceId] || {};
+  const metrics = computeFragranceMetrics(f);
+  const name = f.name || 'Nefertum Fragrance';
+
+  return `
+    <div class="work__profile" data-fragrance-id="${fragranceId}" aria-label="${name} Olfactory Metrics">
+      <div class="work__profile-header">
+        <span class="work__profile-conc">${metrics.concentration}</span>
+        <span class="work__profile-badge">${metrics.concBadge}</span>
+      </div>
+      <div class="work__meters">
+        <!-- Sillage Projection Bar -->
+        <div class="work__meter" data-metric="sillage" title="Sillage Projection: ${metrics.sillage.rating} (${metrics.sillage.radius} radius aura)">
+          <div class="work__meter-top">
+            <span class="work__meter-label">
+              <svg class="work__meter-icon" aria-hidden="true"><use href="#i-atomizer"/></svg>
+              Sillage
+            </span>
+            <span class="work__meter-value">${metrics.sillage.display}</span>
+          </div>
+          <div class="work__meter-track" role="progressbar" aria-valuenow="${metrics.sillage.score}" aria-valuemin="0" aria-valuemax="100" aria-label="Sillage Projection: ${metrics.sillage.rating} ${metrics.sillage.score}%">
+            <div class="work__meter-fill is-animated" style="--meter-fill-width:${metrics.sillage.score}%; width:${metrics.sillage.score}%;" data-percent="${metrics.sillage.score}"></div>
+          </div>
+        </div>
+
+        <!-- Longevity Profile Bar -->
+        <div class="work__meter" data-metric="longevity" title="Longevity Profile: ${metrics.longevity.hours} wear on skin">
+          <div class="work__meter-top">
+            <span class="work__meter-label">
+              <svg class="work__meter-icon" aria-hidden="true"><use href="#i-scale"/></svg>
+              Longevity
+            </span>
+            <span class="work__meter-value">${metrics.longevity.display}</span>
+          </div>
+          <div class="work__meter-track" role="progressbar" aria-valuenow="${metrics.longevity.score}" aria-valuemin="0" aria-valuemax="100" aria-label="Longevity Profile: ${metrics.longevity.hours} ${metrics.longevity.score}%">
+            <div class="work__meter-fill is-animated" style="--meter-fill-width:${metrics.longevity.score}%; width:${metrics.longevity.score}%;" data-percent="${metrics.longevity.score}"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `.trim();
+}
+
+// -----------------------------------------------------------------------------
 // 6. Collection Rail Carousel
 // -----------------------------------------------------------------------------
 function initCollectionRail() {
@@ -612,6 +774,46 @@ function initCollectionRail() {
       const step = (rail.querySelector('.work')?.offsetWidth || 260) + 16;
       rail.scrollBy({ left: step, behavior: 'smooth' });
     });
+  }
+
+  // Ensure all work cards have .work__profile and animate visual progress bars
+  document.querySelectorAll('.rail .work').forEach(work => {
+    const artId = work.querySelector('img[data-art]')?.dataset.art || work.querySelector('.btn-work-add')?.dataset.id;
+    if (!work.querySelector('.work__profile') && artId) {
+      const actionsEl = work.querySelector('.work__actions');
+      const tempWrapper = document.createElement('div');
+      tempWrapper.innerHTML = createFragranceProfileHTML(artId, FRAGRANCES[artId]);
+      const profileEl = tempWrapper.firstElementChild;
+      if (actionsEl) {
+        work.insertBefore(profileEl, actionsEl);
+      } else {
+        work.appendChild(profileEl);
+      }
+    }
+  });
+
+  // Dynamic progress bar intersection animation
+  const meterFills = rail.querySelectorAll('.work__meter-fill');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.work__meter-fill').forEach((bar, idx) => {
+            const targetWidth = bar.dataset.percent ? `${bar.dataset.percent}%` : bar.style.width;
+            bar.style.width = '0%';
+            setTimeout(() => {
+              bar.classList.add('is-animated');
+              bar.style.width = targetWidth;
+            }, 50 * idx);
+          });
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    observer.observe(rail);
+  } else {
+    meterFills.forEach(bar => bar.classList.add('is-animated'));
   }
 
   // Work card click listeners: open notes modal
@@ -3160,4 +3362,6 @@ if (typeof window !== 'undefined') {
   window.closeRitualModal = closeRitualModal;
   window.matchFragrances = matchFragrances;
   window.initOlfactoryRitual = initOlfactoryRitual;
+  window.computeFragranceMetrics = computeFragranceMetrics;
+  window.createFragranceProfileHTML = createFragranceProfileHTML;
 }

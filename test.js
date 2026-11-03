@@ -238,7 +238,61 @@ async function runTests() {
 
   console.log('✔ Lightweight 3-Question Olfactory Ritual modal DOM & Tag-Intersection Matcher verified');
 
-  // Verify Operations Dashboard Real-time Cross-tab Sync Bridge
+  // Dynamic Olfactory Metrics & Progress Bar Component Tests
+  const { computeFragranceMetrics, createFragranceProfileHTML } = await import('./assets/nefertum.js');
+
+  // 1. Pure Logic Concentration Mapping
+  const mF1 = computeFragranceMetrics(FRAGRANCES.F1); // 30% Extrait
+  assert.strictEqual(mF1.oilPercent, 30, 'F1 oil percentage should be 30%');
+  assert.strictEqual(mF1.sillage.score, 88, 'F1 sillage should be 88%');
+  assert.strictEqual(mF1.sillage.rating, 'Enveloping', 'F1 sillage rating should be Enveloping');
+  assert.strictEqual(mF1.longevity.score, 82, 'F1 longevity score should be 82%');
+  assert(mF1.longevity.hours.includes('14+ Hours'), 'F1 longevity should include 14+ Hours');
+  assert.strictEqual(mF1.concBadge, 'Atelier Extrait', 'F1 concentration badge should be Atelier Extrait');
+
+  const mF4 = computeFragranceMetrics(FRAGRANCES.F4); // 35% Pure Extrait Original
+  assert.strictEqual(mF4.oilPercent, 35, 'F4 oil percentage should be 35%');
+  assert.strictEqual(mF4.sillage.score, 98, 'F4 sillage should be 98% (Trailing Cloud)');
+  assert.strictEqual(mF4.longevity.score, 98, 'F4 longevity should be 98% (24+ Hours)');
+  assert.strictEqual(mF4.concBadge, 'Pure Extrait', 'F4 concentration badge should be Pure Extrait');
+
+  const mF5 = computeFragranceMetrics(FRAGRANCES.F5); // 22% Eau de Parfum
+  assert.strictEqual(mF5.oilPercent, 22, 'F5 oil percentage should be 22%');
+  assert.strictEqual(mF5.sillage.score, 80, 'F5 sillage should be 80% (Magnetic)');
+  assert.strictEqual(mF5.concBadge, 'Eau de Parfum', 'F5 concentration badge should be Eau de Parfum');
+
+  const mF3 = computeFragranceMetrics(FRAGRANCES.F3); // 30% Custom Extrait
+  assert.strictEqual(mF3.oilPercent, 30, 'F3 oil percentage should be 30%');
+  assert.strictEqual(mF3.sillage.score, 70, 'F3 sillage should be 70% (Intimate Aura)');
+  assert.strictEqual(mF3.concBadge, 'Atelier Custom', 'F3 badge should be Atelier Custom');
+
+  // 2. HTML Markup Generation
+  const profileHtmlF1 = createFragranceProfileHTML('F1', FRAGRANCES.F1);
+  assert(profileHtmlF1.includes('class="work__profile"'), 'Profile markup must include .work__profile');
+  assert(profileHtmlF1.includes('role="progressbar"'), 'Profile markup must include role=progressbar');
+  assert(profileHtmlF1.includes('aria-valuenow="88"'), 'Profile markup must include sillage aria-valuenow');
+  assert(profileHtmlF1.includes('aria-valuenow="82"'), 'Profile markup must include longevity aria-valuenow');
+  assert(profileHtmlF1.includes('data-metric="sillage"'), 'Profile markup must include data-metric=sillage');
+  assert(profileHtmlF1.includes('data-metric="longevity"'), 'Profile markup must include data-metric=longevity');
+
+  // 3. Collection Rail Cards DOM Scaffolding in index.html
+  const railCardIds = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'];
+  for (const id of railCardIds) {
+    assert(html.includes(`data-fragrance-id="${id}"`), `Collection rail must contain profile for fragrance ${id}`);
+  }
+  assert(html.includes('Sillage Projection'), 'Collection rail must display Sillage Projection header/title');
+  assert(html.includes('Longevity Profile'), 'Collection rail must display Longevity Profile header/title');
+  assert(html.includes('aria-label="Sillage Projection:'), 'Collection rail must contain accessible sillage ARIA labels');
+  assert(html.includes('aria-label="Longevity Profile:'), 'Collection rail must contain accessible longevity ARIA labels');
+  assert(html.includes('class="work__meter-fill'), 'Collection rail must contain progress meter fill bars');
+
+  // 4. CSS Styling Verification in assets/nefertum.css
+  const nefertumCssContent = fs.readFileSync(path.join(ROOT, 'assets/nefertum.css'), 'utf8');
+  assert(nefertumCssContent.includes('.work__profile'), 'nefertum.css must define .work__profile styles');
+  assert(nefertumCssContent.includes('.work__meter-track'), 'nefertum.css must define .work__meter-track styles');
+  assert(nefertumCssContent.includes('.work__meter-fill'), 'nefertum.css must define .work__meter-fill styles');
+  assert(nefertumCssContent.includes('linear-gradient(90deg, #b08d57'), 'nefertum.css must apply luxury gold gradient fill');
+  console.log('✔ Dynamic Olfactory Progress Bar Component & Concentration Metrics Engine verified');
   const adminHtmlPath = path.join(ROOT, 'admin.html');
   assert(fs.existsSync(adminHtmlPath), 'admin.html must exist');
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
