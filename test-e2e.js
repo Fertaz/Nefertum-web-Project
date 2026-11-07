@@ -736,6 +736,280 @@ server.listen(0, '127.0.0.1', async () => {
     console.log(`✔ Billing (Upgrade) Dock Button Completely Absent: ${billingDockAbsent}`);
     if (!billingDockAbsent) throw new Error('Billing upgrade dock button was found in admin DOM');
 
+    // 17. Decantre Feature Integration E2E Suite (All 8 Pillars)
+    // 17a. Verify Admin Operations Dock (Live Orders Invoice ↗, Promo Coupon Ledger, Review Moderation)
+    await new Promise(r => setTimeout(r, 600));
+    const adminOpsVisible = await evaluate('(() => { const d = document.getElementById("atelier-ops-dock"); const c = document.getElementById("admin-coupon-manager"); return Boolean(d && !d.hidden && c && !c.hidden && c.textContent.includes("DECANT8") && document.querySelectorAll(".ops-invoice-link").length > 0); })()');
+    console.log(`✔ Admin Operations Dock (Invoice ↗, DECANT8 Coupon Ledger, Review Feed): ${adminOpsVisible}`);
+    if (!adminOpsVisible) throw new Error('Admin operations dock failed to render live invoices and DECANT8 coupon ledger');
+
+    // 17b. Navigate to Storefront & Verify Hallmark Light Default Lock + Promo Ribbon
+    await send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/` });
+    await new Promise(r => setTimeout(r, 1200));
+
+    const hallmarkLightLocked = await evaluate('document.documentElement.dataset.theme !== "dark" && document.getElementById("theme-btn") === null');
+    console.log(`✔ Storefront Hallmark Atelier Light Default Theme Locked: ${hallmarkLightLocked}`);
+    if (!hallmarkLightLocked) throw new Error('Storefront theme lock violated');
+
+    const promoRibbonWorks = await evaluate('(async () => { const r = document.getElementById("promo-ribbon"); const visBefore = r && getComputedStyle(r).display !== "none" && r.textContent.includes("DECANT8"); document.getElementById("btn-copy-promo")?.click(); await new Promise(res => setTimeout(res, 80)); document.getElementById("btn-dismiss-promo")?.click(); const hiddenAfter = r && getComputedStyle(r).display === "none" && document.getElementById("coupon-code-input")?.value === "DECANT8"; return Boolean(visBefore && hiddenAfter); })()');
+    console.log(`✔ Promo Ribbon (DECANT8) Copy & Dismiss Verified: ${promoRibbonWorks}`);
+    if (!promoRibbonWorks) throw new Error('Promo ribbon failed visibility/dismiss check');
+
+    // 17c. Instant Global Search Modal (Ctrl+K)
+    await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }))');
+    await new Promise(r => setTimeout(r, 300));
+    const searchResultsOk = await evaluate('(() => { const m = document.getElementById("modal-search"); const inp = document.getElementById("global-search-input"); if (!m?.classList.contains("is-open") || !inp) return false; inp.value = "Khamrah"; inp.dispatchEvent(new Event("input")); const hits = document.querySelectorAll("#global-search-results .search-hit"); const ok = hits.length >= 1 && m.textContent.includes("Lattafa Khamrah"); window.closeGlobalSearchModal(); return ok; })()');
+    console.log(`✔ Ctrl+K Instant Global Search Live Filtering ("Khamrah"): ${searchResultsOk}`);
+    if (!searchResultsOk) throw new Error('Ctrl+K instant search failed');
+
+    // 17d. 4th Range Tab (#tab-vault), Multi-Axis Discovery & A-Z Brand Directory (#modal-brands)
+    await evaluate('document.getElementById("tab-vault")?.click()');
+    await new Promise(r => setTimeout(r, 250));
+    const vaultCheck = await evaluate('({ count: document.querySelectorAll("#panel-grid .jcard").length, hasSale: document.querySelectorAll("#panel-grid .badge-sale").length > 0, hasCompare: document.querySelectorAll("#panel-grid .price-compare").length > 0 })');
+    console.log(`✔ Decant Vault & Houses Tab: ${vaultCheck.count} SKUs, Sale Badge: ${vaultCheck.hasSale}, Strike-through: ${vaultCheck.hasCompare}`);
+    if (vaultCheck.count !== 10 || !vaultCheck.hasSale || !vaultCheck.hasCompare) {
+      throw new Error('Decant Vault tab failed to render 10 SKUs with sale badges and compare-at pricing');
+    }
+
+    await evaluate('document.querySelector(\'#vision-gender-filters [data-gender="For Him"]\')?.click()');
+    await new Promise(r => setTimeout(r, 150));
+    const menFilteredCount = await evaluate('document.querySelectorAll("#panel-grid .jcard").length');
+    console.log(`✔ Multi-Axis Gender Filter [For Him] Applied: ${menFilteredCount} SKUs`);
+    if (menFilteredCount <= 0 || menFilteredCount >= 10) throw new Error('Gender filter did not narrow Vault SKUs');
+    await evaluate('document.querySelector(\'#vision-gender-filters [data-gender="all"]\')?.click()');
+
+    await evaluate('document.getElementById("btn-open-brands")?.click()');
+    await new Promise(r => setTimeout(r, 250));
+    const brandFilterOk = await evaluate('(() => { const m = document.getElementById("modal-brands"); if (!m?.classList.contains("is-open")) return false; const card = m.querySelector(\'.brand-house-card[data-house-name="Lattafa"]\'); if (!card) return false; card.click(); const chip = document.getElementById("active-house-chip"); const filtered = document.querySelectorAll("#panel-grid .jcard").length === 1 && chip && chip.style.display !== "none"; chip?.click(); const restored = document.querySelectorAll("#panel-grid .jcard").length === 10; return Boolean(filtered && restored); })()');
+    console.log(`✔ A-Z Brand Directory House Filter ("Lattafa") & Chip Reset: ${brandFilterOk}`);
+    if (!brandFilterOk) throw new Error('Brand directory house filter failed');
+
+    // 17e. Persistent Scent Wardrobe Across Page Reload
+    await evaluate('window.STATE.wardrobe.clear(); window.toggleWardrobeItem("V1")');
+    const wardrobeBeforeReload = await evaluate('document.getElementById("nav-wardrobe-count")?.textContent.trim()');
+    await send('Page.reload', { ignoreCache: false });
+    await new Promise(r => setTimeout(r, 1200));
+    const wardrobeAfterReload = await evaluate('document.getElementById("nav-wardrobe-count")?.textContent.trim()');
+    console.log(`✔ Persistent Scent Wardrobe Across Reload: before=${wardrobeBeforeReload}, after=${wardrobeAfterReload}`);
+    if (wardrobeBeforeReload !== '1' || wardrobeAfterReload !== '1') {
+      throw new Error('Scent Wardrobe did not persist across reload');
+    }
+
+    await evaluate('document.getElementById("nav-wardrobe-btn")?.click()');
+    await new Promise(r => setTimeout(r, 250));
+    const wardrobeMoveOk = await evaluate('(() => { const dr = document.getElementById("wardrobe-drawer"); if (!dr?.classList.contains("is-open")) return false; const sel = dr.querySelector(".wardrobe-format-select"); if (sel) { sel.value = "decant8"; sel.dispatchEvent(new Event("change")); } dr.querySelector(".btn-wardrobe-add-one")?.click(); window.closeWardrobeDrawer(); return window.STATE.cart.some(i => i.id === "V1"); })()');
+    console.log(`✔ Scent Wardrobe 8ml Format Select & Move to Scent Bag: ${wardrobeMoveOk}`);
+    if (!wardrobeMoveOk) throw new Error('Scent Wardrobe move to bag failed');
+
+    // 17f. 7-Step Decant Ladder & Live 5-Star Patron Review Submission in Notes Modal
+    await evaluate('window.STATE.cart = []; window.openNotesModal("V5")');
+    await new Promise(r => setTimeout(r, 500));
+    const ladderCount = await evaluate('document.querySelectorAll("#notes-modal .modal-format-opt").length');
+    console.log(`✔ Notes Modal 7-Step Decant Size Ladder Options: ${ladderCount}`);
+    if (ladderCount !== 7) throw new Error(`Expected 7 format options in Notes modal, found ${ladderCount}`);
+
+    const uniqueRevTitle = `Sublime Gulshan Sillage ${Date.now().toString().slice(-4)}`;
+    await evaluate(`(() => {
+      const form = document.getElementById('product-review-form');
+      const nameEl = document.getElementById('review-author-name');
+      const titleEl = document.getElementById('review-title-input');
+      const bodyEl = document.getElementById('review-body-input');
+      if (nameEl) nameEl.value = 'Tariq Rahman';
+      if (titleEl) titleEl.value = ${JSON.stringify(uniqueRevTitle)};
+      if (bodyEl) bodyEl.value = 'Crystal-clear spiced lavender opening and 12h projection in Dhaka.';
+      form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    })()`);
+    await new Promise(r => setTimeout(r, 700));
+    const liveReviewRendered = await evaluate(`Boolean(document.querySelector(".reviews-histogram") && document.getElementById("modal-reviews-list")?.textContent.includes(${JSON.stringify(uniqueRevTitle)}))`);
+    console.log(`✔ Live 5-Star Histogram & Patron Review Published: ${liveReviewRendered}`);
+    if (!liveReviewRendered) throw new Error('Patron review submission did not update modal review list');
+
+    // Select 10ml decant x3 (3 * 1350 = 4050 >= 3499) and click Buy Now
+    await evaluate(`(() => {
+      const decantOpt = document.querySelectorAll('#notes-modal .modal-format-opt')[1];
+      decantOpt?.click();
+      document.getElementById('modal-qty-plus')?.click();
+      document.getElementById('modal-qty-plus')?.click();
+      document.getElementById('modal-buy-now')?.click();
+    })()`);
+    await new Promise(r => setTimeout(r, 400));
+
+    // 17g. Checkout with DECANT8 Coupon + bKash TrxID + Complimentary Gift Wrap -> Receipt Invoice & Public Order Tracker
+    await evaluate(`(() => {
+      const cpnIn = document.getElementById('coupon-code-input');
+      if (cpnIn) cpnIn.value = 'DECANT8';
+      document.getElementById('btn-apply-coupon')?.click();
+    })()`);
+    await new Promise(r => setTimeout(r, 500));
+
+    const couponAppliedInCart = await evaluate('document.getElementById("cart-coupon-row")?.style.display === "flex" && document.getElementById("cart-coupon-discount")?.textContent.includes("324")');
+    console.log(`✔ Checkout DECANT8 Coupon Applied (-৳324): ${couponAppliedInCart}`);
+    if (!couponAppliedInCart) throw new Error('DECANT8 coupon row did not activate in Scent Bag');
+
+    await evaluate(`(() => {
+      const giftCb = document.getElementById('cust-gift-wrap');
+      if (giftCb && !giftCb.checked) {
+        giftCb.checked = true;
+        giftCb.dispatchEvent(new Event('change'));
+      }
+      const giftNote = document.getElementById('cust-gift-note');
+      if (giftNote) {
+        giftNote.value = 'Happy Anniversary';
+        giftNote.dispatchEvent(new Event('input'));
+      }
+      const bkashRadio = document.querySelector('input[name="payment_method"][value="bkash"]');
+      if (bkashRadio) {
+        bkashRadio.checked = true;
+        bkashRadio.dispatchEvent(new Event('change'));
+      }
+      document.getElementById('cust-name').value = 'Tariq Rahman';
+      document.getElementById('cust-phone').value = '01712345678';
+      document.getElementById('cust-city').value = 'Gulshan, Dhaka';
+      document.getElementById('cust-address').value = 'House 19, Road 71, Gulshan 2';
+      document.getElementById('payment-sender-phone').value = '01712345678';
+      document.getElementById('payment-trx-id').value = 'BK778899ZX';
+      document.getElementById('checkout-form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    })()`);
+    await new Promise(r => setTimeout(r, 900));
+
+    const e2eReceiptInfo = await evaluate(`({
+      orderId: document.getElementById('receipt-order-id')?.textContent.trim() || '',
+      hasInvoiceBtn: Boolean(document.getElementById('btn-print-order-invoice')?.getAttribute('href')?.includes('/invoice')),
+      hasTrx: document.querySelector('.drawer')?.textContent.includes('BK778899ZX'),
+      hasGift: document.querySelector('.drawer')?.textContent.includes('Complimentary (৳0)')
+    })`);
+    console.log(`✔ Order Receipt (${e2eReceiptInfo.orderId}) with Invoice Link, TrxID & Gift Wrap: ${JSON.stringify(e2eReceiptInfo)}`);
+    if (!e2eReceiptInfo.orderId.startsWith('NF-DHAKA-') || !e2eReceiptInfo.hasInvoiceBtn || !e2eReceiptInfo.hasTrx || !e2eReceiptInfo.hasGift) {
+      throw new Error('Order receipt missing expected invoice link, TrxID, or complimentary gift wrap summary');
+    }
+
+    await evaluate('window.closeCartDrawer()');
+    await new Promise(r => setTimeout(r, 300));
+
+    // Public Order Tracker Lookup
+    await evaluate('document.getElementById("nav-track-btn")?.click()');
+    await new Promise(r => setTimeout(r, 250));
+    await evaluate(`(() => {
+      document.getElementById('track-order-id').value = ${JSON.stringify(e2eReceiptInfo.orderId)};
+      document.getElementById('track-order-phone').value = '01712345678';
+      document.getElementById('order-track-form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    })()`);
+    await new Promise(r => setTimeout(r, 600));
+
+    const trackerVerified = await evaluate(`(() => {
+      const resEl = document.getElementById('track-order-result');
+      const doneStages = resEl ? resEl.querySelectorAll('.track-stage.is-done').length : 0;
+      return Boolean(
+        resEl &&
+        resEl.style.display === 'block' &&
+        resEl.querySelectorAll('.track-stage').length === 4 &&
+        doneStages === 2 &&
+        resEl.textContent.includes('BK778899ZX') &&
+        resEl.textContent.includes('DECANT8') &&
+        document.getElementById('btn-track-print-invoice')?.getAttribute('href')?.includes('/invoice')
+      );
+    })()`);
+    console.log(`✔ Public Order Tracker Lookup (2/4 Stages Done on Paid bKash Order) & Printable Invoice Link Verified: ${trackerVerified}`);
+    if (!trackerVerified) throw new Error('Public Order Tracker failed to render 2/4 paid stages, TrxID, DECANT8, or invoice link');
+
+    await evaluate('window.closeOrderTrackModal()');
+    await new Promise(r => setTimeout(r, 200));
+
+    // 17h. E2E Regressions: Client/Server Coupon Cap & Delivery Math, Wardrobe Format Reload Persistence & 360x800 Mobile Layout
+    const cartMathAgreement = await evaluate(`(async () => {
+      window.STATE.cart = [];
+      window.STATE.deliveryZone = 'inside_dhaka';
+      window.STATE.deliveryFee = 80;
+      window.addToCart({ id: 'A7', name: 'Baccarat Rouge 540 Extrait', format: '70ml Flacon', price: 38500, qty: 2, range: 'Curated' });
+      window.openCartDrawer();
+      const cpnIn = document.getElementById('coupon-code-input');
+      if (cpnIn) cpnIn.value = 'DECANT8';
+      document.getElementById('btn-apply-coupon')?.click();
+      await new Promise(r => setTimeout(r, 350));
+      const cappedDisc = document.getElementById('cart-coupon-discount')?.textContent.trim();
+
+      // Switch to 5070 bag + NEFERTUM10 (-507 => 4563 < 5000 => +80 delivery = 4643)
+      window.STATE.cart = [];
+      window.STATE.appliedCoupon = null;
+      window.addToCart({ id: 'B2', name: 'Gulshan Private Formulation', format: '50ml Flacon', price: 4800, qty: 1, range: 'Atelier' });
+      window.addToCart({ id: 'A1', name: 'Lotus Sacré', format: '5ml Pocket Decant', price: 270, qty: 1, range: 'Expressions' });
+      if (cpnIn) cpnIn.value = 'NEFERTUM10';
+      document.getElementById('btn-apply-coupon')?.click();
+      await new Promise(r => setTimeout(r, 350));
+      const delivTxt = document.getElementById('cart-delivery')?.textContent.trim() || '';
+      const totalTxt = document.getElementById('cart-total')?.textContent.trim() || '';
+      window.closeCartDrawer();
+      return { cappedDisc, delivTxt, totalTxt };
+    })()`);
+    console.log(`✔ Client/Server Coupon Cap & Post-Coupon Delivery Agreement: ${JSON.stringify(cartMathAgreement)}`);
+    if (!cartMathAgreement.cappedDisc?.includes('5,000') || !cartMathAgreement.delivTxt.includes('80') || !cartMathAgreement.totalTxt.includes('4,643')) {
+      throw new Error('Client cart math disagreed on DECANT8 5,000 cap or NEFERTUM10 post-coupon ৳80 delivery');
+    }
+
+    // Wardrobe format persistence across reload
+    await evaluate(`(() => {
+      if (!window.STATE.wardrobe.has('V1')) window.toggleWardrobeItem('V1');
+      window.openWardrobeDrawer();
+      const sel = document.querySelector('#wardrobe-drawer .wardrobe-format-select[data-id="V1"]');
+      if (sel) {
+        sel.value = 'decant8';
+        sel.dispatchEvent(new Event('change'));
+      }
+      window.closeWardrobeDrawer();
+    })()`);
+    await send('Page.reload', { ignoreCache: false });
+    await new Promise(r => setTimeout(r, 1000));
+    const persistedWardrobeFmt = await evaluate('window.STATE.wardrobeFormats?.V1');
+    console.log(`✔ Wardrobe Chosen Decant Format Persisted Across Reload (V1): ${persistedWardrobeFmt}`);
+    if (persistedWardrobeFmt !== 'decant8') {
+      throw new Error(`Expected V1 wardrobe format decant8 after reload, got ${persistedWardrobeFmt}`);
+    }
+
+    // 360x800 Mobile Viewport Zero-Overflow, Header Controls & Notes Modal Fit Check
+    await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 2, mobile: true });
+    await new Promise(r => setTimeout(r, 450));
+    await evaluate('window.openNotesModal("V1")');
+    await new Promise(r => setTimeout(r, 500));
+    const mobile360Check = await evaluate(`(() => {
+      const searchBtnR = Math.round(document.getElementById('nav-search-btn')?.getBoundingClientRect().right || 999);
+      const wardrobeBtnR = Math.round(document.getElementById('nav-wardrobe-btn')?.getBoundingClientRect().right || 999);
+      const authBtnR = Math.round(document.getElementById('nav-auth-btn')?.getBoundingClientRect().right || 999);
+      const cartBtnR = Math.round(document.querySelector('.nav__cart-btn')?.getBoundingClientRect().right || 999);
+      const menuBtnR = Math.round(document.querySelector('.nav__menu-btn')?.getBoundingClientRect().right || 999);
+      const modalCard = document.querySelector('#notes-modal .modal-card');
+      const revForm = document.getElementById('product-review-form');
+      const modalFits = modalCard ? (modalCard.scrollWidth <= modalCard.clientWidth + 2) : false;
+      const formFits = revForm ? (revForm.scrollWidth <= revForm.clientWidth + 2) : false;
+      return {
+        innerW: window.innerWidth,
+        docScrollW: document.documentElement.scrollWidth,
+        bodyScrollW: document.body.scrollWidth,
+        searchBtnR,
+        wardrobeBtnR,
+        authBtnR,
+        cartBtnR,
+        menuBtnR,
+        modalFits,
+        formFits
+      };
+    })()`);
+    console.log(`✔ 360x800 Mobile Viewport Check: ${JSON.stringify(mobile360Check)}`);
+    if (
+      mobile360Check.docScrollW > 361 ||
+      mobile360Check.bodyScrollW > 361 ||
+      mobile360Check.searchBtnR > 360 ||
+      mobile360Check.wardrobeBtnR > 360 ||
+      mobile360Check.authBtnR > 360 ||
+      mobile360Check.cartBtnR > 360 ||
+      mobile360Check.menuBtnR > 360 ||
+      !mobile360Check.modalFits ||
+      !mobile360Check.formFits
+    ) {
+      throw new Error(`360px mobile viewport layout failure: ${JSON.stringify(mobile360Check)}`);
+    }
+    await evaluate('document.getElementById("modal-close-btn")?.click()');
+    await send('Emulation.clearDeviceMetricsOverride');
+
     console.log('\n--- ALL HEADLESS BROWSER E2E TESTS PASSED 100%! ---\n');
 
     ws.close();

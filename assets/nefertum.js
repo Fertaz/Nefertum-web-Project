@@ -2,18 +2,28 @@
 // High-craft luxury interactive script for Nefertum Luxury Perfume House
 // Dhaka, Bangladesh · Asia/Dhaka Timezone
 
-import { FRAGRANCES, generateArtSVG } from './art.js';
+import { FRAGRANCES, BRAND_DIRECTORY, FORMAT_OPTIONS, SEASON_PROFILES, generateArtSVG } from './art.js';
 
 // Application State
 export const STATE = {
   cart: [],
   wardrobe: new Set(),
+  wardrobeFormats: {},
   deliveryZone: 'inside_dhaka', // 'inside_dhaka' (৳80) or 'outside_dhaka' (৳150)
   deliveryFee: 80,
   paymentMethod: 'cod', // 'cod', 'bkash', 'nagad'
-  activeRangeTab: 'expressions', // 'expressions', 'atelier', 'curated'
+  activeRangeTab: 'expressions', // 'expressions', 'atelier', 'curated', 'vault'
   activeFamilyFilter: 'all', // 'all', 'Woody', 'Oriental', 'Floral', 'Fresh', 'Amber', 'Gourmand'
+  activeGenderFilter: 'all', // 'all', 'For Him', 'For Her', 'Unisex'
+  activeSeasonFilter: 'all', // 'all', 'Summer', 'Monsoon', 'Autumn', 'Winter'
+  activeHouseFilter: '',
+  activeSort: 'featured', // 'featured', 'price-asc', 'price-desc', 'on-sale'
   noteSearchQuery: '',
+  appliedCoupon: null,
+  giftWrap: false,
+  giftNote: '',
+  senderPhone: '',
+  trxId: '',
   isStudioPlaying: true,
   currentUser: null,
   activeChatOrderId: null
@@ -123,7 +133,8 @@ export function openDialog(container, trigger) {
   document.addEventListener('keydown', onDialogKeyDown);
 
   setTimeout(() => {
-    const closeBtn = container.querySelector('.modal-card__close, .drawer__close, [data-close-cart], [data-close-nav]') || container.querySelector('button');
+    const preferredInput = container.id === 'modal-search' ? container.querySelector('#global-search-input') : null;
+    const closeBtn = preferredInput || container.querySelector('.modal-card__close, .drawer__close, [data-close-cart], [data-close-wardrobe], [data-close-nav]') || container.querySelector('button');
     if (closeBtn && typeof closeBtn.focus === 'function') {
       closeBtn.focus();
     }
@@ -139,6 +150,8 @@ export function closeDialog(container) {
     if (!container.querySelector('.drawer__items')) {
       setTimeout(() => restoreDrawerMarkup(), 350);
     }
+  } else if (container.id === 'wardrobe-drawer') {
+    document.getElementById('wardrobe-backdrop')?.classList.remove('is-open');
   } else if (container.classList.contains('mobile-nav') || container.id === 'mobile-nav-drawer') {
     document.getElementById('mobile-nav-backdrop')?.classList.remove('is-open');
     document.querySelector('[data-toggle-nav]')?.setAttribute('aria-expanded', 'false');
@@ -170,6 +183,8 @@ export function closeDialog(container) {
 // -----------------------------------------------------------------------------
 if (typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', () => {
+    initPromoRibbon();
+    loadSavedWardrobe();
     initArtImages();
     initFanWall();
     initCascadeCards();
@@ -178,6 +193,10 @@ if (typeof document !== 'undefined') {
     initCollectionRail();
     initGalleryFeature();
     initCartDrawer();
+    initWardrobe();
+    initGlobalSearch();
+    initBrandDirectory();
+    initOrderTracker();
     initNotesModal();
     initAtelierModal();
     initSmoothScroll();
@@ -314,8 +333,8 @@ function initStudioCanvas() {
   });
 }
 
-// -----------------------------------------------------------------------------
-// 5. Vision Scent Notes Panel Tabs
+// // -----------------------------------------------------------------------------
+// 5. Vision Scent Notes Panel Tabs & Multi-Axis Discovery
 // -----------------------------------------------------------------------------
 export const RANGE_DATA = {
   expressions: [
@@ -341,11 +360,53 @@ export const RANGE_DATA = {
     { id: 'D1', name: 'Creed Aventus Sovereign', format: '100ml Sealed', price: 34000, note: 'Birch Smoke & Blackcurrant', range: 'Curated Authentic', family: 'Woody' },
     { id: 'B3', name: 'Xerjoff Naxos 1861', format: '100ml Sealed', price: 24500, note: 'Honey, Tobacco & Citrus', range: 'Curated Authentic', family: 'Gourmand' },
     { id: 'D2', name: 'Roja Parfums Elysium', format: '100ml Sealed', price: 36000, note: 'Vetiver, Ambergris & Musk', range: 'Curated Authentic', family: 'Fresh' }
+  ],
+  vault: [
+    { id: 'V1', name: 'Lattafa Khamrah', format: '100ml Intact Flacon', price: 4200, note: 'Spiced Medjool Dates & Warm Praline', range: 'Curated Authentic', family: 'Gourmand' },
+    { id: 'V2', name: 'Club de Nuit Intense Limited Edition', format: '105ml Coffret Flacon', price: 6800, note: 'Smoky Pineapple & Crisp Birch', range: 'Curated Authentic', family: 'Woody' },
+    { id: 'V3', name: 'Rasasi Hawas Ice', format: '100ml Intact Flacon', price: 5600, note: 'Frosted Citrus, Plum & Driftwood', range: 'Curated Authentic', family: 'Fresh' },
+    { id: 'V4', name: 'Afnan Turathi Blue', format: '90ml Intact Flacon', price: 4600, note: 'Sparkling Grapefruit & Amberwood', range: 'Curated Authentic', family: 'Fresh' },
+    { id: 'V5', name: 'Dior Sauvage Elixir', format: '60ml Sealed Flacon', price: 24500, note: 'Spiced Lavender & Dark Licorice Woods', range: 'Curated Authentic', family: 'Oriental' },
+    { id: 'V6', name: 'Bleu de Chanel Eau de Parfum', format: '100ml Sealed Flacon', price: 21500, note: 'Aromatic Citrus & New Caledonian Sandalwood', range: 'Curated Authentic', family: 'Woody' },
+    { id: 'V7', name: 'YSL Libre Intense', format: '90ml Sealed Flacon', price: 17800, note: 'Molten Orange Blossom & Golden Vanilla', range: 'Curated Authentic', family: 'Floral' },
+    { id: 'V8', name: 'Acqua di Giò Parfum', format: '100ml Sealed Flacon', price: 16900, note: 'Mediterranean Marine & Smoked Mineral Incense', range: 'Curated Authentic', family: 'Fresh' },
+    { id: 'V9', name: 'Versace Eros Miniature Dab (5ml)', format: '5ml Collector Miniature Dab', price: 1850, note: 'Mint, Green Apple & Warm Tonka', range: 'Curated Authentic', family: 'Amber' },
+    { id: 'V10', name: 'Atelier Brass Travel Atomizer', format: '3x 8ml Brass Atomizer Trio', price: 1650, note: 'Refillable Travel Hardware & Decant Vessel', range: 'Atelier (In-House Custom)', family: 'Woody' }
   ]
 };
 
+export function getAllCatalogItems() {
+  const seen = new Set();
+  const merged = [];
+  for (const group of [RANGE_DATA.expressions, RANGE_DATA.atelier, RANGE_DATA.curated, RANGE_DATA.vault]) {
+    for (const item of (group || [])) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        merged.push(item);
+      }
+    }
+  }
+  for (const frag of Object.values(FRAGRANCES)) {
+    if (!seen.has(frag.id)) {
+      seen.add(frag.id);
+      merged.push({
+        id: frag.id,
+        name: frag.name,
+        format: frag.volumes?.bottle || '50ml Flacon',
+        price: frag.prices?.bottle || 2450,
+        note: frag.accord || frag.family || 'Fine Fragrance',
+        range: frag.range === 'custom' ? 'Atelier (In-House Custom)' : (frag.range === 'authentic' ? 'Curated Authentic' : 'Expressions'),
+        family: frag.family || 'Floral'
+      });
+    }
+  }
+  return merged;
+}
+
 export function searchFragrancesByNote(query, rangeKey = 'expressions') {
-  const baseItems = RANGE_DATA[rangeKey] || RANGE_DATA.expressions;
+  const baseItems = rangeKey === 'all'
+    ? getAllCatalogItems()
+    : (RANGE_DATA[rangeKey] || RANGE_DATA.expressions);
   const q = (query || '').trim().toLowerCase();
   if (!q) {
     return baseItems.map(item => ({ ...item, _matchedNote: null }));
@@ -361,17 +422,22 @@ export function searchFragrancesByNote(query, rangeKey = 'expressions') {
       ...(frag.heart ? frag.heart.split(',') : []),
       ...(frag.base ? frag.base.split(',') : []),
       ...(frag.accord ? [frag.accord] : []),
+      ...(frag.house ? [frag.house] : []),
       ...(item.note ? [item.note] : [])
     ].map(n => n.trim()).filter(Boolean);
 
     const fullSearchable = [
       item.name,
       item.note,
+      frag.house,
+      frag.gender,
+      ...(frag.seasons || []),
       frag.accord,
       frag.top,
       frag.heart,
       frag.base,
       frag.family,
+      frag.desc,
       frag.description
     ].filter(Boolean).join(' ').toLowerCase();
 
@@ -398,6 +464,11 @@ function initVisionTabs() {
   const tabs = document.querySelectorAll('.tabs .tab');
   const grid = document.getElementById('panel-grid');
   const familyPills = document.querySelectorAll('#vision-family-filters .family-pill');
+  const genderPills = document.querySelectorAll('#vision-gender-filters .discovery-pill');
+  const seasonPills = document.querySelectorAll('#vision-season-filters .discovery-pill');
+  const sortSelect = document.getElementById('vision-sort-select');
+  const activeHouseChip = document.getElementById('active-house-chip');
+  const activeHouseLabel = document.getElementById('active-house-label');
   const searchInput = document.getElementById('olfactory-search-input');
   const clearBtn = document.getElementById('btn-clear-note-search');
   const searchStatus = document.getElementById('olfactory-search-status');
@@ -405,12 +476,49 @@ function initVisionTabs() {
 
   if (!tabs.length || !grid) return;
 
+  function syncHouseChipUI() {
+    if (!activeHouseChip) return;
+    if (STATE.activeHouseFilter) {
+      activeHouseChip.style.display = 'inline-flex';
+      if (activeHouseLabel) activeHouseLabel.textContent = STATE.activeHouseFilter;
+    } else {
+      activeHouseChip.style.display = 'none';
+    }
+  }
+
   function renderGrid(rangeKey) {
     STATE.activeRangeTab = rangeKey;
-    const baseItems = searchFragrancesByNote(STATE.noteSearchQuery, rangeKey);
-    const items = STATE.activeFamilyFilter === 'all'
+    syncHouseChipUI();
+
+    const sourceKey = STATE.activeHouseFilter ? 'all' : rangeKey;
+    const baseItems = searchFragrancesByNote(STATE.noteSearchQuery, sourceKey);
+
+    let items = STATE.activeFamilyFilter === 'all'
       ? baseItems
       : baseItems.filter(item => item.family === STATE.activeFamilyFilter);
+
+    if (STATE.activeGenderFilter !== 'all') {
+      items = items.filter(item => (FRAGRANCES[item.id]?.gender || 'Unisex') === STATE.activeGenderFilter);
+    }
+
+    if (STATE.activeSeasonFilter !== 'all') {
+      items = items.filter(item => (FRAGRANCES[item.id]?.seasons || []).includes(STATE.activeSeasonFilter));
+    }
+
+    if (STATE.activeHouseFilter) {
+      items = items.filter(item => (FRAGRANCES[item.id]?.house || '') === STATE.activeHouseFilter);
+    }
+
+    if (STATE.activeSort === 'on-sale') {
+      items = items.filter(item => {
+        const cmp = FRAGRANCES[item.id]?.compareAtPrices?.bottle || 0;
+        return cmp > item.price;
+      });
+    } else if (STATE.activeSort === 'price-asc') {
+      items = [...items].sort((a, b) => a.price - b.price);
+    } else if (STATE.activeSort === 'price-desc') {
+      items = [...items].sort((a, b) => b.price - a.price);
+    }
 
     grid.setAttribute('aria-labelledby', `tab-${rangeKey}`);
 
@@ -427,11 +535,12 @@ function initVisionTabs() {
 
     if (items.length === 0) {
       const isSearchActive = !!STATE.noteSearchQuery.trim();
+      const activeDesc = STATE.activeHouseFilter || (STATE.activeFamilyFilter !== 'all' ? STATE.activeFamilyFilter : (STATE.activeGenderFilter !== 'all' ? STATE.activeGenderFilter : (STATE.activeSeasonFilter !== 'all' ? STATE.activeSeasonFilter : 'selected filters')));
       grid.innerHTML = `
         <div class="empty-family-state" style="grid-column:1/-1;text-align:center;padding:36px 16px;background:rgba(23,20,15,0.03);border-radius:12px;border:1px dashed var(--line-strong)">
           <svg style="width:36px;height:36px;color:var(--gold);margin-bottom:8px" aria-hidden="true"><use href="#g-lotus"/></svg>
           <p style="font-weight:600;font-size:13px;color:var(--ink)">
-            ${isSearchActive ? `No fragrances match note "${escapeHtml(STATE.noteSearchQuery)}"` : `No fragrances in this range match "${STATE.activeFamilyFilter}"`}
+            ${isSearchActive ? `No fragrances match note "${escapeHtml(STATE.noteSearchQuery)}"` : `No fragrances in this range match "${escapeHtml(activeDesc)}"`}
           </p>
           <p style="font-size:12px;color:var(--muted);margin-top:4px">
             ${isSearchActive ? 'Try searching for oud, rose, bergamot, amber, or reset the olfactory filter.' : 'Select "All Families" to view the complete collection.'}
@@ -449,15 +558,38 @@ function initVisionTabs() {
           accordChips.forEach(c => c.classList.remove('is-active'));
         } else {
           STATE.activeFamilyFilter = 'all';
+          STATE.activeGenderFilter = 'all';
+          STATE.activeSeasonFilter = 'all';
+          STATE.activeHouseFilter = '';
+          if (STATE.activeSort === 'on-sale') {
+            STATE.activeSort = 'featured';
+            if (sortSelect) sortSelect.value = 'featured';
+          }
           familyPills.forEach(p => p.classList.toggle('is-active', p.dataset.family === 'all'));
+          genderPills.forEach(p => p.classList.toggle('is-active', p.dataset.gender === 'all'));
+          seasonPills.forEach(p => p.classList.toggle('is-active', p.dataset.season === 'all'));
+          syncHouseChipUI();
         }
         renderGrid(rangeKey);
       });
       return;
     }
 
-    grid.innerHTML = items.map((item, idx) => `
+    grid.innerHTML = items.map((item, idx) => {
+      const frag = FRAGRANCES[item.id] || {};
+      const compareBottle = frag.compareAtPrices?.bottle || 0;
+      const hasSale = compareBottle > item.price;
+      const salePct = hasSale ? Math.round(((compareBottle - item.price) / compareBottle) * 100) : 0;
+      const isSaved = STATE.wardrobe.has(item.id);
+      const sampleFrom = frag.prices?.sample || 180;
+      const houseTag = frag.house && frag.house !== 'Nefertum House' ? ` · ${escapeHtml(frag.house)}` : '';
+
+      return `
       <figure class="jcard frame" data-id="${item.id}" style="--z:${idx + 1}" title="Click to inspect scent notes">
+        ${hasSale ? `<span class="badge-sale">-${salePct}%</span>` : ''}
+        <button type="button" class="card-wardrobe-btn${isSaved ? ' is-saved' : ''}" data-wardrobe-id="${item.id}" aria-label="${isSaved ? 'Remove from Scent Wardrobe' : 'Save to Scent Wardrobe'}" aria-pressed="${isSaved}" title="Save to Scent Wardrobe">
+          <svg aria-hidden="true"><use href="${isSaved ? '#i-heart' : '#i-heart-outline'}"/></svg>
+        </button>
         <img src="${generateArtSVG(item.id)}" alt="${escapeHtml(item.name)}" loading="lazy" />
         <div class="jcard__meta">
           <div>
@@ -466,21 +598,31 @@ function initVisionTabs() {
               <span class="pill pill--sm" style="font-size:12px;padding:2px 8px;opacity:0.9;border-color:rgba(197,155,39,0.4)">${item.family}</span>
               ${item._matchedNote ? `<span class="pill pill--gold" style="font-size:10.5px;padding:1px 7px;background:rgba(197,155,39,0.25)">Matched: ${escapeHtml(item._matchedNote)}</span>` : ''}
             </div>
-            <div style="font-size:12px;opacity:0.85">${escapeHtml(item.note)}</div>
+            <div style="font-size:12px;opacity:0.85">${escapeHtml(item.note)}${houseTag}</div>
+            <div style="font-size:10.5px;opacity:0.76;font-family:var(--font-mono);margin-top:2px">2ml Decant ৳${sampleFrom.toLocaleString()}</div>
           </div>
           <div style="text-align:right">
-            <div class="jcard__price">৳${item.price.toLocaleString()}</div>
+            <div class="jcard__price">${hasSale ? `<span class="price-compare">৳${compareBottle.toLocaleString()}</span>` : ''}৳${item.price.toLocaleString()}</div>
             <button class="pill pill--gold quick-add" data-id="${item.id}" data-name="${escapeHtml(item.name)}" data-price="${item.price}" data-format="${escapeHtml(item.format)}" style="font-size:12px;min-height:28px;padding:0 12px;margin-top:4px">+ Bag</button>
           </div>
         </div>
       </figure>
-    `).join('');
+    `;
+    }).join('');
 
     // Attach card inspection listeners
     grid.querySelectorAll('.jcard').forEach(card => {
       card.addEventListener('click', (e) => {
-        if (e.target.closest('.quick-add')) return;
+        if (e.target.closest('.quick-add') || e.target.closest('.card-wardrobe-btn')) return;
         openNotesModal(card.dataset.id);
+      });
+    });
+
+    // Attach wardrobe heart listeners
+    grid.querySelectorAll('.card-wardrobe-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleWardrobeItem(btn.dataset.wardrobeId);
       });
     });
 
@@ -498,6 +640,8 @@ function initVisionTabs() {
       });
     });
   }
+
+  window.__refreshVisionGrid = () => renderGrid(STATE.activeRangeTab || 'expressions');
 
   // Olfactory Search Input & Accord Chips Wiring
   if (searchInput) {
@@ -545,6 +689,8 @@ function initVisionTabs() {
 
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => {
+      // Switching explicit range tabs clears house-specific lock so the chosen range renders cleanly
+      STATE.activeHouseFilter = '';
       tabs.forEach(t => {
         t.setAttribute('aria-selected', 'false');
         t.tabIndex = -1;
@@ -575,6 +721,37 @@ function initVisionTabs() {
       STATE.activeFamilyFilter = pill.dataset.family || 'all';
       renderGrid(STATE.activeRangeTab);
     });
+  });
+
+  genderPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      genderPills.forEach(p => p.classList.remove('is-active'));
+      pill.classList.add('is-active');
+      STATE.activeGenderFilter = pill.dataset.gender || 'all';
+      renderGrid(STATE.activeRangeTab);
+    });
+  });
+
+  seasonPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      seasonPills.forEach(p => p.classList.remove('is-active'));
+      pill.classList.add('is-active');
+      STATE.activeSeasonFilter = pill.dataset.season || 'all';
+      renderGrid(STATE.activeRangeTab);
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener('change', (e) => {
+      STATE.activeSort = e.target.value || 'featured';
+      renderGrid(STATE.activeRangeTab);
+    });
+  }
+
+  activeHouseChip?.addEventListener('click', () => {
+    STATE.activeHouseFilter = '';
+    syncHouseChipUI();
+    renderGrid(STATE.activeRangeTab);
   });
 
   // Initial render
@@ -850,18 +1027,13 @@ function initGalleryFeature() {
   const featureMedia = document.querySelector('.feature__media');
 
   if (likeBtn) {
+    const isSaved = STATE.wardrobe.has('A1');
+    likeBtn.classList.toggle('is-active', isSaved);
+    likeBtn.style.color = isSaved ? '#e5532f' : '';
+
     likeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const isLiked = likeBtn.classList.toggle('is-active');
-      if (isLiked) {
-        STATE.wardrobe.add('Nefertum No. 1 — Blue Lotus Extrait');
-        likeBtn.style.color = '#e5532f';
-        showToast('Saved to your Nefertum Scent Wardrobe ✨');
-      } else {
-        STATE.wardrobe.delete('Nefertum No. 1 — Blue Lotus Extrait');
-        likeBtn.style.color = '';
-        showToast('Removed from Scent Wardrobe');
-      }
+      toggleWardrobeItem('A1');
     });
   }
 
@@ -906,12 +1078,20 @@ export function closeCartDrawer() {
 
 function initCartDrawer() {
   const openBtns = document.querySelectorAll('[data-open-cart]');
-  const closeBtn = document.querySelector('[data-close-cart]');
+  const closeBtn = document.querySelector('.drawer [data-close-cart]');
   const backdrop = document.querySelector('.drawer-backdrop');
 
-  openBtns.forEach(b => b.addEventListener('click', (e) => openCartDrawer(e.currentTarget)));
+  openBtns.forEach(b => {
+    if (!b.dataset.cartBound) {
+      b.dataset.cartBound = '1';
+      b.addEventListener('click', (e) => openCartDrawer(e.currentTarget));
+    }
+  });
   closeBtn?.addEventListener('click', closeCartDrawer);
-  backdrop?.addEventListener('click', closeCartDrawer);
+  if (backdrop && !backdrop.dataset.cartBound) {
+    backdrop.dataset.cartBound = '1';
+    backdrop.addEventListener('click', closeCartDrawer);
+  }
 
   // Delivery Zone Radio Buttons
   const deliveryRadios = document.querySelectorAll('input[name="delivery_zone"]');
@@ -941,7 +1121,7 @@ function initCartDrawer() {
     cityInput.addEventListener('change', handleCityInput);
   }
 
-  // Payment Method Radios
+  // Payment Method Radios + Wallet TrxID Inputs
   const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
   paymentRadios.forEach(radio => {
     radio.addEventListener('change', (e) => {
@@ -949,6 +1129,103 @@ function initCartDrawer() {
       updatePaymentInstructions();
     });
   });
+
+  const senderPhoneInput = document.getElementById('payment-sender-phone');
+  const trxIdInput = document.getElementById('payment-trx-id');
+  if (senderPhoneInput) {
+    if (STATE.senderPhone && !senderPhoneInput.value) senderPhoneInput.value = STATE.senderPhone;
+    senderPhoneInput.addEventListener('input', () => {
+      STATE.senderPhone = senderPhoneInput.value.trim();
+      senderPhoneInput.style.border = '';
+    });
+  }
+  if (trxIdInput) {
+    if (STATE.trxId && !trxIdInput.value) trxIdInput.value = STATE.trxId;
+    trxIdInput.addEventListener('input', () => {
+      STATE.trxId = trxIdInput.value.trim();
+      trxIdInput.style.border = '';
+    });
+  }
+  updatePaymentInstructions();
+
+  // Promo Coupon Controls
+  const couponInput = document.getElementById('coupon-code-input');
+  const applyCouponBtn = document.getElementById('btn-apply-coupon');
+  const removeCouponBtn = document.getElementById('btn-remove-coupon');
+  const couponFeedback = document.getElementById('coupon-feedback');
+
+  async function applyCouponCode() {
+    const code = (couponInput?.value || '').trim().toUpperCase();
+    if (!code) {
+      if (couponFeedback) {
+        couponFeedback.style.color = 'var(--ember)';
+        couponFeedback.textContent = 'Enter a promotional code (e.g. DECANT8).';
+      }
+      return;
+    }
+    const rawSub = STATE.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const comboDisc = STATE.cart.reduce((sum, item) => sum + (item.discount || 0) * item.qty, 0);
+    const subAfterCombo = Math.max(0, rawSub - comboDisc);
+
+    try {
+      const res = await fetch(`/api/coupons/${encodeURIComponent(code)}?subtotal=${subAfterCombo}`);
+      const data = await res.json();
+      if (!data.ok || !data.coupon) {
+        STATE.appliedCoupon = null;
+        if (couponFeedback) {
+          couponFeedback.style.color = 'var(--ember)';
+          couponFeedback.textContent = data.error || 'Invalid promotional code.';
+        }
+        renderCart();
+        return;
+      }
+      STATE.appliedCoupon = data.coupon;
+      if (couponFeedback) {
+        couponFeedback.style.color = 'var(--moss)';
+        couponFeedback.textContent = `${data.coupon.code} applied — saved ৳${Number(data.coupon.discountAmount || 0).toLocaleString()}`;
+      }
+      renderCart();
+    } catch (err) {
+      if (couponFeedback) {
+        couponFeedback.style.color = 'var(--ember)';
+        couponFeedback.textContent = 'Unable to verify code right now.';
+      }
+    }
+  }
+
+  applyCouponBtn?.addEventListener('click', applyCouponCode);
+  couponInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyCouponCode();
+    }
+  });
+  removeCouponBtn?.addEventListener('click', () => {
+    STATE.appliedCoupon = null;
+    if (couponInput) couponInput.value = '';
+    if (couponFeedback) couponFeedback.textContent = '';
+    renderCart();
+  });
+
+  // Complimentary Gift Wrap Toggle & Note
+  const giftCheckbox = document.getElementById('cust-gift-wrap');
+  const giftNoteWrap = document.getElementById('gift-note-wrap');
+  const giftNoteInput = document.getElementById('cust-gift-note');
+  if (giftCheckbox) {
+    giftCheckbox.checked = !!STATE.giftWrap;
+    if (giftNoteWrap) giftNoteWrap.style.display = STATE.giftWrap ? 'block' : 'none';
+    giftCheckbox.addEventListener('change', (e) => {
+      STATE.giftWrap = !!e.target.checked;
+      if (giftNoteWrap) giftNoteWrap.style.display = STATE.giftWrap ? 'block' : 'none';
+      renderCart();
+    });
+  }
+  if (giftNoteInput) {
+    if (STATE.giftNote && !giftNoteInput.value) giftNoteInput.value = STATE.giftNote;
+    giftNoteInput.addEventListener('input', () => {
+      STATE.giftNote = giftNoteInput.value;
+    });
+  }
 
   // Checkout Form Submission
   const checkoutForm = document.getElementById('checkout-form');
@@ -964,9 +1241,14 @@ function prefillCheckoutFields() {
   const phoneEl = document.getElementById('cust-phone');
   const cityEl = document.getElementById('cust-city');
   const addrEl = document.getElementById('cust-address');
+  const senderEl = document.getElementById('payment-sender-phone');
 
   if (nameEl && !nameEl.value) nameEl.value = STATE.currentUser.name || '';
   if (phoneEl && !phoneEl.value) phoneEl.value = STATE.currentUser.phone || '';
+  if (senderEl && !senderEl.value && STATE.currentUser.phone) {
+    senderEl.value = STATE.currentUser.phone;
+    STATE.senderPhone = STATE.currentUser.phone;
+  }
 
   const zone = STATE.deliveryZone;
   const addrs = STATE.currentUser.addresses;
@@ -993,13 +1275,15 @@ export function addToCart(item) {
       discount: item.discount || 0,
       range: item.range || 'Expressions',
       qty: addQty,
-      isCombo: !!item.isCombo
+      isCombo: !!item.isCombo,
+      ...(Array.isArray(item.comboIds) ? { comboIds: item.comboIds } : {}),
+      ...(item.comboType ? { comboType: item.comboType } : {})
     });
   }
   saveCart();
   updateCartBadge();
   renderCart();
-  showToast(`Added ${item.name} (${item.format}) to your bag 🪷`);
+  showToast(`Added ${item.name} (${item.format}) to your bag`);
 }
 
 function updateCartBadge() {
@@ -1026,6 +1310,13 @@ function renderCart() {
   const subtotalEl = document.getElementById('cart-subtotal');
   const deliveryEl = document.getElementById('cart-delivery');
   const totalEl = document.getElementById('cart-total');
+  const couponChip = document.getElementById('coupon-applied-chip');
+  const couponChipCode = document.getElementById('coupon-chip-code');
+  const couponFeedback = document.getElementById('coupon-feedback');
+  const couponRowEl = document.getElementById('cart-coupon-row');
+  const couponCodeEl = document.getElementById('cart-coupon-code');
+  const couponDiscEl = document.getElementById('cart-coupon-discount');
+  const giftRowEl = document.getElementById('cart-gift-row');
   if (!itemsContainer) return;
 
   if (STATE.cart.length === 0) {
@@ -1033,7 +1324,7 @@ function renderCart() {
       <div class="cart-empty-state" style="text-align:center;padding:48px 16px;color:var(--muted)">
         <svg style="width:40px;height:40px;color:var(--gold);margin-bottom:12px" aria-hidden="true"><use href="#g-lotus"/></svg>
         <p style="font-weight:600;font-size:var(--fs-body);color:var(--ink)">Your Scent Bag is Empty</p>
-        <p style="font-size:var(--fs-xs);margin-top:6px">Explore our three ranges or request an in-house custom atelier formulation.</p>
+        <p style="font-size:var(--fs-xs);margin-top:6px">Explore our ranges, decant vault, or request an in-house custom atelier formulation.</p>
         <a href="#collection" class="btn btn--gold btn-browse-collection" style="margin-top:20px">Browse Collection</a>
       </div>
     `;
@@ -1044,6 +1335,8 @@ function renderCart() {
     if (subtotalEl) subtotalEl.textContent = '৳0';
     const discRow = document.getElementById('cart-discount-row');
     if (discRow) discRow.style.display = 'none';
+    if (couponRowEl) couponRowEl.style.display = 'none';
+    if (giftRowEl) giftRowEl.style.display = 'none';
     if (deliveryEl) deliveryEl.textContent = '৳0';
     if (totalEl) totalEl.textContent = '৳0';
     return;
@@ -1054,9 +1347,59 @@ function renderCart() {
   const rawSubtotal = STATE.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   const totalDiscount = STATE.cart.reduce((sum, item) => sum + (item.discount || 0) * item.qty, 0);
   const subtotal = Math.max(0, rawSubtotal - totalDiscount);
-  const isFreeDelivery = subtotal >= 5000;
-  const deliveryCost = calculateDelivery(STATE.deliveryZone, subtotal);
-  const finalTotal = subtotal + deliveryCost;
+
+  let couponDiscount = 0;
+  if (STATE.appliedCoupon) {
+    const minReq = Number(STATE.appliedCoupon.minOrder) || 0;
+    if (subtotal < minReq) {
+      const removedCode = STATE.appliedCoupon.code;
+      STATE.appliedCoupon = null;
+      if (couponFeedback) {
+        couponFeedback.style.color = 'var(--ember)';
+        couponFeedback.textContent = `Code ${removedCode} requires minimum order of ৳${minReq.toLocaleString()}.`;
+      }
+    } else {
+      if (STATE.appliedCoupon.type === 'percent') {
+        couponDiscount = Math.round(subtotal * (Number(STATE.appliedCoupon.value || 0) / 100));
+      } else {
+        couponDiscount = Math.round(Number(STATE.appliedCoupon.value || 0));
+      }
+      const maxCap = Number(STATE.appliedCoupon.maxDiscount) || 0;
+      if (maxCap > 0) {
+        couponDiscount = Math.min(couponDiscount, Math.round(maxCap));
+      }
+      couponDiscount = Math.min(couponDiscount, subtotal);
+      STATE.appliedCoupon.discountAmount = couponDiscount;
+    }
+  }
+
+  if (couponChip) {
+    if (STATE.appliedCoupon && couponDiscount > 0) {
+      couponChip.style.display = 'flex';
+      if (couponChipCode) couponChipCode.textContent = STATE.appliedCoupon.code;
+    } else {
+      couponChip.style.display = 'none';
+    }
+  }
+
+  if (couponRowEl) {
+    if (STATE.appliedCoupon && couponDiscount > 0) {
+      couponRowEl.style.display = 'flex';
+      if (couponCodeEl) couponCodeEl.textContent = STATE.appliedCoupon.code;
+      if (couponDiscEl) couponDiscEl.textContent = `-৳${couponDiscount.toLocaleString()}`;
+    } else {
+      couponRowEl.style.display = 'none';
+    }
+  }
+
+  if (giftRowEl) {
+    giftRowEl.style.display = STATE.giftWrap ? 'flex' : 'none';
+  }
+
+  const netSubtotal = Math.max(0, subtotal - couponDiscount);
+  const isFreeDelivery = netSubtotal >= 5000;
+  const deliveryCost = calculateDelivery(STATE.deliveryZone, netSubtotal);
+  const finalTotal = netSubtotal + deliveryCost;
 
   const discountRowEl = document.getElementById('cart-discount-row');
   const discountValEl = document.getElementById('cart-discounts');
@@ -1150,13 +1493,18 @@ function renderCart() {
 
 function updatePaymentInstructions() {
   const guideEl = document.getElementById('payment-guide');
+  const trxBox = document.getElementById('wallet-trx-fields');
+  const isWallet = STATE.paymentMethod === 'bkash' || STATE.paymentMethod === 'nagad';
+  if (trxBox) {
+    trxBox.style.display = isWallet ? 'block' : 'none';
+  }
   if (!guideEl) return;
   if (STATE.paymentMethod === 'cod') {
     guideEl.innerHTML = `<strong>Cash on Delivery:</strong> Pay safely in cash to our courier upon doorstep delivery in Dhaka or across Bangladesh.`;
   } else if (STATE.paymentMethod === 'bkash') {
-    guideEl.innerHTML = `<strong>bKash Merchant Payment:</strong> Pay to Merchant Account <code>01712-NEFERTUM (01712-345678)</code> using Reference: <code>ORDER</code>. Verification via SMS confirmation.`;
+    guideEl.innerHTML = `<strong>bKash Merchant Payment:</strong> Pay to Merchant Account <code>01711-000001</code> using Reference: <code>ORDER</code> and enter your sender wallet &amp; TrxID below.`;
   } else if (STATE.paymentMethod === 'nagad') {
-    guideEl.innerHTML = `<strong>Nagad Merchant Payment:</strong> Pay to Merchant Account <code>01912-NEFERTUM (01912-876543)</code>. Instant invoice clearance.`;
+    guideEl.innerHTML = `<strong>Nagad Merchant Payment:</strong> Pay to Merchant Account <code>01711-000001</code> and enter your sender wallet &amp; TrxID below.`;
   }
 }
 
@@ -1172,15 +1520,23 @@ function handleCheckoutSubmission() {
   const phoneInput = document.getElementById('cust-phone');
   const cityInput = document.getElementById('cust-city');
   const addressInput = document.getElementById('cust-address');
+  const senderPhoneInput = document.getElementById('payment-sender-phone');
+  const trxIdInput = document.getElementById('payment-trx-id');
+  const giftCheckbox = document.getElementById('cust-gift-wrap');
+  const giftNoteInput = document.getElementById('cust-gift-note');
 
   const name = nameInput?.value.trim() || '';
   const phone = phoneInput?.value.trim() || '';
   const city = cityInput?.value.trim() || '';
   const address = addressInput?.value.trim() || '';
   const notes = document.getElementById('cust-notes')?.value.trim() || '';
+  const senderPhone = (senderPhoneInput?.value.trim() || STATE.senderPhone || phone).trim();
+  const trxId = (trxIdInput?.value.trim() || STATE.trxId || '').trim();
+  const giftWrap = giftCheckbox ? !!giftCheckbox.checked : !!STATE.giftWrap;
+  const giftNote = giftWrap ? (giftNoteInput?.value.trim() || STATE.giftNote || '') : '';
 
   // Reset borders
-  [nameInput, phoneInput, cityInput, addressInput].forEach(inp => {
+  [nameInput, phoneInput, cityInput, addressInput, senderPhoneInput, trxIdInput].forEach(inp => {
     if (inp) inp.style.border = '';
   });
 
@@ -1210,6 +1566,26 @@ function handleCheckoutSubmission() {
     return;
   }
 
+  if (STATE.paymentMethod === 'bkash' || STATE.paymentMethod === 'nagad') {
+    const label = STATE.paymentMethod === 'bkash' ? 'bKash' : 'Nagad';
+    if (!isValidBangladeshPhone(senderPhone)) {
+      if (senderPhoneInput) {
+        senderPhoneInput.style.border = '1px solid var(--ember)';
+        senderPhoneInput.focus();
+      }
+      showToast(`Please enter the valid Bangladesh ${label} sender number.`);
+      return;
+    }
+    if (!/^[A-Za-z0-9-]{5,24}$/.test(trxId)) {
+      if (trxIdInput) {
+        trxIdInput.style.border = '1px solid var(--ember)';
+        trxIdInput.focus();
+      }
+      showToast(`Please enter your ${label} Transaction ID (TrxID, 5–24 alphanumeric characters).`);
+      return;
+    }
+  }
+
   // Submit Button Loading Lock
   const submitBtn = document.querySelector('#checkout-form button[type="submit"]');
   const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
@@ -1226,10 +1602,13 @@ function handleCheckoutSubmission() {
   }
 
   const rawSubtotal = STATE.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const totalDiscount = STATE.cart.reduce((sum, item) => sum + (item.discount || 0) * item.qty, 0);
-  const subtotal = Math.max(0, rawSubtotal - totalDiscount);
-  const deliveryCost = calculateDelivery(STATE.deliveryZone, subtotal);
-  const finalTotal = subtotal + deliveryCost;
+  const comboDiscount = STATE.cart.reduce((sum, item) => sum + (item.discount || 0) * item.qty, 0);
+  const subtotal = Math.max(0, rawSubtotal - comboDiscount);
+  const couponCode = STATE.appliedCoupon ? STATE.appliedCoupon.code : '';
+  const couponDiscount = STATE.appliedCoupon ? (Number(STATE.appliedCoupon.discountAmount) || 0) : 0;
+  const netSubtotal = Math.max(0, subtotal - couponDiscount);
+  const deliveryCost = calculateDelivery(STATE.deliveryZone, netSubtotal);
+  const finalTotal = netSubtotal + deliveryCost;
   const etaHours = STATE.deliveryZone === 'inside_dhaka' ? '24–48 Hours' : '48–72 Hours';
 
   const orderPayload = {
@@ -1239,8 +1618,14 @@ function handleCheckoutSubmission() {
     city,
     zone: STATE.deliveryZone,
     deliveryCost,
-    subtotal,
-    discount: totalDiscount,
+    subtotal: netSubtotal,
+    discount: comboDiscount + couponDiscount,
+    couponCode,
+    giftWrap,
+    giftNote,
+    paymentDetails: (STATE.paymentMethod === 'bkash' || STATE.paymentMethod === 'nagad')
+      ? { senderPhone, trxId }
+      : null,
     notes,
     finalTotal,
     paymentMethod: STATE.paymentMethod,
@@ -1252,7 +1637,9 @@ function handleCheckoutSubmission() {
       discount: i.discount || 0,
       qty: i.qty,
       range: i.range,
-      isCombo: !!i.isCombo
+      isCombo: !!i.isCombo,
+      ...(Array.isArray(i.comboIds) ? { comboIds: i.comboIds } : {}),
+      ...(i.comboType ? { comboType: i.comboType } : {})
     }))
   };
 
@@ -1265,21 +1652,60 @@ function handleCheckoutSubmission() {
   .then(data => {
     if (!data.ok && data.error) {
       unlockSubmitButton();
-      showToast('Order failed: ' + data.error);
+      const errText = String(data.error || '');
+      if (STATE.appliedCoupon && /(coupon|promotional|promo|minimum order|must be at least)/i.test(errText)) {
+        STATE.appliedCoupon = null;
+        const couponFeedback = document.getElementById('coupon-feedback');
+        if (couponFeedback) {
+          couponFeedback.style.color = 'var(--ember)';
+          couponFeedback.textContent = errText;
+        }
+        renderCart();
+      }
+      showToast('Order failed: ' + errText);
       return;
     }
-    const realOrder = data.order || { id: `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}` };
-    displayOrderReceipt(realOrder, name, phone, address, city, etaHours, finalTotal, notes, totalDiscount);
+    const realOrder = data.order || {
+      id: `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`,
+      subtotal,
+      comboDiscount,
+      couponCode,
+      couponDiscount,
+      giftWrap,
+      giftNote,
+      paymentDetails: orderPayload.paymentDetails,
+      finalTotal
+    };
+    displayOrderReceipt(realOrder, name, phone, address, city, etaHours, realOrder.finalTotal ?? finalTotal, notes, comboDiscount, subtotal);
   })
   .catch(() => {
-    const offlineOrder = { id: `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}` };
-    displayOrderReceipt(offlineOrder, name, phone, address, city, etaHours, finalTotal, notes, totalDiscount);
+    const offlineOrder = {
+      id: `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`,
+      subtotal,
+      comboDiscount,
+      couponCode,
+      couponDiscount,
+      giftWrap,
+      giftNote,
+      paymentDetails: orderPayload.paymentDetails,
+      finalTotal
+    };
+    displayOrderReceipt(offlineOrder, name, phone, address, city, etaHours, finalTotal, notes, comboDiscount, subtotal);
   });
 }
 
-function displayOrderReceipt(order, name, phone, address, city, etaHours, finalTotal, notes = '', totalDiscount = 0) {
+function displayOrderReceipt(order, name, phone, address, city, etaHours, finalTotal, notes = '', comboDiscount = 0, fallbackSubtotal = 0) {
   const orderId = order.id || `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`;
   const isGuest = !STATE.currentUser;
+  const resolvedSubtotal = Number(order.subtotal ?? fallbackSubtotal) || 0;
+  const resolvedComboDiscount = Number(order.comboDiscount ?? comboDiscount) || 0;
+  const resolvedCouponCode = order.couponCode || '';
+  const resolvedCouponDiscount = Number(order.couponDiscount) || 0;
+  const resolvedGiftWrap = !!order.giftWrap;
+  const resolvedGiftNote = order.giftNote || '';
+  const resolvedTrxId = order.paymentDetails?.trxId || '';
+  const invoiceHref = `/api/orders/${encodeURIComponent(orderId)}/invoice?phone=${encodeURIComponent(phone)}`;
+
   const drawerContent = document.querySelector('.drawer');
   if (drawerContent) {
     drawerContent.innerHTML = `
@@ -1293,9 +1719,9 @@ function displayOrderReceipt(order, name, phone, address, city, etaHours, finalT
         <svg style="width:48px;height:48px;color:var(--gold);margin-bottom:14px" aria-hidden="true"><use href="#g-sun"/></svg>
         <div class="pill pill--gold" style="margin-bottom:12px">ORDER CONFIRMED · DHAKA ATELIER</div>
         <h2 style="font-size:var(--fs-h3);margin-bottom:8px">The ritual has begun.</h2>
-        <p style="font-size:var(--fs-sm);color:var(--muted)">Order Reference: <strong style="color:var(--gold);font-family:var(--font-mono)">${orderId}</strong></p>
+        <p style="font-size:var(--fs-sm);color:var(--muted)">Order Reference: <strong id="receipt-order-id" style="color:var(--gold-text);font-family:var(--font-mono)">${escapeHtml(orderId)}</strong></p>
 
-        <div style="background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-block:24px;text-align:left">
+        <div style="background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-block:20px;text-align:left">
           <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs)">
             <span class="muted">Customer:</span>
             <strong>${escapeHtml(name)} (${escapeHtml(phone)})</strong>
@@ -1309,27 +1735,33 @@ function displayOrderReceipt(order, name, phone, address, city, etaHours, finalT
             <span class="muted">Order Notes:</span>
             <span style="font-style:italic;max-width:60%;text-align:right">${escapeHtml(notes)}</span>
           </div>` : ''}
-          ${totalDiscount > 0 ? `
+          ${resolvedGiftWrap ? `
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs);color:var(--gold-text)">
+            <span style="font-weight:600">Wax-Sealed Gift Wrap:</span>
+            <strong>Complimentary (৳0)${resolvedGiftNote ? ` · "${escapeHtml(resolvedGiftNote)}"` : ''}</strong>
+          </div>` : ''}
+          ${resolvedComboDiscount > 0 ? `
           <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs);color:var(--moss)">
             <span style="font-weight:600">Bundle Savings:</span>
-            <strong style="font-family:var(--font-mono)">-৳${totalDiscount.toLocaleString()}</strong>
+            <strong style="font-family:var(--font-mono)">-৳${resolvedComboDiscount.toLocaleString()}</strong>
           </div>` : ''}
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs)">
-            <span class="muted">Operations Hub:</span>
-            <strong>Dhaka, Bangladesh (Asia/Dhaka)</strong>
-          </div>
+          ${resolvedCouponDiscount > 0 ? `
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs);color:var(--gold-text)">
+            <span style="font-weight:600">Promo Courtesy (${escapeHtml(resolvedCouponCode)}):</span>
+            <strong style="font-family:var(--font-mono)">-৳${resolvedCouponDiscount.toLocaleString()}</strong>
+          </div>` : ''}
           <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs)">
             <span class="muted">Estimated Arrival:</span>
             <strong>${etaHours}</strong>
           </div>
           <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:var(--fs-xs)">
             <span class="muted">Payment:</span>
-            <strong style="text-transform:uppercase">${STATE.paymentMethod}</strong>
+            <strong style="text-transform:uppercase">${escapeHtml(STATE.paymentMethod)}${resolvedTrxId ? ` · TrxID: ${escapeHtml(resolvedTrxId)}` : ''}</strong>
           </div>
           <hr style="border:none;border-top:1px solid var(--line);margin-block:10px" />
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-sm);font-weight:700">
             <span>Total Payable:</span>
-            <span style="color:var(--gold);font-family:var(--font-mono)">৳${finalTotal.toLocaleString()}</span>
+            <span style="color:var(--gold-text);font-family:var(--font-mono)">৳${finalTotal.toLocaleString()}</span>
           </div>
         </div>
 
@@ -1340,14 +1772,18 @@ function displayOrderReceipt(order, name, phone, address, city, etaHours, finalT
         ${isGuest ? `
         <div style="background:var(--paper-warm);border:1px dashed var(--gold);border-radius:12px;padding:14px;margin-top:18px;text-align:center">
           <p style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:4px">Track your order anytime</p>
-          <p style="font-size:11px;color:var(--muted);margin-bottom:10px">Set a password to create your customer account and access private concierge chat.</p>
+          <p style="font-size:11px;color:var(--muted);margin-bottom:10px">Save Order ID <strong class="mono">${escapeHtml(orderId)}</strong> or set a password for concierge chat.</p>
           <button type="button" id="btn-guest-set-password" class="btn btn--gold" style="font-size:12px;padding:8px 18px;min-height:38px;margin:0 auto;justify-content:center">
             Set password to track your order
           </button>
         </div>
         ` : ''}
 
-        <div style="display:flex;flex-direction:column;gap:8px;margin-top:20px">
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:18px">
+          <a href="${invoiceHref}" target="_blank" rel="noopener" id="btn-print-order-invoice" class="btn" style="width:100%;justify-content:center;border:1px solid var(--line-strong);background:var(--paper)">
+            <svg aria-hidden="true" style="width:15px;height:15px"><use href="#i-printer"/></svg>
+            <span>Print Official Invoice</span>
+          </a>
           ${!isGuest ? `
           <button type="button" id="btn-view-portal-order" class="btn btn--gold" style="width:100%;justify-content:center">
             View Order &amp; Chat with Concierge
@@ -1396,9 +1832,14 @@ function displayOrderReceipt(order, name, phone, address, city, etaHours, finalT
       address,
       city,
       zone: STATE.deliveryZone,
-      deliveryCost: calculateDelivery(STATE.deliveryZone, subtotal),
-      subtotal,
-      discount: totalDiscount,
+      deliveryCost: calculateDelivery(STATE.deliveryZone, resolvedSubtotal),
+      subtotal: resolvedSubtotal,
+      discount: resolvedComboDiscount + resolvedCouponDiscount,
+      couponCode: resolvedCouponCode,
+      couponDiscount: resolvedCouponDiscount,
+      giftWrap: resolvedGiftWrap,
+      giftNote: resolvedGiftNote,
+      paymentDetails: order.paymentDetails || null,
       notes,
       finalTotal,
       paymentMethod: STATE.paymentMethod,
@@ -1417,7 +1858,7 @@ function displayOrderReceipt(order, name, phone, address, city, etaHours, finalT
         shipping: orderRecord.deliveryCost,
         status: STATE.paymentMethod === 'cod' ? 'pending' : 'paid',
         channel: 'online',
-        payment: STATE.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : `${STATE.paymentMethod.toUpperCase()} (Test Mode)`,
+        payment: STATE.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : `${STATE.paymentMethod.toUpperCase()} (${resolvedTrxId || 'Merchant'})`,
         placed: Date.now(),
         address: `${address}, ${city} (Phone: ${phone})`,
         customerName: name
@@ -1443,8 +1884,12 @@ function displayOrderReceipt(order, name, phone, address, city, etaHours, finalT
     }
   } catch (e) {}
 
-  // Clear cart
+  // Clear cart & transient checkout courtesies
   STATE.cart = [];
+  STATE.appliedCoupon = null;
+  STATE.giftWrap = false;
+  STATE.giftNote = '';
+  STATE.trxId = '';
   saveCart();
   updateCartBadge();
   showToast(`Order ${orderId} placed successfully!`);
@@ -1465,7 +1910,7 @@ function restoreDrawerMarkup() {
       <div>
         <label style="font-size:var(--fs-xs);font-weight:600;display:block;margin-bottom:6px">Delivery Destination (Bangladesh):</label>
         <div class="delivery-options">
-          <label class="radio-card">
+          <label class="radio-choice">
             <div>
               <input type="radio" name="delivery_zone" value="inside_dhaka" ${STATE.deliveryZone === 'inside_dhaka' ? 'checked' : ''} />
               <strong style="margin-left:6px">Inside Dhaka (৳80)</strong>
@@ -1473,7 +1918,7 @@ function restoreDrawerMarkup() {
             </div>
             <span style="font-family:var(--font-mono);font-weight:600">৳80</span>
           </label>
-          <label class="radio-card">
+          <label class="radio-choice">
             <div>
               <input type="radio" name="delivery_zone" value="outside_dhaka" ${STATE.deliveryZone === 'outside_dhaka' ? 'checked' : ''} />
               <strong style="margin-left:6px">Outside Dhaka (৳150)</strong>
@@ -1486,21 +1931,21 @@ function restoreDrawerMarkup() {
       <div style="margin-top:6px">
         <label style="font-size:var(--fs-xs);font-weight:600;display:block;margin-bottom:6px">Payment Method:</label>
         <div class="payment-options">
-          <label class="radio-card">
+          <label class="radio-choice">
             <div>
               <input type="radio" name="payment_method" value="cod" ${STATE.paymentMethod === 'cod' ? 'checked' : ''} />
               <strong style="margin-left:6px">Cash on Delivery (COD)</strong>
             </div>
             <span style="font-size:12px;color:var(--muted)">Pay upon arrival</span>
           </label>
-          <label class="radio-card">
+          <label class="radio-choice">
             <div>
               <input type="radio" name="payment_method" value="bkash" ${STATE.paymentMethod === 'bkash' ? 'checked' : ''} />
               <strong style="margin-left:6px">bKash Payment</strong>
             </div>
             <span class="merchant-badge merchant-badge--bkash">Merchant</span>
           </label>
-          <label class="radio-card">
+          <label class="radio-choice">
             <div>
               <input type="radio" name="payment_method" value="nagad" ${STATE.paymentMethod === 'nagad' ? 'checked' : ''} />
               <strong style="margin-left:6px">Nagad Payment</strong>
@@ -1510,6 +1955,19 @@ function restoreDrawerMarkup() {
         </div>
         <div id="payment-guide" style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4">
           <strong>Cash on Delivery:</strong> Pay safely in cash to our courier upon doorstep delivery in Dhaka or across Bangladesh.
+        </div>
+        <div id="wallet-trx-fields" class="wallet-trx-box" style="display:none">
+          <p class="wallet-trx-box__hint">Merchant Settlement: Send payment to <strong class="mono">01711-000001</strong> and enter your sender wallet number &amp; TrxID below.</p>
+          <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label for="payment-sender-phone" class="sr-only">Wallet Sender Number</label>
+              <input type="tel" id="payment-sender-phone" placeholder="Sender Wallet (017...)" autocomplete="tel" />
+            </div>
+            <div>
+              <label for="payment-trx-id" class="sr-only">Wallet Transaction ID (TrxID)</label>
+              <input type="text" id="payment-trx-id" placeholder="TrxID (e.g. BKS94827X)" maxlength="24" class="mono" />
+            </div>
+          </div>
         </div>
       </div>
       <form id="checkout-form" style="margin-top:8px" novalidate>
@@ -1550,6 +2008,32 @@ function restoreDrawerMarkup() {
         <div style="margin-bottom:8px">
           <label for="cust-notes" class="sr-only">Delivery Instructions or Notes</label><textarea id="cust-notes" placeholder="Special delivery instructions or custom formulation notes (optional)" rows="2" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);resize:vertical"></textarea>
         </div>
+
+        <div class="checkout-coupon-box">
+          <div class="checkout-coupon-row">
+            <label for="coupon-code-input" class="sr-only">Promotional Code</label>
+            <input type="text" id="coupon-code-input" placeholder="Promo code (e.g. DECANT8)" maxlength="24" autocomplete="off" />
+            <button type="button" id="btn-apply-coupon" class="btn-coupon-apply">Apply</button>
+          </div>
+          <div id="coupon-applied-chip" class="coupon-applied-chip" style="display:none">
+            <span><svg aria-hidden="true"><use href="#i-tag"/></svg> <strong id="coupon-chip-code">DECANT8</strong> applied</span>
+            <button type="button" id="btn-remove-coupon" aria-label="Remove promotional code">Remove</button>
+          </div>
+          <div id="coupon-feedback" class="coupon-feedback" aria-live="polite"></div>
+        </div>
+
+        <div class="checkout-gift-box">
+          <label class="checkout-gift-toggle" for="cust-gift-wrap">
+            <input type="checkbox" id="cust-gift-wrap" />
+            <svg aria-hidden="true"><use href="#i-gift"/></svg>
+            <span>Atelier Wax-Sealed Gift Wrap — <strong>Complimentary (৳0)</strong></span>
+          </label>
+          <div id="gift-note-wrap" style="display:none;margin-top:6px">
+            <label for="cust-gift-note" class="sr-only">Handwritten Gift Card Note</label>
+            <input type="text" id="cust-gift-note" maxlength="240" placeholder="Optional handwritten linen gift card note (max 240 chars)" />
+          </div>
+        </div>
+
         <div style="margin-block:12px;border-top:1px solid var(--line);padding-top:10px">
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
             <span class="muted">Subtotal:</span>
@@ -1558,6 +2042,14 @@ function restoreDrawerMarkup() {
           <div id="cart-discount-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
             <span style="color:var(--moss);font-weight:600">Atelier Duet Courtesy:</span>
             <span id="cart-discounts" style="color:var(--moss);font-family:var(--font-mono);font-weight:700">-৳0</span>
+          </div>
+          <div id="cart-coupon-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
+            <span class="muted" style="color:var(--gold-text)">Promo Courtesy (<span id="cart-coupon-code">DECANT8</span>):</span>
+            <span id="cart-coupon-discount" style="color:var(--gold-text);font-family:var(--font-mono);font-weight:700">-৳0</span>
+          </div>
+          <div id="cart-gift-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
+            <span class="muted">Wax-Sealed Gift Wrap:</span>
+            <span style="color:var(--gold-text);font-family:var(--font-mono)">৳0</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:8px">
             <span class="muted">Delivery Fee:</span>
@@ -1595,7 +2087,7 @@ function loadSavedCart() {
 }
 
 // -----------------------------------------------------------------------------
-// 9. Scent Notes Architecture Explorer Modal
+// 9. Scent Notes Architecture Explorer Modal (7-Step Decant Ladder + Live Reviews)
 // -----------------------------------------------------------------------------
 function initNotesModal() {
   const modal = document.getElementById('notes-modal');
@@ -1604,6 +2096,183 @@ function initNotesModal() {
   modal?.addEventListener('click', (e) => {
     if (e.target === modal) closeDialog(modal);
   });
+}
+
+function renderStarsSvg(rating) {
+  const rounded = Math.max(1, Math.min(5, Math.round(Number(rating) || 5)));
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    html += `<svg aria-hidden="true" style="opacity:${i <= rounded ? 1 : 0.25}"><use href="#i-star"/></svg>`;
+  }
+  return html;
+}
+
+async function loadAndRenderProductReviews(productId, modalContentEl) {
+  const sectionEl = modalContentEl?.querySelector('#modal-reviews-section');
+  const summaryBadgeEl = modalContentEl?.querySelector('#modal-rating-summary');
+  if (!sectionEl) return;
+
+  try {
+    const res = await fetch(`/api/reviews/${encodeURIComponent(productId)}`);
+    const data = await res.json();
+    const reviews = data.reviews || [];
+    const totalCount = Number(data.totalCount ?? reviews.length);
+    const avg = totalCount > 0 ? Number(data.averageRating || 5).toFixed(1) : '5.0';
+    const dist = data.distribution || { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+
+    if (summaryBadgeEl) {
+      summaryBadgeEl.innerHTML = totalCount > 0
+        ? `<svg aria-hidden="true" style="width:12px;height:12px;vertical-align:-1px;margin-right:3px"><use href="#i-star"/></svg>${avg}/5 (${totalCount} patron ${totalCount === 1 ? 'review' : 'reviews'})`
+        : `<svg aria-hidden="true" style="width:12px;height:12px;vertical-align:-1px;margin-right:3px"><use href="#i-star"/></svg>5.0/5 (Atelier Compounded)`;
+    }
+
+    const histRows = [5, 4, 3, 2, 1].map(star => {
+      const count = Number(dist[star] || 0);
+      const pct = totalCount > 0 ? Math.round((count / totalCount) * 100) : (star === 5 ? 100 : 0);
+      return `
+        <div class="hist-row">
+          <span style="display:inline-flex;align-items:center;gap:2px">${star}<svg aria-hidden="true" style="width:10px;height:10px;color:var(--gold-text)"><use href="#i-star"/></svg></span>
+          <div class="hist-bar-track"><div class="hist-bar-fill" style="width:${pct}%"></div></div>
+          <span style="text-align:right">${count}</span>
+        </div>
+      `;
+    }).join('');
+
+    const reviewsListHtml = reviews.length > 0
+      ? reviews.map(rev => {
+          const dateLabel = rev.createdAt
+            ? new Date(rev.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+            : 'Dhaka Patron';
+          const revStars = Math.max(1, Math.min(5, Number(rev.rating) || 5));
+          return `
+            <article class="review-card">
+              <div class="review-card__head">
+                <div>
+                  <strong>${escapeHtml(rev.authorName || 'Patron')}</strong>
+                  ${rev.verifiedPurchase ? '<span class="review-verified-pill">Verified Patron</span>' : ''}
+                  ${rev.format ? `<span style="font-size:11px;color:var(--muted);margin-left:6px">· ${escapeHtml(rev.format)}</span>` : ''}
+                </div>
+                <span class="mono" style="font-size:11px;color:var(--gold-text);display:inline-flex;align-items:center;gap:4px"><span style="display:inline-flex;gap:1px;color:var(--gold-text)">${renderStarsSvg(revStars)}</span> · ${escapeHtml(dateLabel)}</span>
+              </div>
+              ${rev.title ? `<div style="font-weight:600;font-size:12.5px;margin-top:5px;color:var(--ink)">${escapeHtml(rev.title)}</div>` : ''}
+              <p style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45">${escapeHtml(rev.body || '')}</p>
+            </article>
+          `;
+        }).join('')
+      : `<div style="padding:14px;text-align:center;font-size:12px;color:var(--muted);border:1px dashed var(--line-strong);border-radius:10px">Be the first patron in Bangladesh to share your sillage &amp; decant impression on this flacon.</div>`;
+
+    const prefillName = STATE.currentUser?.name ? escapeHtml(STATE.currentUser.name) : '';
+    const prefillPhone = STATE.currentUser?.phone ? escapeHtml(STATE.currentUser.phone) : '';
+
+    sectionEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+        <h4 style="font-size:var(--fs-sm);font-weight:600;margin:0">Patron Sillage &amp; Decant Impressions</h4>
+        <span class="mono" style="font-size:11.5px;color:var(--muted)">${totalCount} recorded</span>
+      </div>
+      <div class="reviews-summary-grid">
+        <div class="reviews-score-big">
+          <div class="reviews-score-big__num" id="reviews-avg-num">${avg}</div>
+          <div class="reviews-score-big__stars">${renderStarsSvg(avg)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">${totalCount} ${totalCount === 1 ? 'review' : 'reviews'}</div>
+        </div>
+        <div class="reviews-histogram">${histRows}</div>
+      </div>
+      <div class="reviews-list" id="modal-reviews-list">${reviewsListHtml}</div>
+      <form class="review-form" id="product-review-form" novalidate>
+        <div style="font-size:12px;font-weight:600;color:var(--ink)">Leave a Patron Impression</div>
+        <div class="review-form__row">
+          <div>
+            <label for="review-author-name" class="sr-only">Your Name</label>
+            <input type="text" id="review-author-name" placeholder="Your Name" value="${prefillName}" required />
+          </div>
+          <div>
+            <label for="review-author-phone" class="sr-only">Phone (for Verified Patron badge)</label>
+            <input type="tel" id="review-author-phone" placeholder="Phone (optional, verifies order)" value="${prefillPhone}" />
+          </div>
+          <div>
+            <label for="review-rating-select" class="sr-only">Rating</label>
+            <select id="review-rating-select" aria-label="Star Rating">
+              <option value="5">5 / 5 — Sublime</option>
+              <option value="4">4 / 5 — Noble</option>
+              <option value="3">3 / 5 — Balanced</option>
+              <option value="2">2 / 5 — Faint</option>
+              <option value="1">1 / 5 — Unsuited</option>
+            </select>
+          </div>
+        </div>
+        <div class="review-form__row review-form__row--headline">
+          <div>
+            <label for="review-title-input" class="sr-only">Headline</label>
+            <input type="text" id="review-title-input" placeholder="Short headline (e.g. Remarkable 12h Dhaka longevity)" maxlength="100" />
+          </div>
+          <div>
+            <label for="review-format-select" class="sr-only">Format Worn</label>
+            <select id="review-format-select" aria-label="Format worn">
+              <option value="10ml Travel Decant">10ml Decant</option>
+              <option value="8ml Travel Atomizer">8ml Atomizer</option>
+              <option value="5ml Pocket Decant">5ml Decant</option>
+              <option value="2ml Discovery Sample">2ml Sample</option>
+              <option value="30ml Flacon">30ml Flacon</option>
+              <option value="50ml Flacon">Full Flacon</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="review-body-input" class="sr-only">Your Review</label>
+          <textarea id="review-body-input" rows="2" placeholder="Describe projection, opening notes, and dry-down in Bangladesh weather..." required></textarea>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span id="review-form-feedback" style="font-size:11.5px;color:var(--muted)"></span>
+          <button type="submit" id="btn-submit-review" class="pill pill--gold" style="padding:7px 16px;font-size:12px;cursor:pointer">Publish Review</button>
+        </div>
+      </form>
+    `;
+
+    const reviewForm = sectionEl.querySelector('#product-review-form');
+    reviewForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const authorName = sectionEl.querySelector('#review-author-name')?.value.trim() || '';
+      const phone = sectionEl.querySelector('#review-author-phone')?.value.trim() || '';
+      const rating = parseInt(sectionEl.querySelector('#review-rating-select')?.value || '5', 10);
+      const title = sectionEl.querySelector('#review-title-input')?.value.trim() || '';
+      const format = sectionEl.querySelector('#review-format-select')?.value || '';
+      const body = sectionEl.querySelector('#review-body-input')?.value.trim() || '';
+      const fb = sectionEl.querySelector('#review-form-feedback');
+
+      if (!authorName || body.length < 4) {
+        if (fb) {
+          fb.style.color = 'var(--ember)';
+          fb.textContent = 'Please enter your name and at least a brief impression.';
+        }
+        return;
+      }
+
+      try {
+        const postRes = await fetch('/api/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ productId, authorName, phone, rating, title, format, body })
+        });
+        const postData = await postRes.json();
+        if (!postData.ok) {
+          if (fb) {
+            fb.style.color = 'var(--ember)';
+            fb.textContent = postData.error || 'Could not submit review.';
+          }
+          return;
+        }
+        showToast('Thank you — your patron impression has been published');
+        loadAndRenderProductReviews(productId, modalContentEl);
+      } catch (err) {
+        if (fb) {
+          fb.style.color = 'var(--ember)';
+          fb.textContent = 'Network error submitting review.';
+        }
+      }
+    });
+  } catch (err) {
+    sectionEl.innerHTML = '';
+  }
 }
 
 export function openNotesModal(fragranceId, preferredSize, trigger) {
@@ -1616,40 +2285,50 @@ export function openNotesModal(fragranceId, preferredSize, trigger) {
   const decantVolume = item.volumes?.decant || '10ml Travel Decant';
   const flacon30Volume = item.volumes?.flacon30 || '30ml Flacon';
   const flacon15Volume = item.volumes?.flacon15 || '15ml Flacon';
+  const decant8Volume = item.volumes?.decant8 || '8ml Travel Atomizer';
+  const decant5Volume = item.volumes?.decant5 || '5ml Pocket Decant';
   const sampleVolume = item.volumes?.sample || '2ml Discovery Sample';
 
   const bottlePrice = item.prices?.flacon50 || item.prices?.bottle || 2450;
   const decantPrice = item.prices?.decant || 480;
   const flacon30Price = item.prices?.flacon30 || 1450;
   const flacon15Price = item.prices?.flacon15 || 750;
+  const decant8Price = item.prices?.decant8 || 390;
+  const decant5Price = item.prices?.decant5 || 270;
   const samplePrice = item.prices?.sample || 180;
+
+  const cmpBottle = item.compareAtPrices?.bottle || 0;
+  const cmpDecant = item.compareAtPrices?.decant || 0;
+  const isSaved = STATE.wardrobe.has(item.id);
+  const houseMeta = [item.house, item.gender, (item.seasons || []).join(' / ')].filter(Boolean).join(' · ');
 
   content.innerHTML = `
     <div class="modal-header-grid">
       <div class="frame modal-header-artwork">
-        <img src="${generateArtSVG(item.id, 280, 280)}" alt="${item.name}" />
+        <img src="${generateArtSVG(item.id, 280, 280)}" alt="${escapeHtml(item.name)}" />
       </div>
       <div>
         <div class="modal-header-pills">
-          <span class="pill pill--gold" style="font-size:12px;padding:4px 12px;white-space:nowrap">${item.rangeLabel || 'Nefertum Expressions'}</span>
-          <span class="pill pill--sm modal-family-badge" style="font-size:12px;padding:2px 8px;border-color:var(--gold-text);color:var(--gold-text);font-weight:600">${item.family || 'Fine Fragrance'}</span>
-          <button type="button" class="icon-btn modal-wardrobe-btn" style="width:30px;height:30px;margin-left:auto" aria-label="Toggle Scent Wardrobe" title="Save to Scent Wardrobe">
-            <svg style="width:14px;height:14px;color:var(--ember)"><use href="#i-heart"/></svg>
+          <span class="pill pill--gold" style="font-size:12px;padding:4px 12px;white-space:nowrap">${escapeHtml(item.rangeLabel || 'Nefertum Expressions')}</span>
+          <span class="pill pill--sm modal-family-badge" style="font-size:12px;padding:2px 8px;border-color:var(--gold-text);color:var(--gold-text);font-weight:600">${escapeHtml(item.family || 'Fine Fragrance')}</span>
+          <button type="button" class="icon-btn modal-wardrobe-btn${isSaved ? ' is-saved' : ''}" data-wardrobe-id="${item.id}" style="width:32px;height:32px;margin-left:auto;color:${isSaved ? 'var(--ember)' : 'var(--ink)'}" aria-label="Toggle Scent Wardrobe" aria-pressed="${isSaved}" title="Save to Scent Wardrobe">
+            <svg style="width:15px;height:15px"><use href="${isSaved ? '#i-heart' : '#i-heart-outline'}"/></svg>
           </button>
         </div>
-        <h3 style="font-size:var(--fs-h3);margin-top:6px;font-weight:600">${item.name}</h3>
-        <p style="font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--gold-text);font-weight:600;margin-top:4px">${item.concentration} · ${item.accord}</p>
-        <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:6px">${item.season || 'Dhaka Signature'}</p>
-        <div style="display:flex;align-items:center;gap:12px;margin-top:6px;font-size:12px">
+        <h3 style="font-size:var(--fs-h3);margin-top:6px;font-weight:600">${escapeHtml(item.name)}</h3>
+        <p style="font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--gold-text);font-weight:600;margin-top:4px">${escapeHtml(item.concentration)} · ${escapeHtml(item.accord)}</p>
+        ${houseMeta ? `<p style="font-size:11.5px;color:var(--muted);margin-top:4px;font-family:var(--font-mono)">${escapeHtml(houseMeta)}</p>` : ''}
+        <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px">${escapeHtml(item.season || 'Dhaka Signature')}</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:6px;font-size:12px;flex-wrap:wrap">
           <span id="modal-stock-status" style="color:var(--moss);font-weight:600;display:inline-flex;align-items:center;gap:6px">
             <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--status-up)"></span> In Stock · Dhaka Atelier Reserve (Ready for 24h express dispatch)
           </span>
-          <span style="color:var(--gold-text);font-weight:600">★ 4.9/5 (48 verified patron reviews)</span>
+          <span id="modal-rating-summary" style="color:var(--gold-text);font-weight:600"><svg aria-hidden="true" style="width:12px;height:12px;vertical-align:-1px;margin-right:3px"><use href="#i-star"/></svg>4.9/5 (Verified Patron Reviews)</span>
         </div>
       </div>
     </div>
 
-    <p style="font-size:var(--fs-sm);line-height:1.55;color:var(--muted)">${item.desc || 'Handcrafted luxury fragrance formulated for deep sillage in Bangladesh.'}</p>
+    <p style="font-size:var(--fs-sm);line-height:1.55;color:var(--muted)">${escapeHtml(item.desc || 'Handcrafted luxury fragrance formulated for deep sillage in Bangladesh.')}</p>
 
     <!-- Scent Pyramid -->
     <div class="pyramid">
@@ -1658,59 +2337,73 @@ export function openNotesModal(fragranceId, preferredSize, trigger) {
           <span>Top Notes (0 — 15 mins)</span>
           <span style="color:var(--gold-text);font-weight:600">Initial Awakening</span>
         </div>
-        <div class="pyramid-tier__notes">${item.top || 'Calabrian Bergamot, Pink Peppercorn'}</div>
+        <div class="pyramid-tier__notes">${escapeHtml(item.top || 'Calabrian Bergamot, Pink Peppercorn')}</div>
       </div>
       <div class="pyramid-tier pyramid-tier--heart">
         <div class="pyramid-tier__title">
           <span>Heart Notes (15 mins — 4 hours)</span>
           <span style="color:var(--moss)">Sacred Ritual Core</span>
         </div>
-        <div class="pyramid-tier__notes">${item.heart || 'Egyptian Jasmine Sambac, Orris Butter, Frankincense'}</div>
+        <div class="pyramid-tier__notes">${escapeHtml(item.heart || 'Egyptian Jasmine Sambac, Orris Butter, Frankincense')}</div>
       </div>
       <div class="pyramid-tier pyramid-tier--base">
         <div class="pyramid-tier__title">
           <span>Base Notes (4 — 24+ hours)</span>
           <span style="color:var(--cobalt)">Noble Longevity</span>
         </div>
-        <div class="pyramid-tier__notes">${item.base || 'Rare Ambergris, Mysore Sandalwood, Papyrus Reed'}</div>
+        <div class="pyramid-tier__notes">${escapeHtml(item.base || 'Rare Ambergris, Mysore Sandalwood, Papyrus Reed')}</div>
       </div>
     </div>
 
-    <!-- Format and Concentration Selection -->
+    <!-- 7-Step Decant & Flacon Selection Ladder -->
     <div style="margin-top:24px;border-top:1px solid var(--line);padding-top:20px">
-      <h4 style="font-size:var(--fs-sm);font-weight:600;margin-bottom:12px">Select Concentration & Format:</h4>
-      <div class="modal-format-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:10px">
-        <button type="button" class="radio-card modal-format-opt is-active" data-format="${bottleVolume}" data-price="${bottlePrice}">
+      <h4 style="font-size:var(--fs-sm);font-weight:600;margin-bottom:12px">Select Decant or Full Flacon Format (2ml – 50ml+):</h4>
+      <div class="modal-format-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(135px, 1fr));gap:10px">
+        <button type="button" class="radio-card modal-format-opt is-active" data-format="${escapeHtml(bottleVolume)}" data-price="${bottlePrice}">
           <div>
-            <strong>${bottleVolume}</strong>
-            <div style="color:var(--muted);font-size:12px">Grand Extrait</div>
+            <strong>${escapeHtml(bottleVolume)}</strong>
+            <div style="color:var(--muted);font-size:12px">Grand Flacon</div>
           </div>
-          <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold-text)">৳${bottlePrice.toLocaleString()}</div>
+          <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold-text)">${cmpBottle > bottlePrice ? `<span class="price-compare">৳${cmpBottle.toLocaleString()}</span>` : ''}৳${bottlePrice.toLocaleString()}</div>
         </button>
-        <button type="button" class="radio-card modal-format-opt" data-format="${decantVolume}" data-price="${decantPrice}">
+        <button type="button" class="radio-card modal-format-opt" data-format="${escapeHtml(decantVolume)}" data-price="${decantPrice}">
           <div>
-            <strong>${decantVolume}</strong>
+            <strong>${escapeHtml(decantVolume)}</strong>
             <div style="color:var(--muted);font-size:12px">Travel Flacon</div>
           </div>
-          <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold-text)">৳${decantPrice.toLocaleString()}</div>
+          <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold-text)">${cmpDecant > decantPrice ? `<span class="price-compare">৳${cmpDecant.toLocaleString()}</span>` : ''}৳${decantPrice.toLocaleString()}</div>
         </button>
-        <button type="button" class="radio-card modal-format-opt" data-format="${flacon30Volume}" data-price="${flacon30Price}">
+        <button type="button" class="radio-card modal-format-opt" data-format="${escapeHtml(flacon30Volume)}" data-price="${flacon30Price}">
           <div>
-            <strong>${flacon30Volume}</strong>
+            <strong>${escapeHtml(flacon30Volume)}</strong>
             <div style="color:var(--gold-text);font-size:12px;font-weight:600">Signature · Popular</div>
           </div>
           <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold-text)">৳${flacon30Price.toLocaleString()}</div>
         </button>
-        <button type="button" class="radio-card modal-format-opt" data-format="${flacon15Volume}" data-price="${flacon15Price}">
+        <button type="button" class="radio-card modal-format-opt" data-format="${escapeHtml(flacon15Volume)}" data-price="${flacon15Price}">
           <div>
-            <strong>${flacon15Volume}</strong>
-            <div style="color:var(--muted);font-size:12px">Pocket Discovery</div>
+            <strong>${escapeHtml(flacon15Volume)}</strong>
+            <div style="color:var(--muted);font-size:12px">Pocket Flacon</div>
           </div>
           <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold-text)">৳${flacon15Price.toLocaleString()}</div>
         </button>
-        <button type="button" class="radio-card modal-format-opt" data-format="${sampleVolume}" data-price="${samplePrice}">
+        <button type="button" class="radio-card modal-format-opt" data-format="${escapeHtml(decant8Volume)}" data-price="${decant8Price}">
           <div>
-            <strong>${sampleVolume}</strong>
+            <strong>${escapeHtml(decant8Volume)}</strong>
+            <div style="color:var(--muted);font-size:12px">Fine-Mist Sprayer</div>
+          </div>
+          <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold-text)">৳${decant8Price.toLocaleString()}</div>
+        </button>
+        <button type="button" class="radio-card modal-format-opt" data-format="${escapeHtml(decant5Volume)}" data-price="${decant5Price}">
+          <div>
+            <strong>${escapeHtml(decant5Volume)}</strong>
+            <div style="color:var(--muted);font-size:12px">Weekender Decant</div>
+          </div>
+          <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold-text)">৳${decant5Price.toLocaleString()}</div>
+        </button>
+        <button type="button" class="radio-card modal-format-opt" data-format="${escapeHtml(sampleVolume)}" data-price="${samplePrice}">
+          <div>
+            <strong>${escapeHtml(sampleVolume)}</strong>
             <div style="color:var(--muted);font-size:12px">Discovery Vial</div>
           </div>
           <div style="font-family:var(--font-mono);font-weight:600;color:var(--gold-text)">৳${samplePrice.toLocaleString()}</div>
@@ -1729,13 +2422,15 @@ export function openNotesModal(fragranceId, preferredSize, trigger) {
 
       <div class="modal-action-grid">
         <button type="button" id="modal-add-bag" class="btn" style="border:1px solid var(--gold);background:var(--paper);color:var(--ink);justify-content:center">
-          Add ${bottleVolume} to Bag · ৳${bottlePrice.toLocaleString()}
+          Add ${escapeHtml(bottleVolume)} to Bag · ৳${bottlePrice.toLocaleString()}
         </button>
         <button type="button" id="modal-buy-now" class="btn btn--gold" style="justify-content:center">
           Buy Now
         </button>
       </div>
     </div>
+
+    <div class="reviews-section" id="modal-reviews-section"></div>
   `;
 
   let selectedFormat = bottleVolume;
@@ -1749,7 +2444,10 @@ export function openNotesModal(fragranceId, preferredSize, trigger) {
 
   function getStockLabel(format) {
     const f = (format || '').toLowerCase();
-    if (f.includes('decant') || f.includes('10ml')) {
+    if (f.includes('miniature')) {
+      return 'In Stock · Authentic Boxed Collector Miniature (Dhaka Vault)';
+    }
+    if (f.includes('decant') || f.includes('10ml') || f.includes('8ml') || f.includes('5ml')) {
       return 'In Stock · Hand-Decanted Fresh in Gulshan Salon (Ready in 24h)';
     }
     if (f.includes('sample') || f.includes('2ml') || f.includes('discovery') || f.includes('vial')) {
@@ -1792,6 +2490,9 @@ export function openNotesModal(fragranceId, preferredSize, trigger) {
       const fmt = (opt.dataset.format || '').toLowerCase();
       if (s === '15ml') return fmt.includes('15ml');
       if (s === '30ml') return fmt.includes('30ml');
+      if (s === '8ml') return fmt.includes('8ml');
+      if (s === '5ml') return /(?:^|\D)5ml\b/.test(fmt);
+      if (s === '2ml') return fmt.includes('2ml');
       if (s === '50ml') return fmt.includes('50ml') || fmt.includes('flacon') || fmt.includes('bottle');
       return fmt.includes(s);
     });
@@ -1812,18 +2513,8 @@ export function openNotesModal(fragranceId, preferredSize, trigger) {
     }
   });
 
-  content.querySelector('.modal-wardrobe-btn')?.addEventListener('click', (e) => {
-    const btn = e.currentTarget;
-    const isSaved = STATE.wardrobe.has(item.name);
-    if (isSaved) {
-      STATE.wardrobe.delete(item.name);
-      btn.style.color = '';
-      showToast(`Removed ${item.name} from Scent Wardrobe`);
-    } else {
-      STATE.wardrobe.add(item.name);
-      btn.style.color = '#e5532f';
-      showToast(`Saved ${item.name} to your Scent Wardrobe ✨`);
-    }
+  content.querySelector('.modal-wardrobe-btn')?.addEventListener('click', () => {
+    toggleWardrobeItem(item.id);
   });
 
   addBagBtn?.addEventListener('click', () => {
@@ -1851,6 +2542,7 @@ export function openNotesModal(fragranceId, preferredSize, trigger) {
     openCartDrawer();
   });
 
+  loadAndRenderProductReviews(item.id, content);
   openDialog(modal, trigger);
 }
 
@@ -1988,12 +2680,17 @@ function initMarqueeObservers() {
 // -----------------------------------------------------------------------------
 function initGlobalKeyboard() {
   document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openGlobalSearchModal();
+      return;
+    }
     if (e.key === 'Escape') {
       if (dialogStack.length > 0) {
         closeDialog(dialogStack[dialogStack.length - 1].dialog);
         return;
       }
-      const openModal = document.querySelector('.modal-overlay.is-open, .drawer.is-open, .mobile-nav.is-open');
+      const openModal = document.querySelector('.modal-overlay.is-open, .drawer.is-open, .wardrobe-drawer.is-open, .mobile-nav.is-open');
       if (openModal) {
         closeDialog(openModal);
       }
@@ -2015,6 +2712,9 @@ function initHashRouting() {
       if (tab) tab.click();
     } else if (hash === '#expressions') {
       const tab = document.getElementById('tab-expressions');
+      if (tab) tab.click();
+    } else if (hash === '#vault') {
+      const tab = document.getElementById('tab-vault');
       if (tab) tab.click();
     }
   }
@@ -2161,36 +2861,48 @@ function loadCustomerOrders() {
 
       container.innerHTML = orders.map(ord => {
         const statusColors = {
-          pending: '#f59e0b',
-          confirmed: '#3b82f6',
-          dispatched: '#8b5cf6',
-          delivered: '#10b981',
-          cancelled: '#ef4444'
+          pending: 'var(--gold-text)',
+          paid: 'var(--cobalt)',
+          packed: 'var(--gold-text)',
+          shipped: 'var(--moss)',
+          confirmed: 'var(--cobalt)',
+          dispatched: 'var(--moss)',
+          delivered: 'var(--moss)',
+          cancelled: 'var(--ember)'
         };
         const statusColor = statusColors[ord.status] || 'var(--gold)';
         const dateStr = new Date(ord.createdAt || ord.placedAt || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        const itemsList = (ord.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)} (${i.format})`).join(', ');
+        const itemsList = (ord.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)} (${escapeHtml(i.format)})`).join(', ');
+        const trxTag = ord.paymentDetails?.trxId ? ` · TrxID: ${escapeHtml(ord.paymentDetails.trxId)}` : '';
 
         return `
           <div class="portal-order-card" style="background:var(--paper-warm);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
             <div style="display:flex;justify-content:space-between;align-items:center">
               <div>
-                <strong class="order-card-id" style="font-family:var(--font-mono);font-size:13px;color:var(--gold)">${ord.id}</strong>
+                <strong class="order-card-id" style="font-family:var(--font-mono);font-size:13px;color:var(--gold-text)">${escapeHtml(ord.id)}</strong>
                 <span style="font-size:12px;color:var(--muted);margin-left:8px">${dateStr}</span>
               </div>
-              <span class="pill" style="font-size:12px;padding:2px 8px;text-transform:uppercase;color:${statusColor};border-color:${statusColor}">${ord.status || 'pending'}</span>
+              <span class="pill" style="font-size:12px;padding:2px 8px;text-transform:uppercase;color:${statusColor};border-color:${statusColor}">${escapeHtml(ord.status || 'pending')}</span>
             </div>
             <div style="font-size:12px;color:var(--ink);line-height:1.4">
               ${itemsList || 'Fragrance Flacon'}
             </div>
             ${ord.notes ? `<div style="font-size:12px;color:var(--muted);font-style:italic">Order Notes: "${escapeHtml(ord.notes)}"</div>` : ''}
-            ${ord.discount ? `<div style="font-size:12px;color:var(--moss);font-weight:600">Bundle Savings: -৳${Number(ord.discount).toLocaleString()}</div>` : ''}
+            ${ord.giftWrap ? `<div style="font-size:12px;color:var(--gold-text);font-weight:600">Wax-Sealed Gift Wrap: Complimentary (৳0)${ord.giftNote ? ` · "${escapeHtml(ord.giftNote)}"` : ''}</div>` : ''}
+            ${ord.couponCode ? `<div style="font-size:12px;color:var(--gold-text);font-weight:600">Promo Courtesy (${escapeHtml(ord.couponCode)}): -৳${Number(ord.couponDiscount || 0).toLocaleString()}</div>` : ''}
+            ${ord.discount ? `<div style="font-size:12px;color:var(--moss);font-weight:600">Total Savings: -৳${Number(ord.discount).toLocaleString()}</div>` : ''}
             <div style="font-size:12px;color:var(--muted)">Deliver to: ${escapeHtml(ord.address || '')}, ${escapeHtml(ord.city || '')}</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px">
-              <span>Total: <strong style="font-family:var(--font-mono);color:var(--ink)">৳${(ord.finalTotal || ord.total || 0).toLocaleString()}</strong> (${ord.paymentMethod?.toUpperCase() || 'COD'})</span>
-              <button type="button" class="btn btn--gold btn-open-order-chat" data-order-id="${ord.id}" style="font-size:12px;padding:6px 14px">
-                Chat with Concierge
-              </button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px">
+              <span>Total: <strong style="font-family:var(--font-mono);color:var(--ink)">৳${(ord.finalTotal || ord.total || 0).toLocaleString()}</strong> (${escapeHtml(ord.paymentMethod?.toUpperCase() || 'COD')}${trxTag})</span>
+              <div style="display:flex;gap:6px;align-items:center">
+                <a href="/api/orders/${encodeURIComponent(ord.id)}/invoice" target="_blank" rel="noopener" class="pill" style="font-size:11.5px;padding:5px 11px">
+                  <svg aria-hidden="true" style="width:12px;height:12px"><use href="#i-printer"/></svg>
+                  <span>Invoice</span>
+                </a>
+                <button type="button" class="btn btn--gold btn-open-order-chat" data-order-id="${escapeHtml(ord.id)}" style="font-size:12px;padding:6px 14px">
+                  Chat with Concierge
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -2311,6 +3023,7 @@ function initAuthAndAccount() {
     .then(data => {
       if (data.ok && data.user) {
         STATE.currentUser = data.user;
+        mergeUserWardrobe(data.user);
         updateNavAuthUI();
       }
     })
@@ -2377,9 +3090,10 @@ function initAuthAndAccount() {
         return;
       }
       STATE.currentUser = data.user;
+      mergeUserWardrobe(data.user);
       updateNavAuthUI();
       closeAuthModal();
-      showToast(`Welcome back, ${data.user.name} ✨`);
+      showToast(`Welcome back, ${data.user.name}`);
       if (pendingAuthCallback) {
         const cb = pendingAuthCallback;
         pendingAuthCallback = null;
@@ -2432,9 +3146,10 @@ function initAuthAndAccount() {
         return;
       }
       STATE.currentUser = data.user;
+      mergeUserWardrobe(data.user);
       updateNavAuthUI();
       closeAuthModal();
-      showToast(`Welcome to Nefertum, ${data.user.name} 🪷`);
+      showToast(`Welcome to Nefertum, ${data.user.name}`);
       if (pendingAuthCallback) {
         const cb = pendingAuthCallback;
         pendingAuthCallback = null;
@@ -2686,6 +3401,8 @@ export function initComboOffers() {
   function getSelectedComboData() {
     const opt1 = select1?.selectedOptions[0];
     const opt2 = select2?.selectedOptions[0];
+    const id1 = opt1?.value || 'A1';
+    const id2 = opt2?.value || 'A2';
     const name1 = opt1?.dataset.name || 'Lotus Sacré';
     const name2 = opt2?.dataset.name || 'Smoked Agarwood 1984';
     const p1 = parseInt(opt1?.dataset.price || '0', 10);
@@ -2701,10 +3418,13 @@ export function initComboOffers() {
         discount: 400,
         range: 'Expressions',
         qty: 1,
-        isCombo: true
+        isCombo: true,
+        comboType: 'duo',
+        comboIds: [id1, id2]
       };
     } else {
       const opt3 = select3?.selectedOptions[0];
+      const id3 = opt3?.value || 'A3';
       const name3 = opt3?.dataset.name || 'Nile Iris & Cashmere';
       const p3 = parseInt(opt3?.dataset.price || '0', 10);
       const raw = p1 + p2 + p3;
@@ -2716,7 +3436,9 @@ export function initComboOffers() {
         discount: Math.max(0, raw - 1250),
         range: 'Expressions',
         qty: 1,
-        isCombo: true
+        isCombo: true,
+        comboType: 'trio',
+        comboIds: [id1, id2, id3]
       };
     }
   }
@@ -3340,6 +4062,751 @@ export function initOlfactoryRitual() {
   });
 }
 
+// -----------------------------------------------------------------------------
+// 24. Atelier Promotional Courtesy Ribbon
+// -----------------------------------------------------------------------------
+export function initPromoRibbon() {
+  const copyBtn = document.getElementById('btn-copy-promo');
+  const dismissBtn = document.getElementById('btn-dismiss-promo');
+
+  try {
+    if (sessionStorage.getItem('nefertum_promo_dismissed') === '1') {
+      document.body.classList.add('is-promo-dismissed');
+    }
+  } catch (e) {}
+
+  copyBtn?.addEventListener('click', async () => {
+    const code = copyBtn.dataset.promoCode || 'DECANT8';
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(code);
+      } else {
+        const tmp = document.createElement('textarea');
+        tmp.value = code;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        tmp.remove();
+      }
+    } catch (e) {}
+
+    const couponInput = document.getElementById('coupon-code-input');
+    if (couponInput) couponInput.value = code;
+
+    const span = copyBtn.querySelector('span');
+    const use = copyBtn.querySelector('use');
+    if (span) span.textContent = `COPIED: ${code}`;
+    if (use) use.setAttribute('href', '#i-check');
+    showToast(`Copied code ${code} — Flat 8% off orders over ৳3,499`);
+
+    setTimeout(() => {
+      if (span) span.textContent = `CODE: ${code}`;
+      if (use) use.setAttribute('href', '#i-copy');
+    }, 2000);
+  });
+
+  dismissBtn?.addEventListener('click', () => {
+    document.body.classList.add('is-promo-dismissed');
+    try {
+      sessionStorage.setItem('nefertum_promo_dismissed', '1');
+    } catch (e) {}
+  });
+}
+
+// -----------------------------------------------------------------------------
+// 25. Persistent Scent Wardrobe (localStorage + Slide-Out Drawer)
+// -----------------------------------------------------------------------------
+const WARDROBE_STORAGE_KEY = 'nefertum_wardrobe_v1';
+
+function closeMobileNavIfOpen() {
+  const mNav = document.getElementById('mobile-nav-drawer');
+  if (mNav && mNav.classList.contains('is-open')) {
+    closeDialog(mNav);
+  }
+}
+
+export function loadSavedWardrobe() {
+  try {
+    const raw = localStorage.getItem(WARDROBE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        STATE.wardrobe = new Set(parsed.filter(id => !!FRAGRANCES[id]));
+      } else if (parsed && typeof parsed === 'object') {
+        const items = Array.isArray(parsed.items) ? parsed.items : [];
+        STATE.wardrobe = new Set(items.filter(id => !!FRAGRANCES[id]));
+        if (parsed.formats && typeof parsed.formats === 'object') {
+          Object.entries(parsed.formats).forEach(([id, fmt]) => {
+            if (FRAGRANCES[id] && typeof fmt === 'string') {
+              STATE.wardrobeFormats[id] = fmt;
+            }
+          });
+        }
+      }
+    }
+  } catch (e) {}
+}
+
+function syncWardrobeToServer() {
+  if (!STATE.currentUser) return;
+  const items = Array.from(STATE.wardrobe).filter(id => !!FRAGRANCES[id]);
+  const formats = {};
+  items.forEach(id => {
+    if (STATE.wardrobeFormats[id]) formats[id] = STATE.wardrobeFormats[id];
+  });
+  fetch('/api/customer/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ wardrobe: items, wardrobeFormats: formats })
+  }).catch(() => {});
+}
+
+function saveWardrobe(skipRemoteSync = false) {
+  try {
+    const items = Array.from(STATE.wardrobe).filter(id => !!FRAGRANCES[id]);
+    const formats = {};
+    items.forEach(id => {
+      formats[id] = STATE.wardrobeFormats[id] || 'decant';
+    });
+    localStorage.setItem(WARDROBE_STORAGE_KEY, JSON.stringify({ items, formats }));
+  } catch (e) {}
+  if (!skipRemoteSync) {
+    syncWardrobeToServer();
+  }
+}
+
+function mergeUserWardrobe(user) {
+  if (!user) return;
+  const localBefore = STATE.wardrobe.size;
+  const serverItems = Array.isArray(user.wardrobe) ? user.wardrobe.filter(id => !!FRAGRANCES[id]) : [];
+  const serverFormats = (user.wardrobeFormats && typeof user.wardrobeFormats === 'object') ? user.wardrobeFormats : {};
+  serverItems.forEach(id => {
+    STATE.wardrobe.add(id);
+    if (!STATE.wardrobeFormats[id] && serverFormats[id]) {
+      STATE.wardrobeFormats[id] = serverFormats[id];
+    }
+  });
+  Object.entries(serverFormats).forEach(([id, fmt]) => {
+    if (STATE.wardrobe.has(id) && !STATE.wardrobeFormats[id]) {
+      STATE.wardrobeFormats[id] = fmt;
+    }
+  });
+  const mergedCount = STATE.wardrobe.size;
+  saveWardrobe(mergedCount === serverItems.length && localBefore === 0);
+  syncWardrobeUI();
+}
+
+export function syncWardrobeUI() {
+  const count = STATE.wardrobe.size;
+  const countEl = document.getElementById('nav-wardrobe-count');
+  const navBtn = document.getElementById('nav-wardrobe-btn');
+  if (countEl) countEl.textContent = String(count);
+  if (navBtn) {
+    navBtn.classList.toggle('has-items', count > 0);
+    const useEl = navBtn.querySelector('use');
+    if (useEl) useEl.setAttribute('href', count > 0 ? '#i-heart' : '#i-heart-outline');
+  }
+
+  document.querySelectorAll('.card-wardrobe-btn[data-wardrobe-id]').forEach(btn => {
+    const id = btn.dataset.wardrobeId;
+    const saved = STATE.wardrobe.has(id);
+    btn.classList.toggle('is-saved', saved);
+    btn.setAttribute('aria-pressed', String(saved));
+    btn.setAttribute('aria-label', saved ? 'Remove from Scent Wardrobe' : 'Save to Scent Wardrobe');
+    const useEl = btn.querySelector('use');
+    if (useEl) useEl.setAttribute('href', saved ? '#i-heart' : '#i-heart-outline');
+  });
+
+  document.querySelectorAll('.modal-wardrobe-btn[data-wardrobe-id]').forEach(btn => {
+    const id = btn.dataset.wardrobeId;
+    const saved = STATE.wardrobe.has(id);
+    btn.classList.toggle('is-saved', saved);
+    btn.setAttribute('aria-pressed', String(saved));
+    btn.style.color = saved ? 'var(--ember)' : 'var(--ink)';
+    const useEl = btn.querySelector('use');
+    if (useEl) useEl.setAttribute('href', saved ? '#i-heart' : '#i-heart-outline');
+  });
+
+  const likeBtn = document.querySelector('.feature__like');
+  if (likeBtn) {
+    const savedA1 = STATE.wardrobe.has('A1');
+    likeBtn.classList.toggle('is-active', savedA1);
+    likeBtn.style.color = savedA1 ? '#e5532f' : '';
+  }
+
+  renderWardrobeDrawer();
+}
+
+export function toggleWardrobeItem(fragId) {
+  if (!fragId || !FRAGRANCES[fragId]) return;
+  const frag = FRAGRANCES[fragId];
+  if (STATE.wardrobe.has(fragId)) {
+    STATE.wardrobe.delete(fragId);
+    showToast(`Removed ${frag.name} from Scent Wardrobe`);
+  } else {
+    STATE.wardrobe.add(fragId);
+    if (!STATE.wardrobeFormats[fragId]) {
+      STATE.wardrobeFormats[fragId] = 'decant';
+    }
+    showToast(`Saved ${frag.name} to your Scent Wardrobe`);
+  }
+  saveWardrobe();
+  syncWardrobeUI();
+}
+
+function getFormatEntry(frag, formatKey) {
+  const key = formatKey || 'decant';
+  const formatLabel = frag.volumes?.[key] || (FORMAT_OPTIONS.find(f => f.id === key)?.label || '10ml Travel Decant');
+  const price = frag.prices?.[key] || frag.prices?.decant || 480;
+  return { key, formatLabel, price };
+}
+
+function renderWardrobeDrawer() {
+  const container = document.getElementById('wardrobe-items');
+  const footer = document.getElementById('wardrobe-footer');
+  if (!container) return;
+
+  const ids = Array.from(STATE.wardrobe).filter(id => !!FRAGRANCES[id]);
+  if (ids.length === 0) {
+    if (footer) footer.style.display = 'none';
+    container.innerHTML = `
+      <div style="text-align:center;padding:44px 16px;color:var(--muted)">
+        <svg style="width:36px;height:36px;color:var(--gold);margin-bottom:10px" aria-hidden="true"><use href="#g-lotus"/></svg>
+        <p style="font-weight:600;color:var(--ink)">Your Scent Wardrobe is Empty</p>
+        <p style="font-size:12px;margin-top:6px;line-height:1.5">Tap the heart icon on any flacon to save your shortlist and compare 2ml–50ml decants before ordering.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (footer) footer.style.display = 'block';
+  container.innerHTML = ids.map(id => {
+    const frag = FRAGRANCES[id];
+    const chosenKey = STATE.wardrobeFormats[id] || 'decant';
+    const optionsHtml = FORMAT_OPTIONS.map(opt => {
+      const lbl = frag.volumes?.[opt.id] || opt.label;
+      const prc = frag.prices?.[opt.id] || frag.prices?.bottle || 2450;
+      return `<option value="${opt.id}" ${opt.id === chosenKey ? 'selected' : ''}>${escapeHtml(lbl)} — ৳${prc.toLocaleString()}</option>`;
+    }).join('');
+
+    return `
+      <div class="wardrobe-item" data-id="${escapeHtml(id)}">
+        <div class="wardrobe-item__head">
+          <div class="wardrobe-item__thumb frame" data-inspect-id="${escapeHtml(id)}" style="cursor:pointer">
+            <img src="${generateArtSVG(id, 120, 120)}" alt="${escapeHtml(frag.name)}" />
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:13.5px;color:var(--ink);cursor:pointer" data-inspect-id="${escapeHtml(id)}">${escapeHtml(frag.name)}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${escapeHtml(frag.house || 'Nefertum House')} · ${escapeHtml(frag.family || 'Fine Fragrance')}</div>
+          </div>
+          <button type="button" class="icon-btn btn-wardrobe-remove" data-id="${escapeHtml(id)}" aria-label="Remove ${escapeHtml(frag.name)} from wardrobe" title="Remove">
+            <svg aria-hidden="true" style="width:14px;height:14px"><use href="#i-x"/></svg>
+          </button>
+        </div>
+        <div class="wardrobe-item__controls">
+          <label for="wardrobe-fmt-${escapeHtml(id)}" class="sr-only">Choose format for ${escapeHtml(frag.name)}</label>
+          <select id="wardrobe-fmt-${escapeHtml(id)}" class="wardrobe-format-select" data-id="${escapeHtml(id)}">
+            ${optionsHtml}
+          </select>
+          <button type="button" class="pill pill--gold btn-wardrobe-add-one" data-id="${escapeHtml(id)}" style="padding:7px 12px;font-size:11.5px;cursor:pointer;white-space:nowrap">
+            + Scent Bag
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.wardrobe-format-select').forEach(sel => {
+    sel.addEventListener('change', () => {
+      STATE.wardrobeFormats[sel.dataset.id] = sel.value;
+      saveWardrobe();
+    });
+  });
+
+  container.querySelectorAll('.btn-wardrobe-remove').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggleWardrobeItem(btn.dataset.id);
+    });
+  });
+
+  container.querySelectorAll('.btn-wardrobe-add-one').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const frag = FRAGRANCES[id];
+      if (!frag) return;
+      const { formatLabel, price } = getFormatEntry(frag, STATE.wardrobeFormats[id] || 'decant');
+      addToCart({
+        id: frag.id,
+        name: frag.name,
+        format: formatLabel,
+        price,
+        range: frag.range || 'Expressions'
+      });
+    });
+  });
+
+  container.querySelectorAll('[data-inspect-id]').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.inspectId;
+      closeWardrobeDrawer();
+      openNotesModal(id);
+    });
+  });
+}
+
+export function openWardrobeDrawer(trigger) {
+  closeMobileNavIfOpen();
+  const drawer = document.getElementById('wardrobe-drawer');
+  const backdrop = document.getElementById('wardrobe-backdrop');
+  if (!drawer) return;
+  renderWardrobeDrawer();
+  backdrop?.classList.add('is-open');
+  openDialog(drawer, trigger);
+}
+
+export function closeWardrobeDrawer() {
+  const drawer = document.getElementById('wardrobe-drawer');
+  const backdrop = document.getElementById('wardrobe-backdrop');
+  backdrop?.classList.remove('is-open');
+  closeDialog(drawer);
+}
+
+export function initWardrobe() {
+  syncWardrobeUI();
+  document.querySelectorAll('[data-open-wardrobe]').forEach(btn => {
+    btn.addEventListener('click', (e) => openWardrobeDrawer(e.currentTarget));
+  });
+  document.querySelectorAll('[data-close-wardrobe]').forEach(btn => {
+    btn.addEventListener('click', closeWardrobeDrawer);
+  });
+  document.getElementById('wardrobe-backdrop')?.addEventListener('click', closeWardrobeDrawer);
+
+  document.getElementById('btn-wardrobe-move-all')?.addEventListener('click', () => {
+    const ids = Array.from(STATE.wardrobe).filter(id => !!FRAGRANCES[id]);
+    if (!ids.length) return;
+    ids.forEach(id => {
+      const frag = FRAGRANCES[id];
+      const { formatLabel, price } = getFormatEntry(frag, STATE.wardrobeFormats[id] || 'decant');
+      addToCart({
+        id: frag.id,
+        name: frag.name,
+        format: formatLabel,
+        price,
+        range: frag.range || 'Expressions'
+      });
+    });
+    closeWardrobeDrawer();
+    openCartDrawer();
+  });
+}
+
+// -----------------------------------------------------------------------------
+// 26. Instant Olfactory & Catalog Search Modal (Ctrl+K / Cmd+K)
+// -----------------------------------------------------------------------------
+export function openGlobalSearchModal(trigger) {
+  closeMobileNavIfOpen();
+  const modal = document.getElementById('modal-search');
+  if (!modal) return;
+  openDialog(modal, trigger);
+  const input = document.getElementById('global-search-input');
+  if (input) {
+    renderGlobalSearchResults(input.value);
+    setTimeout(() => input.focus(), 50);
+  }
+}
+
+export function closeGlobalSearchModal() {
+  const modal = document.getElementById('modal-search');
+  if (modal) closeDialog(modal);
+}
+
+function renderGlobalSearchResults(rawQuery) {
+  const resultsEl = document.getElementById('global-search-results');
+  if (!resultsEl) return;
+
+  const q = String(rawQuery || '').trim().toLowerCase();
+  const allFrags = Object.values(FRAGRANCES);
+
+  let matched = [];
+  if (!q) {
+    const featuredIds = ['A1', 'V1', 'V5', 'A7', 'D1', 'V10'];
+    matched = featuredIds.map(id => FRAGRANCES[id]).filter(Boolean);
+  } else {
+    const tokens = q.split(/\s+/).filter(Boolean);
+    matched = allFrags.filter(frag => {
+      const haystack = [
+        frag.id,
+        frag.name,
+        frag.sub,
+        frag.house,
+        frag.family,
+        frag.gender,
+        ...(frag.seasons || []),
+        frag.accord,
+        frag.top,
+        frag.heart,
+        frag.base,
+        frag.desc
+      ].filter(Boolean).join(' ').toLowerCase();
+      return tokens.every(t => haystack.includes(t));
+    }).slice(0, 14);
+  }
+
+  if (matched.length === 0) {
+    resultsEl.innerHTML = `
+      <div style="padding:24px 16px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line-strong);border-radius:12px">
+        No flacons or houses matched "<strong>${escapeHtml(rawQuery)}</strong>". Try searching for <em>Lotus</em>, <em>Oud</em>, <em>Lattafa</em>, <em>Dior</em>, or <em>Summer</em>.
+      </div>
+    `;
+    return;
+  }
+
+  resultsEl.innerHTML = matched.map(frag => {
+    const decantLbl = frag.volumes?.decant || '10ml Travel Decant';
+    const decantPrc = frag.prices?.decant || 480;
+    const bottlePrc = frag.prices?.bottle || 2450;
+    const seasonsText = (frag.seasons || []).slice(0, 2).join('/');
+
+    return `
+      <div class="search-hit" data-id="${escapeHtml(frag.id)}">
+        <div class="search-hit__thumb frame" data-search-inspect="${escapeHtml(frag.id)}" style="cursor:pointer">
+          <img src="${generateArtSVG(frag.id, 110, 110)}" alt="${escapeHtml(frag.name)}" />
+        </div>
+        <div data-search-inspect="${escapeHtml(frag.id)}" style="cursor:pointer">
+          <div class="search-hit__title">${escapeHtml(frag.name)} <span style="font-weight:400;font-size:11.5px;color:var(--muted)">· ${escapeHtml(frag.house || 'Nefertum House')}</span></div>
+          <div class="search-hit__meta">${escapeHtml(frag.family || 'Fine Fragrance')} · ${escapeHtml(frag.gender || 'Unisex')}${seasonsText ? ` · ${escapeHtml(seasonsText)}` : ''} — <span class="mono" style="color:var(--gold-text);font-weight:600">10ml ৳${decantPrc.toLocaleString()}</span> / <span class="mono">Flacon ৳${bottlePrc.toLocaleString()}</span></div>
+        </div>
+        <div class="search-hit__actions">
+          <button type="button" class="pill pill--gold btn-search-add-decant" data-id="${escapeHtml(frag.id)}" data-name="${escapeHtml(frag.name)}" data-format="${escapeHtml(decantLbl)}" data-price="${decantPrc}" data-range="${escapeHtml(frag.range || 'Expressions')}" style="font-size:11.5px;padding:6px 10px;cursor:pointer;white-space:nowrap">
+            + 10ml
+          </button>
+          <button type="button" class="pill btn-search-inspect" data-search-inspect="${escapeHtml(frag.id)}" style="font-size:11.5px;padding:6px 10px;cursor:pointer">
+            Inspect
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  resultsEl.querySelectorAll('[data-search-inspect]').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.searchInspect;
+      closeGlobalSearchModal();
+      openNotesModal(id);
+    });
+  });
+
+  resultsEl.querySelectorAll('.btn-search-add-decant').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      addToCart({
+        id: btn.dataset.id,
+        name: btn.dataset.name,
+        format: btn.dataset.format,
+        price: parseInt(btn.dataset.price, 10),
+        range: btn.dataset.range
+      });
+    });
+  });
+}
+
+export function initGlobalSearch() {
+  const modal = document.getElementById('modal-search');
+  if (!modal) return;
+
+  document.querySelectorAll('[data-open-search]').forEach(btn => {
+    btn.addEventListener('click', (e) => openGlobalSearchModal(e.currentTarget));
+  });
+  modal.querySelector('.modal-card__close')?.addEventListener('click', closeGlobalSearchModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeGlobalSearchModal();
+  });
+
+  const input = document.getElementById('global-search-input');
+  input?.addEventListener('input', () => {
+    renderGlobalSearchResults(input.value);
+  });
+
+  modal.querySelectorAll('[data-quick-search]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const val = chip.dataset.quickSearch || '';
+      if (input) {
+        input.value = val;
+        input.focus();
+      }
+      renderGlobalSearchResults(val);
+    });
+  });
+}
+
+// -----------------------------------------------------------------------------
+// 27. A–Z Fragrance Houses & Maisons Directory Modal
+// -----------------------------------------------------------------------------
+export function openBrandDirectoryModal(trigger) {
+  closeMobileNavIfOpen();
+  const modal = document.getElementById('modal-brands');
+  if (!modal) return;
+  openDialog(modal, trigger);
+}
+
+export function closeBrandDirectoryModal() {
+  const modal = document.getElementById('modal-brands');
+  if (modal) closeDialog(modal);
+}
+
+export function initBrandDirectory() {
+  const modal = document.getElementById('modal-brands');
+  const grid = document.getElementById('brand-directory-grid');
+  if (!modal || !grid) return;
+
+  let activeTier = 'all';
+  let searchFilter = '';
+
+  const houseCounts = {};
+  Object.values(FRAGRANCES).forEach(f => {
+    const h = f.house || 'Nefertum House';
+    houseCounts[h] = (houseCounts[h] || 0) + 1;
+  });
+
+  function renderBrands() {
+    const q = searchFilter.trim().toLowerCase();
+    const sections = BRAND_DIRECTORY
+      .filter(sec => activeTier === 'all' || sec.tier === activeTier)
+      .map(sec => {
+        const houses = (sec.houses || []).filter(h => {
+          if (!q) return true;
+          return h.name.toLowerCase().includes(q) || h.origin.toLowerCase().includes(q) || h.note.toLowerCase().includes(q);
+        });
+        return { ...sec, houses };
+      })
+      .filter(sec => sec.houses.length > 0);
+
+    if (sections.length === 0) {
+      grid.innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted);font-size:12.5px">No fragrance houses matched "${escapeHtml(searchFilter)}".</div>`;
+      return;
+    }
+
+    grid.innerHTML = sections.map(sec => `
+      <section class="brand-tier-section">
+        <div class="brand-tier-section__head">
+          <h4 class="brand-tier-section__title">${escapeHtml(sec.title)}</h4>
+          <span class="brand-tier-section__sub">${escapeHtml(sec.subtitle)}</span>
+        </div>
+        <div class="brand-house-cards">
+          ${sec.houses.map(h => {
+            const count = houseCounts[h.name] || 0;
+            return `
+              <button type="button" class="brand-house-card" data-house-name="${escapeHtml(h.name)}" data-house-tier="${escapeHtml(sec.tier)}">
+                <div class="brand-house-card__top">
+                  <span class="brand-house-card__name">${escapeHtml(h.name)}</span>
+                  <span class="brand-house-card__count">${count} ${count === 1 ? 'SKU' : 'SKUs'}</span>
+                </div>
+                <div class="brand-house-card__origin">${escapeHtml(h.origin)}</div>
+                <div class="brand-house-card__note">${escapeHtml(h.note)}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </section>
+    `).join('');
+
+    grid.querySelectorAll('.brand-house-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const houseName = card.dataset.houseName || '';
+        const tier = card.dataset.houseTier || 'all';
+        STATE.activeFamilyFilter = 'all';
+        STATE.activeGenderFilter = 'all';
+        STATE.activeSeasonFilter = 'all';
+        document.querySelectorAll('#vision-family-filters .family-pill').forEach(p => p.classList.toggle('is-active', p.dataset.family === 'all'));
+        document.querySelectorAll('#vision-gender-filters .discovery-pill').forEach(p => p.classList.toggle('is-active', p.dataset.gender === 'all'));
+        document.querySelectorAll('#vision-season-filters .discovery-pill').forEach(p => p.classList.toggle('is-active', p.dataset.season === 'all'));
+
+        // Highlight most relevant range tab visually before applying house filter
+        const targetTabId = (tier === 'designer' || tier === 'arabian') ? 'tab-vault' : (tier === 'niche' ? 'tab-curated' : 'tab-expressions');
+        const targetTab = document.getElementById(targetTabId);
+        if (targetTab) {
+          document.querySelectorAll('.tabs .tab').forEach(t => {
+            t.setAttribute('aria-selected', String(t === targetTab));
+            t.tabIndex = t === targetTab ? 0 : -1;
+          });
+          STATE.activeRangeTab = targetTabId.replace('tab-', '');
+        }
+
+        STATE.activeHouseFilter = houseName;
+        if (typeof window.__refreshVisionGrid === 'function') {
+          window.__refreshVisionGrid();
+        }
+        closeBrandDirectoryModal();
+        document.getElementById('notes')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  }
+
+  document.querySelectorAll('[data-open-brands]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      renderBrands();
+      openBrandDirectoryModal(e.currentTarget);
+    });
+  });
+
+  modal.querySelector('.modal-card__close')?.addEventListener('click', closeBrandDirectoryModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeBrandDirectoryModal();
+  });
+
+  document.querySelectorAll('#brand-tier-tabs .discovery-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('#brand-tier-tabs .discovery-pill').forEach(p => p.classList.remove('is-active'));
+      pill.classList.add('is-active');
+      activeTier = pill.dataset.brandTier || 'all';
+      renderBrands();
+    });
+  });
+
+  document.getElementById('brand-dir-search')?.addEventListener('input', (e) => {
+    searchFilter = e.target.value || '';
+    renderBrands();
+  });
+
+  renderBrands();
+}
+
+// -----------------------------------------------------------------------------
+// 28. Public Guest & Patron Order Tracker Modal
+// -----------------------------------------------------------------------------
+export function openOrderTrackModal(prefillOrderId, prefillPhone, trigger) {
+  closeMobileNavIfOpen();
+  const modal = document.getElementById('modal-order-track');
+  if (!modal) return;
+  const idInput = document.getElementById('track-order-id');
+  const phoneInput = document.getElementById('track-order-phone');
+
+  if (idInput && prefillOrderId) idInput.value = prefillOrderId;
+  if (phoneInput) {
+    if (prefillPhone) {
+      phoneInput.value = prefillPhone;
+    } else if (!phoneInput.value && STATE.currentUser?.phone) {
+      phoneInput.value = STATE.currentUser.phone;
+    }
+  }
+  openDialog(modal, trigger);
+}
+
+export function closeOrderTrackModal() {
+  const modal = document.getElementById('modal-order-track');
+  if (modal) closeDialog(modal);
+}
+
+export function initOrderTracker() {
+  const modal = document.getElementById('modal-order-track');
+  const form = document.getElementById('order-track-form');
+  const alertEl = document.getElementById('track-order-alert');
+  const resultEl = document.getElementById('track-order-result');
+  if (!modal || !form) return;
+
+  document.querySelectorAll('[data-open-track]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openOrderTrackModal('', '', e.currentTarget);
+    });
+  });
+
+  modal.querySelector('.modal-card__close')?.addEventListener('click', closeOrderTrackModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeOrderTrackModal();
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const orderId = document.getElementById('track-order-id')?.value.trim() || '';
+    const phone = document.getElementById('track-order-phone')?.value.trim() || '';
+
+    if (alertEl) alertEl.style.display = 'none';
+    if (resultEl) resultEl.style.display = 'none';
+
+    if (!orderId || !phone) {
+      if (alertEl) {
+        alertEl.textContent = 'Please enter both your Order ID and recipient phone number.';
+        alertEl.style.display = 'block';
+      }
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/orders/track?orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`);
+      const data = await res.json();
+      if (!data.ok || !data.order) {
+        if (alertEl) {
+          alertEl.textContent = data.error || 'No matching order found for that Order ID and phone number.';
+          alertEl.style.display = 'block';
+        }
+        return;
+      }
+
+      const ord = data.order;
+      const stages = ['pending', 'paid', 'packed', 'shipped'];
+      const currentIdx = typeof ord.stageIndex === 'number'
+        ? ord.stageIndex
+        : stages.indexOf((ord.status || 'pending').toLowerCase());
+      const isCancelled = (ord.status || '').toLowerCase() === 'cancelled';
+      const resolvedStages = Array.isArray(ord.stages) && ord.stages.length === 4
+        ? ord.stages
+        : [
+            { key: 'pending', label: 'Order Placed', done: (currentIdx === -1 ? 0 : currentIdx) >= 0 },
+            { key: 'paid', label: 'Verified & Compounding', done: currentIdx >= 1 },
+            { key: 'packed', label: 'Atelier Packed', done: currentIdx >= 2 },
+            { key: 'shipped', label: 'Dispatched', done: currentIdx >= 3 }
+          ];
+      const stagesHtml = isCancelled
+        ? `<div style="padding:10px;border-radius:8px;border:1px solid var(--ember);color:var(--ember);text-align:center;font-size:12px;font-weight:600;margin-block:12px">Order Status: Cancelled</div>`
+        : `<div class="track-stages">${resolvedStages.map((st, idx) => `<div class="track-stage${(st.done ?? (idx <= (currentIdx === -1 ? 0 : currentIdx))) ? ' is-done' : ''}">${escapeHtml(st.label)}</div>`).join('')}</div>`;
+
+      const itemsHtml = (ord.items || []).map(it => `
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding-block:3px">
+          <span>${Number(it.qty) || 1}x ${escapeHtml(it.name)} <span style="color:var(--muted)">(${escapeHtml(it.format || 'Flacon')})</span></span>
+          <span class="mono">৳${((Number(it.price || 0) - Number(it.discount || 0)) * (Number(it.qty) || 1)).toLocaleString()}</span>
+        </div>
+      `).join('');
+
+      const invoiceUrl = `/api/orders/${encodeURIComponent(ord.id)}/invoice?phone=${encodeURIComponent(phone)}`;
+
+      if (resultEl) {
+        resultEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+            <strong class="mono" style="font-size:13.5px;color:var(--gold-text)">${escapeHtml(ord.id)}</strong>
+            <span style="font-size:11.5px;color:var(--muted)">${escapeHtml(ord.city || 'Bangladesh')} · ${escapeHtml((ord.paymentMethod || 'cod').toUpperCase())}${ord.trxId ? ` (${escapeHtml(ord.trxId)})` : ''}</span>
+          </div>
+          ${ord.statusLabel ? `<div class="mono" style="font-size:11px;color:var(--ink);margin-top:4px">${escapeHtml(ord.statusLabel)}</div>` : ''}
+          ${stagesHtml}
+          <div style="border-top:1px solid var(--line);padding-top:8px">${itemsHtml}</div>
+          ${Number(ord.comboDiscount || 0) > 0 ? `<div style="font-size:11.5px;color:var(--moss);margin-top:6px">Bundle Courtesy: -৳${Number(ord.comboDiscount).toLocaleString()}</div>` : ''}
+          ${ord.giftWrap ? `<div style="font-size:11.5px;color:var(--gold-text);margin-top:6px">Wax-Sealed Gift Wrap: Complimentary (৳0)${ord.giftNote ? ` · "${escapeHtml(ord.giftNote)}"` : ''}</div>` : ''}
+          ${ord.couponCode ? `<div style="font-size:11.5px;color:var(--gold-text);margin-top:4px">Promo (${escapeHtml(ord.couponCode)}): -৳${Number(ord.couponDiscount || 0).toLocaleString()}</div>` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
+            <div>
+              <span style="font-size:11.5px;color:var(--muted)">Total Payable:</span>
+              <strong class="mono" style="font-size:14px;color:var(--ink);margin-left:6px">৳${Number(ord.finalTotal || 0).toLocaleString()}</strong>
+            </div>
+            <a href="${invoiceUrl}" target="_blank" rel="noopener" id="btn-track-print-invoice" class="pill pill--gold" style="font-size:11.5px;padding:6px 12px">
+              <svg aria-hidden="true" style="width:13px;height:13px"><use href="#i-printer"/></svg>
+              <span>Print Official Invoice</span>
+            </a>
+          </div>
+        `;
+        resultEl.style.display = 'block';
+      }
+    } catch (err) {
+      if (alertEl) {
+        alertEl.textContent = 'Connection error looking up dispatch status.';
+        alertEl.style.display = 'block';
+      }
+    }
+  });
+}
+
 // Global window exposure for tests and event hooks
 if (typeof window !== 'undefined') {
   window.openNotesModal = openNotesModal;
@@ -3364,4 +4831,14 @@ if (typeof window !== 'undefined') {
   window.initOlfactoryRitual = initOlfactoryRitual;
   window.computeFragranceMetrics = computeFragranceMetrics;
   window.createFragranceProfileHTML = createFragranceProfileHTML;
+  window.toggleWardrobeItem = toggleWardrobeItem;
+  window.openWardrobeDrawer = openWardrobeDrawer;
+  window.closeWardrobeDrawer = closeWardrobeDrawer;
+  window.openGlobalSearchModal = openGlobalSearchModal;
+  window.closeGlobalSearchModal = closeGlobalSearchModal;
+  window.openBrandDirectoryModal = openBrandDirectoryModal;
+  window.closeBrandDirectoryModal = closeBrandDirectoryModal;
+  window.openOrderTrackModal = openOrderTrackModal;
+  window.closeOrderTrackModal = closeOrderTrackModal;
 }
+

@@ -63,12 +63,133 @@ const DEFAULT_DB = {
   orders: [],
   chats: [],
   sessions: {},
+  coupons: [
+    {
+      code: 'DECANT8',
+      type: 'percent',
+      value: 8,
+      minOrder: 3499,
+      maxDiscount: 5000,
+      active: true,
+      description: 'Flat 8% off orders over ৳3,499'
+    },
+    {
+      code: 'NEFERTUM10',
+      type: 'percent',
+      value: 10,
+      minOrder: 5000,
+      maxDiscount: 7500,
+      active: true,
+      description: '10% off orders ৳5,000+'
+    },
+    {
+      code: 'ROYAL500',
+      type: 'fixed',
+      value: 500,
+      minOrder: 6000,
+      maxDiscount: 500,
+      active: true,
+      description: 'Flat ৳500 off orders ৳6,000+'
+    }
+  ],
+  reviews: [
+    {
+      id: 'rev_seed_1',
+      productId: 'A1',
+      userId: 'usr_cust_1',
+      authorName: 'Navid Chowdhury',
+      rating: 5,
+      title: 'Effortless in Dhaka humidity',
+      comment: 'Wore the 10ml decant across Gulshan meetings in 34°C heat before committing to the 50ml flacon. Luminous blue lotus and papyrus that stays poised past midnight.',
+      verifiedPurchase: true,
+      createdAt: '2026-02-14T15:20:00.000Z'
+    },
+    {
+      id: 'rev_seed_2',
+      productId: 'A1',
+      userId: 'guest',
+      authorName: 'Tasnim Rahman',
+      rating: 5,
+      title: 'Pure calm in crystal',
+      comment: 'Neither overly sweet nor sharp—the frankincense and water lily drydown feels genuinely meditative.',
+      verifiedPurchase: false,
+      createdAt: '2026-02-28T11:05:00.000Z'
+    },
+    {
+      id: 'rev_seed_3',
+      productId: 'A2',
+      userId: 'usr_cust_1',
+      authorName: 'Farhan Kabir',
+      rating: 5,
+      title: 'True Sylhet resin depth',
+      comment: 'Authentic smoky agarwood without synthetic harshness. Two sprays on panjabi lasted into the next afternoon.',
+      verifiedPurchase: true,
+      createdAt: '2026-02-19T18:40:00.000Z'
+    },
+    {
+      id: 'rev_seed_4',
+      productId: 'A5',
+      userId: 'guest',
+      authorName: 'Mehreen Alam',
+      rating: 5,
+      title: 'Velvet Taif rose with incense',
+      comment: 'Ordered the 8ml travel atomizer for a winter wedding in Banani. Every single guest asked what house it belonged to.',
+      verifiedPurchase: false,
+      createdAt: '2026-03-02T14:12:00.000Z'
+    },
+    {
+      id: 'rev_seed_5',
+      productId: 'A6',
+      userId: 'usr_cust_1',
+      authorName: 'Rafiul Islam',
+      rating: 5,
+      title: 'Verified batch & crisp oakmoss',
+      comment: 'Hand-decanted cleanly with zero leakage to Chattogram. Identical to my Istanbul bottle.',
+      verifiedPurchase: true,
+      createdAt: '2026-03-06T09:30:00.000Z'
+    },
+    {
+      id: 'rev_seed_6',
+      productId: 'A7',
+      userId: 'guest',
+      authorName: 'Samira Karim',
+      rating: 4,
+      title: 'Unmistakable saffron-ambergris trail',
+      comment: 'The 5ml pocket decant is the smartest way to carry BR540 Extrait for evening dinners.',
+      verifiedPurchase: false,
+      createdAt: '2026-03-10T16:45:00.000Z'
+    },
+    {
+      id: 'rev_seed_7',
+      productId: 'V1',
+      userId: 'usr_cust_1',
+      authorName: 'Shadman Hossain',
+      rating: 5,
+      title: 'Warm spiced dates & praline perfection',
+      comment: 'Genuine Dubai batch. Amazing festive gourmand projection and unbeatable value in both 10ml decant and intact bottle.',
+      verifiedPurchase: true,
+      createdAt: '2026-03-12T20:15:00.000Z'
+    },
+    {
+      id: 'rev_seed_8',
+      productId: 'V5',
+      userId: 'guest',
+      authorName: 'Zarif Ahmed',
+      rating: 5,
+      title: 'Nuclear spiced lavender elixir',
+      comment: 'Picked up a 5ml decant first—one spray fills a boardroom. Authentic Dior concentration.',
+      verifiedPurchase: false,
+      createdAt: '2026-03-15T13:50:00.000Z'
+    }
+  ],
   stock: {
-    // 25 structured fragrances with stock counters
-    'A1': 25, 'A2': 18, 'A3': 12, 'A4': 30, 'A5': 22, 'A6': 15,
+    // Structured fragrances & Decant Vault SKUs with stock counters
+    'A1': 25, 'A2': 18, 'A3': 12, 'A4': 30, 'A5': 22, 'A6': 15, 'A7': 16, 'A8': 14,
     'B1': 10, 'B2': 14, 'B3': 8,  'B4': 16, 'B5': 9,  'B6': 20,
     'C1': 12, 'C2': 15, 'C3': 10, 'C4': 8,  'C5': 14, 'C6': 11,
+    'D1': 15, 'D2': 12,
     'F1': 20, 'F2': 25, 'F3': 16, 'F4': 18, 'F5': 14, 'F6': 22,
+    'V1': 24, 'V2': 20, 'V3': 22, 'V4': 18, 'V5': 14, 'V6': 16, 'V7': 15, 'V8': 18, 'V9': 25, 'V10': 30,
     'S1': 30
   }
 };
@@ -99,6 +220,29 @@ function loadDb() {
           }
         }
       }
+      if (!Array.isArray(db.coupons)) {
+        db.coupons = JSON.parse(JSON.stringify(DEFAULT_DB.coupons));
+      }
+      db.coupons = db.coupons.map(c => ({
+        ...c,
+        minOrder: Number(c.minOrder ?? c.minSubtotal ?? 0),
+        minSubtotal: Number(c.minSubtotal ?? c.minOrder ?? 0),
+        description: c.description || c.label || '',
+        label: c.label || c.description || ''
+      }));
+      if (!Array.isArray(db.reviews)) {
+        db.reviews = JSON.parse(JSON.stringify(DEFAULT_DB.reviews));
+      }
+      db.reviews = db.reviews.map(r => ({
+        ...r,
+        authorName: r.authorName || r.customerName || 'Atelier Patron',
+        customerName: r.customerName || r.authorName || 'Atelier Patron',
+        comment: r.comment || r.body || '',
+        body: r.body || r.comment || '',
+        format: r.format || r.formatPurchased || '',
+        formatPurchased: r.formatPurchased || r.format || '',
+        city: r.city || 'Dhaka'
+      }));
       if (!db.chats) db.chats = [];
       if (!db.orders) db.orders = [];
       if (!db.sessions) db.sessions = {};
@@ -167,6 +311,8 @@ function registerUser({ name, email, phone, password }) {
       insideDhaka: { city: '', detail: '' },
       outsideDhaka: { city: '', detail: '' }
     },
+    wardrobe: [],
+    wardrobeFormats: {},
     createdAt: new Date().toISOString()
   };
 
@@ -290,7 +436,7 @@ function updateUserRole(adminUserId, targetUserId, newRole) {
   return sanitizeUser(target);
 }
 
-function updateUserProfile(userId, { name, phone, addresses }) {
+function updateUserProfile(userId, { name, phone, addresses, wardrobe, wardrobeFormats }) {
   const currentDb = loadDb();
   const user = currentDb.users.find(u => u.id === userId);
   if (!user) throw new Error('User not found');
@@ -318,6 +464,26 @@ function updateUserProfile(userId, { name, phone, addresses }) {
       };
     }
   }
+  if (Array.isArray(wardrobe)) {
+    const cleanIds = [];
+    for (const rawId of wardrobe) {
+      const id = String(rawId || '').trim();
+      if (CATALOG_PRICES[id] && !cleanIds.includes(id) && cleanIds.length < 50) {
+        cleanIds.push(id);
+      }
+    }
+    user.wardrobe = cleanIds;
+  }
+  if (wardrobeFormats && typeof wardrobeFormats === 'object' && !Array.isArray(wardrobeFormats)) {
+    const validFormats = new Set(['sample', 'decant5', 'decant8', 'decant', 'flacon15', 'flacon30', 'flacon50', 'bottle']);
+    const cleanFormats = {};
+    for (const [k, v] of Object.entries(wardrobeFormats)) {
+      if (CATALOG_PRICES[k] && validFormats.has(String(v || ''))) {
+        cleanFormats[k] = String(v);
+      }
+    }
+    user.wardrobeFormats = cleanFormats;
+  }
 
   saveDb();
   return sanitizeUser(user);
@@ -325,42 +491,177 @@ function updateUserProfile(userId, { name, phone, addresses }) {
 
 // Authoritative Fragrance Catalog Pricing for Server-Side Price Revalidation
 const CATALOG_PRICES = {
-  A1: { name: 'Lotus Sacré', bottle: 2450, flacon50: 2450, flacon30: 1450, flacon15: 750, decant: 480, sample: 180 },
-  A2: { name: 'Smoked Agarwood 1984', bottle: 2850, flacon50: 2850, flacon30: 1650, flacon15: 850, decant: 540, sample: 200 },
-  A3: { name: 'Nile Iris & Cashmere', bottle: 2350, flacon50: 2350, flacon30: 1450, flacon15: 750, decant: 450, sample: 170 },
-  A4: { name: 'Nefertum Sovereign', bottle: 3200, flacon50: 3200, flacon30: 1850, flacon15: 950, decant: 620, sample: 220 },
-  B1: { name: 'Lotus Sacré First Press', bottle: 2450, flacon50: 2450, flacon30: 1450, flacon15: 750, decant: 480, sample: 180 },
-  B4: { name: 'Sylhet Agarwood Noir', bottle: 2950, flacon50: 2950, flacon30: 1650, flacon15: 850, decant: 580, sample: 220 },
-  B5: { name: 'Royal Blue Lotus Extrait', bottle: 2650, flacon50: 2650, flacon30: 1550, flacon15: 800, decant: 520, sample: 190 },
-  F1: { name: 'Lotus Sacré No. 1', bottle: 2450, flacon50: 2450, flacon30: 1450, flacon15: 750, decant: 480, sample: 180 },
-  F2: { name: 'Smoked Agarwood 1984', bottle: 2850, flacon50: 2850, flacon30: 1650, flacon15: 850, decant: 540, sample: 200 },
-  A5: { name: 'Rose of Thebes Custom Extrait', bottle: 4500, flacon50: 4500, flacon30: 2600, flacon15: 1250, decant: 850, sample: 320 },
-  B2: { name: 'Gulshan Private Formulation', bottle: 4800, flacon50: 4800, flacon30: 2800, flacon15: 1350, decant: 950, sample: 350 },
-  B6: { name: 'Dhaka Monsoon Petrichor', bottle: 3800, flacon50: 3800, flacon30: 2200, flacon15: 1100, decant: 720, sample: 280 },
-  C1: { name: 'Atelier Blue Lotus Reserve', bottle: 4200, flacon50: 4200, flacon30: 2400, flacon15: 1200, decant: 820, sample: 300 },
-  C2: { name: 'Vintage 1984 Barrel Oud', bottle: 5600, flacon50: 5600, flacon30: 3200, flacon15: 1600, decant: 1100, sample: 420 },
-  C3: { name: 'Sovereign Royal Attar', bottle: 5200, flacon50: 5200, flacon30: 3000, flacon15: 1500, decant: 1200, sample: 450 },
-  F3: { name: 'Rose of Thebes Custom Extrait', bottle: 4500, flacon50: 4500, flacon30: 2600, flacon15: 1250, decant: 850, sample: 320 },
-  A6: { name: 'Hacivat Sovereign Extrait', bottle: 18200, flacon50: 18200, flacon30: 9500, flacon15: 4500, decant: 950, sample: 350 },
-  A7: { name: 'Baccarat Rouge 540 Extrait', bottle: 38500, flacon50: 38500, flacon30: 19500, flacon15: 8500, decant: 1450, sample: 450 },
-  A8: { name: 'Interlude Black Iris', bottle: 26500, flacon50: 26500, flacon30: 14000, flacon15: 6500, decant: 1200, sample: 400 },
-  B3: { name: 'Xerjoff Naxos 1861', bottle: 24500, flacon50: 24500, flacon30: 13000, flacon15: 6000, decant: 1100, sample: 380 },
-  D1: { name: 'Creed Aventus Sovereign', bottle: 34000, flacon50: 34000, flacon30: 18000, flacon15: 8000, decant: 1400, sample: 450 },
-  D2: { name: 'Roja Parfums Elysium', bottle: 36000, flacon50: 36000, flacon30: 19000, flacon15: 8500, decant: 1500, sample: 480 },
-  F4: { name: 'MFK Baccarat Rouge 540', bottle: 38500, flacon50: 38500, flacon30: 19500, flacon15: 8500, decant: 1450, sample: 450 },
-  F5: { name: 'Creed Aventus Sovereign', bottle: 34000, flacon50: 34000, flacon30: 18000, flacon15: 8000, decant: 1400, sample: 450 },
-  F6: { name: 'Nishane Hacivat Extrait', bottle: 18200, flacon50: 18200, flacon30: 9500, flacon15: 4500, decant: 950, sample: 350 }
+  A1: { name: 'Lotus Sacré', bottle: 2450, flacon50: 2450, flacon30: 1450, flacon15: 750, decant: 480, decant8: 390, decant5: 270, sample: 180 },
+  A2: { name: 'Smoked Agarwood 1984', bottle: 2850, flacon50: 2850, flacon30: 1650, flacon15: 850, decant: 540, decant8: 440, decant5: 310, sample: 200 },
+  A3: { name: 'Nile Iris & Cashmere', bottle: 2350, flacon50: 2350, flacon30: 1450, flacon15: 750, decant: 450, decant8: 370, decant5: 250, sample: 170 },
+  A4: { name: 'Nefertum Sovereign', bottle: 3200, flacon50: 3200, flacon30: 1850, flacon15: 950, decant: 620, decant8: 510, decant5: 350, sample: 220 },
+  B1: { name: 'Lotus Sacré First Press', bottle: 2450, flacon50: 2450, flacon30: 1450, flacon15: 750, decant: 480, decant8: 390, decant5: 270, sample: 180 },
+  B4: { name: 'Sylhet Agarwood Noir', bottle: 2950, flacon50: 2950, flacon30: 1650, flacon15: 850, decant: 580, decant8: 470, decant5: 320, sample: 220 },
+  B5: { name: 'Royal Blue Lotus Extrait', bottle: 2650, flacon50: 2650, flacon30: 1550, flacon15: 800, decant: 520, decant8: 420, decant5: 290, sample: 190 },
+  F1: { name: 'Lotus Sacré No. 1', bottle: 2450, flacon50: 2450, flacon30: 1450, flacon15: 750, decant: 480, decant8: 390, decant5: 270, sample: 180 },
+  F2: { name: 'Smoked Agarwood 1984', bottle: 2850, flacon50: 2850, flacon30: 1650, flacon15: 850, decant: 540, decant8: 440, decant5: 310, sample: 200 },
+  A5: { name: 'Rose of Thebes Custom Extrait', bottle: 4500, flacon50: 4500, flacon30: 2600, flacon15: 1250, decant: 850, decant8: 690, decant5: 480, sample: 320 },
+  B2: { name: 'Gulshan Private Formulation', bottle: 4800, flacon50: 4800, flacon30: 2800, flacon15: 1350, decant: 950, decant8: 780, decant5: 540, sample: 350 },
+  B6: { name: 'Dhaka Monsoon Petrichor', bottle: 3800, flacon50: 3800, flacon30: 2200, flacon15: 1100, decant: 720, decant8: 590, decant5: 410, sample: 280 },
+  C1: { name: 'Atelier Blue Lotus Reserve', bottle: 4200, flacon50: 4200, flacon30: 2400, flacon15: 1200, decant: 820, decant8: 670, decant5: 460, sample: 300 },
+  C2: { name: 'Vintage 1984 Barrel Oud', bottle: 5600, flacon50: 5600, flacon30: 3200, flacon15: 1600, decant: 1100, decant8: 890, decant5: 620, sample: 420 },
+  C3: { name: 'Sovereign Royal Attar', bottle: 5200, flacon50: 5200, flacon30: 3000, flacon15: 1500, decant: 1200, decant8: 980, decant5: 680, sample: 450 },
+  F3: { name: 'Rose of Thebes Custom Extrait', bottle: 4500, flacon50: 4500, flacon30: 2600, flacon15: 1250, decant: 850, decant8: 690, decant5: 480, sample: 320 },
+  A6: { name: 'Hacivat Sovereign Extrait', bottle: 18200, flacon50: 18200, flacon30: 9500, flacon15: 4500, decant: 950, decant8: 780, decant5: 540, sample: 350 },
+  A7: { name: 'Baccarat Rouge 540 Extrait', bottle: 38500, flacon50: 38500, flacon30: 19500, flacon15: 8500, decant: 1450, decant8: 1180, decant5: 820, sample: 450 },
+  A8: { name: 'Interlude Black Iris', bottle: 26500, flacon50: 26500, flacon30: 14000, flacon15: 6500, decant: 1200, decant8: 980, decant5: 680, sample: 400 },
+  B3: { name: 'Xerjoff Naxos 1861', bottle: 24500, flacon50: 24500, flacon30: 13000, flacon15: 6000, decant: 1100, decant8: 890, decant5: 620, sample: 380 },
+  D1: { name: 'Creed Aventus Sovereign', bottle: 34000, flacon50: 34000, flacon30: 18000, flacon15: 8000, decant: 1400, decant8: 1140, decant5: 790, sample: 450 },
+  D2: { name: 'Roja Parfums Elysium', bottle: 36000, flacon50: 36000, flacon30: 19000, flacon15: 8500, decant: 1500, decant8: 1220, decant5: 850, sample: 480 },
+  F4: { name: 'MFK Baccarat Rouge 540', bottle: 38500, flacon50: 38500, flacon30: 19500, flacon15: 8500, decant: 1450, decant8: 1180, decant5: 820, sample: 450 },
+  F5: { name: 'Creed Aventus Sovereign', bottle: 34000, flacon50: 34000, flacon30: 18000, flacon15: 8000, decant: 1400, decant8: 1140, decant5: 790, sample: 450 },
+  F6: { name: 'Nishane Hacivat Extrait', bottle: 18200, flacon50: 18200, flacon30: 9500, flacon15: 4500, decant: 950, decant8: 780, decant5: 540, sample: 350 },
+  V1: { name: 'Lattafa Khamrah', bottle: 4200, flacon50: 4200, flacon30: 1650, flacon15: 920, decant: 620, decant8: 510, decant5: 350, sample: 190 },
+  V2: { name: 'Club de Nuit Intense Limited Edition', bottle: 6800, flacon50: 6800, flacon30: 2450, flacon15: 1350, decant: 880, decant8: 720, decant5: 490, sample: 240 },
+  V3: { name: 'Rasasi Hawas Ice', bottle: 5600, flacon50: 5600, flacon30: 2100, flacon15: 1150, decant: 750, decant8: 610, decant5: 420, sample: 210 },
+  V4: { name: 'Afnan Turathi Blue', bottle: 4600, flacon50: 4600, flacon30: 1750, flacon15: 960, decant: 650, decant8: 530, decant5: 360, sample: 190 },
+  V5: { name: 'Dior Sauvage Elixir', bottle: 24500, flacon50: 24500, flacon30: 12500, flacon15: 5800, decant: 1350, decant8: 1100, decant5: 760, sample: 390 },
+  V6: { name: 'Bleu de Chanel Eau de Parfum', bottle: 21500, flacon50: 21500, flacon30: 11200, flacon15: 5200, decant: 1250, decant8: 1020, decant5: 710, sample: 360 },
+  V7: { name: 'YSL Libre Intense', bottle: 17800, flacon50: 17800, flacon30: 9200, flacon15: 4400, decant: 1080, decant8: 880, decant5: 610, sample: 320 },
+  V8: { name: 'Acqua di Giò Parfum', bottle: 16900, flacon50: 16900, flacon30: 8800, flacon15: 4200, decant: 1020, decant8: 830, decant5: 580, sample: 300 },
+  V9: { name: 'Versace Eros Miniature Dab (5ml)', bottle: 1850, flacon50: 1850, flacon30: 1850, flacon15: 1850, decant: 950, decant8: 790, decant5: 650, sample: 260 },
+  V10: { name: 'Atelier Brass Travel Atomizer', bottle: 1650, flacon50: 1650, flacon30: 1150, flacon15: 790, decant: 590, decant8: 550, decant5: 450, sample: 290 }
 };
 
 function getAuthoritativePrice(fragId, format) {
   const cat = CATALOG_PRICES[fragId];
   if (!cat) return null;
-  const f = (format || '').toLowerCase();
-  if (f.includes('15ml')) return cat.flacon15 || 750;
-  if (f.includes('30ml')) return cat.flacon30 || 1450;
-  if (f.includes('decant') || f.includes('10ml')) return cat.decant;
-  if (f.includes('sample') || f.includes('2ml') || f.includes('discovery') || f.includes('vial')) return cat.sample;
+  const f = String(format || '').trim().toLowerCase();
+  if (f === 'sample' || f === 'decant5' || f === 'decant8' || f === 'decant' || f === 'flacon15' || f === 'flacon30' || f === 'flacon50' || f === 'bottle') {
+    return cat[f];
+  }
+  if (f.includes('3x 8ml') || f.includes('trio')) return cat.flacon50 || cat.bottle;
+  if (f.includes('2x 8ml') || f.includes('duo atomizer')) return cat.flacon30;
+  if (f.includes('miniature dab')) return cat.bottle;
+  if (/(?:^|\D)2ml(?:\b|$)/.test(f) || f.includes('sample') || f.includes('discovery') || f.includes('vial')) return cat.sample;
+  if (/(?:^|\D)5ml(?:\b|$)/.test(f)) return cat.decant5 || cat.sample;
+  if (/(?:^|\D)8ml(?:\b|$)/.test(f)) return cat.decant8 || cat.decant;
+  if (/(?:^|\D)10ml(?:\b|$)/.test(f)) return cat.decant;
+  if (/(?:^|\D)15ml(?:\b|$)/.test(f)) return cat.flacon15 || 750;
+  if (/(?:^|\D)30ml(?:\b|$)/.test(f)) return cat.flacon30 || 1450;
+  if (f.includes('decant')) return cat.decant;
   return cat.flacon50 || cat.bottle;
+}
+
+// Promotional Coupon Validation & Admin Ledger
+function validateCoupon(code, subtotal) {
+  const currentDb = loadDb();
+  const cleanCode = String(code || '').trim().toUpperCase();
+  if (!cleanCode) {
+    throw new Error('Please enter a promotional code');
+  }
+  const coupon = (currentDb.coupons || []).find(c => String(c.code || '').toUpperCase() === cleanCode);
+  if (!coupon) {
+    const nfErr = new Error('Coupon code not found');
+    nfErr.statusCode = 404;
+    throw nfErr;
+  }
+  if (!coupon.active) {
+    throw new Error('Invalid or inactive promotional code');
+  }
+  const cleanSubtotal = Math.max(0, Number(subtotal) || 0);
+  const minOrder = Math.max(0, Number(coupon.minOrder ?? coupon.minSubtotal) || 0);
+  if (cleanSubtotal < minOrder) {
+    throw new Error(`Order subtotal must be at least ৳${minOrder.toLocaleString('en-IN')} to apply ${coupon.code}`);
+  }
+  let discountAmount = 0;
+  if (coupon.type === 'percent') {
+    discountAmount = Math.round(cleanSubtotal * ((Number(coupon.value) || 0) / 100));
+  } else {
+    discountAmount = Math.round(Number(coupon.value) || 0);
+  }
+  if (coupon.maxDiscount && Number(coupon.maxDiscount) > 0) {
+    discountAmount = Math.min(discountAmount, Math.round(Number(coupon.maxDiscount)));
+  }
+  discountAmount = Math.min(discountAmount, cleanSubtotal);
+  const desc = coupon.description || coupon.label || '';
+  return {
+    valid: true,
+    code: coupon.code,
+    type: coupon.type,
+    value: Number(coupon.value),
+    minOrder,
+    minSubtotal: minOrder,
+    maxDiscount: Number(coupon.maxDiscount) || 0,
+    description: desc,
+    label: desc,
+    discountAmount
+  };
+}
+
+function listCoupons(actorRole) {
+  if (actorRole !== 'admin') {
+    throw new Error('Unauthorized: Administrative access required to view coupon ledger');
+  }
+  const currentDb = loadDb();
+  return (currentDb.coupons || []).map(c => ({
+    ...c,
+    minOrder: Number(c.minOrder ?? c.minSubtotal ?? 0),
+    minSubtotal: Number(c.minSubtotal ?? c.minOrder ?? 0),
+    description: c.description || c.label || '',
+    label: c.label || c.description || ''
+  }));
+}
+
+function upsertCoupon(adminUserId, payload = {}) {
+  const currentDb = loadDb();
+  const adminUser = currentDb.users.find(u => u.id === adminUserId);
+  if (!adminUser || adminUser.role !== 'admin') {
+    throw new Error('Unauthorized: Administrative access required to manage coupons');
+  }
+  const code = String(payload.code || '').trim().toUpperCase();
+  if (!/^[A-Z0-9_-]{3,24}$/.test(code)) {
+    throw new Error('Coupon code must be 3–24 uppercase letters, numbers, hyphens, or underscores');
+  }
+  const rawType = String(payload.type || '').toLowerCase();
+  const type = (rawType === 'fixed' || rawType === 'flat') ? 'fixed' : (rawType === 'percent' ? 'percent' : null);
+  if (!type) {
+    throw new Error('Coupon type must be percent or fixed');
+  }
+  const value = Number(payload.value);
+  if (!Number.isFinite(value) || value <= 0 || (type === 'percent' && value > 90)) {
+    throw new Error(type === 'percent' ? 'Percentage value must be between 1 and 90' : 'Fixed discount value must be greater than 0');
+  }
+  const minOrder = Math.max(0, Math.round(Number(payload.minOrder ?? payload.minSubtotal) || 0));
+  const hasExplicitMax = payload.maxDiscount !== undefined && payload.maxDiscount !== null && String(payload.maxDiscount).trim() !== '';
+  const maxDiscount = hasExplicitMax
+    ? Math.max(0, Math.round(Number(payload.maxDiscount) || 0))
+    : (type === 'fixed' ? value : 0);
+  const active = payload.active !== undefined ? Boolean(payload.active) : true;
+  const description = String(payload.description || payload.label || '').trim().slice(0, 140) ||
+    (type === 'percent' ? `${value}% off orders ৳${minOrder.toLocaleString('en-IN')}+` : `Flat ৳${value} off orders ৳${minOrder.toLocaleString('en-IN')}+`);
+
+  if (!Array.isArray(currentDb.coupons)) currentDb.coupons = [];
+  const existingIdx = currentDb.coupons.findIndex(c => String(c.code || '').toUpperCase() === code);
+  const record = { code, type, value, minOrder, minSubtotal: minOrder, maxDiscount, active, description, label: description };
+  if (existingIdx >= 0) {
+    currentDb.coupons[existingIdx] = record;
+  } else {
+    currentDb.coupons.push(record);
+  }
+  saveDb();
+  return record;
+}
+
+function deleteCoupon(adminUserId, code) {
+  const currentDb = loadDb();
+  const adminUser = currentDb.users.find(u => u.id === adminUserId);
+  if (!adminUser || adminUser.role !== 'admin') {
+    throw new Error('Unauthorized: Administrative access required to delete coupons');
+  }
+  const cleanCode = String(code || '').trim().toUpperCase();
+  const idx = (currentDb.coupons || []).findIndex(c => String(c.code || '').toUpperCase() === cleanCode);
+  if (idx === -1) {
+    throw new Error('Coupon not found');
+  }
+  const [removed] = currentDb.coupons.splice(idx, 1);
+  saveDb();
+  return removed;
 }
 
 // Order Management & Bangladesh Logistics Taxonomy
@@ -426,9 +727,12 @@ function createOrder(userId, orderPayload) {
     city,
     zone = 'inside_dhaka',
     paymentMethod = 'cod',
+    paymentDetails: rawPaymentDetails = null,
+    couponCode = '',
+    giftWrap = false,
+    giftNote = '',
     items = [],
-    notes = '',
-    discount = 0
+    notes = ''
   } = orderPayload;
 
   if (!items || items.length === 0) {
@@ -439,31 +743,84 @@ function createOrder(userId, orderPayload) {
     throw new Error('Recipient details (name, phone, address, city) are required');
   }
 
-  // Validate stock and compute item totals with authoritative price revalidation
+  const cleanPaymentMethod = ['cod', 'bkash', 'nagad'].includes(String(paymentMethod || '').toLowerCase())
+    ? String(paymentMethod).toLowerCase()
+    : 'cod';
+
+  let validatedPaymentDetails = null;
+  if (cleanPaymentMethod === 'bkash' || cleanPaymentMethod === 'nagad') {
+    const senderPhone = String(rawPaymentDetails?.senderPhone || orderPayload.senderPhone || '').trim();
+    const trxId = String(rawPaymentDetails?.trxId || orderPayload.trxId || '').trim().toUpperCase();
+    if (trxId && !/^[A-Z0-9-]{5,24}$/.test(trxId)) {
+      throw new Error('Invalid wallet TrxID format (must be 5–24 alphanumeric characters)');
+    }
+    if (senderPhone && !/^[0-9+\-\s()]{8,20}$/.test(senderPhone)) {
+      throw new Error('Invalid wallet sender phone number');
+    }
+    validatedPaymentDetails = {
+      provider: cleanPaymentMethod,
+      senderPhone,
+      trxId,
+      verificationStatus: trxId ? 'submitted' : 'pending_trx'
+    };
+  }
+
+  // Validate stock vs bag BEFORE deducting so a failed coupon/stock check never leaves partial deductions
   let rawSubtotal = 0;
+  let bundleDiscounts = 0;
+  let legacyComboUnits = 0;
+  const pendingDeductions = [];
   const validatedItems = [];
+
+  function queueStockDeduction(skuId, neededQty, displayLabel) {
+    const allocatedSoFar = pendingDeductions
+      .filter(d => d.fragId === skuId)
+      .reduce((s, d) => s + d.qty, 0);
+    const currentStock = currentDb.stock[skuId] !== undefined ? currentDb.stock[skuId] : 20;
+    if (currentStock - allocatedSoFar < neededQty) {
+      throw new Error(`Insufficient stock for fragrance ${displayLabel || skuId}. Available: ${Math.max(0, currentStock - allocatedSoFar)}`);
+    }
+    pendingDeductions.push({ fragId: skuId, qty: neededQty });
+  }
 
   for (const item of items) {
     const qty = Math.max(1, parseInt(item.qty, 10) || 1);
-    const fragId = item.id || 'A1';
-    const authPrice = getAuthoritativePrice(fragId, item.format);
+    const fragId = String(item.id || 'A1');
+    const fmtStr = String(item.format || '');
+    const isDuoBundle = fragId.startsWith('COMBO-DUO') || item.comboType === 'duo' || (item.isCombo && /2x\s*50ml/i.test(fmtStr));
+    const isTrioBundle = fragId.startsWith('COMBO-TRIO') || item.comboType === 'trio' || (item.isCombo && /3x\s*10ml/i.test(fmtStr));
 
-    // Revalidate price against authoritative catalog (enforce catalog price if tampered)
-    let unitPrice = authPrice !== null ? authPrice : Math.max(0, parseInt(item.price, 10) || 0);
-
-    // If item is not a combo bundle and client sent mismatched price, enforce authoritative catalog price
-    if (authPrice !== null && !item.isCombo) {
-      unitPrice = authPrice;
+    let unitPrice = 0;
+    if (isDuoBundle) {
+      const cIds = Array.isArray(item.comboIds) ? item.comboIds.map(id => String(id || '').trim()) : [];
+      if (cIds.length === 2 && CATALOG_PRICES[cIds[0]] && CATALOG_PRICES[cIds[1]]) {
+        unitPrice = (CATALOG_PRICES[cIds[0]].flacon50 || CATALOG_PRICES[cIds[0]].bottle) +
+                    (CATALOG_PRICES[cIds[1]].flacon50 || CATALOG_PRICES[cIds[1]].bottle);
+        queueStockDeduction(cIds[0], qty, CATALOG_PRICES[cIds[0]].name);
+        queueStockDeduction(cIds[1], qty, CATALOG_PRICES[cIds[1]].name);
+      } else {
+        unitPrice = Math.max(1250, parseInt(item.price, 10) || 4900);
+      }
+      bundleDiscounts += 400 * qty;
+    } else if (isTrioBundle) {
+      const cIds = Array.isArray(item.comboIds) ? item.comboIds.map(id => String(id || '').trim()) : [];
+      if (cIds.length === 3 && CATALOG_PRICES[cIds[0]] && CATALOG_PRICES[cIds[1]] && CATALOG_PRICES[cIds[2]]) {
+        unitPrice = CATALOG_PRICES[cIds[0]].decant + CATALOG_PRICES[cIds[1]].decant + CATALOG_PRICES[cIds[2]].decant;
+        queueStockDeduction(cIds[0], qty, CATALOG_PRICES[cIds[0]].name);
+        queueStockDeduction(cIds[1], qty, CATALOG_PRICES[cIds[1]].name);
+        queueStockDeduction(cIds[2], qty, CATALOG_PRICES[cIds[2]].name);
+      } else {
+        unitPrice = Math.max(1250, parseInt(item.price, 10) || 1470);
+      }
+      bundleDiscounts += Math.max(0, unitPrice - 1250) * qty;
+    } else {
+      const authPrice = getAuthoritativePrice(fragId, item.format);
+      unitPrice = authPrice !== null ? authPrice : Math.max(0, parseInt(item.price, 10) || 0);
+      queueStockDeduction(fragId, qty, item.name || fragId);
+      if (item.isCombo) {
+        legacyComboUnits += qty;
+      }
     }
-
-    // Check stock
-    const currentStock = currentDb.stock[fragId] !== undefined ? currentDb.stock[fragId] : 20;
-    if (currentStock < qty) {
-      throw new Error(`Insufficient stock for fragrance ${item.name || fragId}. Available: ${currentStock}`);
-    }
-
-    // Deduct stock
-    currentDb.stock[fragId] = currentStock - qty;
 
     rawSubtotal += unitPrice * qty;
     validatedItems.push({
@@ -473,21 +830,40 @@ function createOrder(userId, orderPayload) {
       concentration: item.concentration || 'Extrait de Parfum',
       price: unitPrice,
       qty,
-      isCombo: !!item.isCombo
+      isCombo: !!(item.isCombo || isDuoBundle || isTrioBundle),
+      ...(Array.isArray(item.comboIds) ? { comboIds: item.comboIds } : {}),
+      ...(item.comboType ? { comboType: item.comboType } : {})
     });
   }
 
-  // Authoritative server-side discount calculation: verified combo pairs receive ৳400 discount
-  let applicableDiscounts = 0;
-  const comboCount = validatedItems.filter(i => i.isCombo).reduce((acc, i) => acc + i.qty, 0);
-  if (comboCount >= 2) {
-    applicableDiscounts = Math.min(rawSubtotal, Math.floor(comboCount / 2) * 400);
+  // Authoritative server-side discount calculation: Duet (-৳400), Triptych (৳1,250 bundle), and legacy combo pairs
+  const legacyPairDiscount = legacyComboUnits >= 2 ? Math.floor(legacyComboUnits / 2) * 400 : 0;
+  const applicableDiscounts = Math.min(rawSubtotal, bundleDiscounts + legacyPairDiscount);
+
+  const subtotalAfterCombo = Math.max(0, rawSubtotal - applicableDiscounts);
+
+  // Authoritative server-side promotional coupon revalidation
+  let appliedCoupon = null;
+  let couponDiscount = 0;
+  if (couponCode && String(couponCode).trim()) {
+    appliedCoupon = validateCoupon(couponCode, subtotalAfterCombo);
+    couponDiscount = appliedCoupon.discountAmount;
   }
 
+  // Commit stock deductions now that all validations passed
+  for (const d of pendingDeductions) {
+    const cur = currentDb.stock[d.fragId] !== undefined ? currentDb.stock[d.fragId] : 20;
+    currentDb.stock[d.fragId] = cur - d.qty;
+  }
+
+  const totalDiscount = applicableDiscounts + couponDiscount;
   const authoritativeZone = resolveDeliveryZone(city, zone);
-  const subtotal = Math.max(0, rawSubtotal - applicableDiscounts);
+  const subtotal = Math.max(0, rawSubtotal - totalDiscount);
   const deliveryCost = calculateDeliveryCost(authoritativeZone, subtotal);
-  const finalTotal = subtotal + deliveryCost;
+  const isGiftWrapped = Boolean(giftWrap);
+  const giftWrapFee = 0;
+  const cleanGiftNote = isGiftWrapped ? String(giftNote || '').trim().slice(0, 240) : '';
+  const finalTotal = subtotal + deliveryCost + giftWrapFee;
   const orderId = `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`;
 
   const orderRecord = {
@@ -500,13 +876,23 @@ function createOrder(userId, orderPayload) {
     city: city.trim(),
     zone: authoritativeZone,
     deliveryCost,
+    rawSubtotal,
     subtotal,
-    discount: applicableDiscounts,
+    comboDiscount: applicableDiscounts,
+    couponCode: appliedCoupon ? appliedCoupon.code : null,
+    couponDiscount,
+    discountAmount: couponDiscount,
+    discount: totalDiscount,
+    giftWrap: isGiftWrapped,
+    giftWrapFee,
+    giftWrapCost: giftWrapFee,
+    giftNote: cleanGiftNote,
     finalTotal,
-    paymentMethod,
+    paymentMethod: cleanPaymentMethod,
+    paymentDetails: validatedPaymentDetails,
     items: validatedItems,
     notes: (notes || '').trim(),
-    status: paymentMethod === 'cod' ? 'pending' : 'paid',
+    status: cleanPaymentMethod === 'cod' ? 'pending' : 'paid',
     placedAt: new Date().toISOString()
   };
 
@@ -740,6 +1126,198 @@ function getStock() {
   return { ...currentDb.stock };
 }
 
+// Patron Reviews & 5-Star Histogram Engine
+function getProductReviews(productId) {
+  const currentDb = loadDb();
+  const pid = String(productId || '').trim();
+  const list = (currentDb.reviews || [])
+    .filter(r => r.productId === pid)
+    .slice()
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const ratingBreakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  let sum = 0;
+  for (const r of list) {
+    const stars = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+    ratingBreakdown[stars] = (ratingBreakdown[stars] || 0) + 1;
+    sum += stars;
+  }
+  const totalReviews = list.length;
+  const averageRating = totalReviews > 0 ? Number((sum / totalReviews).toFixed(1)) : 0;
+
+  return {
+    productId: pid,
+    averageRating,
+    totalReviews,
+    totalCount: totalReviews,
+    ratingBreakdown,
+    distribution: ratingBreakdown,
+    reviews: list
+  };
+}
+
+function addProductReview({ productId, userId = 'guest', authorName = '', customerName = '', phone = '', city = '', format = '', formatPurchased = '', rating, title = '', comment = '', body = '' }) {
+  const currentDb = loadDb();
+  const pid = String(productId || '').trim();
+  if (!CATALOG_PRICES[pid]) {
+    throw new Error('Unknown fragrance product ID');
+  }
+  const numRating = Number(rating);
+  if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
+    throw new Error('Rating must be an integer between 1 and 5');
+  }
+  const cleanComment = String(comment || body || '').trim();
+  if (cleanComment.length < 3) {
+    throw new Error('Please share a brief review (at least 3 characters)');
+  }
+  const cleanAuthor = String(authorName || customerName || '').trim().slice(0, 80) || 'Atelier Patron';
+  const cleanTitle = String(title || '').trim().slice(0, 120);
+  const cleanFormat = String(format || formatPurchased || '').trim().slice(0, 60);
+  const cleanCity = String(city || 'Dhaka').trim().slice(0, 60);
+  const normPhone = normalizeBdPhone(phone);
+  const verifiedPurchase = Boolean(
+    (userId && userId !== 'guest' && (currentDb.orders || []).some(o => o.userId === userId && (o.items || []).some(i => i.id === pid))) ||
+    (normPhone.length >= 8 && (currentDb.orders || []).some(o => normalizeBdPhone(o.phone) === normPhone && (o.items || []).some(i => i.id === pid)))
+  );
+
+  const review = {
+    id: `rev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    productId: pid,
+    userId: userId || 'guest',
+    authorName: cleanAuthor,
+    customerName: cleanAuthor,
+    city: cleanCity,
+    format: cleanFormat,
+    formatPurchased: cleanFormat,
+    rating: numRating,
+    title: cleanTitle,
+    comment: cleanComment.slice(0, 800),
+    body: cleanComment.slice(0, 800),
+    verifiedPurchase,
+    createdAt: new Date().toISOString()
+  };
+
+  if (!Array.isArray(currentDb.reviews)) currentDb.reviews = [];
+  currentDb.reviews.unshift(review);
+  saveDb();
+  return {
+    review,
+    summary: getProductReviews(pid)
+  };
+}
+
+function getAllReviews(role) {
+  if (!['worker', 'admin'].includes(role)) {
+    throw new Error('Unauthorized: Staff access required');
+  }
+  const currentDb = loadDb();
+  return [...(currentDb.reviews || [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+}
+
+function deleteReview(adminUserId, reviewId) {
+  const currentDb = loadDb();
+  const adminUser = currentDb.users.find(u => u.id === adminUserId);
+  if (!adminUser || adminUser.role !== 'admin') {
+    throw new Error('Unauthorized: Administrative access required to delete reviews');
+  }
+  const cleanId = String(reviewId || '').trim();
+  const idx = (currentDb.reviews || []).findIndex(r => r.id === cleanId);
+  if (idx === -1) {
+    throw new Error('Review not found');
+  }
+  const [removed] = currentDb.reviews.splice(idx, 1);
+  saveDb();
+  return removed;
+}
+
+// Guest & Patron Public Order Tracking + Invoice Authorization
+function normalizeBdPhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (digits.length >= 10) {
+    return digits.slice(-10);
+  }
+  return digits;
+}
+
+function trackOrderPublic(orderId, phone) {
+  const currentDb = loadDb();
+  const oid = String(orderId || '').trim().toUpperCase();
+  const normPhone = normalizeBdPhone(phone);
+  if (!oid || normPhone.length < 8) {
+    throw new Error('Order ID and recipient phone number are required');
+  }
+
+  const order = (currentDb.orders || []).find(
+    o => String(o.orderId || o.id || '').toUpperCase() === oid
+  );
+  if (!order || normalizeBdPhone(order.phone) !== normPhone) {
+    throw new Error('No matching order found for this Order ID and phone number');
+  }
+
+  const stageOrder = ['pending', 'paid', 'packed', 'shipped'];
+  const stageLabels = {
+    pending: 'Order Placed · Awaiting COD Dispatch',
+    paid: 'Payment Recorded · Compounding in Gulshan Atelier',
+    packed: 'Wax-Sealed & Packed · Ready for Courier Hand-off',
+    shipped: 'Dispatched · In Transit Across Bangladesh'
+  };
+  const currentIdx = Math.max(0, stageOrder.indexOf(order.status || 'pending'));
+
+  return {
+    id: order.orderId,
+    orderId: order.orderId,
+    customerName: order.customerName,
+    city: order.city,
+    zone: order.zone,
+    status: order.status,
+    statusLabel: stageLabels[order.status] || stageLabels.pending,
+    stageIndex: currentIdx,
+    stages: [
+      { key: 'pending', label: 'Order Placed', done: currentIdx >= 0 },
+      { key: 'paid', label: 'Verified & Compounding', done: currentIdx >= 1 },
+      { key: 'packed', label: 'Atelier Packed', done: currentIdx >= 2 },
+      { key: 'shipped', label: 'Dispatched', done: currentIdx >= 3 }
+    ],
+    items: order.items || [],
+    rawSubtotal: order.rawSubtotal || (order.subtotal + (order.discount || 0)),
+    subtotal: order.subtotal,
+    comboDiscount: order.comboDiscount || 0,
+    couponCode: order.couponCode || null,
+    couponDiscount: order.couponDiscount || 0,
+    discountAmount: order.couponDiscount || 0,
+    discount: order.discount || 0,
+    deliveryCost: order.deliveryCost || 0,
+    giftWrap: Boolean(order.giftWrap),
+    giftWrapFee: order.giftWrapFee || 0,
+    giftWrapCost: order.giftWrapFee || 0,
+    giftNote: order.giftNote || '',
+    finalTotal: order.finalTotal,
+    paymentMethod: order.paymentMethod,
+    trxId: order.paymentDetails?.trxId || '',
+    placedAt: order.placedAt
+  };
+}
+
+function getOrderForInvoice(orderId, { userId = null, role = null, phone = '' } = {}) {
+  const currentDb = loadDb();
+  const oid = String(orderId || '').trim().toUpperCase();
+  if (!oid) return null;
+
+  const order = (currentDb.orders || []).find(
+    o => String(o.orderId || o.id || '').toUpperCase() === oid
+  );
+  if (!order) return null;
+
+  if (role === 'admin' || role === 'worker') return order;
+  if (role === 'customer' && userId && order.userId === userId) return order;
+
+  const normQueryPhone = normalizeBdPhone(phone);
+  if (normQueryPhone.length >= 8 && normalizeBdPhone(order.phone) === normQueryPhone) {
+    return order;
+  }
+  return null;
+}
+
 // Background TTL cleanup for dead sessions
 if (typeof setInterval !== 'undefined') {
   const sessionCleanupTimer = setInterval(() => {
@@ -788,5 +1366,17 @@ module.exports = {
   DHAKA_METRO_AREAS,
   OUTSIDE_DHAKA_DISTRICTS,
   CATALOG_PRICES,
-  getAuthoritativePrice
+  getAuthoritativePrice,
+  validateCoupon,
+  listCoupons,
+  upsertCoupon,
+  deleteCoupon,
+  getProductReviews,
+  addProductReview,
+  getAllReviews,
+  deleteReview,
+  normalizeBdPhone,
+  trackOrderPublic,
+  getOrderForInvoice
 };
+

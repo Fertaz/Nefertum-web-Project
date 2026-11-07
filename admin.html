@@ -31,6 +31,7 @@
     }
 
     async function syncNefertumStore() {
+      window.syncNefertumStore = syncNefertumStore;
       if (!window.$) return;
       try {
         // Hydrate from localStorage
@@ -56,6 +57,9 @@
         allOrders.forEach(ord => {
           const orderNum = ord.orderId.replace(/[^0-9]/g, '').slice(-5) || '10483';
           const orderId = `#${orderNum}`;
+          const trxSuffix = ord.paymentDetails && ord.paymentDetails.trxId ? ` · TrxID: ${ord.paymentDetails.trxId}` : '';
+          const couponSuffix = ord.couponCode ? ` · Promo: ${ord.couponCode} (-৳${Number(ord.discountAmount || 0).toLocaleString()})` : '';
+          const giftSuffix = ord.giftWrap ? ` · Gift Wrap${ord.giftNote ? ': ' + ord.giftNote : ''}` : '';
           if (!window.$.orders.some(o => o.id === orderId || o.id === ord.orderId)) {
             window.$.orders.unshift({
               id: orderId,
@@ -65,9 +69,9 @@
               shipping: ord.deliveryCost,
               status: ord.paymentMethod === 'cod' ? 'pending' : (ord.status || 'paid'),
               channel: 'online',
-              payment: ord.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : `${(ord.paymentMethod || '').toUpperCase()} (Test Mode)`,
+              payment: ord.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : `${(ord.paymentMethod || '').toUpperCase()}${trxSuffix}`,
               placed: new Date(ord.placedAt).getTime() || Date.now(),
-              address: `${ord.address}, ${ord.city} (Phone: ${ord.phone})`,
+              address: `${ord.address}, ${ord.city} (Phone: ${ord.phone})${couponSuffix}${giftSuffix}`,
               customerName: ord.customerName,
               history: [{ status: 'pending', at: Date.now(), by: 'Storefront' }]
             });
@@ -75,7 +79,7 @@
               window.$.notices.unshift({
                 id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                 ico: 'cart',
-                text: `New order ${ord.orderId} (৳${ord.finalTotal.toLocaleString()}) from ${ord.customerName}`,
+                text: `New order ${ord.orderId} (৳${Number(ord.finalTotal || 0).toLocaleString()}) from ${ord.customerName}`,
                 at: Date.now(),
                 unread: true,
                 href: '#/orders'
@@ -432,6 +436,146 @@
       color: #8C6A1E;
       border: 1px solid #F1E08F;
     }
+    .atelier-ops-dock {
+      margin-top: 24px;
+      display: grid;
+      gap: 20px;
+    }
+    .atelier-ops-dock[hidden] {
+      display: none !important;
+    }
+    .ops-card {
+      background: #fbfaf6;
+      border: 1px solid #e2dccf;
+      border-radius: 12px;
+      padding: 20px 22px;
+      color: #17140f;
+    }
+    [data-theme="dark"] .ops-card {
+      background: #171a21;
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #f4f1ea;
+    }
+    .ops-card__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .ops-card__eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #785904;
+      display: block;
+    }
+    [data-theme="dark"] .ops-card__eyebrow {
+      color: #c59b27;
+    }
+    .ops-card__title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 18px;
+      font-weight: 600;
+      margin: 2px 0 0;
+    }
+    .ops-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid #e2dccf;
+      background: #f4f1ea;
+      color: #17140f;
+    }
+    .ops-pill--gold {
+      border-color: #c59b27;
+      background: #ede8dd;
+      color: #785904;
+    }
+    .ops-pill--navy {
+      border-color: #1B3157;
+      background: #ebf3fa;
+      color: #1B3157;
+    }
+    .ops-invoice-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #B08D57;
+      background: #1B3157;
+      color: #F4EBDD;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .ops-invoice-link:hover {
+      background: #B08D57;
+      color: #0D1B2A;
+    }
+    .ops-coupon-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      align-items: end;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f4f1ea;
+      border: 1px solid #e2dccf;
+      margin-bottom: 14px;
+    }
+    [data-theme="dark"] .ops-coupon-form {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .ops-coupon-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6f685e;
+    }
+    .ops-coupon-form input,
+    .ops-coupon-form select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #c9c1b0;
+      background: #ffffff;
+      color: #17140f;
+      font-size: 13px;
+    }
+    .ops-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #B08D57;
+      background: #1B3157;
+      color: #F4EBDD;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ops-btn--ghost {
+      background: transparent;
+      color: inherit;
+      border-color: #c9c1b0;
+    }
+    .ops-btn--danger {
+      background: rgba(177, 65, 42, 0.08);
+      color: #b1412a;
+      border-color: rgba(177, 65, 42, 0.28);
+    }
   </style>
 </head>
 <body>
@@ -539,6 +683,68 @@
         <section class="view" data-view="feedback" hidden></section>
         <section class="view" data-view="settings" hidden></section>
       </div>
+
+      <section id="atelier-ops-dock" class="atelier-ops-dock" aria-label="Atelier Storefront Operations" hidden>
+        <!-- Live Storefront Orders, TrxID Verification & Printable Invoices -->
+        <article class="ops-card" id="admin-live-orders-card">
+          <header class="ops-card__head">
+            <div>
+              <span class="ops-card__eyebrow">Storefront Ledger · Dhaka Dispatch</span>
+              <h2 class="ops-card__title">Live Atelier Orders, Mobile TrxID &amp; Printable Invoices</h2>
+            </div>
+            <button type="button" class="ops-btn ops-btn--ghost" id="btn-refresh-live-orders">↻ Refresh Orders</button>
+          </header>
+          <div id="admin-live-orders-list">Loading live storefront orders…</div>
+        </article>
+
+        <!-- Admin-Only Promo Coupon Ledger -->
+        <article class="ops-card" id="admin-coupon-manager" hidden>
+          <header class="ops-card__head">
+            <div>
+              <span class="ops-card__eyebrow">Promotions &amp; Privileges · Admin Only</span>
+              <h2 class="ops-card__title">Atelier Promo Coupon Ledger</h2>
+            </div>
+            <button type="button" class="ops-btn ops-btn--ghost" id="btn-refresh-coupons">↻ Refresh Coupons</button>
+          </header>
+          <form class="ops-coupon-form" id="admin-coupon-form">
+            <label>Code
+              <input type="text" id="coupon-form-code" placeholder="EID15" maxlength="20" required />
+            </label>
+            <label>Type
+              <select id="coupon-form-type">
+                <option value="percent">Percent (%)</option>
+                <option value="flat">Flat (৳)</option>
+              </select>
+            </label>
+            <label>Value
+              <input type="number" id="coupon-form-value" min="1" max="50000" placeholder="15" required />
+            </label>
+            <label>Min Order (৳)
+              <input type="number" id="coupon-form-min" min="0" value="3499" />
+            </label>
+            <label>Max Cap (৳)
+              <input type="number" id="coupon-form-max" min="0" placeholder="Optional" />
+            </label>
+            <label>Label
+              <input type="text" id="coupon-form-label" placeholder="15% off over ৳3,499" />
+            </label>
+            <button type="submit" class="ops-btn" id="btn-save-coupon">Save Coupon</button>
+          </form>
+          <div id="admin-coupons-list">Loading promo coupons…</div>
+        </article>
+
+        <!-- Patron Review Moderation -->
+        <article class="ops-card" id="admin-review-manager">
+          <header class="ops-card__head">
+            <div>
+              <span class="ops-card__eyebrow">Verified Patron Feedback</span>
+              <h2 class="ops-card__title">Patron Fragrance Reviews &amp; Moderation</h2>
+            </div>
+            <button type="button" class="ops-btn ops-btn--ghost" id="btn-refresh-reviews">↻ Refresh Reviews</button>
+          </header>
+          <div id="admin-reviews-list">Loading patron reviews…</div>
+        </article>
+      </section>
     </main>
   </div>
 
@@ -698,6 +904,8 @@
         }
 
         // Initialize Big Native Messages Sync for Worker and Admin
+        if (window.syncNefertumStore) window.syncNefertumStore();
+        initAtelierOperationsDock(user);
         loadDashboardThreads();
         initBigMessagesSync();
       }
@@ -914,6 +1122,234 @@
           });
         } catch (err) {
           listEl.innerHTML = `<span style="color:#b1412a">Error loading users: ${escapeHtml(err.message)}</span>`;
+        }
+      }
+
+      let opsBound = false;
+      function updateOpsDockVisibility() {
+        const dock = document.getElementById('atelier-ops-dock');
+        if (!dock || !currentUser || currentUser.role === 'customer') {
+          if (dock) dock.hidden = true;
+          return;
+        }
+        const route = location.hash.replace(/^#\/?/, '').split('/')[0] || 'dashboard';
+        dock.hidden = !['dashboard', 'orders', 'settings'].includes(route);
+      }
+
+      function initAtelierOperationsDock(user) {
+        const dock = document.getElementById('atelier-ops-dock');
+        const couponCard = document.getElementById('admin-coupon-manager');
+        if (!dock) return;
+
+        if (couponCard) {
+          couponCard.hidden = user.role !== 'admin';
+        }
+        updateOpsDockVisibility();
+
+        if (!opsBound) {
+          opsBound = true;
+          window.addEventListener('hashchange', updateOpsDockVisibility);
+          document.getElementById('btn-refresh-live-orders')?.addEventListener('click', loadLiveOrdersLedger);
+          document.getElementById('btn-refresh-coupons')?.addEventListener('click', loadAdminCoupons);
+          document.getElementById('btn-refresh-reviews')?.addEventListener('click', () => loadAdminReviews(currentUser));
+
+          document.getElementById('admin-coupon-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = document.getElementById('coupon-form-code').value.trim().toUpperCase();
+            const type = document.getElementById('coupon-form-type').value;
+            const value = Number(document.getElementById('coupon-form-value').value);
+            const minSubtotal = Number(document.getElementById('coupon-form-min').value || 0);
+            const maxRaw = document.getElementById('coupon-form-max').value.trim();
+            const maxDiscount = maxRaw ? Number(maxRaw) : null;
+            const label = document.getElementById('coupon-form-label').value.trim();
+
+            try {
+              const res = await fetch('/api/admin/coupons', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code, type, value, minSubtotal, maxDiscount, label, active: true })
+              });
+              const data = await res.json();
+              if (!res.ok) {
+                alert(data.error || 'Failed to save coupon');
+                return;
+              }
+              document.getElementById('admin-coupon-form').reset();
+              document.getElementById('coupon-form-min').value = '3499';
+              loadAdminCoupons();
+            } catch (err) {
+              alert('Network error saving coupon');
+            }
+          });
+        }
+
+        loadLiveOrdersLedger();
+        if (user.role === 'admin') {
+          loadAdminCoupons();
+        }
+        loadAdminReviews(user);
+      }
+
+      async function loadLiveOrdersLedger() {
+        const listEl = document.getElementById('admin-live-orders-list');
+        if (!listEl) return;
+        try {
+          const res = await fetch('/api/orders');
+          if (!res.ok) throw new Error('Unable to load orders');
+          const data = await res.json();
+          const orders = data.orders || [];
+          if (!orders.length) {
+            listEl.innerHTML = '<p style="margin:0;color:#6f685e;font-size:13px">No storefront orders recorded yet. New patron orders appear here immediately with printable invoices.</p>';
+            return;
+          }
+          let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Order Ref</th><th>Patron &amp; Dispatch</th><th>Payment &amp; TrxID</th><th>Promotions &amp; Gift</th><th class="num">Total (৳)</th><th>Invoice</th></tr></thead><tbody>';
+          orders.slice(0, 25).forEach(ord => {
+            const pd = ord.paymentDetails || {};
+            const payBadge = ord.paymentMethod === 'cod'
+              ? '<span class="ops-pill">COD</span>'
+              : `<span class="ops-pill ops-pill--navy">${escapeHtml((ord.paymentMethod || '').toUpperCase())}${pd.trxId ? ' · ' + escapeHtml(pd.trxId) : ' · PENDING TRX'}</span>`;
+            const promoAmt = Number(ord.couponDiscount ?? ord.discountAmount ?? 0);
+            const promoHtml = ord.couponCode
+              ? `<span class="ops-pill ops-pill--gold">${escapeHtml(ord.couponCode)} (-৳${promoAmt.toLocaleString()})</span>`
+              : '<span style="color:#6f685e;font-size:12px">—</span>';
+            const giftHtml = ord.giftWrap
+              ? `<div style="margin-top:4px;font-size:11px;color:#785904;font-weight:600">Gift Wrap (৳0)${ord.giftNote ? ': “' + escapeHtml(ord.giftNote) + '”' : ''}</div>`
+              : '';
+            const invoiceUrl = `/api/orders/${encodeURIComponent(ord.orderId)}/invoice`;
+            html += `
+              <tr data-order-row="${escapeHtml(ord.orderId)}">
+                <td><strong class="tabular">${escapeHtml(ord.orderId)}</strong><div style="font-size:11px;color:#6f685e">${escapeHtml((ord.status || 'pending').toUpperCase())}</div></td>
+                <td><strong>${escapeHtml(ord.customerName)}</strong><div style="font-size:12px;color:#6f685e">${escapeHtml(ord.phone)} · ${escapeHtml(ord.city)}</div></td>
+                <td>${payBadge}${pd.senderPhone ? `<div style="font-size:11px;color:#6f685e;margin-top:2px">Sender: ${escapeHtml(pd.senderPhone)}</div>` : ''}</td>
+                <td>${promoHtml}${giftHtml}</td>
+                <td class="num"><strong>৳${Number(ord.finalTotal || 0).toLocaleString()}</strong></td>
+                <td><a class="ops-invoice-link" href="${invoiceUrl}" target="_blank" rel="noopener">Invoice ↗</a></td>
+              </tr>
+            `;
+          });
+          html += '</tbody></table></div>';
+          listEl.innerHTML = html;
+        } catch (err) {
+          listEl.innerHTML = `<span style="color:#b1412a">Error loading storefront orders: ${escapeHtml(err.message)}</span>`;
+        }
+      }
+
+      async function loadAdminCoupons() {
+        const listEl = document.getElementById('admin-coupons-list');
+        if (!listEl) return;
+        try {
+          const res = await fetch('/api/admin/coupons');
+          if (!res.ok) throw new Error('Unable to load coupons');
+          const data = await res.json();
+          const coupons = data.coupons || [];
+          if (!coupons.length) {
+            listEl.innerHTML = '<p style="margin:0;color:#6f685e;font-size:13px">No coupons configured.</p>';
+            return;
+          }
+          let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Code</th><th>Privilege</th><th class="num">Min Order</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+          coupons.forEach(c => {
+            const valLabel = c.type === 'percent' ? `${c.value}% OFF` : `৳${Number(c.value).toLocaleString()} OFF`;
+            const capLabel = c.maxDiscount ? ` (cap ৳${Number(c.maxDiscount).toLocaleString()})` : '';
+            html += `
+              <tr data-coupon-row="${escapeHtml(c.code)}">
+                <td><span class="ops-pill ops-pill--gold">${escapeHtml(c.code)}</span></td>
+                <td><strong>${escapeHtml(valLabel)}${escapeHtml(capLabel)}</strong><div style="font-size:12px;color:#6f685e">${escapeHtml(c.label || '')}</div></td>
+                <td class="num">৳${Number(c.minSubtotal || 0).toLocaleString()}</td>
+                <td><span class="ops-pill">${c.active ? 'ACTIVE' : 'PAUSED'}</span></td>
+                <td style="display:flex;gap:6px">
+                  <button type="button" class="ops-btn ops-btn--ghost btn-toggle-coupon" data-code="${escapeHtml(c.code)}" data-next-active="${c.active ? 'false' : 'true'}" data-type="${escapeHtml(c.type)}" data-value="${escapeHtml(c.value)}" data-min="${escapeHtml(c.minSubtotal || 0)}" data-max="${escapeHtml(c.maxDiscount || '')}" data-label="${escapeHtml(c.label || '')}">${c.active ? 'Pause' : 'Activate'}</button>
+                  <button type="button" class="ops-btn ops-btn--danger btn-delete-coupon" data-code="${escapeHtml(c.code)}">Delete</button>
+                </td>
+              </tr>
+            `;
+          });
+          html += '</tbody></table></div>';
+          listEl.innerHTML = html;
+
+          listEl.querySelectorAll('.btn-toggle-coupon').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const maxStr = btn.dataset.max;
+              const fb = document.getElementById('admin-coupon-feedback');
+              const resp = await fetch('/api/admin/coupons', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  code: btn.dataset.code,
+                  type: btn.dataset.type,
+                  value: Number(btn.dataset.value),
+                  minSubtotal: Number(btn.dataset.min || 0),
+                  maxDiscount: maxStr ? Number(maxStr) : null,
+                  label: btn.dataset.label,
+                  active: btn.dataset.nextActive === 'true'
+                })
+              });
+              const out = await resp.json().catch(() => ({}));
+              if (!resp.ok && fb) {
+                fb.style.color = '#b1412a';
+                fb.textContent = out.error || 'Failed to update coupon status.';
+              }
+              loadAdminCoupons();
+            });
+          });
+
+          listEl.querySelectorAll('.btn-delete-coupon').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const fb = document.getElementById('admin-coupon-feedback');
+              const resp = await fetch(`/api/admin/coupons/${encodeURIComponent(btn.dataset.code)}`, { method: 'DELETE' });
+              const out = await resp.json().catch(() => ({}));
+              if (!resp.ok && fb) {
+                fb.style.color = '#b1412a';
+                fb.textContent = out.error || 'Failed to delete coupon.';
+              }
+              loadAdminCoupons();
+            });
+          });
+        } catch (err) {
+          listEl.innerHTML = `<span style="color:#b1412a">Error loading coupons: ${escapeHtml(err.message)}</span>`;
+        }
+      }
+
+      async function loadAdminReviews(user) {
+        const listEl = document.getElementById('admin-reviews-list');
+        if (!listEl) return;
+        try {
+          const res = await fetch('/api/admin/reviews');
+          if (!res.ok) throw new Error('Unable to load reviews');
+          const data = await res.json();
+          const reviews = data.reviews || [];
+          if (!reviews.length) {
+            listEl.innerHTML = '<p style="margin:0;color:#6f685e;font-size:13px">No patron reviews submitted yet.</p>';
+            return;
+          }
+          const isAdmin = user && user.role === 'admin';
+          const starSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
+          let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>SKU</th><th>Patron</th><th>Rating</th><th>Impression</th>' + (isAdmin ? '<th>Action</th>' : '') + '</tr></thead><tbody>';
+          reviews.slice(0, 20).forEach(rv => {
+            const ratingNum = Math.max(1, Math.min(5, Number(rv.rating) || 5));
+            const stars = starSvg.repeat(ratingNum);
+            html += `
+              <tr data-review-row="${escapeHtml(rv.id)}">
+                <td><span class="ops-pill">${escapeHtml(rv.productId)}</span><div style="font-size:11px;color:#6f685e;margin-top:2px">${escapeHtml(rv.formatPurchased || '')}</div></td>
+                <td><strong>${escapeHtml(rv.customerName)}</strong> · <span style="font-size:12px;color:#6f685e">${escapeHtml(rv.city || 'Dhaka')}</span>${rv.verifiedPurchase ? '<div style="font-size:11px;color:#785904;font-weight:600">Verified Patron</div>' : ''}</td>
+                <td style="color:#785904;font-weight:700;white-space:nowrap" aria-label="${ratingNum} out of 5 stars">${stars} <span class="tabular" style="font-size:11px">${ratingNum}/5</span></td>
+                <td>${rv.title ? `<strong>${escapeHtml(rv.title)}</strong> — ` : ''}${escapeHtml(rv.comment)}</td>
+                ${isAdmin ? `<td><button type="button" class="ops-btn ops-btn--danger btn-delete-review" data-id="${escapeHtml(rv.id)}">Remove</button></td>` : ''}
+              </tr>
+            `;
+          });
+          html += '</tbody></table></div>';
+          listEl.innerHTML = html;
+
+          if (isAdmin) {
+            listEl.querySelectorAll('.btn-delete-review').forEach(btn => {
+              btn.addEventListener('click', async () => {
+                const resp = await fetch(`/api/admin/reviews/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+                if (resp.ok) loadAdminReviews(user);
+              });
+            });
+          }
+        } catch (err) {
+          listEl.innerHTML = `<span style="color:#b1412a">Error loading reviews: ${escapeHtml(err.message)}</span>`;
         }
       }
 

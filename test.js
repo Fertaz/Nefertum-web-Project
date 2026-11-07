@@ -825,6 +825,292 @@ async function runTests() {
 
         console.log('✔ Repository Audit Hardening, Atomic Persistence & Lean Bloat Elimination verified');
 
+        // 8p. Decantre Feature Integration Suite (All 8 Pillars, Anti-Tamper, Role Guards & XSS Escaping)
+        // 1. 7-Step Decant Ladder & Vault SKUs (V1-V10) Authoritative Pricing & Static Flacon SVGs
+        assert.strictEqual(dbMod.getAuthoritativePrice('A1', '50ml Flacon'), 2450);
+        assert.strictEqual(dbMod.getAuthoritativePrice('A1', '30ml Eau de Parfum'), 1450);
+        assert.strictEqual(dbMod.getAuthoritativePrice('A1', '15ml Travel Flacon'), 750, '15ml must not collide with 5ml');
+        assert.strictEqual(dbMod.getAuthoritativePrice('A1', '10ml Travel Decant'), 480);
+        assert.strictEqual(dbMod.getAuthoritativePrice('A1', '8ml Travel Decant'), 390);
+        assert.strictEqual(dbMod.getAuthoritativePrice('A1', '5ml Pocket Decant'), 270);
+        assert.strictEqual(dbMod.getAuthoritativePrice('A1', '2ml Sample Vial'), 180);
+        assert.strictEqual(dbMod.getAuthoritativePrice('V1', '100ml Sealed Bottle'), 4200);
+        assert.strictEqual(dbMod.getAuthoritativePrice('V1', '8ml Travel Decant'), 510);
+        assert.strictEqual(dbMod.getAuthoritativePrice('V1', '5ml Pocket Decant'), 350);
+        assert.strictEqual(dbMod.getAuthoritativePrice('V2', '105ml Sealed Bottle'), 6800, '105ml bottle must not collide with 5ml decant');
+        assert.strictEqual(dbMod.getAuthoritativePrice('V2', '5ml Pocket Decant'), 490);
+        assert.strictEqual(dbMod.getAuthoritativePrice('V9', '5ml Collector Miniature Dab'), 1850, 'Collector miniature dab must keep bottle tier price');
+        assert.strictEqual(dbMod.getAuthoritativePrice('V9', '5ml Pocket Decant'), 650);
+        assert.strictEqual(dbMod.getAuthoritativePrice('V10', '3x 8ml Travel Atomizer Set'), 1650);
+        assert.strictEqual(dbMod.getAuthoritativePrice('V10', '2x 8ml Duo Atomizer Set'), 1150);
+        assert.strictEqual(dbMod.getAuthoritativePrice('V10', '1x 8ml Single Atomizer'), 550);
+
+        for (let vi = 1; vi <= 10; vi++) {
+          const vSvgPath = path.join(__dirname, 'assets', 'art', `V${vi}.svg`);
+          assert(fs.existsSync(vSvgPath), `Vault SVG V${vi}.svg must exist`);
+          assert(fs.readFileSync(vSvgPath, 'utf8').includes('<svg'), `V${vi}.svg must contain valid SVG markup`);
+        }
+
+        const latestIndexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+        assert(latestIndexHtml.includes('id="promo-ribbon"') && latestIndexHtml.includes('DECANT8'), 'Storefront must feature DECANT8 promo ribbon');
+        assert(latestIndexHtml.includes('id="tab-vault"'), 'Storefront must include Decant Vault & Houses tab');
+        assert(latestIndexHtml.includes('id="modal-search"'), 'Storefront must include Instant Search modal');
+        assert(latestIndexHtml.includes('id="modal-brands"'), 'Storefront must include A-Z Brand Directory modal');
+        assert(latestIndexHtml.includes('id="wardrobe-drawer"'), 'Storefront must include Persistent Scent Wardrobe drawer');
+        assert(latestIndexHtml.includes('id="modal-order-track"'), 'Storefront must include Public Order Tracker modal');
+        assert(!latestIndexHtml.includes('id="theme-btn"') && !latestIndexHtml.includes('data-theme="dark"'), 'Storefront must strictly retain Hallmark Atelier Light default theme without dark toggle');
+        console.log('✔ 7-Step Decant Size Ladder (2ml/5ml/8ml/10ml/15ml/30ml/50ml+), V1-V10 Vault SKUs & Hallmark Light theme lock verified');
+
+        // 2. Promo Coupon Validation & Admin CRUD + Role Guards
+        const lowCouponRes = await request('GET', '/api/coupons/DECANT8?subtotal=2450');
+        assert.strictEqual(lowCouponRes.status, 400, 'DECANT8 below ৳3,499 minimum must return 400');
+        const validCouponRes = await request('GET', '/api/coupons/decant8?subtotal=4900');
+        assert.strictEqual(validCouponRes.status, 200, 'Case-insensitive DECANT8 at ৳4,900 must return 200');
+        assert.strictEqual(validCouponRes.json.discountAmount, 392, '8% of 4900 must equal 392');
+        const missingCouponRes = await request('GET', '/api/coupons/NOPE999?subtotal=9000');
+        assert.strictEqual(missingCouponRes.status, 404, 'Unknown coupon must return 404');
+
+        const custCouponsGuard = await request('GET', '/api/admin/coupons', null, { Cookie: customerCookie });
+        assert.strictEqual(custCouponsGuard.status, 403, 'Customer must be barred from /api/admin/coupons');
+        const workerCouponsGuard = await request('GET', '/api/admin/coupons', null, { Cookie: workerCookie });
+        assert.strictEqual(workerCouponsGuard.status, 403, 'Worker must be barred from /api/admin/coupons');
+
+        const createCpnRes = await request('POST', '/api/admin/coupons', {
+          code: 'TEST15',
+          type: 'percent',
+          value: 15,
+          minSubtotal: 3000,
+          maxDiscount: 600,
+          label: 'Test 15% Capped Privilege',
+          active: true
+        }, { Cookie: adminCookie });
+        assert.strictEqual(createCpnRes.status, 200, 'Admin must create coupon');
+        const cappedCpnCheck = await request('GET', '/api/coupons/TEST15?subtotal=10000');
+        assert.strictEqual(cappedCpnCheck.status, 200);
+        assert.strictEqual(cappedCpnCheck.json.discountAmount, 600, 'maxDiscount cap of ৳600 must be enforced');
+
+        await request('POST', '/api/admin/coupons', {
+          code: 'TEST15', type: 'percent', value: 15, minSubtotal: 3000, maxDiscount: 600, active: false
+        }, { Cookie: adminCookie });
+        const pausedCpnCheck = await request('GET', '/api/coupons/TEST15?subtotal=10000');
+        assert.strictEqual(pausedCpnCheck.status, 400, 'Paused coupon must be rejected');
+        const delCpnRes = await request('DELETE', '/api/admin/coupons/TEST15', null, { Cookie: adminCookie });
+        assert.strictEqual(delCpnRes.status, 200, 'Admin must delete test coupon');
+        console.log('✔ Promo Coupon Engine (DECANT8, min threshold, maxDiscount cap, pause/delete & RBAC guards) verified');
+
+        // 3. Checkout Order with DECANT8 + bKash TrxID + Complimentary Gift Wrap + Anti-Tamper
+        const badTrxOrder = await request('POST', '/api/orders', {
+          customerName: 'Bad Trx Patron',
+          phone: '01712345678',
+          address: 'House 8, Road 55, Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'bkash',
+          paymentDetails: { trxId: 'bad!' },
+          items: [{ id: 'V5', name: 'Dior Sauvage Elixir', format: '10ml Travel Decant', price: 1350, qty: 1 }]
+        }, { Cookie: customerCookie });
+        assert.strictEqual(badTrxOrder.status, 400, 'Malformed wallet TrxID must be rejected with 400');
+
+        const fullPillarOrderRes = await request('POST', '/api/orders', {
+          customerName: 'Ayman Karim',
+          phone: '+880 1712-345678',
+          address: 'House 12, Road 90, Gulshan 2',
+          city: 'Gulshan, Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'bkash',
+          paymentDetails: { senderPhone: '+880 1712-345678', trxId: 'bk982734ax' },
+          couponCode: 'DECANT8',
+          giftWrap: true,
+          giftNote: 'Eid Mubarak <script>alert(1)</script>',
+          items: [{ id: 'V5', name: 'Dior Sauvage Elixir', format: '10ml Travel Decant', price: 50, qty: 3 }]
+        }, { Cookie: customerCookie });
+        assert.strictEqual(fullPillarOrderRes.status, 201, 'Full pillar order must succeed with 201');
+        const pillarOrd = fullPillarOrderRes.json.order;
+        assert.strictEqual(pillarOrd.items[0].price, 1350, 'Authoritative V5 10ml price (1350) must override tampered 50');
+        assert.strictEqual(pillarOrd.couponCode, 'DECANT8');
+        assert.strictEqual(pillarOrd.discountAmount, 324, '8% coupon on ৳4,050 must equal ৳324');
+        assert.strictEqual(pillarOrd.subtotal, 3726, 'Net subtotal after DECANT8 must equal ৳3,726');
+        assert.strictEqual(pillarOrd.deliveryCost, 80, 'Net subtotal 3726 < 5000 incurs ৳80 Dhaka delivery');
+        assert.strictEqual(pillarOrd.finalTotal, 3806, 'Final total with complimentary ৳0 gift wrap must equal ৳3,806');
+        assert.strictEqual(pillarOrd.giftWrap, true);
+        assert.strictEqual(pillarOrd.giftWrapCost, 0, 'Atelier gift wrap must be complimentary (৳0)');
+        assert.strictEqual(pillarOrd.paymentDetails.trxId, 'BK982734AX', 'TrxID must be normalized uppercase');
+        console.log('✔ Order placement with DECANT8 coupon, bKash TrxID validation & complimentary ৳0 Gift Wrap verified');
+
+        // 4. Public Order Tracker & Phone Normalization
+        const trackMissing = await request('GET', '/api/orders/track');
+        assert.strictEqual(trackMissing.status, 400, 'Missing tracker params must return 400');
+        const trackWrongPhone = await request('GET', `/api/orders/track?orderId=${encodeURIComponent(pillarOrd.orderId)}&phone=01999999999`);
+        assert.strictEqual(trackWrongPhone.status, 404, 'Mismatched phone must return 404 to prevent order enumeration');
+        const trackOk = await request('GET', `/api/orders/track?orderId=${encodeURIComponent(pillarOrd.orderId)}&phone=01712345678`);
+        assert.strictEqual(trackOk.status, 200, 'Local 017 phone must match +88017 phone via normalization');
+        assert.strictEqual(trackOk.json.tracking.couponCode, 'DECANT8');
+        assert.strictEqual(trackOk.json.tracking.giftWrap, true);
+        assert.strictEqual(trackOk.json.tracking.trxId, 'BK982734AX');
+        assert.strictEqual(trackOk.json.order.id, pillarOrd.orderId, 'Storefront order alias must include id');
+        assert(Array.isArray(trackOk.json.tracking.stages) && trackOk.json.tracking.stages.length === 4, 'Tracker must return 4 timeline stages');
+        assert(!JSON.stringify(trackOk.json.tracking).includes('House 12'), 'Public tracker must not leak street address');
+        console.log('✔ Public Order Tracker & Bangladesh phone normalization (+880 vs 01X) verified');
+
+        // 5. Printable Official HTML Invoice & XSS Protection
+        const invUnauth = await request('GET', `/api/orders/${pillarOrd.orderId}/invoice`);
+        assert.strictEqual(invUnauth.status, 401, 'Unauthenticated invoice request without phone must return 401');
+        const invBadPhone = await request('GET', `/api/orders/${pillarOrd.orderId}/invoice?phone=01999999999`);
+        assert.strictEqual(invBadPhone.status, 403, 'Wrong phone on invoice must return 403');
+        const invForeign = await request('GET', `/api/orders/${pillarOrd.orderId}/invoice`, null, { Cookie: foreignCookie });
+        assert.strictEqual(invForeign.status, 403, 'Foreign customer must be barred from another patron\'s invoice');
+
+        const invGuestOk = await request('GET', `/api/orders/${pillarOrd.orderId}/invoice?phone=01712345678`);
+        assert.strictEqual(invGuestOk.status, 200, 'Matching phone must unlock printable HTML invoice');
+        assert((invGuestOk.headers['content-type'] || '').includes('text/html'), 'Invoice must be served as text/html');
+        assert(invGuestOk.body.includes('DECANT8') && invGuestOk.body.includes('BK982734AX') && invGuestOk.body.includes('@media print'), 'Invoice HTML must render coupon, TrxID, and @media print stylesheet');
+        assert(!invGuestOk.body.includes('<script>alert(1)</script>') && invGuestOk.body.includes('&lt;script&gt;alert(1)&lt;/script&gt;'), 'Invoice HTML must strictly escape XSS payloads in giftNote');
+
+        const invWorkerOk = await request('GET', `/api/orders/${pillarOrd.orderId}/invoice`, null, { Cookie: workerCookie });
+        assert.strictEqual(invWorkerOk.status, 200, 'Staff worker must access printable order invoice directly');
+        console.log('✔ Printable Atelier Invoice HTML, @media print layout, access control & XSS escaping verified');
+
+        // 6. Verified Patron Reviews, 5-Star Histogram & Moderation
+        const getRevA1 = await request('GET', '/api/reviews/A1');
+        assert.strictEqual(getRevA1.status, 200);
+        assert(getRevA1.json.totalCount >= 2 && getRevA1.json.averageRating >= 4.5, 'Seeded A1 reviews & averageRating must be returned');
+        assert.strictEqual(typeof getRevA1.json.distribution['5'], 'number', '5-star distribution histogram must be returned');
+
+        const badRev = await request('POST', '/api/reviews', {
+          productId: 'V5', customerName: 'Test', rating: 9, comment: 'Too high'
+        });
+        assert.strictEqual(badRev.status, 400, 'Out-of-range rating must return 400');
+
+        const verifiedRevRes = await request('POST', '/api/reviews', {
+          productId: 'V5',
+          customerName: 'Ayman Karim',
+          city: 'Dhaka',
+          rating: 5,
+          formatPurchased: '10ml Travel Decant',
+          title: 'Nuclear projection in Dhaka evenings',
+          comment: 'Authentic Sauvage Elixir decant with crisp atomizer mist and 12-hour longevity.'
+        }, { Cookie: customerCookie });
+        assert.strictEqual(verifiedRevRes.status, 201, 'Valid patron review must return 201');
+        assert.strictEqual(verifiedRevRes.json.review.verifiedPurchase, true, 'Review by patron who ordered V5 must be marked verifiedPurchase=true');
+
+        const workerRevList = await request('GET', '/api/admin/reviews', null, { Cookie: workerCookie });
+        assert.strictEqual(workerRevList.status, 200, 'Worker must view review moderation feed');
+        const workerRevDel = await request('DELETE', `/api/admin/reviews/${verifiedRevRes.json.review.id}`, null, { Cookie: workerCookie });
+        assert.strictEqual(workerRevDel.status, 403, 'Worker must not delete reviews (Admin only)');
+        const adminRevDel = await request('DELETE', `/api/admin/reviews/${verifiedRevRes.json.review.id}`, null, { Cookie: adminCookie });
+        assert.strictEqual(adminRevDel.status, 200, 'Admin must delete review cleanly');
+        console.log('✔ Verified Patron Reviews, 5-Star Histogram & Admin Moderation verified end-to-end');
+
+        // 8q. Regression Suite: Bundles (COMBO-DUO/TRIO), Post-Coupon Delivery Boundary, Uncapped Coupons, Tracker Stages & Wardrobe Account Sync
+        // 1) COMBO-DUO single-item storefront payload revalidates constituent SKUs & applies -৳400
+        const duoOrderRes = await request('POST', '/api/orders', {
+          customerName: 'Nadia Chowdhury',
+          phone: '01812345678',
+          address: 'Road 11, Banani',
+          city: 'Banani, Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          items: [{
+            id: 'COMBO-DUO-TEST',
+            name: "The Collector's Duet (Lotus Sacré + Smoked Agarwood 1984)",
+            format: '2x 50ml Flacons',
+            price: 99, // tampered low price — server must override to 2450 + 2850 = 5300
+            qty: 1,
+            isCombo: true,
+            comboType: 'duo',
+            comboIds: ['A1', 'A2']
+          }]
+        });
+        assert.strictEqual(duoOrderRes.status, 201, 'COMBO-DUO order must succeed');
+        assert.strictEqual(duoOrderRes.json.order.rawSubtotal, 5300, 'COMBO-DUO rawSubtotal must equal authoritative 2450 + 2850 = 5300');
+        assert.strictEqual(duoOrderRes.json.order.comboDiscount, 400, 'COMBO-DUO single-item bundle must receive authoritative ৳400 discount');
+        assert.strictEqual(duoOrderRes.json.order.subtotal, 4900, 'COMBO-DUO post-bundle subtotal must equal 4900 (< 5000)');
+        assert.strictEqual(duoOrderRes.json.order.deliveryCost, 80, 'COMBO-DUO 4900 subtotal must charge ৳80 Inside Dhaka delivery');
+        assert.strictEqual(duoOrderRes.json.order.finalTotal, 4980, 'COMBO-DUO finalTotal must equal 4980');
+
+        // 2) Pending COD order in public tracker must ONLY mark stage 0 done, then advance through paid -> packed -> shipped
+        const trackCodPending = await request('GET', `/api/orders/track?orderId=${encodeURIComponent(duoOrderRes.json.order.orderId)}&phone=01812345678`);
+        assert.strictEqual(trackCodPending.status, 200);
+        assert.strictEqual(trackCodPending.json.tracking.stageIndex, 0);
+        assert.strictEqual(trackCodPending.json.tracking.stages[0].done, true);
+        assert.strictEqual(trackCodPending.json.tracking.stages[1].done, false, 'Pending COD order must NOT mark stage 1 (paid/compounding) done prematurely');
+
+        await request('PUT', `/api/orders/${duoOrderRes.json.order.orderId}/status`, { status: 'packed' }, { Cookie: workerCookie });
+        const trackPacked = await request('GET', `/api/orders/track?orderId=${encodeURIComponent(duoOrderRes.json.order.orderId)}&phone=01812345678`);
+        assert.strictEqual(trackPacked.json.tracking.stageIndex, 2);
+        assert.strictEqual(trackPacked.json.tracking.stages[2].done, true, 'Packed order must mark stage 2 done');
+        assert.strictEqual(trackPacked.json.tracking.stages[3].done, false, 'Packed order must not mark stage 3 done yet');
+
+        // 3) COMBO-TRIO + DECANT8 post-bundle threshold boundary (rawSubtotal 3670 >= 3499, subtotalAfterCombo 3450 < 3499)
+        const trioBoundaryReject = await request('POST', '/api/orders', {
+          customerName: 'Nadia Chowdhury',
+          phone: '01812345678',
+          address: 'Road 11, Banani',
+          city: 'Banani, Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          couponCode: 'DECANT8',
+          items: [
+            {
+              id: 'COMBO-TRIO-TEST',
+              name: 'The Discovery Triptych',
+              format: '3x 10ml Travel Decants',
+              price: 1470,
+              qty: 1,
+              isCombo: true,
+              comboType: 'trio',
+              comboIds: ['A1', 'A2', 'A3'] // 480 + 540 + 450 = 1470 -> 1250 (-220)
+            },
+            { id: 'B6', name: 'Dhaka Monsoon Petrichor', format: '30ml Flacon', price: 2200, qty: 1 }
+          ]
+        });
+        assert.strictEqual(trioBoundaryReject.status, 400, 'DECANT8 must be rejected when COMBO-TRIO discount brings subtotal from 3670 down to 3450 (< 3499)');
+
+        // 4) Post-coupon ৳5,000 Free-Delivery boundary (5070 pre-coupon -> NEFERTUM10 -507 -> 4563 < 5000 -> +80 delivery = 4643)
+        const postCouponDeliveryOrder = await request('POST', '/api/orders', {
+          customerName: 'Nadia Chowdhury',
+          phone: '01812345678',
+          address: 'Road 11, Banani',
+          city: 'Banani, Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          couponCode: 'NEFERTUM10',
+          items: [
+            { id: 'B2', name: 'Gulshan Private Formulation', format: '50ml Flacon', price: 4800, qty: 1 },
+            { id: 'A1', name: 'Lotus Sacré', format: '5ml Pocket Decant', price: 270, qty: 1 }
+          ]
+        });
+        assert.strictEqual(postCouponDeliveryOrder.status, 201);
+        assert.strictEqual(postCouponDeliveryOrder.json.order.couponDiscount, 507);
+        assert.strictEqual(postCouponDeliveryOrder.json.order.subtotal, 4563);
+        assert.strictEqual(postCouponDeliveryOrder.json.order.deliveryCost, 80, 'Post-coupon subtotal < 5000 must charge ৳80 delivery');
+        assert.strictEqual(postCouponDeliveryOrder.json.order.finalTotal, 4643);
+
+        // 5) Admin uncapped percentage coupon (maxDiscount: null -> 0, not forced to 10000) & Wardrobe account profile sync
+        const uncappedCpn = await request('POST', '/api/admin/coupons', {
+          code: 'UNCAPPED20',
+          type: 'percent',
+          value: 20,
+          minOrder: 1000,
+          maxDiscount: null,
+          active: true
+        }, { Cookie: adminCookie });
+        assert.strictEqual(uncappedCpn.status, 200);
+        assert.strictEqual(uncappedCpn.json.coupon.maxDiscount, 0, 'Null maxDiscount on percent coupon must remain 0 (uncapped), not forced to 10000');
+        const checkUncapped = await request('GET', '/api/coupons/UNCAPPED20?subtotal=80000');
+        assert.strictEqual(checkUncapped.json.coupon.discountAmount, 16000, 'Uncapped 20% coupon on 80,000 must yield 16,000 (> 10,000)');
+        await request('DELETE', '/api/admin/coupons/UNCAPPED20', null, { Cookie: adminCookie });
+
+        const profWardrobe = await request('PUT', '/api/customer/profile', {
+          wardrobe: ['V1', 'V5', 'INVALID_SKU'],
+          wardrobeFormats: { V1: 'decant8', V5: 'sample', INVALID_SKU: 'decant' }
+        }, { Cookie: customerCookie });
+        assert.strictEqual(profWardrobe.status, 200);
+        assert.deepStrictEqual(profWardrobe.json.user.wardrobe, ['V1', 'V5'], 'Profile wardrobe sync must persist valid SKUs and strip unknown IDs');
+        assert.strictEqual(profWardrobe.json.user.wardrobeFormats.V1, 'decant8', 'Profile wardrobeFormats must persist chosen decant size');
+        await request('PUT', '/api/customer/profile', { wardrobe: [], wardrobeFormats: {} }, { Cookie: customerCookie });
+        console.log('✔ Bundles (COMBO-DUO/TRIO), post-coupon delivery math, uncapped coupons, tracker stages & Wardrobe profile sync verified');
+
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();
       } catch (err) {

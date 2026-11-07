@@ -38,6 +38,374 @@ function checkLoginRateLimit(ip) {
   return true;
 }
 
+const reviewAttempts = new Map();
+function checkReviewRateLimit(ip) {
+  const now = Date.now();
+  const record = reviewAttempts.get(ip) || { count: 0, resetAt: now + 15 * 60 * 1000 };
+  if (now > record.resetAt) {
+    record.count = 0;
+    record.resetAt = now + 15 * 60 * 1000;
+  }
+  if (record.count >= 25) return false;
+  record.count++;
+  reviewAttempts.set(ip, record);
+  return true;
+}
+
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatBdt(n) {
+  return '৳' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+}
+
+function renderInvoiceHtml(order) {
+  const placedDate = order.placedAt
+    ? new Date(order.placedAt).toLocaleString('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      })
+    : '—';
+  const rawSub = order.rawSubtotal !== undefined
+    ? order.rawSubtotal
+    : (order.subtotal || 0) + (order.discount || 0);
+  const comboDisc = order.comboDiscount !== undefined ? order.comboDiscount : ((order.discount || 0) - (order.couponDiscount || 0));
+  const couponDisc = order.couponDiscount || 0;
+  const paymentLabels = {
+    cod: 'Cash on Delivery (COD)',
+    bkash: 'bKash Digital Wallet',
+    nagad: 'Nagad Digital Wallet'
+  };
+  const payLabel = paymentLabels[order.paymentMethod] || String(order.paymentMethod || 'COD').toUpperCase();
+  const trxLine = order.paymentDetails && order.paymentDetails.trxId
+    ? `<div class="meta-line"><span>Wallet TrxID:</span> <strong class="mono">${escapeHtml(order.paymentDetails.trxId)}</strong>${order.paymentDetails.senderPhone ? ` <span class="muted">(${escapeHtml(order.paymentDetails.senderPhone)})</span>` : ''}</div>`
+    : '';
+  const itemsRows = (order.items || []).map((item, idx) => {
+    const lineTotal = (Number(item.price) || 0) * (Number(item.qty) || 1);
+    const comboBadge = item.isCombo
+      ? ` <span class="pill">${/3x/i.test(String(item.format || '')) || item.comboType === 'trio' ? 'Triptych' : 'Duet Pair'}</span>`
+      : '';
+    return `<tr>
+      <td class="mono muted">${String(idx + 1).padStart(2, '0')}</td>
+      <td>
+        <div class="item-title">${escapeHtml(item.name)}${comboBadge}</div>
+        <div class="item-sub">${escapeHtml(item.format || '50ml Flacon')} · ${escapeHtml(item.concentration || 'Extrait de Parfum')}</div>
+      </td>
+      <td class="num mono">${Number(item.qty) || 1}</td>
+      <td class="num mono">${formatBdt(item.price)}</td>
+      <td class="num mono strong">${formatBdt(lineTotal)}</td>
+    </tr>`;
+  }).join('');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice ${escapeHtml(order.orderId)} — NEFERTUM Dhaka Atelier</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --paper: #fbfaf6;
+      --ink: #17140f;
+      --muted: #575043;
+      --gold: #785904;
+      --line: rgba(23, 20, 15, 0.14);
+      --sans: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --serif: 'Newsreader', Georgia, serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .toolbar {
+      max-width: 820px;
+      margin: 0 auto 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn--ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 44px 48px;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .wordmark {
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.22em;
+    }
+    .sub-origin {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .inv-meta {
+      text-align: right;
+    }
+    .inv-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 28px;
+    }
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .muted { color: var(--muted); }
+    .gold { color: var(--gold); }
+    .strong { font-weight: 600; }
+    .status-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .box-heading {
+      margin: 0 0 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .meta-line { font-size: 13.5px; margin-bottom: 3px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    td {
+      padding: 14px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 14px;
+    }
+    .num { text-align: right; white-space: nowrap; }
+    .item-title { font-weight: 600; }
+    .item-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 1px 7px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--gold);
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .totals {
+      margin-top: 22px;
+      margin-left: auto;
+      max-width: 340px;
+    }
+    .tot-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 14px;
+    }
+    .tot-row--grand {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--ink);
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .gift-callout {
+      margin-top: 24px;
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(120, 89, 4, 0.04);
+      font-size: 13.5px;
+    }
+    .foot {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media (max-width: 640px) {
+      .sheet { padding: 24px 18px; }
+      .head, .grid-2, .foot { grid-template-columns: 1fr; flex-direction: column; text-align: left; }
+      .inv-meta { text-align: left; }
+    }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none !important; }
+      .sheet { border: none; border-radius: 0; padding: 0; max-width: none; background: #ffffff; }
+      thead { display: table-header-group; }
+      tr, .totals, .gift-callout, .foot { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a class="btn btn--ghost" href="/">← Return to Nefertum Atelier</a>
+    <button class="btn" type="button" id="btn-print-invoice" onclick="window.print()">Print / Save Official PDF</button>
+  </div>
+  <main class="sheet" id="invoice-sheet">
+    <header class="head">
+      <div>
+        <div class="brand-mark">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#785904" stroke-width="1.5" aria-hidden="true">
+            <path d="M14 4C16.5 8 19 11.5 19 15.5C19 18.8 16.8 21 14 21C11.2 21 9 18.8 9 15.5C9 11.5 11.5 8 14 4Z"/>
+            <path d="M9 16C6 14.5 4 11.5 4 8.5C7.2 9 9.8 11.2 10.8 14"/>
+            <path d="M19 16C22 14.5 24 11.5 24 8.5C20.8 9 18.2 11.2 17.2 14"/>
+            <line x1="6" y1="24" x2="22" y2="24"/>
+          </svg>
+          <div>
+            <div class="wordmark">NEFERTUM</div>
+            <div class="sub-origin">Gulshan 2 Salon · Dhaka, Bangladesh</div>
+          </div>
+        </div>
+      </div>
+      <div class="inv-meta">
+        <h1 class="inv-title">Official Atelier Invoice</h1>
+        <div class="mono strong" style="margin-top:4px">${escapeHtml(order.orderId)}</div>
+        <div class="mono muted" style="font-size:12px;margin-top:2px">Issued: ${escapeHtml(placedDate)}</div>
+        <span class="status-badge">Status: ${escapeHtml(order.status || 'pending')}</span>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <div>
+        <h2 class="box-heading">Patron &amp; Dispatch Destination</h2>
+        <div class="meta-line strong">${escapeHtml(order.customerName)}</div>
+        <div class="meta-line mono">${escapeHtml(order.phone)}</div>
+        <div class="meta-line">${escapeHtml(order.address)}</div>
+        <div class="meta-line">${escapeHtml(order.city)} · <span class="mono muted">${order.zone === 'outside_dhaka' ? 'Outside Dhaka Courier' : 'Inside Dhaka Dispatch'}</span></div>
+      </div>
+      <div>
+        <h2 class="box-heading">Settlement &amp; Authenticity</h2>
+        <div class="meta-line"><span>Method:</span> <strong>${escapeHtml(payLabel)}</strong></div>
+        ${trxLine}
+        <div class="meta-line"><span>Presentation:</span> ${order.giftWrap ? '<strong class="gold">Atelier Wax-Sealed Gift Wrap (Complimentary ৳0)</strong>' : 'Signature Linen Flacon Box'}</div>
+        <div class="meta-line muted" style="margin-top:6px;font-size:12px">100% Authentic Batch-Verified Oils &amp; Fresh Glass Decants</div>
+      </div>
+    </section>
+
+    <table aria-label="Invoice Line Items">
+      <thead>
+        <tr>
+          <th style="width:44px">#</th>
+          <th>Fragrance &amp; Vessel</th>
+          <th class="num">Qty</th>
+          <th class="num">Unit (BDT)</th>
+          <th class="num">Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${itemsRows}
+      </tbody>
+    </table>
+
+    ${order.giftWrap ? `<div class="gift-callout">
+      <strong>Complimentary Atelier Wax-Sealed Gift Presentation (৳0)</strong>
+      ${order.giftNote ? `<div class="muted" style="margin-top:4px"> Handwritten Card Note: “${escapeHtml(order.giftNote)}”</div>` : '<div class="muted" style="margin-top:4px">Hand-pressed gold wax seal &amp; ivory linen ribbon included.</div>'}
+    </div>` : ''}
+    ${order.notes ? `<div class="gift-callout" style="margin-top:12px"><strong>Dispatch Instructions:</strong> <span class="muted">${escapeHtml(order.notes)}</span></div>` : ''}
+
+    <div class="totals">
+      <div class="tot-row"><span>Items Subtotal</span><span class="mono">${formatBdt(rawSub)}</span></div>
+      ${comboDisc > 0 ? `<div class="tot-row gold"><span>Signature Duet Savings</span><span class="mono">−${formatBdt(comboDisc)}</span></div>` : ''}
+      ${couponDisc > 0 ? `<div class="tot-row gold"><span>Promo Code (${escapeHtml(order.couponCode || 'PROMO')})</span><span class="mono">−${formatBdt(couponDisc)}</span></div>` : ''}
+      ${order.giftWrap ? `<div class="tot-row"><span>Atelier Wax-Sealed Gift Wrap</span><span class="mono gold">৳0 (Complimentary)</span></div>` : ''}
+      <div class="tot-row"><span>Courier Dispatch (${order.zone === 'outside_dhaka' ? 'Nationwide' : 'Dhaka Metro'})</span><span class="mono">${order.deliveryCost === 0 ? '৳0 (Free)' : formatBdt(order.deliveryCost)}</span></div>
+      <div class="tot-row tot-row--grand"><span>Total BDT</span><span class="mono">${formatBdt(order.finalTotal)}</span></div>
+    </div>
+
+    <footer class="foot">
+      <div>NEFERTUM (N-E-F-E-R-T-U-M) · Road 45, Gulshan 2, Dhaka 1212 · concierge@nefertum.com.bd</div>
+      <div class="mono">Authentic Haute Parfumerie · Bangladesh</div>
+    </footer>
+  </main>
+</body>
+</html>`;
+}
+
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let data = '';
@@ -226,6 +594,49 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 201, { ok: true, order });
       }
 
+      // 6b. Public Guest & Patron Order Tracking (Order ID + Recipient Phone verification)
+      if (cleanUrl === '/api/orders/track' && req.method === 'GET') {
+        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const orderId = urlObj.searchParams.get('orderId') || '';
+        const phone = urlObj.searchParams.get('phone') || '';
+        if (!orderId.trim() || !phone.trim()) {
+          return sendJson(res, 400, { ok: false, error: 'Order ID and recipient phone number are required' });
+        }
+        try {
+          const tracking = db.trackOrderPublic(orderId, phone);
+          return sendJson(res, 200, { ok: true, tracking, order: tracking });
+        } catch (err) {
+          return sendJson(res, 404, { ok: false, error: err.message });
+        }
+      }
+
+      // 6c. Printable Atelier HTML Invoice: GET /api/orders/:id/invoice?phone=...
+      const invoiceMatch = cleanUrl.match(/^\/api\/orders\/([^/]+)\/invoice$/);
+      if (invoiceMatch && req.method === 'GET') {
+        const orderId = decodeURIComponent(invoiceMatch[1]);
+        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const phone = urlObj.searchParams.get('phone') || '';
+        const session = getAuthSession(req);
+        const order = db.getOrderForInvoice(orderId, {
+          userId: session ? session.userId : null,
+          role: session ? session.role : null,
+          phone
+        });
+        if (!order) {
+          return sendJson(res, (session || phone.trim()) ? 403 : 401, {
+            ok: false,
+            error: 'Unauthorized or order not found for invoice access'
+          });
+        }
+        const html = renderInvoiceHtml(order);
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          ...DEFAULT_SECURITY_HEADERS
+        });
+        return res.end(html);
+      }
+
       // 7. Orders: Specific Order
       const orderMatch = cleanUrl.match(/^\/api\/orders\/([^/]+)$/);
       if (orderMatch) {
@@ -364,6 +775,87 @@ const server = http.createServer(async (req, res) => {
         if (!session) return;
         const stock = db.getStock();
         return sendJson(res, 200, { stock });
+      }
+
+      // 14. Promotional Coupon Validation (Public) & Admin Coupon Ledger
+      const couponValidateMatch = cleanUrl.match(/^\/api\/coupons\/([^/]+)$/);
+      if (couponValidateMatch && req.method === 'GET') {
+        const code = decodeURIComponent(couponValidateMatch[1]);
+        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const subtotal = Number(urlObj.searchParams.get('subtotal') || 0);
+        try {
+          const coupon = db.validateCoupon(code, subtotal);
+          return sendJson(res, 200, { ok: true, coupon, ...coupon });
+        } catch (err) {
+          return sendJson(res, err.statusCode || 400, { ok: false, error: err.message });
+        }
+      }
+
+      if (cleanUrl === '/api/admin/coupons') {
+        const session = requireRole(req, res, ['admin']);
+        if (!session) return;
+        if (req.method === 'GET') {
+          return sendJson(res, 200, { ok: true, coupons: db.listCoupons(session.role) });
+        }
+        if (req.method === 'POST') {
+          const body = await readBody(req);
+          const coupon = db.upsertCoupon(session.userId, body);
+          return sendJson(res, 200, { ok: true, coupon });
+        }
+      }
+
+      const adminCouponDeleteMatch = cleanUrl.match(/^\/api\/admin\/coupons\/([^/]+)$/);
+      if (adminCouponDeleteMatch && req.method === 'DELETE') {
+        const session = requireRole(req, res, ['admin']);
+        if (!session) return;
+        const code = decodeURIComponent(adminCouponDeleteMatch[1]);
+        const deleted = db.deleteCoupon(session.userId, code);
+        return sendJson(res, 200, { ok: true, deleted });
+      }
+
+      // 15. Patron Reviews & 5-Star Histogram (Public GET/POST + Staff/Admin Moderation)
+      if (cleanUrl === '/api/reviews' && req.method === 'POST') {
+        const clientIp = req.socket.remoteAddress || '127.0.0.1';
+        if (!checkReviewRateLimit(clientIp)) {
+          return sendJson(res, 429, { ok: false, error: 'Too many review submissions. Please try again shortly.' });
+        }
+        const session = getAuthSession(req);
+        const body = await readBody(req);
+        const result = db.addProductReview({
+          productId: body.productId,
+          userId: session ? session.userId : 'guest',
+          authorName: body.authorName || body.customerName || (session ? session.name : ''),
+          phone: body.phone || '',
+          city: body.city || 'Dhaka',
+          format: body.format || body.formatPurchased || '',
+          rating: body.rating,
+          title: body.title,
+          comment: body.comment || body.body || ''
+        });
+        return sendJson(res, 201, { ok: true, review: result.review, summary: result.summary });
+      }
+
+      const productReviewsMatch = cleanUrl.match(/^\/api\/reviews\/([^/]+)$/);
+      if (productReviewsMatch && req.method === 'GET') {
+        const productId = decodeURIComponent(productReviewsMatch[1]);
+        const summary = db.getProductReviews(productId);
+        return sendJson(res, 200, { ok: true, ...summary });
+      }
+
+      if (cleanUrl === '/api/admin/reviews' && req.method === 'GET') {
+        const session = requireRole(req, res, ['worker', 'admin']);
+        if (!session) return;
+        const reviews = db.getAllReviews(session.role);
+        return sendJson(res, 200, { ok: true, reviews });
+      }
+
+      const adminReviewDeleteMatch = cleanUrl.match(/^\/api\/admin\/reviews\/([^/]+)$/);
+      if (adminReviewDeleteMatch && req.method === 'DELETE') {
+        const session = requireRole(req, res, ['admin']);
+        if (!session) return;
+        const reviewId = decodeURIComponent(adminReviewDeleteMatch[1]);
+        const deleted = db.deleteReview(session.userId, reviewId);
+        return sendJson(res, 200, { ok: true, deleted });
       }
 
       // Fallback for unhandled API routes
