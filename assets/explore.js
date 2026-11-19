@@ -975,6 +975,9 @@ function renderPDP() {
   const p = PDP_STATE.product;
   if (!p) return;
 
+  // Clean brand name typo if present
+  const cleanBrand = (p.brand || 'Nefertum Atelier').replace(/Nerfertum/g, 'Nefertum');
+
   // Breadcrumb
   const bc = document.getElementById('fitlo-pdp-breadcrumb');
   if (bc) {
@@ -984,7 +987,7 @@ function renderPDP() {
       <span>/</span>
       <a href="#/explore?range=${encodeURIComponent(p.range)}">${escapeHtml(rangeName)}</a>
       <span>/</span>
-      <a href="#/explore?brand=${encodeURIComponent(p.brand)}">${escapeHtml(p.brand)}</a>
+      <a href="#/explore?brand=${encodeURIComponent(cleanBrand)}">${escapeHtml(cleanBrand)}</a>
       <span>/</span>
       <span>${escapeHtml(p.name)}</span>
     `;
@@ -1004,7 +1007,11 @@ function renderPDP() {
     else if (p.range === 'atelier') badgeEl.textContent = 'House Atelier';
     else badgeEl.textContent = p.originTier || 'Authentic Import';
   }
-  if (metaTagEl) metaTagEl.textContent = `${p.brand} · ${p.concentration || 'Extrait de Parfum'} · ${p.originRegion || 'Imported'}`;
+  if (metaTagEl) {
+    const conc = p.concentration || (p.range === 'atelier' ? 'Pure Perfume Oil / Attar' : 'Extrait de Parfum');
+    const family = p.family || (p.stats?.accords?.[0]?.name ? p.stats.accords[0].name.replace(/(?:^|\s)\S/g, a => a.toUpperCase()) : 'Artisanal');
+    metaTagEl.textContent = `${cleanBrand} · ${conc} · ${family} · In Stock (Dhaka Reserve)`;
+  }
   if (titleEl) titleEl.textContent = p.name;
   if (subtitleEl) {
     if (p.inspiredType === 'bd_inspired') {
@@ -1014,10 +1021,10 @@ function renderPDP() {
     } else if (p.range === 'atelier') {
       subtitleEl.textContent = 'Dhaka In-House Sanctuary Formulary · Pure Attar Formulation';
     } else {
-      subtitleEl.textContent = `Authentic Sealed Import · ${p.categoryOrigin}`;
+      subtitleEl.textContent = `Authentic Sealed Import · ${p.categoryOrigin || 'Verified Batch Allocation'}`;
     }
   }
-  if (descEl) descEl.textContent = p.description;
+  if (descEl) descEl.textContent = p.description || 'Refined compounding crafted for longevity and sublime projection across Bangladesh climate.';
 
   // Media Gallery Thumbnails
   const flaconImg = getFlaconImage(p);
@@ -1039,21 +1046,20 @@ function renderPDP() {
     `).join('');
   }
 
-  // Reviews & Rating
-  const starsEl = document.getElementById('fitlo-pdp-stars');
-  const revCountEl = document.getElementById('fitlo-pdp-reviews-count');
-  const rating = p.stats?.metrics?.rating || 4.8;
-  const reviewsCount = p.stats?.metrics?.reviewsCount || 42;
-  if (starsEl) starsEl.textContent = '★'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating));
-  if (revCountEl) revCountEl.textContent = `${rating.toFixed(1)} / 5.0 (${reviewsCount.toLocaleString('en-IN')} verified community ratings)`;
+  // Universal Olfactory Accord Cards
+  renderUniversalAccordCards(p);
 
-  // Selectors
+  // Performance Metrics (Sillage & Longevity)
+  renderPerformanceMetrics(p);
+
+  // Vessel Format Selection Grid & Checkout display
   renderPDPSelectors();
   updatePDPPriceDisplay();
 
-  // Fragrantica Module & Accordions
-  renderFragranticaStats(p);
-  renderPDPAccordions(p);
+  // Patron Impressions & Reviews
+  loadProductReviews(p.id);
+
+  // Harmonized Recommendations
   renderPDPRelated(p);
   updateWishlistButtons();
 }
@@ -1206,9 +1212,10 @@ function renderPDPSelectors() {
   if (!container) return;
 
   const p = PDP_STATE.product;
+  let cardsHtml = '';
 
   if (p.range === 'curated') {
-    // Smart Variant Grouping for Curated Authentic fragrances
+    // Smart Variant & Decant Grouping for Curated Authentic fragrances
     const hasDecants = p.decantPrices !== null && p.decantPrices !== undefined;
     const variants = Array.isArray(p.variants) && p.variants.length > 0 ? p.variants : [{
       id: p.id,
@@ -1219,95 +1226,91 @@ function renderPDPSelectors() {
       hasDecants
     }];
 
-    let formatPillsHtml = '';
-
-    // Edition / Variant pills
     for (const v of variants) {
       const isSelected = PDP_STATE.format !== 'decant' && (PDP_STATE.activeVariant?.id === v.id || (!PDP_STATE.activeVariant && v.id === p.id));
-      const label = `${v.edition} (${v.size || '100ML'}) · ${formatBdt(v.price)}`;
-      formatPillsHtml += `
-        <button class="fitlo-choice-pill ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloVariant('${v.id}')">
-          ${escapeHtml(label)}
+      const sizeLabel = v.size || '100ML';
+      const editionLabel = v.edition && v.edition !== 'Full Presentation' ? v.edition : 'Flacon';
+      cardsHtml += `
+        <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloVariant('${v.id}')">
+          <span class="fitlo-vessel-card__size">${escapeHtml(sizeLabel)}</span>
+          <span class="fitlo-vessel-card__sub">${escapeHtml(editionLabel)}</span>
+          <span class="fitlo-vessel-card__price s-mono">${formatBdt(v.price)}</span>
         </button>
       `;
     }
 
-    // Decant option if available
     if (hasDecants) {
-      formatPillsHtml += `
-        <button class="fitlo-choice-pill ${PDP_STATE.format === 'decant' ? 'is-active' : ''}" type="button" onclick="window.selectFitloFormat('decant')">
-          Decant Atomizer
+      if (p.decantPrices?.['10ml']) {
+        const isSelected = PDP_STATE.format === 'decant' && PDP_STATE.size === '10ml';
+        cardsHtml += `
+          <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloDecant('10ml', ${p.decantPrices['10ml']})">
+            <span class="fitlo-vessel-card__size">10ml</span>
+            <span class="fitlo-vessel-card__sub">Pocket Decant</span>
+            <span class="fitlo-vessel-card__price s-mono">${formatBdt(p.decantPrices['10ml'])}</span>
+          </button>
+        `;
+      }
+      if (p.decantPrices?.['5ml']) {
+        const isSelected = PDP_STATE.format === 'decant' && PDP_STATE.size === '5ml';
+        cardsHtml += `
+          <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloDecant('5ml', ${p.decantPrices['5ml']})">
+            <span class="fitlo-vessel-card__size">5ml</span>
+            <span class="fitlo-vessel-card__sub">Vial Decant</span>
+            <span class="fitlo-vessel-card__price s-mono">${formatBdt(p.decantPrices['5ml'])}</span>
+          </button>
+        `;
+      }
+    }
+
+    container.innerHTML = cardsHtml;
+  } else if (p.range === 'expressions') {
+    // Expressions: 50ml, 30ml, 6ml, 100ml in clean vessel cards + Wholesale Inquiry
+    const sizes = ['50ml', '30ml', '6ml', '100ml'];
+    cardsHtml = sizes.map(s => {
+      const pr = p.sellPrices?.[s] || (s === '50ml' ? p.startingPrice : Math.round((p.startingPrice || 600) * (s === '100ml' ? 1.8 : s === '30ml' ? 0.75 : 0.35)));
+      const isSelected = PDP_STATE.size === s;
+      return `
+        <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">
+          <span class="fitlo-vessel-card__size">${s}</span>
+          <span class="fitlo-vessel-card__sub">Extrait</span>
+          <span class="fitlo-vessel-card__price s-mono">${formatBdt(pr)}</span>
         </button>
       `;
-    }
-
-    let sizePillsHtml = '';
-    if (PDP_STATE.format === 'decant') {
-      sizePillsHtml = `
-        <button class="fitlo-choice-pill ${PDP_STATE.size === '5ml' ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('5ml', ${p.decantPrices?.['5ml']})">5ml Glass Vial · ${formatBdt(p.decantPrices?.['5ml'])}</button>
-        <button class="fitlo-choice-pill ${PDP_STATE.size === '10ml' ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('10ml', ${p.decantPrices?.['10ml']})">10ml Pocket Spray · ${formatBdt(p.decantPrices?.['10ml'])}</button>
-      `;
-    } else {
-      const curSize = PDP_STATE.activeVariant?.size || p.size || '100ML';
-      const curConc = PDP_STATE.activeVariant?.concentration || p.concentration || 'EDP';
-      sizePillsHtml = `
-        <button class="fitlo-choice-pill is-active" type="button">${escapeHtml(curSize)} Factory Sealed · ${escapeHtml(curConc)}</button>
-      `;
-    }
-
-    container.innerHTML = `
-      <div class="fitlo-selector-block">
-        <label class="fitlo-selector-label">Format / Edition Selection</label>
-        <div class="fitlo-pills-row">${formatPillsHtml}</div>
-      </div>
-      <div class="fitlo-selector-block">
-        <label class="fitlo-selector-label">Dispenser / Bottle Volume</label>
-        <div class="fitlo-pills-row">${sizePillsHtml}</div>
-      </div>
-    `;
-  } else if (p.range === 'expressions') {
-    // Expressions: 6ml, 30ml, 50ml, 100ml + Wholesale Inquiry
-    const sizes = ['6ml', '30ml', '50ml', '100ml'];
-    const sizePillsHtml = sizes.map(s => {
-      const pr = p.sellPrices?.[s];
-      return `<button class="fitlo-choice-pill ${PDP_STATE.size === s ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">${s} Extrait · ${formatBdt(pr)}</button>`;
     }).join('');
 
     container.innerHTML = `
-      <div class="fitlo-selector-block">
-        <label class="fitlo-selector-label">Extrait Volume (30% Artisanal Concentration)</label>
-        <div class="fitlo-pills-row">${sizePillsHtml}</div>
-      </div>
-      <div class="fitlo-b2b-row" style="margin-top:12px">
+      ${cardsHtml}
+      <div class="fitlo-b2b-row" style="grid-column: 1 / -1; margin-top: 6px">
         <button class="fitlo-b2b-btn" type="button" onclick="window.openWholesaleModal()">
           💼 Bulk / 1kg Wholesale Trade Inquiry →
         </button>
       </div>
     `;
   } else if (p.range === 'atelier') {
-    // Atelier: 6ml, 30ml, 50ml, 100ml + Bespoke Blend Feature
-    const sizes = ['6ml', '30ml', '50ml', '100ml'];
-    const sizePillsHtml = sizes.map(s => {
-      const pr = p.sellPrices?.[s];
-      return `<button class="fitlo-choice-pill ${PDP_STATE.size === s ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">${s} Pure Attar · ${formatBdt(pr)}</button>`;
+    // Atelier: 50ml, 30ml, 6ml, 100ml pure attar cards + Bespoke Blend Feature
+    const sizes = ['50ml', '30ml', '6ml', '100ml'];
+    cardsHtml = sizes.map(s => {
+      const pr = p.sellPrices?.[s] || (s === '50ml' ? p.startingPrice : Math.round((p.startingPrice || 750) * (s === '100ml' ? 1.73 : s === '30ml' ? 0.73 : 0.27)));
+      const isSelected = PDP_STATE.size === s;
+      return `
+        <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">
+          <span class="fitlo-vessel-card__size">${s}</span>
+          <span class="fitlo-vessel-card__sub">Pure Attar</span>
+          <span class="fitlo-vessel-card__price s-mono">${formatBdt(pr)}</span>
+        </button>
+      `;
     }).join('');
 
-    // Bespoke blending candidates: all signature Atelier house formulations
-    const blendCandidates = CATALOG_DATA.atelier
-      .filter(o => o.id !== p.id);
-
+    // Bespoke blending candidates: signature Atelier house formulations
+    const blendCandidates = CATALOG_DATA.atelier.filter(o => o.id !== p.id).slice(0, 16);
     const blendNotesHtml = blendCandidates.map(o => {
       const isSelected = EXPLORE_STATE.activeBlendOils.some(b => b.id === o.id);
       return `<button class="fitlo-blend-chip fitlo-blend-pill ${isSelected ? 'is-selected' : ''}" type="button" onclick="window.toggleBlendOil('${o.id}')">${escapeHtml(o.name)}</button>`;
     }).join('');
 
     container.innerHTML = `
-      <div class="fitlo-selector-block">
-        <label class="fitlo-selector-label">Artisanal Flacon Size (Cold Macerated Oil)</label>
-        <div class="fitlo-pills-row">${sizePillsHtml}</div>
-      </div>
-
-      <div class="fitlo-blend-box">
+      ${cardsHtml}
+      <div class="fitlo-blend-box" style="grid-column: 1 / -1; margin-top: 10px">
         <h4 class="fitlo-blend-title">Bespoke Custom Formulation</h4>
         <p style="font-size:12px;margin:0;opacity:0.85">Combine this note with 1–2 other signature Atelier extracts for a personalized Dhaka-blended flacon (+৳ 250 laboratory fee):</p>
         <div class="fitlo-blend-notes">${blendNotesHtml}</div>
@@ -1318,6 +1321,15 @@ function renderPDPSelectors() {
     `;
   }
 }
+
+window.selectFitloDecant = function(size, price) {
+  PDP_STATE.format = 'decant';
+  PDP_STATE.size = size;
+  PDP_STATE.activeVariant = null;
+  PDP_STATE.calculatedPrice = price || (size === '10ml' ? PDP_STATE.product.decantPrices?.['10ml'] : PDP_STATE.product.decantPrices?.['5ml']);
+  renderPDPSelectors();
+  updatePDPPriceDisplay();
+};
 
 window.selectFitloVariant = function(variantId) {
   const p = PDP_STATE.product;
@@ -1731,60 +1743,64 @@ function handlePDPAddToBag() {
 }
 
 // ============================================================================
-// 5. FRAGRANTICA-STYLE SCENT STATS WIDGET
+// 5. UNIVERSAL ACCORDS, METRICS & PATRON IMPRESSIONS SUITE
 // ============================================================================
-function renderFragranticaStats(product) {
-  const stats = product.stats;
-  if (!stats) return;
+function renderUniversalAccordCards(product) {
+  const container = document.getElementById('fitlo-accord-cards-container');
+  if (!container) return;
 
-  // House badge
-  const houseNameEl = document.getElementById('fitlo-house-name');
-  const houseCrestEl = document.getElementById('fitlo-house-crest');
-  if (houseNameEl) houseNameEl.textContent = product.range === 'expressions' ? product.inspiredBy : product.brand;
-  if (houseCrestEl) houseCrestEl.textContent = (product.brand || 'N').charAt(0).toUpperCase();
+  const accords = Array.isArray(product.stats?.accords) && product.stats.accords.length > 0
+    ? product.stats.accords
+    : (product.family ? [{ name: product.family.toLowerCase(), weight: 100, color: '#8c6239', textColor: '#ffffff' }] : []);
 
-  // Accord Bars
-  const accordsStackEl = document.getElementById('fitlo-accords-stack');
-  if (accordsStackEl && Array.isArray(stats.accords)) {
-    accordsStackEl.innerHTML = stats.accords.map(a => `
-      <div class="fitlo-accord-bar" style="width:${a.weight}%;background:${a.color};color:${a.textColor}" onclick="window.filterByAccord('${escapeHtml(a.name)}')">
-        <span class="fitlo-accord-bar__label">${escapeHtml(a.name)}</span>
-      </div>
-    `).join('');
+  if (accords.length === 0) {
+    container.innerHTML = `<p style="font-size:12px;color:var(--muted);padding:8px">Artisanal proprietary formulation.</p>`;
+    return;
   }
 
-  // Top accord for "Search by accords"
-  const topAccord = stats.accords?.[0]?.name || 'Woody';
-  window.searchByAccords = function() {
-    window.location.hash = `#/explore?accord=${encodeURIComponent(topAccord)}`;
-  };
+  container.innerHTML = accords.map((a, idx) => {
+    const rawName = (a.name || '').toLowerCase();
+    const displayName = rawName.replace(/(?:^|\s|-)\b\w/g, c => c.toUpperCase());
+    const pal = ACCORD_PALETTE[rawName] || { bg: a.color || '#8c6239', text: a.textColor || '#ffffff' };
+    const bg = pal.bg || a.color || '#8c6239';
+    const text = pal.text || a.textColor || '#ffffff';
+    const weight = Math.round(a.weight || Math.max(25, 100 - idx * 15));
 
-  // Scent Metrics
-  const m = stats.metrics || {};
-  const longScoreEl = document.getElementById('fitlo-metric-long-fill');
-  const longTextEl = document.getElementById('fitlo-metric-long-text');
-  const sillScoreEl = document.getElementById('fitlo-metric-sill-fill');
-  const sillTextEl = document.getElementById('fitlo-metric-sill-text');
+    return `
+      <div class="fitlo-accord-card" onclick="window.filterByAccord('${escapeHtml(rawName)}')" role="button" tabindex="0" title="Explore all ${escapeHtml(displayName)} fragrances" onkeydown="if(event.key==='Enter')window.filterByAccord('${escapeHtml(rawName)}')">
+        <div class="fitlo-accord-card__left">
+          <span class="fitlo-accord-card__chip" style="background:${bg};color:${text}">
+            <span class="fitlo-accord-card__dot" style="background:${text}"></span>
+            ${escapeHtml(displayName)}
+          </span>
+          <div class="fitlo-accord-card__bar-wrap">
+            <div class="fitlo-accord-card__bar-fill" style="width:${weight}%;background:${bg}"></div>
+          </div>
+        </div>
+        <div class="fitlo-accord-card__right">
+          <span class="fitlo-accord-card__weight s-mono">${weight}%</span>
+          <span class="fitlo-accord-card__arrow">↗</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
 
-  if (longScoreEl) longScoreEl.style.width = `${m.longevity?.score || 85}%`;
-  if (longTextEl) longTextEl.textContent = m.longevity?.rating || 'Long Lasting (10–12 Hours)';
-  if (sillScoreEl) sillScoreEl.style.width = `${m.sillage?.score || 82}%`;
-  if (sillTextEl) sillTextEl.textContent = m.sillage?.rating || 'Strong Enveloping Aura';
+function renderPerformanceMetrics(product) {
+  const m = product.stats?.metrics || {};
+  const sillValEl = document.getElementById('fitlo-metric-sill-val');
+  const sillFillEl = document.getElementById('fitlo-metric-sill-fill');
+  const longValEl = document.getElementById('fitlo-metric-long-val');
+  const longFillEl = document.getElementById('fitlo-metric-long-fill');
 
-  const seasonTextEl = document.getElementById('fitlo-metric-season-text');
-  const dayNightTextEl = document.getElementById('fitlo-metric-daynight-text');
-  const ratingTextEl = document.getElementById('fitlo-metric-rating-text');
-  if (seasonTextEl) seasonTextEl.textContent = m.season || 'All Season / Versatile';
-  if (dayNightTextEl) dayNightTextEl.textContent = m.dayNight || 'Day to Evening Transiting';
-  if (ratingTextEl) ratingTextEl.innerHTML = `${(m.rating || 4.8).toFixed(1)} <span style="font-size:12px;font-weight:400;color:var(--fg)">/ 5.0</span>`;
+  const sillageScore = m.sillage?.score || 82;
+  const longevityScore = m.longevity?.score || 88;
 
-  // Pyramid
-  const topEl = document.getElementById('fitlo-pyr-top');
-  const heartEl = document.getElementById('fitlo-pyr-heart');
-  const baseEl = document.getElementById('fitlo-pyr-base');
-  if (topEl) topEl.textContent = stats.pyramid?.top || 'Calabrian Bergamot, Pink Pepper';
-  if (heartEl) heartEl.textContent = stats.pyramid?.heart || 'Sacred Floral Core, Warm Resins';
-  if (baseEl) baseEl.textContent = stats.pyramid?.base || 'Aged Woods, Noble Ambergris, Enduring Musks';
+  if (sillValEl) sillValEl.textContent = m.sillage?.rating || 'Magnetic Presence';
+  if (sillFillEl) sillFillEl.style.width = `${sillageScore}%`;
+
+  if (longValEl) longValEl.textContent = m.longevity?.rating || '14+ Hours on Skin';
+  if (longFillEl) longFillEl.style.width = `${longevityScore}%`;
 }
 
 window.filterByAccord = function(accordName) {
@@ -1797,36 +1813,135 @@ window.filterByAccord = function(accordName) {
   }
 };
 
-function renderPDPAccordions(product) {
-  const notesContent = document.getElementById('fitlo-acc-notes-content');
-  const perfContent = document.getElementById('fitlo-acc-perf-content');
-  const authContent = document.getElementById('fitlo-acc-auth-content');
+async function loadProductReviews(productId) {
+  const listEl = document.getElementById('fitlo-reviews-list');
+  const subEl = document.getElementById('fitlo-reviews-sub');
+  const scoreEl = document.getElementById('fitlo-reviews-score');
+  const countEl = document.getElementById('fitlo-reviews-count-text');
+  if (!listEl) return;
 
-  if (notesContent) {
-    notesContent.innerHTML = `
-      <p><strong>Top Notes:</strong> ${escapeHtml(product.stats?.pyramid?.top || 'Citrus sparkle, fresh spices')}</p>
-      <p><strong>Heart Notes:</strong> ${escapeHtml(product.stats?.pyramid?.heart || 'Precious resins, botanical oils')}</p>
-      <p><strong>Base Notes:</strong> ${escapeHtml(product.stats?.pyramid?.base || 'Aged woods, enduring musks')}</p>
-    `;
-  }
+  listEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">Loading patron impressions...</div>`;
 
-  if (perfContent) {
-    perfContent.innerHTML = `
-      <p><strong>Longevity:</strong> ${escapeHtml(product.stats?.metrics?.longevity?.rating || '12+ Hours on Skin')}</p>
-      <p><strong>Sillage:</strong> ${escapeHtml(product.stats?.metrics?.sillage?.rating || 'Room Filling Trailing Cloud')}</p>
-      <p><strong>Best Season & Occasion:</strong> ${escapeHtml(product.stats?.metrics?.season || 'Subtropical Resilient / Versatile')}</p>
-    `;
-  }
+  try {
+    const res = await fetch(`/api/reviews/${encodeURIComponent(productId)}`);
+    if (res.ok) {
+      const data = await res.json();
+      const summary = data.summary || { totalReviews: 0, averageRating: 4.9, reviews: [] };
+      const reviews = Array.isArray(summary.reviews) ? summary.reviews : [];
+      const avg = summary.averageRating && summary.averageRating > 0 ? Number(summary.averageRating).toFixed(1) : '4.9';
+      const total = summary.totalReviews || reviews.length;
 
-  if (authContent) {
-    authContent.innerHTML = `
-      <p>Every bottle is batch-coded, verified, and shipped inside our signature wax-sealed presentation box.</p>
-      <p><strong>Dhaka Metro Dispatch:</strong> ৳80 flat delivery inside 24–48 hours.</p>
-      <p><strong>Nationwide Bangladesh:</strong> ৳150 flat delivery inside 48–72 hours.</p>
-      <p><strong>Complimentary Delivery:</strong> Orders ৳ 5,000+ enjoy zero delivery charge.</p>
-    `;
+      if (scoreEl) scoreEl.textContent = avg;
+      if (countEl) countEl.textContent = `/ 5 (${total} review${total === 1 ? '' : 's'})`;
+
+      if (reviews.length === 0) {
+        if (subEl) subEl.textContent = 'Be the first patron to record your scent impression for this flacon.';
+        listEl.innerHTML = `
+          <div class="fitlo-review-empty">
+            <span class="fitlo-review-empty-icon">𓋹</span>
+            <p class="fitlo-review-empty-text">No impressions recorded yet. Share your wear experience above.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (subEl) subEl.textContent = `${total} verified patron impression${total === 1 ? '' : 's'} recorded for this composition.`;
+
+      listEl.innerHTML = reviews.map(r => {
+        const author = escapeHtml(r.authorName || r.customerName || 'Anonymous Patron');
+        const title = escapeHtml(r.title || 'Wear Impression');
+        const body = escapeHtml(r.body || r.comment || '');
+        const rating = Math.min(5, Math.max(1, Number(r.rating) || 5));
+        const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+        const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Verified Archive';
+
+        return `
+          <div class="fitlo-review-item">
+            <div class="fitlo-review-item__head">
+              <div class="fitlo-review-item__author-row">
+                <span class="fitlo-review-item__author">${author}</span>
+                <span class="fitlo-review-item__badge">✓ Verified Patron</span>
+              </div>
+              <span class="fitlo-review-item__date s-mono">${dateStr}</span>
+            </div>
+            <div class="fitlo-review-item__rating-row">
+              <span class="fitlo-review-item__stars">${stars}</span>
+              <span class="fitlo-review-item__score s-mono">${rating}.0 / 5.0</span>
+            </div>
+            <h5 class="fitlo-review-item__title">${title}</h5>
+            <p class="fitlo-review-item__body">${body}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  } catch (err) {
+    console.error('Failed to load reviews:', err);
+    listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">Unable to load patron reviews.</div>`;
   }
 }
+
+window.handleFitloReviewSubmit = async function(e) {
+  e.preventDefault();
+  const p = PDP_STATE.product;
+  if (!p) return;
+
+  const submitBtn = document.getElementById('fitlo-rev-submit-btn');
+  const nameInput = document.getElementById('fitlo-rev-name');
+  const ratingSelect = document.getElementById('fitlo-rev-rating');
+  const headlineInput = document.getElementById('fitlo-rev-headline');
+  const bodyInput = document.getElementById('fitlo-rev-body');
+
+  const authorName = (nameInput?.value || '').trim();
+  const rating = Number(ratingSelect?.value || 5);
+  const title = (headlineInput?.value || '').trim();
+  const body = (bodyInput?.value || '').trim();
+
+  if (!authorName || !body) {
+    alert('Please enter your name and wear experience.');
+    return;
+  }
+
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Recording Impression...';
+  }
+
+  try {
+    const res = await fetch('/api/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        productId: p.id,
+        authorName,
+        rating,
+        title,
+        body
+      })
+    });
+
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      if (headlineInput) headlineInput.value = '';
+      if (bodyInput) bodyInput.value = '';
+      if (window.showToast) {
+        window.showToast('Your scent impression has been recorded in the Nefertum archive.');
+      } else {
+        alert('Thank you! Your scent impression has been recorded.');
+      }
+      loadProductReviews(p.id);
+    } else {
+      alert(data.error || 'Failed to submit review.');
+    }
+  } catch (err) {
+    console.error('Review submit error:', err);
+    alert('Network error submitting review.');
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Review';
+    }
+  }
+};
 
 // ============================================================================
 // 6. EVENT LISTENERS & FILTER DRAWER

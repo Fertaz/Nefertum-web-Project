@@ -1061,7 +1061,7 @@
 
     <div class="fitlo-pdp-container">
       <div class="fitlo-pdp-split">
-        <!-- Left Column: Media Gallery (Vertical Thumbnail Strip + Large Flacon Image) -->
+        <!-- Left Column: Media Gallery (Vertical Thumbnail Strip + Large Flacon Image) + Trust Badges -->
         <div class="fitlo-pdp-media">
           <div class="fitlo-gallery">
             <div class="fitlo-thumbs" id="fitlo-pdp-thumbs" aria-label="Media gallery thumbnails">
@@ -1072,42 +1072,8 @@
               <img id="fitlo-pdp-main-img" class="fitlo-pdp-hero-image" src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Fragrance flacon" />
             </div>
           </div>
-        </div>
 
-        <!-- Right Column: Purchase & Variant Panel -->
-        <div class="fitlo-pdp-info">
-          <div class="fitlo-pdp-meta-tag" id="fitlo-pdp-meta-tag">Authentic Eau de Parfum</div>
-          <h1 class="fitlo-pdp-title" id="fitlo-pdp-title">Fragrance Name</h1>
-          <p class="fitlo-pdp-subtitle" id="fitlo-pdp-subtitle">House Name</p>
-
-          <div class="fitlo-pdp-rating-row">
-            <div class="fitlo-stars" id="fitlo-pdp-stars">★★★★★</div>
-            <span class="fitlo-rating-score s-mono" id="fitlo-pdp-reviews-count">4.8 / 5.0 (42 patron reviews)</span>
-          </div>
-
-          <div class="fitlo-pdp-price-row">
-            <span class="fitlo-pdp-price" id="fitlo-pdp-price">৳ 3,450</span>
-            <span class="fitlo-pdp-regular-price" id="fitlo-pdp-regular-price" style="display:none">৳ 3,900</span>
-          </div>
-
-          <p class="fitlo-pdp-desc" id="fitlo-pdp-desc">
-            Refined compounding crafted for longevity and sublime projection across Bangladesh climate.
-          </p>
-
-          <!-- Dynamic Size & Format Selectors -->
-          <div class="fitlo-pdp-selectors" id="fitlo-pdp-selectors">
-            <!-- Populated by explore.js with format pills & size pills -->
-          </div>
-
-          <!-- Primary Action Row -->
-          <div class="fitlo-pdp-actions">
-            <button class="fitlo-pdp-add-btn" id="fitlo-pdp-add-btn" type="button">
-              Add to Scent Bag
-            </button>
-            <button class="fitlo-pdp-wish-btn" id="fitlo-pdp-wish-btn" type="button" aria-label="Save to wishlist">♡</button>
-          </div>
-
-          <!-- Trust & Delivery Strip -->
+          <!-- Trust & Delivery Strip directly below hero flacon to eliminate dead space -->
           <div class="fitlo-trust-strip">
             <div class="fitlo-trust-item">
               <svg style="width:16px;height:16px"><use href="#i-shield"/></svg>
@@ -1121,92 +1087,133 @@
               <span>Free Delivery Orders ৳ 5,000+</span>
             </div>
           </div>
+        </div>
 
-          <!-- Fragrantica-style Scent Profile & Accords Module -->
-          <div class="fitlo-scent-profile-module">
-            <div class="fitlo-house-header">
-              <div class="fitlo-house-crest" id="fitlo-house-crest">N</div>
-              <div>
-                <div class="fitlo-house-title" id="fitlo-house-name">House Name</div>
-                <div style="font-size:11px;color:var(--muted)">Olfactory Architecture</div>
+        <!-- Right Column: Purchase, Accord Cards, Metrics, & Vessel Selection -->
+        <div class="fitlo-pdp-info">
+          <div class="fitlo-pdp-meta-tag" id="fitlo-pdp-meta-tag">Authentic Eau de Parfum</div>
+          <h1 class="fitlo-pdp-title" id="fitlo-pdp-title">Fragrance Name</h1>
+          <p class="fitlo-pdp-subtitle" id="fitlo-pdp-subtitle">House Name</p>
+
+          <p class="fitlo-pdp-desc" id="fitlo-pdp-desc">
+            Refined compounding crafted for longevity and sublime projection across Bangladesh climate.
+          </p>
+
+          <!-- Dedicated Universal Olfactory Accord Cards Section -->
+          <div class="fitlo-accord-section" id="fitlo-accord-section">
+            <div class="fitlo-accord-section__head">
+              <span class="fitlo-accord-section__eyebrow">Olfactory Accords Architecture</span>
+              <span class="fitlo-accord-section__hint">Click any accord to explore</span>
+            </div>
+            <div class="fitlo-accord-cards-grid" id="fitlo-accord-cards-container">
+              <!-- Dynamically rendered by explore.js for each accord in product.stats.accords -->
+            </div>
+          </div>
+
+          <!-- Sillage & Longevity Dual Progress Indicators -->
+          <div class="fitlo-perf-dual-wrap" id="fitlo-perf-dual-wrap">
+            <div class="fitlo-perf-dual-col">
+              <div class="fitlo-perf-dual-head">
+                <span class="fitlo-perf-dual-label">Sillage Projection</span>
+                <span class="fitlo-perf-dual-val" id="fitlo-metric-sill-val">Magnetic</span>
+              </div>
+              <div class="fitlo-perf-dual-bar">
+                <div class="fitlo-perf-dual-fill fitlo-perf-dual-fill--sillage" id="fitlo-metric-sill-fill" style="width:82%"></div>
               </div>
             </div>
-
-            <div class="fitlo-accords-header">
-              <span>Main Accords</span>
-              <button class="fitlo-accords-search-btn" id="fitlo-accords-search-btn" type="button" onclick="window.searchByAccords()">Search by accords ↗</button>
-            </div>
-            <div class="fitlo-accords-stack" id="fitlo-accords-stack">
-              <!-- Populated by explore.js -->
-            </div>
-
-            <!-- Additional Scent Metrics -->
-            <div class="fitlo-metrics-grid">
-              <div class="fitlo-metric-card">
-                <div class="fitlo-metric-title">Longevity on Skin</div>
-                <div class="fitlo-metric-bar"><div class="fitlo-metric-fill" id="fitlo-metric-long-fill" style="width:85%"></div></div>
-                <div class="fitlo-metric-label" id="fitlo-metric-long-text">14+ Hours</div>
+            <div class="fitlo-perf-dual-col">
+              <div class="fitlo-perf-dual-head">
+                <span class="fitlo-perf-dual-label">Longevity Profile</span>
+                <span class="fitlo-perf-dual-val" id="fitlo-metric-long-val">14+ Hours</span>
               </div>
-              <div class="fitlo-metric-card">
-                <div class="fitlo-metric-title">Sillage Projection</div>
-                <div class="fitlo-metric-bar"><div class="fitlo-metric-fill" id="fitlo-metric-sill-fill" style="width:88%"></div></div>
-                <div class="fitlo-metric-label" id="fitlo-metric-sill-text">Enveloping Cloud</div>
-              </div>
-              <div class="fitlo-metric-card">
-                <div class="fitlo-metric-title">Season &amp; Day/Night</div>
-                <div class="fitlo-metric-value" id="fitlo-metric-season-text" style="font-size:12px;font-weight:600;margin-top:4px">All Year / Evening</div>
-                <div class="fitlo-metric-label" id="fitlo-metric-daynight-text" style="font-size:11px;color:var(--muted)">High-Energy Night Out</div>
-              </div>
-              <div class="fitlo-metric-card">
-                <div class="fitlo-metric-title">Scent Stat Rating</div>
-                <div class="fitlo-metric-value" id="fitlo-metric-rating-text" style="font-size:16px;font-weight:700;color:var(--gold);margin-top:2px">4.8 <span style="font-size:12px;font-weight:400;color:var(--fg)">/ 5.0</span></div>
-                <div class="fitlo-metric-label" id="fitlo-metric-rating-sub" style="font-size:11px;color:var(--muted)">Community Scent Score</div>
-              </div>
-            </div>
-
-            <!-- Olfactory Pyramid -->
-            <div class="fitlo-pyramid">
-              <div class="fitlo-pyramid-tier">
-                <span class="fitlo-pyramid-label">Top:</span>
-                <span class="fitlo-pyramid-notes" id="fitlo-pyr-top">Italian Bergamot, Pink Pepper</span>
-              </div>
-              <div class="fitlo-pyramid-tier">
-                <span class="fitlo-pyramid-label">Heart:</span>
-                <span class="fitlo-pyramid-notes" id="fitlo-pyr-heart">Taif Rose, Jasmine Sambac</span>
-              </div>
-              <div class="fitlo-pyramid-tier">
-                <span class="fitlo-pyramid-label">Base:</span>
-                <span class="fitlo-pyramid-notes" id="fitlo-pyr-base">Bourbon Vanilla, Smoky Woods, Amber</span>
+              <div class="fitlo-perf-dual-bar">
+                <div class="fitlo-perf-dual-fill fitlo-perf-dual-fill--longevity" id="fitlo-metric-long-fill" style="width:88%"></div>
               </div>
             </div>
           </div>
 
-          <!-- Accordions -->
-          <div class="fitlo-accordions">
-            <div class="fitlo-accordion-item is-open">
-              <button class="fitlo-accordion-trigger" type="button">
-                <span>Olfactory Notes &amp; Compounding</span>
-                <span class="fitlo-accordion-arrow">▾</span>
-              </button>
-              <div class="fitlo-accordion-content" id="fitlo-acc-notes-content"></div>
+          <!-- Vessel Format Selection Grid (2-3 Column Grid Cards) -->
+          <div class="fitlo-vessel-section">
+            <div class="fitlo-vessel-head">
+              <span class="fitlo-vessel-title" id="fitlo-vessel-title">Select Vessel Format</span>
             </div>
-            <div class="fitlo-accordion-item">
-              <button class="fitlo-accordion-trigger" type="button">
-                <span>Performance &amp; Best Season in Bangladesh</span>
-                <span class="fitlo-accordion-arrow">▾</span>
-              </button>
-              <div class="fitlo-accordion-content" id="fitlo-acc-perf-content"></div>
+            <div class="fitlo-vessel-grid" id="fitlo-pdp-selectors">
+              <!-- Populated by explore.js with grid cards (volume + BDT price) -->
             </div>
-            <div class="fitlo-accordion-item">
-              <button class="fitlo-accordion-trigger" type="button">
-                <span>Authenticity Guarantee &amp; Atelier Care</span>
-                <span class="fitlo-accordion-arrow">▾</span>
+          </div>
+
+          <!-- Selected Format Summary & Add to Bag CTA Bar -->
+          <div class="fitlo-pdp-checkout-row">
+            <div class="fitlo-pdp-selected-info">
+              <span class="fitlo-pdp-selected-label">Selected Format</span>
+              <div class="fitlo-pdp-price-row">
+                <span class="fitlo-pdp-price" id="fitlo-pdp-price">৳ 3,450</span>
+                <span class="fitlo-pdp-regular-price" id="fitlo-pdp-regular-price" style="display:none">৳ 3,900</span>
+              </div>
+            </div>
+            <div class="fitlo-pdp-checkout-actions">
+              <button class="fitlo-pdp-add-btn" id="fitlo-pdp-add-btn" type="button">
+                Add to Bag · ৳ 3,450
               </button>
-              <div class="fitlo-accordion-content" id="fitlo-acc-auth-content"></div>
+              <button class="fitlo-pdp-wish-btn" id="fitlo-pdp-wish-btn" type="button" aria-label="Save to wishlist">♡</button>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- PATRON IMPRESSIONS SECTION (Reviews Header, Submission Card & Live Feed) -->
+      <section class="fitlo-reviews-section" id="fitlo-pdp-reviews-section">
+        <header class="fitlo-reviews-head">
+          <div>
+            <h3 class="fitlo-reviews-title">PATRON IMPRESSIONS</h3>
+            <p class="fitlo-reviews-sub" id="fitlo-reviews-sub">Be the first patron to record your scent impression for this flacon.</p>
+          </div>
+          <div class="fitlo-reviews-rating-badge" id="fitlo-reviews-rating-badge">
+            <span class="fitlo-reviews-star-icon">★</span>
+            <span class="fitlo-reviews-score" id="fitlo-reviews-score">4.9</span>
+            <span class="fitlo-reviews-count-text" id="fitlo-reviews-count-text">/ 5 (0 reviews)</span>
+          </div>
+        </header>
+
+        <!-- Share Your Impression Submission Card -->
+        <div class="fitlo-review-form-card">
+          <h4 class="fitlo-review-form-title">Share Your Impression</h4>
+          <form id="fitlo-review-form" onsubmit="window.handleFitloReviewSubmit(event)">
+            <div class="fitlo-form-row fitlo-form-row--two">
+              <div class="fitlo-form-group">
+                <label class="fitlo-form-label" for="fitlo-rev-name">Your Name</label>
+                <input class="fitlo-form-input" id="fitlo-rev-name" type="text" placeholder="e.g. Tanvir Ahmed" required />
+              </div>
+              <div class="fitlo-form-group">
+                <label class="fitlo-form-label" for="fitlo-rev-rating">Rating</label>
+                <select class="fitlo-form-select" id="fitlo-rev-rating" required>
+                  <option value="5" selected>5 / 5 — Exceptional</option>
+                  <option value="4">4 / 5 — Very Good</option>
+                  <option value="3">3 / 5 — Average</option>
+                  <option value="2">2 / 5 — Subdued</option>
+                  <option value="1">1 / 5 — Disappointing</option>
+                </select>
+              </div>
+            </div>
+            <div class="fitlo-form-group">
+              <label class="fitlo-form-label" for="fitlo-rev-headline">Headline</label>
+              <input class="fitlo-form-input" id="fitlo-rev-headline" type="text" placeholder="Effortless in Dhaka evening heat" required />
+            </div>
+            <div class="fitlo-form-group">
+              <label class="fitlo-form-label" for="fitlo-rev-body">Scent Notes &amp; Wear Experience</label>
+              <textarea class="fitlo-form-textarea" id="fitlo-rev-body" rows="3" placeholder="Describe the opening, drydown, and longevity..." required></textarea>
+            </div>
+            <div class="fitlo-form-actions">
+              <button class="fitlo-review-submit-btn" id="fitlo-rev-submit-btn" type="submit">Submit Review</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Patron Reviews List -->
+        <div class="fitlo-reviews-list" id="fitlo-reviews-list">
+          <!-- Populated by explore.js from /api/reviews/:productId -->
+        </div>
+      </section>
 
       <!-- Fitlo-inspired Related Fragrances Section ("Patrons Also Adored") -->
       <section class="fitlo-pdp-related" id="fitlo-pdp-related" aria-label="Similar Compositions">
