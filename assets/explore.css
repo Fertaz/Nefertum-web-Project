@@ -2902,3 +2902,11 @@
   color: var(--muted, #665f54);
   margin: 0;
 }
+
+/* Instant tactile response */
+.fitlo-card:active,
+.fitlo-vessel-card:active,
+.fitlo-related-card:active,
+.s-card:active {
+  transform: scale(0.985) !important;
+}
