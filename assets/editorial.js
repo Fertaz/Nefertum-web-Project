@@ -202,10 +202,10 @@ function closeOverlays() {
 // SIGNATURE ANIMATION: "BOTTLES JUMP INTO THE BAG"
 // ============================================================================
 function animateBottleToBag(sourceEl, imgSrc) {
-  const bagBtn = (document.getElementById('fitlo-pdp-overlay')?.classList.contains('is-active')
-    ? document.getElementById('fitlo-btn-bag-pdp')
+  const bagBtn = (document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')
+    ? document.getElementById('nf-btn-bag-pdp')
     : null) ||
-    document.getElementById('fitlo-btn-bag') ||
+    document.getElementById('nf-btn-bag') ||
     document.getElementById('nav-bag-btn') ||
     document.querySelector('.nav__cart-btn');
   if (!bagBtn) return;
@@ -279,8 +279,8 @@ function updateBagHeaderCount() {
   const bagBtn = document.getElementById('nav-bag-btn');
   if (countEl) countEl.textContent = String(totals.itemCount);
   if (bagBtn) bagBtn.setAttribute('aria-label', `Open shopping bag, ${totals.itemCount} items`);
-  if (typeof window.updateFitloBagBadge === 'function') {
-    window.updateFitloBagBadge();
+  if (typeof window.updateNfBagBadge === 'function') {
+    window.updateNfBagBadge();
   }
 }
 

@@ -1,6 +1,6 @@
 /**
  * NEFERTUM LUXURY COMMERCE — EXPLORE & PRODUCT DETAIL CONTROLLER
- * Modeled on Fitlo layout references & Fragrantica scent stats reference.
+ * Modeled on Nf layout references & Fragrantica scent stats reference.
  * Hash router: #/explore, #/product/:id
  */
 
@@ -18,7 +18,7 @@ let CATALOG_DATA = {
 const CATALOG_BY_FAMILY = new Map();
 const REVIEWS_CACHE = new Map();
 
-export function showFitloToast(msg) {
+export function showNfToast(msg) {
   if (window.NefertumStore?.showToast) {
     window.NefertumStore.showToast(msg);
     return;
@@ -251,10 +251,10 @@ function populateCatalogs(items) {
   }
 
   // Update tab counts
-  const countAll = document.getElementById('fitlo-count-all');
-  const countExp = document.getElementById('fitlo-count-expressions');
-  const countAt = document.getElementById('fitlo-count-atelier');
-  const countCu = document.getElementById('fitlo-count-curated');
+  const countAll = document.getElementById('nf-count-all');
+  const countExp = document.getElementById('nf-count-expressions');
+  const countAt = document.getElementById('nf-count-atelier');
+  const countCu = document.getElementById('nf-count-curated');
   if (countAll) countAll.textContent = `(${CATALOG_DATA.all.length})`;
   if (countExp) countExp.textContent = `(${CATALOG_DATA.expressions.length})`;
   if (countAt) countAt.textContent = `(${CATALOG_DATA.atelier.length})`;
@@ -281,16 +281,16 @@ function loadWishlist() {
 }
 
 function updateWishlistCount() {
-  const el = document.getElementById('fitlo-sidebar-wish-count');
+  const el = document.getElementById('nf-sidebar-wish-count');
   if (el) el.textContent = `(${EXPLORE_STATE.wishlist.size})`;
 }
 
 function triggerWishSpark(btn) {
   if (!btn) return;
-  btn.classList.remove('fitlo-wish-bump');
+  btn.classList.remove('nf-wish-bump');
   void btn.offsetWidth;
-  btn.classList.add('fitlo-wish-bump');
-  setTimeout(() => btn.classList.remove('fitlo-wish-bump'), 400);
+  btn.classList.add('nf-wish-bump');
+  setTimeout(() => btn.classList.remove('nf-wish-bump'), 400);
 
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReduced) return;
@@ -303,7 +303,7 @@ function triggerWishSpark(btn) {
 
   for (let i = 0; i < numDots; i++) {
     const dot = document.createElement('i');
-    dot.className = 'fitlo-spark-dot';
+    dot.className = 'nf-spark-dot';
     dot.style.left = `${centerX}px`;
     dot.style.top = `${centerY}px`;
     document.body.appendChild(dot);
@@ -347,7 +347,7 @@ function updateWishlistButtons() {
     btn.setAttribute('aria-pressed', isWished ? 'true' : 'false');
   });
 
-  const pdpWishBtn = document.getElementById('fitlo-pdp-wish-btn');
+  const pdpWishBtn = document.getElementById('nf-pdp-wish-btn');
   if (pdpWishBtn && PDP_STATE.product) {
     const isWished = EXPLORE_STATE.wishlist.has(PDP_STATE.product.id);
     pdpWishBtn.classList.toggle('is-wished', isWished);
@@ -361,9 +361,9 @@ function updateWishlistButtons() {
 // ============================================================================
 function handleRoute() {
   const hash = window.location.hash || '';
-  updateFitloBagBadge();
-  const exploreEl = document.getElementById('fitlo-explore-overlay');
-  const pdpEl = document.getElementById('fitlo-pdp-overlay');
+  updateNfBagBadge();
+  const exploreEl = document.getElementById('nf-explore-overlay');
+  const pdpEl = document.getElementById('nf-pdp-overlay');
 
   if (hash.startsWith('#/product/')) {
     const id = hash.slice('#/product/'.length).split('?')[0];
@@ -545,19 +545,19 @@ function renderExploreView() {
   const total = products.length;
 
   // Active range tab styling
-  document.querySelectorAll('.fitlo-range-tab').forEach(tab => {
+  document.querySelectorAll('.nf-range-tab').forEach(tab => {
     const r = tab.getAttribute('data-range');
     tab.classList.toggle('is-active', r === EXPLORE_STATE.range && !EXPLORE_STATE.onlyWishlist);
   });
 
   // Active gender pills styling
-  document.querySelectorAll('.fitlo-gender-pill').forEach(pill => {
+  document.querySelectorAll('.nf-gender-pill').forEach(pill => {
     const g = pill.getAttribute('data-gender');
     pill.classList.toggle('is-active', g === EXPLORE_STATE.gender);
   });
 
   // Results count
-  const resultsCountEl = document.getElementById('fitlo-results-count');
+  const resultsCountEl = document.getElementById('nf-results-count');
   if (resultsCountEl) {
     resultsCountEl.textContent = `${total.toLocaleString('en-IN')} flacons available`;
   }
@@ -565,7 +565,7 @@ function renderExploreView() {
   // Active filter tags
   renderActiveFilterTags();
   renderSidebarAccords();
-  const accordSelect = document.getElementById('fitlo-filter-accord');
+  const accordSelect = document.getElementById('nf-filter-accord');
   if (accordSelect) {
     const targetVal = (EXPLORE_STATE.accord || 'all').toLowerCase();
     for (let i = 0; i < accordSelect.options.length; i++) {
@@ -580,15 +580,15 @@ function renderExploreView() {
   const pageLimit = EXPLORE_STATE.page * EXPLORE_STATE.pageSize;
   const pageItems = products.slice(0, pageLimit);
 
-  const gridEl = document.getElementById('fitlo-grid');
+  const gridEl = document.getElementById('nf-grid');
   if (gridEl) {
     if (pageItems.length === 0) {
       gridEl.innerHTML = `
-        <div class="fitlo-empty-state">
+        <div class="nf-empty-state">
           <p style="font-size:28px;margin-bottom:8px">𓋹</p>
           <h3 style="font-family:var(--font-serif);font-size:20px;font-weight:400;margin:0 0 8px">No Flacons Found</h3>
           <p style="color:var(--muted);font-size:13px;max-width:360px;margin:0 auto 16px">No fragrances match your selected filters. Reset filters or explore our full artisanal directory.</p>
-          <button class="fitlo-btn-reset" onclick="window.resetAllFitloFilters()">Reset All Filters</button>
+          <button class="nf-btn-reset" onclick="window.resetAllNfFilters()">Reset All Filters</button>
         </div>
       `;
     } else {
@@ -597,7 +597,7 @@ function renderExploreView() {
   }
 
   // Load more button
-  const loadMoreBtn = document.getElementById('fitlo-load-btn');
+  const loadMoreBtn = document.getElementById('nf-load-btn');
   if (loadMoreBtn) {
     loadMoreBtn.style.display = pageLimit < total ? 'inline-flex' : 'none';
   }
@@ -609,12 +609,12 @@ function renderProductCard(item) {
   const startP = item.startingPrice || item.sellPriceBdt;
   let priceHtml = '';
   if (item.priceOnRequest || !startP) {
-    priceHtml = `<span class="fitlo-card__price-badge">Price on Request</span>`;
+    priceHtml = `<span class="nf-card__price-badge">Price on Request</span>`;
   } else if (item.range === 'expressions' || item.range === 'atelier') {
-    priceHtml = `<span class="fitlo-card__price-badge">From ${formatBdt(startP)}</span>`;
+    priceHtml = `<span class="nf-card__price-badge">From ${formatBdt(startP)}</span>`;
   } else {
-    const regP = item.regularPriceBdt ? `<span class="fitlo-card__regular-price">${formatBdt(item.regularPriceBdt)}</span>` : '';
-    priceHtml = `<span class="fitlo-card__price-badge">${item.decantPrices ? 'From ' : ''}${formatBdt(startP)}</span> ${regP}`;
+    const regP = item.regularPriceBdt ? `<span class="nf-card__regular-price">${formatBdt(item.regularPriceBdt)}</span>` : '';
+    priceHtml = `<span class="nf-card__price-badge">${item.decantPrices ? 'From ' : ''}${formatBdt(startP)}</span> ${regP}`;
   }
 
   let costBadgeHtml = '';
@@ -625,11 +625,11 @@ function renderProductCard(item) {
       if (item.costSource === 'derived_per_ml') {
         const perMlStr = item.costPerMlBdt ? `Est. ৳${item.costPerMlBdt.toFixed(2)}/ml` : 'Derived';
         const extraNote = item.isMiniatureExtrapolation ? ' (Miniature)' : '';
-        costBadgeHtml = `<div class="fitlo-card__cost-tag derived" title="Derived: Base ৳${item.costStorePriceBdt || ''} ÷ ${item.sizeMl || item.bottleSizeMl}ml × ${tier}ml${extraNote}">Cost: ${formatBDT(c)} <span class="fitlo-cost-note">(${perMlStr})</span></div>`;
+        costBadgeHtml = `<div class="nf-card__cost-tag derived" title="Derived: Base ৳${item.costStorePriceBdt || ''} ÷ ${item.sizeMl || item.bottleSizeMl}ml × ${tier}ml${extraNote}">Cost: ${formatBDT(c)} <span class="nf-cost-note">(${perMlStr})</span></div>`;
       } else if (item.costSource === 'explicit') {
-        costBadgeHtml = `<div class="fitlo-card__cost-tag explicit" title="Explicit catalog tier cost">Cost: ${formatBDT(c)} <span class="fitlo-cost-note">(Explicit)</span></div>`;
+        costBadgeHtml = `<div class="nf-card__cost-tag explicit" title="Explicit catalog tier cost">Cost: ${formatBDT(c)} <span class="nf-cost-note">(Explicit)</span></div>`;
       } else if (item.costSource === 'full_unit_only') {
-        costBadgeHtml = `<div class="fitlo-card__cost-tag full-unit" title="Full presentation unit cost">Cost: ${formatBDT(c)} <span class="fitlo-cost-note">(Unit)</span></div>`;
+        costBadgeHtml = `<div class="nf-card__cost-tag full-unit" title="Full presentation unit cost">Cost: ${formatBDT(c)} <span class="nf-cost-note">(Unit)</span></div>`;
       }
     }
   }
@@ -656,32 +656,32 @@ function renderProductCard(item) {
   const topAccords = (item.stats?.accords || []).slice(0, 2);
 
   return `
-    <article class="fitlo-card" data-card-id="${escapeHtml(item.id)}" onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'">
-      <div class="fitlo-card__visual">
-        <span class="fitlo-card__badge">${escapeHtml(badgeText)}</span>
-        <button class="fitlo-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist" onclick="event.stopPropagation();window.toggleFitloWish('${escapeHtml(item.id)}', this)">
+    <article class="nf-card" data-card-id="${escapeHtml(item.id)}" onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'">
+      <div class="nf-card__visual">
+        <span class="nf-card__badge">${escapeHtml(badgeText)}</span>
+        <button class="nf-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist" onclick="event.stopPropagation();window.toggleNfWish('${escapeHtml(item.id)}', this)">
           ${isWished ? '♥' : '♡'}
         </button>
-        <img class="fitlo-card__img" src="${flaconImg}" alt="${escapeHtml(item.name)}" loading="lazy" />
+        <img class="nf-card__img" src="${flaconImg}" alt="${escapeHtml(item.name)}" loading="lazy" />
       </div>
 
-      <div class="fitlo-card__content">
-        <div class="fitlo-card__brand">${escapeHtml(brandSub)}</div>
-        <h3 class="fitlo-card__title">${escapeHtml(item.name)}</h3>
-        <div class="fitlo-card__conc">${escapeHtml(item.concentration || 'Extrait de Parfum')}</div>
-        <div class="fitlo-card__accords">
-          ${topAccords.map(a => `<span class="fitlo-card__accord-pill" style="background:${a.color};color:${a.textColor}">${escapeHtml(a.name)}</span>`).join('')}
+      <div class="nf-card__content">
+        <div class="nf-card__brand">${escapeHtml(brandSub)}</div>
+        <h3 class="nf-card__title">${escapeHtml(item.name)}</h3>
+        <div class="nf-card__conc">${escapeHtml(item.concentration || 'Extrait de Parfum')}</div>
+        <div class="nf-card__accords">
+          ${topAccords.map(a => `<span class="nf-card__accord-pill" style="background:${a.color};color:${a.textColor}">${escapeHtml(a.name)}</span>`).join('')}
         </div>
       </div>
 
-      <div class="fitlo-card__footer">
-        <div class="fitlo-card__price-block">
+      <div class="nf-card__footer">
+        <div class="nf-card__price-block">
           ${priceHtml}
           ${costBadgeHtml}
         </div>
-        <div class="fitlo-card__actions">
-          <button class="fitlo-card__quick-add" type="button" title="Quick add to Scent Bag" onclick="event.stopPropagation();window.fitloQuickAdd('${escapeHtml(item.id)}', this)">+ Bag</button>
-          <button class="fitlo-card__action-btn" type="button" aria-label="View flacon details">Details →</button>
+        <div class="nf-card__actions">
+          <button class="nf-card__quick-add" type="button" title="Quick add to Scent Bag" onclick="event.stopPropagation();window.nfQuickAdd('${escapeHtml(item.id)}', this)">+ Bag</button>
+          <button class="nf-card__action-btn" type="button" aria-label="View flacon details">Details →</button>
         </div>
       </div>
     </article>
@@ -696,7 +696,7 @@ function getFlaconImage(item) {
 }
 
 function renderActiveFilterTags() {
-  const container = document.getElementById('fitlo-active-tags');
+  const container = document.getElementById('nf-active-tags');
   if (!container) return;
 
   const tags = [];
@@ -711,7 +711,7 @@ function renderActiveFilterTags() {
       label: `Volume: ${EXPLORE_STATE.pricingTier}`,
       clear: () => {
         EXPLORE_STATE.pricingTier = 'starting';
-        const tierSel = document.getElementById('fitlo-pricing-tier');
+        const tierSel = document.getElementById('nf-pricing-tier');
         if (tierSel) tierSel.value = 'starting';
         updatePricingTierBounds('starting');
       }
@@ -725,13 +725,13 @@ function renderActiveFilterTags() {
         EXPLORE_STATE.isCostFilterActive = false;
         EXPLORE_STATE.costMin = null;
         EXPLORE_STATE.costMax = null;
-        const cMinIn = document.getElementById('fitlo-cost-min-input');
-        const cMaxIn = document.getElementById('fitlo-cost-max-input');
-        const cSlider = document.getElementById('fitlo-cost-slider');
+        const cMinIn = document.getElementById('nf-cost-min-input');
+        const cMaxIn = document.getElementById('nf-cost-max-input');
+        const cSlider = document.getElementById('nf-cost-slider');
         if (cMinIn) cMinIn.value = '';
         if (cMaxIn) cMaxIn.value = '';
         if (cSlider) cSlider.value = cSlider.max || 15000;
-        const cSliderVal = document.getElementById('fitlo-cost-slider-val');
+        const cSliderVal = document.getElementById('nf-cost-slider-val');
         if (cSliderVal) cSliderVal.textContent = formatBDT(cSlider ? cSlider.max : 15000);
       }
     });
@@ -746,30 +746,30 @@ function renderActiveFilterTags() {
         EXPLORE_STATE.sellMin = null;
         EXPLORE_STATE.sellMax = 35000;
         EXPLORE_STATE.maxPrice = 35000;
-        const sMinIn = document.getElementById('fitlo-sell-min-input');
-        const sMaxIn = document.getElementById('fitlo-sell-max-input');
-        const sSlider = document.getElementById('fitlo-price-slider');
+        const sMinIn = document.getElementById('nf-sell-min-input');
+        const sMaxIn = document.getElementById('nf-sell-max-input');
+        const sSlider = document.getElementById('nf-price-slider');
         if (sMinIn) sMinIn.value = '';
         if (sMaxIn) sMaxIn.value = '';
         if (sSlider) sSlider.value = 35000;
-        const sSliderVal = document.getElementById('fitlo-price-slider-val');
+        const sSliderVal = document.getElementById('nf-price-slider-val');
         if (sSliderVal) sSliderVal.textContent = '৳ 35,000';
       }
     });
   }
-  if (EXPLORE_STATE.searchQuery) tags.push({ label: `Search: "${EXPLORE_STATE.searchQuery}"`, clear: () => { EXPLORE_STATE.searchQuery = ''; const el = document.getElementById('fitlo-search-input'); if (el) el.value = ''; } });
+  if (EXPLORE_STATE.searchQuery) tags.push({ label: `Search: "${EXPLORE_STATE.searchQuery}"`, clear: () => { EXPLORE_STATE.searchQuery = ''; const el = document.getElementById('nf-search-input'); if (el) el.value = ''; } });
 
   container.innerHTML = tags.map((t, idx) => `
-    <span class="fitlo-active-tag">
+    <span class="nf-active-tag">
       ${escapeHtml(t.label)}
-      <button type="button" onclick="window.clearFitloFilterTag(${idx})">×</button>
+      <button type="button" onclick="window.clearNfFilterTag(${idx})">×</button>
     </span>
-  `).join('') + (tags.length > 1 ? `<button type="button" class="fitlo-clear-all-tags" onclick="window.resetAllFitloFilters()" style="font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid rgba(197,155,39,0.4);background:transparent;color:var(--gold,#c59b27);cursor:pointer">Clear All</button>` : '');
+  `).join('') + (tags.length > 1 ? `<button type="button" class="nf-clear-all-tags" onclick="window.resetAllNfFilters()" style="font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid rgba(197,155,39,0.4);background:transparent;color:var(--gold,#c59b27);cursor:pointer">Clear All</button>` : '');
 
   window._activeTags = tags;
 }
 
-window.clearFitloFilterTag = function(idx) {
+window.clearNfFilterTag = function(idx) {
   if (window._activeTags && window._activeTags[idx]) {
     window._activeTags[idx].clear();
     EXPLORE_STATE.page = 1;
@@ -778,7 +778,7 @@ window.clearFitloFilterTag = function(idx) {
 };
 
 function renderBrandFilterOptions() {
-  const container = document.getElementById('fitlo-brand-list-scroll');
+  const container = document.getElementById('nf-brand-list-scroll');
   if (!container) return;
 
   const brands = new Set();
@@ -789,8 +789,8 @@ function renderBrandFilterOptions() {
   const sorted = Array.from(brands).sort();
 
   container.innerHTML = sorted.map(b => `
-    <label class="fitlo-brand-item">
-      <input type="radio" name="brand_filter" value="${escapeHtml(b)}" ${EXPLORE_STATE.brand === b ? 'checked' : ''} onchange="window.selectFitloBrand('${escapeHtml(b)}')">
+    <label class="nf-brand-item">
+      <input type="radio" name="brand_filter" value="${escapeHtml(b)}" ${EXPLORE_STATE.brand === b ? 'checked' : ''} onchange="window.selectNfBrand('${escapeHtml(b)}')">
       <span>${escapeHtml(b)}</span>
     </label>
   `).join('');
@@ -823,11 +823,11 @@ function getCatalogAccordsWithCounts() {
 let SHOW_ALL_ACCORDS = false;
 
 function renderSidebarAccords() {
-  const container = document.getElementById('fitlo-sidebar-accords');
+  const container = document.getElementById('nf-sidebar-accords');
   if (!container) return;
 
   const accords = getCatalogAccordsWithCounts();
-  const badge = document.getElementById('fitlo-accord-count-badge');
+  const badge = document.getElementById('nf-accord-count-badge');
   if (badge) badge.textContent = `(${accords.length})`;
 
   const activeRaw = (EXPLORE_STATE.accord || 'all').toLowerCase();
@@ -835,13 +835,13 @@ function renderSidebarAccords() {
 
   const pillsHtml = visible.map(a => {
     const isActive = activeRaw === a.raw || activeRaw === a.name.toLowerCase();
-    const countDisplay = a.count > 0 ? `<span class="fitlo-accord-count">(${a.count})</span>` : '';
-    return `<span class="fitlo-accord-tag ${isActive ? 'is-active' : ''}" style="background:${a.color};color:${a.textColor}" onclick="window.filterByAccord('${escapeHtml(a.name)}')">${escapeHtml(a.name)} ${countDisplay}</span>`;
+    const countDisplay = a.count > 0 ? `<span class="nf-accord-count">(${a.count})</span>` : '';
+    return `<span class="nf-accord-tag ${isActive ? 'is-active' : ''}" style="background:${a.color};color:${a.textColor}" onclick="window.filterByAccord('${escapeHtml(a.name)}')">${escapeHtml(a.name)} ${countDisplay}</span>`;
   }).join('');
 
   const moreCount = accords.length - 16;
   const toggleBtnHtml = accords.length > 16 ? `
-    <button type="button" class="fitlo-accord-more-btn" onclick="window.toggleAllAccords()">
+    <button type="button" class="nf-accord-more-btn" onclick="window.toggleAllAccords()">
       ${SHOW_ALL_ACCORDS ? 'Show Less ▴' : `+ ${moreCount} More Accords ▾`}
     </button>
   ` : '';
@@ -855,7 +855,7 @@ window.toggleAllAccords = function() {
 };
 
 function renderAccordFilterOptions() {
-  const select = document.getElementById('fitlo-filter-accord');
+  const select = document.getElementById('nf-filter-accord');
   if (!select) return;
 
   const accords = getCatalogAccordsWithCounts();
@@ -873,13 +873,13 @@ function renderAccordFilterOptions() {
   select.innerHTML = options.join('');
 }
 
-window.selectFitloBrand = function(brand) {
+window.selectNfBrand = function(brand) {
   EXPLORE_STATE.brand = brand;
   EXPLORE_STATE.page = 1;
   renderExploreView();
 };
 
-window.resetAllFitloFilters = function() {
+window.resetAllNfFilters = function() {
   EXPLORE_STATE.range = 'all';
   EXPLORE_STATE.gender = 'all';
   EXPLORE_STATE.originTier = 'all';
@@ -902,51 +902,51 @@ window.resetAllFitloFilters = function() {
   EXPLORE_STATE.onlyWishlist = false;
   EXPLORE_STATE.page = 1;
 
-  const input = document.getElementById('fitlo-search-input');
+  const input = document.getElementById('nf-search-input');
   if (input) input.value = '';
 
-  const tierSel = document.getElementById('fitlo-pricing-tier');
+  const tierSel = document.getElementById('nf-pricing-tier');
   if (tierSel) tierSel.value = 'starting';
 
-  const costMinIn = document.getElementById('fitlo-cost-min-input');
+  const costMinIn = document.getElementById('nf-cost-min-input');
   if (costMinIn) costMinIn.value = '';
-  const costMaxIn = document.getElementById('fitlo-cost-max-input');
+  const costMaxIn = document.getElementById('nf-cost-max-input');
   if (costMaxIn) costMaxIn.value = '';
-  const costSlider = document.getElementById('fitlo-cost-slider');
+  const costSlider = document.getElementById('nf-cost-slider');
   if (costSlider) {
     costSlider.value = costSlider.max || 15000;
-    const cVal = document.getElementById('fitlo-cost-slider-val');
+    const cVal = document.getElementById('nf-cost-slider-val');
     if (cVal) cVal.textContent = formatBDT(costSlider.value);
   }
 
-  const sellMinIn = document.getElementById('fitlo-sell-min-input');
+  const sellMinIn = document.getElementById('nf-sell-min-input');
   if (sellMinIn) sellMinIn.value = '';
-  const sellMaxIn = document.getElementById('fitlo-sell-max-input');
+  const sellMaxIn = document.getElementById('nf-sell-max-input');
   if (sellMaxIn) sellMaxIn.value = '';
-  const slider = document.getElementById('fitlo-price-slider');
+  const slider = document.getElementById('nf-price-slider');
   if (slider) slider.value = slider.max || 35000;
-  const sliderVal = document.getElementById('fitlo-price-slider-val');
+  const sliderVal = document.getElementById('nf-price-slider-val');
   if (sliderVal) sliderVal.textContent = formatBDT(slider ? slider.value : 35000);
 
-  const rangeSel = document.getElementById('fitlo-filter-range');
+  const rangeSel = document.getElementById('nf-filter-range');
   if (rangeSel) rangeSel.value = 'all';
-  const accordSel = document.getElementById('fitlo-filter-accord');
+  const accordSel = document.getElementById('nf-filter-accord');
   if (accordSel) accordSel.value = 'all';
-  const originSel = document.getElementById('fitlo-filter-origin');
+  const originSel = document.getElementById('nf-filter-origin');
   if (originSel) originSel.value = 'all';
-  const concSel = document.getElementById('fitlo-filter-conc');
+  const concSel = document.getElementById('nf-filter-conc');
   if (concSel) concSel.value = 'all';
-  const availSel = document.getElementById('fitlo-filter-avail');
+  const availSel = document.getElementById('nf-filter-avail');
   if (availSel) availSel.value = 'all';
-  const inspiredSel = document.getElementById('fitlo-filter-inspired-type');
+  const inspiredSel = document.getElementById('nf-filter-inspired-type');
   if (inspiredSel) inspiredSel.value = 'all';
-  document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(pill => {
+  document.querySelectorAll('#nf-filter-inspired-pills .nf-filter-pill').forEach(pill => {
     pill.classList.toggle('is-active', pill.getAttribute('data-inspired-type') === 'all');
   });
-  const brandSearch = document.getElementById('fitlo-brand-search');
+  const brandSearch = document.getElementById('nf-brand-search');
   if (brandSearch) {
     brandSearch.value = '';
-    document.querySelectorAll('.fitlo-brand-item').forEach(el => el.style.display = 'flex');
+    document.querySelectorAll('.nf-brand-item').forEach(el => el.style.display = 'flex');
   }
 
   window.location.hash = '#/explore';
@@ -998,7 +998,7 @@ async function openPDP(id) {
 
   renderPDP();
 
-  const pdpEl = document.getElementById('fitlo-pdp-overlay');
+  const pdpEl = document.getElementById('nf-pdp-overlay');
   if (pdpEl) {
     pdpEl.classList.add('is-active');
     document.body.style.overflow = 'hidden';
@@ -1014,7 +1014,7 @@ function renderPDP() {
   const cleanBrand = (p.brand || 'Nefertum Atelier').replace(/Nerfertum/g, 'Nefertum');
 
   // Breadcrumb
-  const bc = document.getElementById('fitlo-pdp-breadcrumb');
+  const bc = document.getElementById('nf-pdp-breadcrumb');
   if (bc) {
     const rangeName = p.rangeLabel || (p.range === 'expressions' ? 'Expressions (Inspired)' : p.range === 'atelier' ? 'Atelier (Custom)' : 'Curated (Authentic)');
     bc.innerHTML = `
@@ -1029,12 +1029,12 @@ function renderPDP() {
   }
 
   // Metadata & Headers
-  const badgeEl = document.getElementById('fitlo-pdp-badge');
-  const metaTagEl = document.getElementById('fitlo-pdp-meta-tag');
-  const titleEl = document.getElementById('fitlo-pdp-title');
-  const subtitleEl = document.getElementById('fitlo-pdp-subtitle');
-  const descEl = document.getElementById('fitlo-pdp-desc');
-  const mainImgEl = document.getElementById('fitlo-pdp-main-img');
+  const badgeEl = document.getElementById('nf-pdp-badge');
+  const metaTagEl = document.getElementById('nf-pdp-meta-tag');
+  const titleEl = document.getElementById('nf-pdp-title');
+  const subtitleEl = document.getElementById('nf-pdp-subtitle');
+  const descEl = document.getElementById('nf-pdp-desc');
+  const mainImgEl = document.getElementById('nf-pdp-main-img');
 
   if (badgeEl) {
     if (p.inspiredType === 'bd_inspired') badgeEl.textContent = 'BD Artisanal Extrait';
@@ -1072,10 +1072,10 @@ function renderPDP() {
 
   if (mainImgEl) mainImgEl.src = galleryImages[PDP_STATE.activeImageIndex] || flaconImg;
 
-  const thumbsContainer = document.getElementById('fitlo-pdp-thumbs');
+  const thumbsContainer = document.getElementById('nf-pdp-thumbs');
   if (thumbsContainer) {
     thumbsContainer.innerHTML = galleryImages.map((src, idx) => `
-      <button type="button" class="fitlo-thumb ${idx === PDP_STATE.activeImageIndex ? 'is-active' : ''}" onclick="window.selectFitloImage(${idx})">
+      <button type="button" class="nf-thumb ${idx === PDP_STATE.activeImageIndex ? 'is-active' : ''}" onclick="window.selectNfImage(${idx})">
         <img src="${src}" alt="Flacon view ${idx + 1}" />
       </button>
     `).join('');
@@ -1085,10 +1085,10 @@ function renderPDP() {
   renderUniversalAccordCards(p);
 
   // 3-Tier Scent Pyramid Timeline
-  const pyramidEl = document.getElementById('fitlo-pyramid-timeline');
-  const topEl = document.getElementById('fitlo-pyramid-top');
-  const heartEl = document.getElementById('fitlo-pyramid-heart');
-  const baseEl = document.getElementById('fitlo-pyramid-base');
+  const pyramidEl = document.getElementById('nf-pyramid-timeline');
+  const topEl = document.getElementById('nf-pyramid-top');
+  const heartEl = document.getElementById('nf-pyramid-heart');
+  const baseEl = document.getElementById('nf-pyramid-base');
   const pyr = p.stats?.pyramid || p.pyramid;
   if (pyramidEl) {
     if (pyr && (pyr.top || pyr.heart || pyr.base)) {
@@ -1117,8 +1117,8 @@ function renderPDP() {
 }
 
 function renderPDPRelated(p) {
-  const relatedGrid = document.getElementById('fitlo-pdp-related-grid');
-  const relatedFamilyLabel = document.getElementById('fitlo-related-family-name');
+  const relatedGrid = document.getElementById('nf-pdp-related-grid');
+  const relatedFamilyLabel = document.getElementById('nf-related-family-name');
   if (!relatedGrid) return;
 
   const family = p.family || 'Woody';
@@ -1154,23 +1154,23 @@ function renderPDPRelated(p) {
     const brandLabel = brandRaw.replace(/Nerfertum/gi, 'Nefertum');
     const isWished = EXPLORE_STATE.wishlist.has(item.id);
     return `
-      <div class="fitlo-related-card" data-card-id="${escapeHtml(item.id)}">
-        <div class="fitlo-related-card__media" onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'">
+      <div class="nf-related-card" data-card-id="${escapeHtml(item.id)}">
+        <div class="nf-related-card__media" onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'">
           <img src="${img}" alt="${escapeHtml(item.name)}" loading="lazy" />
-          <button class="fitlo-related-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist" onclick="event.stopPropagation();window.toggleFitloWish('${escapeHtml(item.id)}', this)">
+          <button class="nf-related-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist" onclick="event.stopPropagation();window.toggleNfWish('${escapeHtml(item.id)}', this)">
             ${isWished ? '♥' : '♡'}
           </button>
         </div>
-        <div class="fitlo-related-card__info">
+        <div class="nf-related-card__info">
           <div onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'" style="cursor:pointer">
-            <span class="fitlo-related-card__brand">${escapeHtml(brandLabel)}</span>
-            <h4 class="fitlo-related-card__name">${escapeHtml(item.name)}</h4>
+            <span class="nf-related-card__brand">${escapeHtml(brandLabel)}</span>
+            <h4 class="nf-related-card__name">${escapeHtml(item.name)}</h4>
           </div>
-          <div class="fitlo-related-card__bottom">
-            <span class="fitlo-related-card__price">From ${formatBdt(price)}</span>
-            <div class="fitlo-related-card__actions">
-              ${topAccord ? `<span class="fitlo-related-card__accord" style="background:${topAccord.color};color:${topAccord.textColor}">${escapeHtml(topAccord.name)}</span>` : ''}
-              <button class="fitlo-related-card__quick-add" type="button" title="Quick add to Scent Bag" onclick="event.stopPropagation();window.fitloQuickAdd('${escapeHtml(item.id)}', this)">+ Bag</button>
+          <div class="nf-related-card__bottom">
+            <span class="nf-related-card__price">From ${formatBdt(price)}</span>
+            <div class="nf-related-card__actions">
+              ${topAccord ? `<span class="nf-related-card__accord" style="background:${topAccord.color};color:${topAccord.textColor}">${escapeHtml(topAccord.name)}</span>` : ''}
+              <button class="nf-related-card__quick-add" type="button" title="Quick add to Scent Bag" onclick="event.stopPropagation();window.nfQuickAdd('${escapeHtml(item.id)}', this)">+ Bag</button>
             </div>
           </div>
         </div>
@@ -1179,7 +1179,7 @@ function renderPDPRelated(p) {
   }).join('');
 }
 
-window.selectFitloImage = function(index) {
+window.selectNfImage = function(index) {
   PDP_STATE.activeImageIndex = index;
   const p = PDP_STATE.product;
   const galleryImages = [
@@ -1188,19 +1188,19 @@ window.selectFitloImage = function(index) {
     '/src/assets/images/nefertum_custom_atelier_1795070135577.jpg',
     '/src/assets/images/nefertum_atelier_wall_1795070135504.jpg'
   ];
-  const mainImgEl = document.getElementById('fitlo-pdp-main-img');
+  const mainImgEl = document.getElementById('nf-pdp-main-img');
   if (mainImgEl) mainImgEl.src = galleryImages[index];
 
-  document.querySelectorAll('.fitlo-thumb').forEach((btn, idx) => {
+  document.querySelectorAll('.nf-thumb').forEach((btn, idx) => {
     btn.classList.toggle('is-active', idx === index);
   });
 };
 
 function updatePDPPriceDisplay() {
   const p = PDP_STATE.product;
-  const priceEl = document.getElementById('fitlo-pdp-price');
-  const regEl = document.getElementById('fitlo-pdp-regular-price');
-  const ctaBtn = document.getElementById('fitlo-pdp-add-btn');
+  const priceEl = document.getElementById('nf-pdp-price');
+  const regEl = document.getElementById('nf-pdp-regular-price');
+  const ctaBtn = document.getElementById('nf-pdp-add-btn');
 
   if (p.priceOnRequest && PDP_STATE.format !== 'decant') {
     if (priceEl) priceEl.textContent = 'Price on Request';
@@ -1230,15 +1230,15 @@ function updatePDPPriceDisplay() {
   }
 
   // Cost Analysis Box for Internal Mode
-  let costBox = document.getElementById('fitlo-pdp-cost-box');
+  let costBox = document.getElementById('nf-pdp-cost-box');
   if (EXPLORE_STATE.showCostAnalysis && p) {
     const size = PDP_STATE.size || '50ml';
     const c = p.costs ? p.costs[size] : null;
     if (c) {
       if (!costBox && priceEl && priceEl.parentNode) {
         costBox = document.createElement('div');
-        costBox.id = 'fitlo-pdp-cost-box';
-        costBox.className = 'fitlo-pdp-cost-box';
+        costBox.id = 'nf-pdp-cost-box';
+        costBox.className = 'nf-pdp-cost-box';
         priceEl.parentNode.appendChild(costBox);
       }
       if (costBox) {
@@ -1248,7 +1248,7 @@ function updatePDPPriceDisplay() {
           ? `Derived: ৳${p.costStorePriceBdt} ÷ ${p.sizeMl || p.bottleSizeMl}ml × ${size} = ৳${c}`
           : `Explicit Supplier Cost (${size})`;
         costBox.title = formulaStr;
-        costBox.innerHTML = `<span>Internal Cost (${size}): <strong class="cost-val">${formatBDT(c)}</strong></span> <span class="fitlo-cost-note">(${p.costSource === 'derived_per_ml' ? perMlStr : 'Explicit'})</span>`;
+        costBox.innerHTML = `<span>Internal Cost (${size}): <strong class="cost-val">${formatBDT(c)}</strong></span> <span class="nf-cost-note">(${p.costSource === 'derived_per_ml' ? perMlStr : 'Explicit'})</span>`;
       }
     } else if (costBox) {
       costBox.style.display = 'none';
@@ -1258,7 +1258,7 @@ function updatePDPPriceDisplay() {
   }
 
   // Wire PDP wishlist button
-  const wishBtn = document.getElementById('fitlo-pdp-wish-btn');
+  const wishBtn = document.getElementById('nf-pdp-wish-btn');
   if (wishBtn) {
     const isWished = EXPLORE_STATE.wishlist.has(p.id);
     wishBtn.classList.toggle('is-wished', isWished);
@@ -1273,7 +1273,7 @@ function updatePDPPriceDisplay() {
 }
 
 function renderPDPSelectors() {
-  const container = document.getElementById('fitlo-pdp-selectors');
+  const container = document.getElementById('nf-pdp-selectors');
   if (!container) return;
 
   const p = PDP_STATE.product;
@@ -1296,10 +1296,10 @@ function renderPDPSelectors() {
       const sizeLabel = v.size || '100ML';
       const subLabel = p.concentration || 'EDP';
       cardsHtml += `
-        <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloVariant('${v.id}')">
-          <span class="fitlo-vessel-card__size">${escapeHtml(sizeLabel)}</span>
-          <span class="fitlo-vessel-card__sub">${escapeHtml(subLabel)}</span>
-          <span class="fitlo-vessel-card__price s-mono">${formatBdt(v.price)}</span>
+        <button class="nf-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectNfVariant('${v.id}')">
+          <span class="nf-vessel-card__size">${escapeHtml(sizeLabel)}</span>
+          <span class="nf-vessel-card__sub">${escapeHtml(subLabel)}</span>
+          <span class="nf-vessel-card__price s-mono">${formatBdt(v.price)}</span>
         </button>
       `;
     }
@@ -1308,20 +1308,20 @@ function renderPDPSelectors() {
       if (p.decantPrices?.['10ml']) {
         const isSelected = PDP_STATE.format === 'decant' && PDP_STATE.size === '10ml';
         cardsHtml += `
-          <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloDecant('10ml', ${p.decantPrices['10ml']})">
-            <span class="fitlo-vessel-card__size">10ml</span>
-            <span class="fitlo-vessel-card__sub">Decant</span>
-            <span class="fitlo-vessel-card__price s-mono">${formatBdt(p.decantPrices['10ml'])}</span>
+          <button class="nf-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectNfDecant('10ml', ${p.decantPrices['10ml']})">
+            <span class="nf-vessel-card__size">10ml</span>
+            <span class="nf-vessel-card__sub">Decant</span>
+            <span class="nf-vessel-card__price s-mono">${formatBdt(p.decantPrices['10ml'])}</span>
           </button>
         `;
       }
       if (p.decantPrices?.['5ml']) {
         const isSelected = PDP_STATE.format === 'decant' && PDP_STATE.size === '5ml';
         cardsHtml += `
-          <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloDecant('5ml', ${p.decantPrices['5ml']})">
-            <span class="fitlo-vessel-card__size">5ml</span>
-            <span class="fitlo-vessel-card__sub">Decant</span>
-            <span class="fitlo-vessel-card__price s-mono">${formatBdt(p.decantPrices['5ml'])}</span>
+          <button class="nf-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectNfDecant('5ml', ${p.decantPrices['5ml']})">
+            <span class="nf-vessel-card__size">5ml</span>
+            <span class="nf-vessel-card__sub">Decant</span>
+            <span class="nf-vessel-card__price s-mono">${formatBdt(p.decantPrices['5ml'])}</span>
           </button>
         `;
       }
@@ -1335,18 +1335,18 @@ function renderPDPSelectors() {
       const pr = p.sellPrices?.[s] || (s === '50ml' ? p.startingPrice : Math.round((p.startingPrice || 600) * (s === '100ml' ? 1.8 : s === '30ml' ? 0.75 : 0.35)));
       const isSelected = PDP_STATE.size === s;
       return `
-        <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">
-          <span class="fitlo-vessel-card__size">${s}</span>
-          <span class="fitlo-vessel-card__sub">Extrait</span>
-          <span class="fitlo-vessel-card__price s-mono">${formatBdt(pr)}</span>
+        <button class="nf-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectNfSize('${s}', ${pr})">
+          <span class="nf-vessel-card__size">${s}</span>
+          <span class="nf-vessel-card__sub">Extrait</span>
+          <span class="nf-vessel-card__price s-mono">${formatBdt(pr)}</span>
         </button>
       `;
     }).join('');
 
     container.innerHTML = `
       ${cardsHtml}
-      <div class="fitlo-b2b-row" style="grid-column: 1 / -1; margin-top: 6px">
-        <button class="fitlo-b2b-btn" type="button" onclick="window.openWholesaleModal()">
+      <div class="nf-b2b-row" style="grid-column: 1 / -1; margin-top: 6px">
+        <button class="nf-b2b-btn" type="button" onclick="window.openWholesaleModal()">
           💼 Bulk / 1kg Wholesale Trade Inquiry →
         </button>
       </div>
@@ -1358,10 +1358,10 @@ function renderPDPSelectors() {
       const pr = p.sellPrices?.[s] || (s === '50ml' ? p.startingPrice : Math.round((p.startingPrice || 750) * (s === '100ml' ? 1.73 : s === '30ml' ? 0.73 : 0.27)));
       const isSelected = PDP_STATE.size === s;
       return `
-        <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">
-          <span class="fitlo-vessel-card__size">${s}</span>
-          <span class="fitlo-vessel-card__sub">Pure Attar</span>
-          <span class="fitlo-vessel-card__price s-mono">${formatBdt(pr)}</span>
+        <button class="nf-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectNfSize('${s}', ${pr})">
+          <span class="nf-vessel-card__size">${s}</span>
+          <span class="nf-vessel-card__sub">Pure Attar</span>
+          <span class="nf-vessel-card__price s-mono">${formatBdt(pr)}</span>
         </button>
       `;
     }).join('');
@@ -1370,19 +1370,19 @@ function renderPDPSelectors() {
     const blendCandidates = CATALOG_DATA.atelier.filter(o => o.id !== p.id).slice(0, 16);
     const blendNotesHtml = blendCandidates.map(o => {
       const isSelected = EXPLORE_STATE.activeBlendOils.some(b => b.id === o.id);
-      return `<button class="fitlo-blend-chip fitlo-blend-pill ${isSelected ? 'is-selected' : ''}" type="button" onclick="window.toggleBlendOil('${o.id}')">${escapeHtml(o.name)}</button>`;
+      return `<button class="nf-blend-chip nf-blend-pill ${isSelected ? 'is-selected' : ''}" type="button" onclick="window.toggleBlendOil('${o.id}')">${escapeHtml(o.name)}</button>`;
     }).join('');
 
     container.innerHTML = `
       ${cardsHtml}
-      <details class="fitlo-blend-box" style="grid-column: 1 / -1; margin-top: 10px">
-        <summary class="fitlo-blend-title" style="cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center">
+      <details class="nf-blend-box" style="grid-column: 1 / -1; margin-top: 10px">
+        <summary class="nf-blend-title" style="cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center">
           <span>Desire a Bespoke Formulation? (+৳ 250)</span>
           <span style="font-size:12px;color:var(--gold-text, #785904);font-weight:600">Select Notes ▾</span>
         </summary>
         <p style="font-size:12px;margin:8px 0 0;opacity:0.85">Combine this note with 1–2 other signature Atelier extracts for a personalized Dhaka-blended flacon:</p>
-        <div class="fitlo-blend-notes" style="margin-top:8px">${blendNotesHtml}</div>
-        <div id="fitlo-blend-status" style="font-size:12px;font-weight:600;margin-top:6px">
+        <div class="nf-blend-notes" style="margin-top:8px">${blendNotesHtml}</div>
+        <div id="nf-blend-status" style="font-size:12px;font-weight:600;margin-top:6px">
           ${EXPLORE_STATE.activeBlendOils.length > 0 ? `Selected Custom Blend: ${p.name} + ${EXPLORE_STATE.activeBlendOils.map(o => o.name).join(' + ')}` : 'Single Note Selected. Click 1–2 notes above to craft a custom blend.'}
         </div>
       </details>
@@ -1390,7 +1390,7 @@ function renderPDPSelectors() {
   }
 }
 
-window.selectFitloDecant = function(size, price) {
+window.selectNfDecant = function(size, price) {
   PDP_STATE.format = 'decant';
   PDP_STATE.size = size;
   PDP_STATE.activeVariant = null;
@@ -1399,7 +1399,7 @@ window.selectFitloDecant = function(size, price) {
   updatePDPPriceDisplay();
 };
 
-window.selectFitloVariant = function(variantId) {
+window.selectNfVariant = function(variantId) {
   const p = PDP_STATE.product;
   const v = p.variants?.find(item => item.id === variantId);
   if (!v) return;
@@ -1414,7 +1414,7 @@ window.selectFitloVariant = function(variantId) {
   updatePDPPriceDisplay();
 };
 
-window.selectFitloFormat = function(fmt) {
+window.selectNfFormat = function(fmt) {
   PDP_STATE.format = fmt;
   const p = PDP_STATE.product;
   if (fmt === 'decant') {
@@ -1429,7 +1429,7 @@ window.selectFitloFormat = function(fmt) {
   updatePDPPriceDisplay();
 };
 
-window.selectFitloSize = function(size, price) {
+window.selectNfSize = function(size, price) {
   PDP_STATE.size = size;
   const p = PDP_STATE.product;
 
@@ -1482,10 +1482,10 @@ window.openWholesaleModal = function() {
   const p = PDP_STATE.product;
   if (!p) return;
   const quote = p.wholesalePriceBdt || 10000;
-  const modal = document.getElementById('fitlo-wholesale-modal');
-  const nameEl = document.getElementById('fitlo-ws-name');
-  const quoteEl = document.getElementById('fitlo-ws-quote');
-  const waBtn = document.getElementById('fitlo-ws-whatsapp');
+  const modal = document.getElementById('nf-wholesale-modal');
+  const nameEl = document.getElementById('nf-ws-name');
+  const quoteEl = document.getElementById('nf-ws-quote');
+  const waBtn = document.getElementById('nf-ws-whatsapp');
 
   if (nameEl) nameEl.textContent = p.name + (p.inspiredBy ? ` (Inspired by ${p.inspiredBy})` : '');
   if (quoteEl) quoteEl.textContent = formatBdt(quote);
@@ -1497,18 +1497,18 @@ window.openWholesaleModal = function() {
 };
 
 window.closeWholesaleModal = function() {
-  const modal = document.getElementById('fitlo-wholesale-modal');
+  const modal = document.getElementById('nf-wholesale-modal');
   if (modal) modal.style.display = 'none';
 };
 
 // ============================================================================
-// FITLO CART INTEGRATION & FLY-TO-BAG ANIMATION
+// NEFERTUM CART INTEGRATION & FLY-TO-BAG ANIMATION
 // ============================================================================
-export function updateFitloBagBadge() {
-  const countEl = document.getElementById('fitlo-bag-count');
-  const pdpCountEl = document.getElementById('fitlo-pdp-bag-count');
-  const bagPicsEl = document.getElementById('fitlo-bag-pics');
-  const pdpBagPicsEl = document.getElementById('fitlo-pdp-bag-pics');
+export function updateNfBagBadge() {
+  const countEl = document.getElementById('nf-bag-count');
+  const pdpCountEl = document.getElementById('nf-pdp-bag-count');
+  const bagPicsEl = document.getElementById('nf-bag-pics');
+  const pdpBagPicsEl = document.getElementById('nf-pdp-bag-pics');
   const cart = window.NefertumStore?.STATE?.cart || [];
   const totalQty = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
 
@@ -1521,7 +1521,7 @@ export function updateFitloBagBadge() {
     pdpCountEl.style.display = totalQty > 0 ? 'inline-flex' : 'none';
   }
 
-  // Render Fitlo-style avatar thumbnail stack (.cartpill__pics)
+  // Render Nf-style avatar thumbnail stack (.cartpill__pics)
   const renderPics = (container) => {
     if (!container) return;
     if (totalQty === 0) {
@@ -1539,7 +1539,7 @@ export function updateFitloBagBadge() {
     }
     if (uniquePics.length > 0) {
       container.innerHTML = uniquePics
-        .map(p => `<span class="fitlo-cartpill__pic" style="background-image:url('${p}')" aria-hidden="true"></span>`)
+        .map(p => `<span class="nf-cartpill__pic" style="background-image:url('${p}')" aria-hidden="true"></span>`)
         .join('');
       container.style.display = 'inline-flex';
     } else {
@@ -1551,21 +1551,21 @@ export function updateFitloBagBadge() {
   renderPics(bagPicsEl);
   renderPics(pdpBagPicsEl);
 }
-window.updateFitloBagBadge = updateFitloBagBadge;
+window.updateNfBagBadge = updateNfBagBadge;
 
 function bumpBagButton(bagBtn) {
   if (!bagBtn) return;
-  bagBtn.classList.remove('fitlo-btn-bag--bump');
+  bagBtn.classList.remove('nf-btn-bag--bump');
   void bagBtn.offsetWidth;
-  bagBtn.classList.add('fitlo-btn-bag--bump');
-  setTimeout(() => bagBtn.classList.remove('fitlo-btn-bag--bump'), 400);
+  bagBtn.classList.add('nf-btn-bag--bump');
+  setTimeout(() => bagBtn.classList.remove('nf-btn-bag--bump'), 400);
 }
 
 function flyToBag(sourceEl, imgSrc) {
-  const bagBtn = (document.getElementById('fitlo-pdp-overlay')?.classList.contains('is-active')
-    ? document.getElementById('fitlo-btn-bag-pdp')
+  const bagBtn = (document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')
+    ? document.getElementById('nf-btn-bag-pdp')
     : null) ||
-    document.getElementById('fitlo-btn-bag') ||
+    document.getElementById('nf-btn-bag') ||
     document.getElementById('nav-bag-btn') ||
     document.querySelector('.nav__cart-btn');
   if (!bagBtn) return;
@@ -1580,7 +1580,7 @@ function flyToBag(sourceEl, imgSrc) {
   const to = bagBtn.getBoundingClientRect();
 
   const flyer = document.createElement('div');
-  flyer.className = 'fitlo-flyer';
+  flyer.className = 'nf-flyer';
   const size = Math.min(80, Math.max(48, from.width * 0.35));
   flyer.style.cssText = `
     position: fixed;
@@ -1614,7 +1614,7 @@ function flyToBag(sourceEl, imgSrc) {
   }, 650);
 }
 
-// Fitlo Quick Size Resolver & Micro-Popover
+// Nf Quick Size Resolver & Micro-Popover
 function getProductQuickOptions(item) {
   const options = [];
   if (item.range === 'curated') {
@@ -1684,10 +1684,10 @@ function closeQsizePop() {
   }
 }
 
-function executeFitloAdd(item, opt, sourceBtn) {
+function executeNfAdd(item, opt, sourceBtn) {
   closeQsizePop();
-  const card = sourceBtn?.closest('.fitlo-card, .fitlo-related-card');
-  const imgEl = card?.querySelector('.fitlo-card__img, .fitlo-related-card__media img');
+  const card = sourceBtn?.closest('.nf-card, .nf-related-card');
+  const imgEl = card?.querySelector('.nf-card__img, .nf-related-card__media img');
   const imgSrc = getFlaconImage(item);
 
   const itemToAdd = {
@@ -1704,19 +1704,19 @@ function executeFitloAdd(item, opt, sourceBtn) {
   if (window.NefertumStore?.addToBag) {
     window.NefertumStore.addToBag(itemToAdd);
     flyToBag(imgEl || sourceBtn, imgSrc);
-    updateFitloBagBadge();
+    updateNfBagBadge();
   } else {
     alert(`Added ${itemToAdd.name} (${itemToAdd.format}) to your bag — ${formatBdt(itemToAdd.price)}`);
   }
 }
 
-window.fitloQuickAdd = function(id, btn) {
+window.nfQuickAdd = function(id, btn) {
   const item = CATALOG_DATA.byId.get(id);
   if (!item) return;
 
   const options = getProductQuickOptions(item);
   if (options.length <= 1) {
-    executeFitloAdd(item, options[0], btn);
+    executeNfAdd(item, options[0], btn);
     return;
   }
 
@@ -1728,13 +1728,13 @@ window.fitloQuickAdd = function(id, btn) {
   closeQsizePop();
 
   const pop = document.createElement('div');
-  pop.className = 'fitlo-qsize-pop';
+  pop.className = 'nf-qsize-pop';
   pop._sourceBtn = btn;
   pop.innerHTML = `
-    <small class="fitlo-qsize-pop__title">Select Size</small>
-    <div class="fitlo-qsize-pop__options">
+    <small class="nf-qsize-pop__title">Select Size</small>
+    <div class="nf-qsize-pop__options">
       ${options.map((opt, i) => `
-        <button type="button" class="fitlo-qsize-btn" data-opt-idx="${i}">
+        <button type="button" class="nf-qsize-btn" data-opt-idx="${i}">
           <span>${escapeHtml(opt.label)}</span>
           <b>${formatBdt(opt.price)}</b>
         </button>
@@ -1757,20 +1757,20 @@ window.fitloQuickAdd = function(id, btn) {
   pop.style.top = `${Math.max(10, top)}px`;
   pop.style.left = `${Math.max(10, left)}px`;
 
-  pop.querySelectorAll('.fitlo-qsize-btn').forEach(optBtn => {
+  pop.querySelectorAll('.nf-qsize-btn').forEach(optBtn => {
     optBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const idx = parseInt(optBtn.dataset.optIdx, 10);
       const selectedOpt = options[idx];
       if (selectedOpt) {
-        executeFitloAdd(item, selectedOpt, btn);
+        executeNfAdd(item, selectedOpt, btn);
       }
     });
   });
 };
 
 window.addEventListener('click', (e) => {
-  if (activeQsizePop && !activeQsizePop.contains(e.target) && !e.target.closest('.fitlo-card__quick-add, .fitlo-related-card__quick-add')) {
+  if (activeQsizePop && !activeQsizePop.contains(e.target) && !e.target.closest('.nf-card__quick-add, .nf-related-card__quick-add')) {
     closeQsizePop();
   }
 });
@@ -1801,10 +1801,10 @@ function handlePDPAddToBag() {
 
   if (window.NefertumStore?.addToBag) {
     window.NefertumStore.addToBag(itemToAdd);
-    const heroImg = document.getElementById('fitlo-pdp-main-img');
-    const addBtn = document.getElementById('fitlo-pdp-add-btn');
+    const heroImg = document.getElementById('nf-pdp-main-img');
+    const addBtn = document.getElementById('nf-pdp-add-btn');
     flyToBag(heroImg || addBtn, itemToAdd.image);
-    updateFitloBagBadge();
+    updateNfBagBadge();
   } else {
     alert(`Added ${itemToAdd.name} (${itemToAdd.format}) to your bag — ${formatBdt(itemToAdd.price)}`);
   }
@@ -1814,7 +1814,7 @@ function handlePDPAddToBag() {
 // 5. UNIVERSAL ACCORDS, METRICS & PATRON IMPRESSIONS SUITE
 // ============================================================================
 function renderUniversalAccordCards(product) {
-  const container = document.getElementById('fitlo-accord-cards-container');
+  const container = document.getElementById('nf-accord-cards-container');
   if (!container) return;
 
   const accords = Array.isArray(product.stats?.accords) && product.stats.accords.length > 0
@@ -1844,10 +1844,10 @@ function renderUniversalAccordCards(product) {
     const weight = Math.round(a.weight || Math.max(25, 100 - idx * 15));
 
     return `
-      <div class="fitlo-accord-bar-row" onclick="window.filterByAccord('${escapeHtml(rawName)}')" role="button" tabindex="0" title="Explore all ${escapeHtml(displayName)} fragrances" onkeydown="if(event.key==='Enter')window.filterByAccord('${escapeHtml(rawName)}')">
-        <div class="fitlo-accord-bar-fill" style="width: ${Math.max(18, weight)}%; background: ${bg}; color: ${text};">
-          <span class="fitlo-accord-bar-name">${escapeHtml(displayName)}</span>
-          <span class="fitlo-accord-bar-metric">${weight}% ↗</span>
+      <div class="nf-accord-bar-row" onclick="window.filterByAccord('${escapeHtml(rawName)}')" role="button" tabindex="0" title="Explore all ${escapeHtml(displayName)} fragrances" onkeydown="if(event.key==='Enter')window.filterByAccord('${escapeHtml(rawName)}')">
+        <div class="nf-accord-bar-fill" style="width: ${Math.max(18, weight)}%; background: ${bg}; color: ${text};">
+          <span class="nf-accord-bar-name">${escapeHtml(displayName)}</span>
+          <span class="nf-accord-bar-metric">${weight}% ↗</span>
         </div>
       </div>
     `;
@@ -1856,10 +1856,10 @@ function renderUniversalAccordCards(product) {
 
 function renderPerformanceMetrics(product) {
   const m = product.stats?.metrics || {};
-  const sillValEl = document.getElementById('fitlo-metric-sill-val');
-  const sillFillEl = document.getElementById('fitlo-metric-sill-fill');
-  const longValEl = document.getElementById('fitlo-metric-long-val');
-  const longFillEl = document.getElementById('fitlo-metric-long-fill');
+  const sillValEl = document.getElementById('nf-metric-sill-val');
+  const sillFillEl = document.getElementById('nf-metric-sill-fill');
+  const longValEl = document.getElementById('nf-metric-long-val');
+  const longFillEl = document.getElementById('nf-metric-long-fill');
 
   const sillageScore = m.sillage?.score || 82;
   const longevityScore = m.longevity?.score || 88;
@@ -1882,10 +1882,10 @@ window.filterByAccord = function(accordName) {
 };
 
 async function loadProductReviews(productId) {
-  const listEl = document.getElementById('fitlo-reviews-list');
-  const subEl = document.getElementById('fitlo-reviews-sub');
-  const scoreEl = document.getElementById('fitlo-reviews-score');
-  const countEl = document.getElementById('fitlo-reviews-count-text');
+  const listEl = document.getElementById('nf-reviews-list');
+  const subEl = document.getElementById('nf-reviews-sub');
+  const scoreEl = document.getElementById('nf-reviews-score');
+  const countEl = document.getElementById('nf-reviews-count-text');
   if (!listEl) return;
 
   function renderReviewsData(summary) {
@@ -1897,9 +1897,9 @@ async function loadProductReviews(productId) {
       if (countEl) countEl.textContent = '/ 5 (0 reviews)';
       if (subEl) subEl.textContent = 'Be the first patron to record your scent impression for this flacon.';
       listEl.innerHTML = `
-        <div class="fitlo-review-empty">
-          <span class="fitlo-review-empty-icon">𓋹</span>
-          <p class="fitlo-review-empty-text">No impressions recorded yet. Share your wear experience above.</p>
+        <div class="nf-review-empty">
+          <span class="nf-review-empty-icon">𓋹</span>
+          <p class="nf-review-empty-text">No impressions recorded yet. Share your wear experience above.</p>
         </div>
       `;
       return;
@@ -1919,20 +1919,20 @@ async function loadProductReviews(productId) {
       const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Verified Archive';
 
       return `
-        <div class="fitlo-review-item">
-          <div class="fitlo-review-item__head">
-            <div class="fitlo-review-item__author-row">
-              <span class="fitlo-review-item__author">${author}</span>
-              <span class="fitlo-review-item__badge">✓ Verified Patron</span>
+        <div class="nf-review-item">
+          <div class="nf-review-item__head">
+            <div class="nf-review-item__author-row">
+              <span class="nf-review-item__author">${author}</span>
+              <span class="nf-review-item__badge">✓ Verified Patron</span>
             </div>
-            <span class="fitlo-review-item__date s-mono">${dateStr}</span>
+            <span class="nf-review-item__date s-mono">${dateStr}</span>
           </div>
-          <div class="fitlo-review-item__rating-row">
-            <span class="fitlo-review-item__stars">${stars}</span>
-            <span class="fitlo-review-item__score s-mono">${rating}.0 / 5.0</span>
+          <div class="nf-review-item__rating-row">
+            <span class="nf-review-item__stars">${stars}</span>
+            <span class="nf-review-item__score s-mono">${rating}.0 / 5.0</span>
           </div>
-          <h5 class="fitlo-review-item__title">${title}</h5>
-          <p class="fitlo-review-item__body">${body}</p>
+          <h5 class="nf-review-item__title">${title}</h5>
+          <p class="nf-review-item__body">${body}</p>
         </div>
       `;
     }).join('');
@@ -1960,16 +1960,16 @@ async function loadProductReviews(productId) {
   }
 }
 
-window.handleFitloReviewSubmit = async function(e) {
+window.handleNfReviewSubmit = async function(e) {
   e.preventDefault();
   const p = PDP_STATE.product;
   if (!p) return;
 
-  const submitBtn = document.getElementById('fitlo-rev-submit-btn');
-  const nameInput = document.getElementById('fitlo-rev-name');
-  const ratingSelect = document.getElementById('fitlo-rev-rating');
-  const headlineInput = document.getElementById('fitlo-rev-headline');
-  const bodyInput = document.getElementById('fitlo-rev-body');
+  const submitBtn = document.getElementById('nf-rev-submit-btn');
+  const nameInput = document.getElementById('nf-rev-name');
+  const ratingSelect = document.getElementById('nf-rev-rating');
+  const headlineInput = document.getElementById('nf-rev-headline');
+  const bodyInput = document.getElementById('nf-rev-body');
 
   const authorName = (nameInput?.value || '').trim();
   const rating = Number(ratingSelect?.value || 5);
@@ -1977,7 +1977,7 @@ window.handleFitloReviewSubmit = async function(e) {
   const body = (bodyInput?.value || '').trim();
 
   if (!authorName || !body) {
-    showFitloToast('Please enter your name and wear impression.');
+    showNfToast('Please enter your name and wear impression.');
     return;
   }
 
@@ -2004,13 +2004,13 @@ window.handleFitloReviewSubmit = async function(e) {
       if (headlineInput) headlineInput.value = '';
       if (bodyInput) bodyInput.value = '';
       REVIEWS_CACHE.delete(p.id);
-      showFitloToast('Your scent impression has been recorded in the Nefertum archive.');
+      showNfToast('Your scent impression has been recorded in the Nefertum archive.');
       loadProductReviews(p.id);
     } else {
-      showFitloToast(data.error || 'Failed to submit review.');
+      showNfToast(data.error || 'Failed to submit review.');
     }
   } catch (err) {
-    showFitloToast('Connection error while saving review.');
+    showNfToast('Connection error while saving review.');
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
@@ -2029,8 +2029,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   handleRoute();
 
   // Search input listeners
-  const searchInput = document.getElementById('fitlo-search-input');
-  const clearBtn = document.getElementById('fitlo-search-clear');
+  const searchInput = document.getElementById('nf-search-input');
+  const clearBtn = document.getElementById('nf-search-clear');
   if (searchInput) {
     searchInput.addEventListener('input', e => {
       EXPLORE_STATE.searchQuery = e.target.value;
@@ -2050,7 +2050,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Gender pills
-  document.querySelectorAll('.fitlo-gender-pill').forEach(btn => {
+  document.querySelectorAll('.nf-gender-pill').forEach(btn => {
     btn.addEventListener('click', e => {
       EXPLORE_STATE.gender = e.currentTarget.getAttribute('data-gender') || 'all';
       EXPLORE_STATE.page = 1;
@@ -2059,7 +2059,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Range pills in explore sidebar
-  document.querySelectorAll('.fitlo-range-tab').forEach(btn => {
+  document.querySelectorAll('.nf-range-tab').forEach(btn => {
     btn.addEventListener('click', e => {
       const r = e.currentTarget.getAttribute('data-range') || 'all';
       window.location.hash = r === 'all' ? '#/explore' : `#/explore?range=${encodeURIComponent(r)}`;
@@ -2068,7 +2068,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Sidebar extra navigation links
-  document.getElementById('fitlo-nav-new')?.addEventListener('click', () => {
+  document.getElementById('nf-nav-new')?.addEventListener('click', () => {
     EXPLORE_STATE.sort = 'newest';
     EXPLORE_STATE.range = 'all';
     EXPLORE_STATE.onlyWishlist = false;
@@ -2077,7 +2077,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     closeMobileSidebar();
   });
 
-  document.getElementById('fitlo-nav-popular')?.addEventListener('click', () => {
+  document.getElementById('nf-nav-popular')?.addEventListener('click', () => {
     EXPLORE_STATE.sort = 'popular';
     EXPLORE_STATE.range = 'all';
     EXPLORE_STATE.onlyWishlist = false;
@@ -2086,14 +2086,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     closeMobileSidebar();
   });
 
-  document.getElementById('fitlo-nav-wishlist')?.addEventListener('click', () => {
+  document.getElementById('nf-nav-wishlist')?.addEventListener('click', () => {
     EXPLORE_STATE.onlyWishlist = true;
     EXPLORE_STATE.page = 1;
     window.location.hash = '#/explore?wishlist=1';
     closeMobileSidebar();
   });
 
-  document.getElementById('fitlo-nav-orders')?.addEventListener('click', () => {
+  document.getElementById('nf-nav-orders')?.addEventListener('click', () => {
     closeMobileSidebar();
     const trackerModal = document.getElementById('modal-order-track');
     if (trackerModal) {
@@ -2104,10 +2104,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Mobile sidebar open / close
-  const sidebarOpenBtn = document.getElementById('fitlo-btn-open-sidebar');
-  const sidebarCloseBtn = document.getElementById('fitlo-sidebar-close');
-  const sidebarEl = document.getElementById('fitlo-sidebar');
-  const sidebarBackdrop = document.getElementById('fitlo-sidebar-backdrop');
+  const sidebarOpenBtn = document.getElementById('nf-btn-open-sidebar');
+  const sidebarCloseBtn = document.getElementById('nf-sidebar-close');
+  const sidebarEl = document.getElementById('nf-sidebar');
+  const sidebarBackdrop = document.getElementById('nf-sidebar-backdrop');
 
   function openMobileSidebar() {
     if (sidebarEl) sidebarEl.classList.add('is-mobile-open');
@@ -2124,7 +2124,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeMobileSidebar);
 
   // Sort dropdown
-  const sortSelect = document.getElementById('fitlo-sort-select');
+  const sortSelect = document.getElementById('nf-sort-select');
   if (sortSelect) {
     sortSelect.addEventListener('change', e => {
       EXPLORE_STATE.sort = e.target.value;
@@ -2134,7 +2134,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Load more button
-  const loadBtn = document.getElementById('fitlo-load-btn');
+  const loadBtn = document.getElementById('nf-load-btn');
   if (loadBtn) {
     loadBtn.addEventListener('click', () => {
       EXPLORE_STATE.page++;
@@ -2143,10 +2143,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Filter drawer toggle
-  const filterOpenBtn = document.getElementById('fitlo-btn-open-filter');
-  const filterCloseBtn = document.getElementById('fitlo-filter-close');
-  const filterDrawer = document.getElementById('fitlo-filter-drawer');
-  const filterBackdrop = document.getElementById('fitlo-filter-backdrop');
+  const filterOpenBtn = document.getElementById('nf-btn-open-filter');
+  const filterCloseBtn = document.getElementById('nf-filter-close');
+  const filterDrawer = document.getElementById('nf-filter-drawer');
+  const filterBackdrop = document.getElementById('nf-filter-backdrop');
 
   function debounce(fn, ms = 200) {
     let timer;
@@ -2172,34 +2172,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     costMax = Math.ceil(costMax / 500) * 500 || 15000;
     sellMax = Math.ceil(sellMax / 500) * 500 || 35000;
 
-    const costSlider = document.getElementById('fitlo-cost-slider');
-    const costBound = document.getElementById('fitlo-cost-bound-label');
+    const costSlider = document.getElementById('nf-cost-slider');
+    const costBound = document.getElementById('nf-cost-bound-label');
     if (costSlider) {
       costSlider.max = costMax;
       if (!EXPLORE_STATE.isCostFilterActive || !EXPLORE_STATE.costMax || EXPLORE_STATE.costMax > costMax) {
         costSlider.value = costMax;
       }
       if (costBound) costBound.textContent = `Max ${formatBDT(costMax)}`;
-      const costSliderVal = document.getElementById('fitlo-cost-slider-val');
+      const costSliderVal = document.getElementById('nf-cost-slider-val');
       if (costSliderVal) costSliderVal.textContent = formatBDT(costSlider.value);
     }
 
-    const sellSlider = document.getElementById('fitlo-price-slider');
-    const sellBound = document.getElementById('fitlo-sell-bound-label');
+    const sellSlider = document.getElementById('nf-price-slider');
+    const sellBound = document.getElementById('nf-sell-bound-label');
     if (sellSlider) {
       sellSlider.max = sellMax;
       if (!EXPLORE_STATE.isSellFilterActive || !EXPLORE_STATE.sellMax || EXPLORE_STATE.sellMax > sellMax) {
         sellSlider.value = sellMax;
       }
       if (sellBound) sellBound.textContent = `Max ${formatBDT(sellMax)}`;
-      const sellSliderVal = document.getElementById('fitlo-price-slider-val');
+      const sellSliderVal = document.getElementById('nf-price-slider-val');
       if (sellSliderVal) sellSliderVal.textContent = formatBDT(sellSlider.value);
     }
   }
 
   function openFilterDrawer() {
     if (inspiredSelect) inspiredSelect.value = EXPLORE_STATE.inspiredType || 'all';
-    document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(pill => {
+    document.querySelectorAll('#nf-filter-inspired-pills .nf-filter-pill').forEach(pill => {
       pill.classList.toggle('is-active', pill.getAttribute('data-inspired-type') === (EXPLORE_STATE.inspiredType || 'all'));
     });
     if (rangeSelect) rangeSelect.value = EXPLORE_STATE.range || 'all';
@@ -2243,23 +2243,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (filterBackdrop) filterBackdrop.addEventListener('click', closeFilterDrawer);
 
   // Filter drawer select controls
-  const inspiredSelect = document.getElementById('fitlo-filter-inspired-type');
-  const rangeSelect = document.getElementById('fitlo-filter-range');
-  const originSelect = document.getElementById('fitlo-filter-origin');
-  const accordSelect = document.getElementById('fitlo-filter-accord');
-  const availSelect = document.getElementById('fitlo-filter-avail');
-  const concSelect = document.getElementById('fitlo-filter-conc');
-  const pricingTierSelect = document.getElementById('fitlo-pricing-tier');
-  const costModeToggle = document.getElementById('fitlo-cost-mode-toggle');
-  const costMinInput = document.getElementById('fitlo-cost-min-input');
-  const costMaxInput = document.getElementById('fitlo-cost-max-input');
-  const costSlider = document.getElementById('fitlo-cost-slider');
-  const costSliderVal = document.getElementById('fitlo-cost-slider-val');
-  const sellMinInput = document.getElementById('fitlo-sell-min-input');
-  const sellMaxInput = document.getElementById('fitlo-sell-max-input');
-  const priceSlider = document.getElementById('fitlo-price-slider');
-  const priceSliderVal = document.getElementById('fitlo-price-slider-val');
-  const brandSearch = document.getElementById('fitlo-brand-search');
+  const inspiredSelect = document.getElementById('nf-filter-inspired-type');
+  const rangeSelect = document.getElementById('nf-filter-range');
+  const originSelect = document.getElementById('nf-filter-origin');
+  const accordSelect = document.getElementById('nf-filter-accord');
+  const availSelect = document.getElementById('nf-filter-avail');
+  const concSelect = document.getElementById('nf-filter-conc');
+  const pricingTierSelect = document.getElementById('nf-pricing-tier');
+  const costModeToggle = document.getElementById('nf-cost-mode-toggle');
+  const costMinInput = document.getElementById('nf-cost-min-input');
+  const costMaxInput = document.getElementById('nf-cost-max-input');
+  const costSlider = document.getElementById('nf-cost-slider');
+  const costSliderVal = document.getElementById('nf-cost-slider-val');
+  const sellMinInput = document.getElementById('nf-sell-min-input');
+  const sellMaxInput = document.getElementById('nf-sell-max-input');
+  const priceSlider = document.getElementById('nf-price-slider');
+  const priceSliderVal = document.getElementById('nf-price-slider-val');
+  const brandSearch = document.getElementById('nf-brand-search');
 
   if (pricingTierSelect) {
     pricingTierSelect.addEventListener('change', e => {
@@ -2335,7 +2335,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (brandSearch) {
     brandSearch.addEventListener('input', e => {
       const q = e.target.value.toLowerCase().trim();
-      document.querySelectorAll('.fitlo-brand-item').forEach(el => {
+      document.querySelectorAll('.nf-brand-item').forEach(el => {
         const text = el.textContent.toLowerCase();
         el.style.display = text.includes(q) ? 'flex' : 'none';
       });
@@ -2343,7 +2343,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Filter apply & reset
-  document.getElementById('fitlo-filter-apply')?.addEventListener('click', () => {
+  document.getElementById('nf-filter-apply')?.addEventListener('click', () => {
     if (rangeSelect) EXPLORE_STATE.range = rangeSelect.value;
     if (originSelect) EXPLORE_STATE.originTier = originSelect.value;
     if (accordSelect) EXPLORE_STATE.accord = accordSelect.value;
@@ -2354,15 +2354,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderExploreView();
   });
 
-  document.getElementById('fitlo-filter-reset')?.addEventListener('click', () => {
+  document.getElementById('nf-filter-reset')?.addEventListener('click', () => {
     closeFilterDrawer();
-    window.resetAllFitloFilters();
+    window.resetAllNfFilters();
   });
 
   // Accordion triggers
-  document.querySelectorAll('.fitlo-accordion-trigger').forEach(btn => {
+  document.querySelectorAll('.nf-accordion-trigger').forEach(btn => {
     btn.addEventListener('click', e => {
-      const item = e.currentTarget.closest('.fitlo-accordion-item');
+      const item = e.currentTarget.closest('.nf-accordion-item');
       item.classList.toggle('is-open');
     });
   });
@@ -2379,8 +2379,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  document.getElementById('fitlo-theme-toggle')?.addEventListener('click', toggleTheme);
-  document.getElementById('fitlo-side-theme-toggle')?.addEventListener('click', toggleTheme);
+  document.getElementById('nf-theme-toggle')?.addEventListener('click', toggleTheme);
+  document.getElementById('nf-side-theme-toggle')?.addEventListener('click', toggleTheme);
 
   // Initial theme check
   if (localStorage.getItem('nefertum:theme') === 'dark') {
@@ -2388,9 +2388,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Initial Bag Badge Sync
-  updateFitloBagBadge();
+  updateNfBagBadge();
 
-  // Fitlo-inspired Keyboard Shortcuts
+  // Nf-inspired Keyboard Shortcuts
   window.addEventListener('keydown', (e) => {
     const tag = (e.target.tagName || '').toLowerCase();
     const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
@@ -2407,18 +2407,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         else cartDrawer.classList.remove('is-open');
         return;
       }
-      const wsModal = document.getElementById('fitlo-wholesale-modal');
+      const wsModal = document.getElementById('nf-wholesale-modal');
       if (wsModal && wsModal.style.display !== 'none') {
         window.closeWholesaleModal();
         return;
       }
-      const filterDrawer = document.getElementById('fitlo-filter-drawer');
+      const filterDrawer = document.getElementById('nf-filter-drawer');
       if (filterDrawer && filterDrawer.classList.contains('is-open')) {
-        const closeBtn = document.getElementById('fitlo-filter-close');
+        const closeBtn = document.getElementById('nf-filter-close');
         if (closeBtn) closeBtn.click();
         return;
       }
-      const pdpOverlay = document.getElementById('fitlo-pdp-overlay');
+      const pdpOverlay = document.getElementById('nf-pdp-overlay');
       if (pdpOverlay && pdpOverlay.classList.contains('is-active')) {
         window.location.hash = '#/explore';
         return;
@@ -2428,8 +2428,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (isInput) return;
 
     if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
-      const searchInput = document.getElementById('fitlo-search-input');
-      const exploreOverlay = document.getElementById('fitlo-explore-overlay');
+      const searchInput = document.getElementById('nf-search-input');
+      const exploreOverlay = document.getElementById('nf-explore-overlay');
       if (searchInput && exploreOverlay && exploreOverlay.classList.contains('is-active')) {
         e.preventDefault();
         searchInput.focus();
@@ -2446,4 +2446,4 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 });
 
-window.toggleFitloWish = toggleWishlist;
+window.toggleNfWish = toggleWishlist;

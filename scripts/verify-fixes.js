@@ -188,7 +188,7 @@ server.listen(0, '127.0.0.1', async () => {
     console.log(`✔ Curated catalog data: 0 corrupted sizes, 0 missed brands, ${variantItems.length} variant-grouped items`);
 
     // ------------------------------------------------------------------------
-    // 5. DOM & FITLO NAVIGATION SPECIFICATION
+    // 5. DOM & NEFERTUM NAVIGATION SPECIFICATION
     // ------------------------------------------------------------------------
     console.log('\n--- 5. Testing DOM Elements & Layout Spec in index.html ---');
     const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -199,22 +199,22 @@ server.listen(0, '127.0.0.1', async () => {
     assert(indexHtml.includes('data-range-filter="atelier"'), 'Storefront must have Atelier tab');
     assert(indexHtml.includes('data-range-filter="curated"'), 'Storefront must have Curated tab');
 
-    // Fitlo Explore & PDP requirements
-    assert(indexHtml.includes('id="fitlo-btn-open-sidebar"'), 'Top bar must include mobile menu button');
-    assert(indexHtml.includes('id="fitlo-sidebar-backdrop"'), 'Mobile sidebar must include backdrop');
-    assert(indexHtml.includes('id="fitlo-pdp-thumbs"'), 'PDP must include Left Column thumbnail strip');
-    assert(indexHtml.includes('id="fitlo-pdp-wish-btn"'), 'PDP must include wishlist heart button');
-    assert(indexHtml.includes('id="fitlo-accords-search-btn"'), 'Fragrantica module must include Search by accords button');
-    assert(indexHtml.includes('id="fitlo-metric-season-text"'), 'PDP must include Season / Day-Night metric');
-    assert(indexHtml.includes('id="fitlo-metric-rating-text"'), 'PDP must include Scent Stat Rating metric');
+    // Nf Explore & PDP requirements
+    assert(indexHtml.includes('id="nf-btn-open-sidebar"'), 'Top bar must include mobile menu button');
+    assert(indexHtml.includes('id="nf-sidebar-backdrop"'), 'Mobile sidebar must include backdrop');
+    assert(indexHtml.includes('id="nf-pdp-thumbs"'), 'PDP must include Left Column thumbnail strip');
+    assert(indexHtml.includes('id="nf-pdp-wish-btn"'), 'PDP must include wishlist heart button');
+    assert(indexHtml.includes('id="nf-sidebar-accords"'), 'Fragrantica module must include accords container');
+    assert(indexHtml.includes('id="nf-metric-sill-val"'), 'PDP must include Sillage metric');
+    assert(indexHtml.includes('id="nf-metric-long-val"'), 'PDP must include Longevity metric');
 
     // Sidebar navigation links
-    assert(indexHtml.includes('id="fitlo-nav-new"'), 'Sidebar must include Explore New link');
-    assert(indexHtml.includes('id="fitlo-nav-popular"'), 'Sidebar must include Popular Perfumes link');
-    assert(indexHtml.includes('id="fitlo-nav-wishlist"'), 'Sidebar must include Saved / Wishlist link');
-    assert(indexHtml.includes('id="fitlo-nav-orders"'), 'Sidebar must include My Orders link');
-    assert(indexHtml.includes('id="fitlo-side-theme-toggle"'), 'Sidebar must include Dark/Light mode toggle');
-    console.log('✔ All Fitlo layout & Fragrantica analytics elements verified in index.html');
+    assert(indexHtml.includes('id="nf-nav-new"'), 'Sidebar must include Explore New link');
+    assert(indexHtml.includes('id="nf-nav-popular"'), 'Sidebar must include Popular Perfumes link');
+    assert(indexHtml.includes('id="nf-nav-wishlist"'), 'Sidebar must include Saved / Wishlist link');
+    assert(indexHtml.includes('id="nf-nav-orders"'), 'Sidebar must include My Orders link');
+    assert(indexHtml.includes('id="nf-side-theme-toggle"'), 'Sidebar must include Dark/Light mode toggle');
+    console.log('✔ All Nf layout & Fragrantica analytics elements verified in index.html');
 
     console.log('\n======================================================');
     console.log('✔ ALL DEEP VERIFICATION CHECKS PASSED WITH ZERO ERRORS');

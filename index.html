@@ -701,124 +701,124 @@
 
   
   <!-- ======================================================================
-       FITLO-INSPIRED EXPLORE / PERFUME LIST OVERLAY (#/explore)
+       NEFERTUM LUXURY EXPLORE / PERFUME LIST OVERLAY (#/explore)
        ====================================================================== -->
-  <div id="fitlo-explore-overlay" class="fitlo-explore-overlay" role="dialog" aria-modal="true" aria-label="Explore Fragrances">
-    <div class="fitlo-topbar">
-      <div class="fitlo-topbar__left">
-        <button class="fitlo-btn-menu" id="fitlo-btn-open-sidebar" type="button" aria-label="Open navigation menu">☰</button>
-        <button class="fitlo-back-btn" type="button" onclick="window.location.hash=''" aria-label="Back to storefront">← Storefront</button>
-        <a class="fitlo-topbar__brand" href="#top">
+  <div id="nf-explore-overlay" class="nf-explore-overlay" role="dialog" aria-modal="true" aria-label="Explore Fragrances">
+    <div class="nf-topbar">
+      <div class="nf-topbar__left">
+        <button class="nf-btn-menu" id="nf-btn-open-sidebar" type="button" aria-label="Open navigation menu">☰</button>
+        <button class="nf-back-btn" type="button" onclick="window.location.hash=''" aria-label="Back to storefront">← Storefront</button>
+        <a class="nf-topbar__brand" href="#top">
           <svg style="width:20px;height:20px"><use href="#i-mark"/></svg>
           <span>NEFERTUM</span>
         </a>
       </div>
 
-      <div class="fitlo-topbar__center">
-        <div class="fitlo-search-wrap">
+      <div class="nf-topbar__center">
+        <div class="nf-search-wrap">
           <svg><use href="#i-search"/></svg>
-          <input type="search" id="fitlo-search-input" class="fitlo-search-input" placeholder="Search 2,000+ fragrances, inspired houses, accords…" autocomplete="off" />
-          <button type="button" id="fitlo-search-clear" class="fitlo-search-clear" aria-label="Clear search">×</button>
+          <input type="search" id="nf-search-input" class="nf-search-input" placeholder="Search 2,000+ fragrances, inspired houses, accords…" autocomplete="off" />
+          <button type="button" id="nf-search-clear" class="nf-search-clear" aria-label="Clear search">×</button>
         </div>
 
-        <div class="fitlo-gender-pills" role="radiogroup" aria-label="Gender filter">
-          <button type="button" class="fitlo-gender-pill is-active" data-gender="all">All</button>
-          <button type="button" class="fitlo-gender-pill" data-gender="men">Men</button>
-          <button type="button" class="fitlo-gender-pill" data-gender="women">Women</button>
-          <button type="button" class="fitlo-gender-pill" data-gender="unisex">Unisex</button>
+        <div class="nf-gender-pills" role="radiogroup" aria-label="Gender filter">
+          <button type="button" class="nf-gender-pill is-active" data-gender="all">All</button>
+          <button type="button" class="nf-gender-pill" data-gender="men">Men</button>
+          <button type="button" class="nf-gender-pill" data-gender="women">Women</button>
+          <button type="button" class="nf-gender-pill" data-gender="unisex">Unisex</button>
         </div>
       </div>
 
-      <div class="fitlo-topbar__right">
-        <button type="button" class="fitlo-btn-filter" id="fitlo-btn-open-filter">
+      <div class="nf-topbar__right">
+        <button type="button" class="nf-btn-filter" id="nf-btn-open-filter">
           <svg style="width:16px;height:16px"><use href="#i-menu"/></svg>
           <span>Filters</span>
         </button>
-        <button type="button" class="fitlo-back-btn" id="fitlo-theme-toggle" aria-label="Toggle theme">◐</button>
-        <button type="button" class="fitlo-btn-bag" id="fitlo-btn-bag" onclick="window.NefertumStore?.openBag ? window.NefertumStore.openBag() : (window.location.hash='#shop')" aria-label="Open shopping bag">
+        <button type="button" class="nf-back-btn" id="nf-theme-toggle" aria-label="Toggle theme">◐</button>
+        <button type="button" class="nf-btn-bag" id="nf-btn-bag" onclick="window.NefertumStore?.openBag ? window.NefertumStore.openBag() : (window.location.hash='#shop')" aria-label="Open shopping bag">
           <svg style="width:16px;height:16px"><use href="#i-bag"/></svg>
           <span>Bag</span>
-          <span class="fitlo-cartpill__pics" id="fitlo-bag-pics" style="display:none"></span>
-          <span class="fitlo-bag-badge" id="fitlo-bag-count" style="display:none">0</span>
+          <span class="nf-cartpill__pics" id="nf-bag-pics" style="display:none"></span>
+          <span class="nf-bag-badge" id="nf-bag-count" style="display:none">0</span>
         </button>
       </div>
     </div>
 
-    <div class="fitlo-body">
+    <div class="nf-body">
       <!-- Sidebar Backdrop for Mobile -->
-      <div class="fitlo-sidebar-backdrop" id="fitlo-sidebar-backdrop"></div>
+      <div class="nf-sidebar-backdrop" id="nf-sidebar-backdrop"></div>
 
       <!-- Sidebar -->
-      <aside class="fitlo-sidebar" id="fitlo-sidebar">
-        <div class="fitlo-sidebar__mobile-header">
-          <span class="fitlo-sidebar__subtitle" style="margin:0">Navigation</span>
-          <button type="button" class="fitlo-sidebar-close" id="fitlo-sidebar-close" aria-label="Close menu">✕</button>
+      <aside class="nf-sidebar" id="nf-sidebar">
+        <div class="nf-sidebar__mobile-header">
+          <span class="nf-sidebar__subtitle" style="margin:0">Navigation</span>
+          <button type="button" class="nf-sidebar-close" id="nf-sidebar-close" aria-label="Close menu">✕</button>
         </div>
 
-        <div class="fitlo-sidebar__subtitle">Explore Collections</div>
-        <div class="fitlo-sidebar__nav">
-          <button type="button" class="fitlo-side-link fitlo-range-tab is-active" data-range="all">
+        <div class="nf-sidebar__subtitle">Explore Collections</div>
+        <div class="nf-sidebar__nav">
+          <button type="button" class="nf-side-link nf-range-tab is-active" data-range="all">
             <span>Explore All</span>
-            <span id="fitlo-count-all" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(2,078)</span>
+            <span id="nf-count-all" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(2,078)</span>
           </button>
-          <button type="button" class="fitlo-side-link" id="fitlo-nav-new">
+          <button type="button" class="nf-side-link" id="nf-nav-new">
             <span>Explore New</span>
             <span class="s-mono" style="margin-left:auto;font-size:10px;padding:1px 6px;border-radius:10px;background:var(--gold);color:#000">NEW</span>
           </button>
-          <button type="button" class="fitlo-side-link" id="fitlo-nav-popular">
+          <button type="button" class="nf-side-link" id="nf-nav-popular">
             <span>Popular Perfumes</span>
             <span class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">★ Top</span>
           </button>
-          <button type="button" class="fitlo-side-link fitlo-range-tab" data-range="curated">
+          <button type="button" class="nf-side-link nf-range-tab" data-range="curated">
             <span>Curated (Authentic)</span>
-            <span id="fitlo-count-curated" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(1,439)</span>
+            <span id="nf-count-curated" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(1,439)</span>
           </button>
-          <button type="button" class="fitlo-side-link fitlo-range-tab" data-range="expressions">
+          <button type="button" class="nf-side-link nf-range-tab" data-range="expressions">
             <span>Expressions (Inspired)</span>
-            <span id="fitlo-count-expressions" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(564)</span>
+            <span id="nf-count-expressions" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(564)</span>
           </button>
-          <button type="button" class="fitlo-side-link fitlo-range-tab" data-range="atelier">
+          <button type="button" class="nf-side-link nf-range-tab" data-range="atelier">
             <span>Atelier (Custom)</span>
-            <span id="fitlo-count-atelier" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(75)</span>
+            <span id="nf-count-atelier" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(75)</span>
           </button>
         </div>
 
-        <div class="fitlo-sidebar__divider"></div>
-        <div class="fitlo-sidebar__subtitle" style="display:flex;align-items:center;justify-content:space-between">
+        <div class="nf-sidebar__divider"></div>
+        <div class="nf-sidebar__subtitle" style="display:flex;align-items:center;justify-content:space-between">
           <span>Explore By Accord</span>
-          <span id="fitlo-accord-count-badge" style="font-size:10px;color:var(--muted,#888);font-family:var(--font-mono,monospace)">(53)</span>
+          <span id="nf-accord-count-badge" style="font-size:10px;color:var(--muted,#888);font-family:var(--font-mono,monospace)">(53)</span>
         </div>
-        <div class="fitlo-accord-cloud" id="fitlo-sidebar-accords">
+        <div class="nf-accord-cloud" id="nf-sidebar-accords">
           <!-- Populated dynamically by explore.js with all 53 catalog accords -->
-          <span class="fitlo-accord-tag" style="background:#5C4033;color:#FFF" onclick="window.filterByAccord('Woody')">Woody</span>
-          <span class="fitlo-accord-tag" style="background:#4A1525;color:#FFF" onclick="window.filterByAccord('Amber')">Amber</span>
-          <span class="fitlo-accord-tag" style="background:#708238;color:#FFF" onclick="window.filterByAccord('Aromatic')">Aromatic</span>
-          <span class="fitlo-accord-tag" style="background:#6B8E23;color:#FFF" onclick="window.filterByAccord('Fresh Spicy')">Fresh Spicy</span>
-          <span class="fitlo-accord-tag" style="background:#B38B6D;color:#FFF" onclick="window.filterByAccord('Warm Spicy')">Warm Spicy</span>
-          <span class="fitlo-accord-tag" style="background:#DDA0DD;color:#2D1B2D" onclick="window.filterByAccord('Floral')">Floral</span>
-          <span class="fitlo-accord-tag" style="background:#FFA07A;color:#3A1F1D" onclick="window.filterByAccord('Citrus')">Citrus</span>
-          <span class="fitlo-accord-tag" style="background:#8B4513;color:#FFF" onclick="window.filterByAccord('Oud')">Oud</span>
-          <span class="fitlo-accord-tag" style="background:#800020;color:#FFF" onclick="window.filterByAccord('Rose')">Rose</span>
-          <span class="fitlo-accord-tag" style="background:#FDF5E6;color:#3D3D3D" onclick="window.filterByAccord('Vanilla')">Vanilla</span>
+          <span class="nf-accord-tag" style="background:#5C4033;color:#FFF" onclick="window.filterByAccord('Woody')">Woody</span>
+          <span class="nf-accord-tag" style="background:#4A1525;color:#FFF" onclick="window.filterByAccord('Amber')">Amber</span>
+          <span class="nf-accord-tag" style="background:#708238;color:#FFF" onclick="window.filterByAccord('Aromatic')">Aromatic</span>
+          <span class="nf-accord-tag" style="background:#6B8E23;color:#FFF" onclick="window.filterByAccord('Fresh Spicy')">Fresh Spicy</span>
+          <span class="nf-accord-tag" style="background:#B38B6D;color:#FFF" onclick="window.filterByAccord('Warm Spicy')">Warm Spicy</span>
+          <span class="nf-accord-tag" style="background:#DDA0DD;color:#2D1B2D" onclick="window.filterByAccord('Floral')">Floral</span>
+          <span class="nf-accord-tag" style="background:#FFA07A;color:#3A1F1D" onclick="window.filterByAccord('Citrus')">Citrus</span>
+          <span class="nf-accord-tag" style="background:#8B4513;color:#FFF" onclick="window.filterByAccord('Oud')">Oud</span>
+          <span class="nf-accord-tag" style="background:#800020;color:#FFF" onclick="window.filterByAccord('Rose')">Rose</span>
+          <span class="nf-accord-tag" style="background:#FDF5E6;color:#3D3D3D" onclick="window.filterByAccord('Vanilla')">Vanilla</span>
         </div>
 
-        <div class="fitlo-sidebar__divider"></div>
-        <div class="fitlo-sidebar__subtitle">Patron Access</div>
-        <div class="fitlo-sidebar__nav">
-          <button type="button" class="fitlo-side-link" id="fitlo-nav-wishlist">
+        <div class="nf-sidebar__divider"></div>
+        <div class="nf-sidebar__subtitle">Patron Access</div>
+        <div class="nf-sidebar__nav">
+          <button type="button" class="nf-side-link" id="nf-nav-wishlist">
             <svg style="width:14px;height:14px"><use href="#i-heart"/></svg>
             <span>Saved / Wishlist</span>
-            <span id="fitlo-sidebar-wish-count" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(0)</span>
+            <span id="nf-sidebar-wish-count" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(0)</span>
           </button>
-          <button type="button" class="fitlo-side-link" id="fitlo-nav-orders">
+          <button type="button" class="nf-side-link" id="nf-nav-orders">
             <svg style="width:14px;height:14px"><use href="#i-clock"/></svg>
             <span>My Orders &amp; Tracking</span>
           </button>
-          <button type="button" class="fitlo-side-link" onclick="document.getElementById('nav-auth-btn')?.click()">
+          <button type="button" class="nf-side-link" onclick="document.getElementById('nav-auth-btn')?.click()">
             <svg style="width:14px;height:14px"><use href="#i-user"/></svg>
             <span>Patron Portal / Sign In</span>
           </button>
-          <button type="button" class="fitlo-side-link" id="fitlo-side-theme-toggle">
+          <button type="button" class="nf-side-link" id="nf-side-theme-toggle">
             <span>Dark / Light Mode</span>
             <span style="margin-left:auto;font-size:13px">◐</span>
           </button>
@@ -826,35 +826,35 @@
       </aside>
 
       <!-- Main Content -->
-      <main class="fitlo-main">
+      <main class="nf-main">
         <!-- Bento Grid Hero -->
-        <section class="fitlo-bento" aria-label="Curated highlights">
-          <div class="fitlo-bento__item fitlo-bento__item--hero" onclick="window.location.hash='#/explore?range=curated'">
-            <div class="fitlo-bento__badge">Authentic Luxury</div>
-            <h2 class="fitlo-bento__title">Curated Authentic Flacons</h2>
-            <p class="fitlo-bento__desc">Over 1,400 genuine designer and niche masterworks directly imported and batched for Bangladesh.</p>
-            <span class="fitlo-bento__link">Browse Curated →</span>
+        <section class="nf-bento" aria-label="Curated highlights">
+          <div class="nf-bento__item nf-bento__item--hero" onclick="window.location.hash='#/explore?range=curated'">
+            <div class="nf-bento__badge">Authentic Luxury</div>
+            <h2 class="nf-bento__title">Curated Authentic Flacons</h2>
+            <p class="nf-bento__desc">Over 1,400 genuine designer and niche masterworks directly imported and batched for Bangladesh.</p>
+            <span class="nf-bento__link">Browse Curated →</span>
           </div>
-          <div class="fitlo-bento__item fitlo-bento__item--atelier" onclick="window.location.hash='#/explore?range=atelier'">
-            <div class="fitlo-bento__badge">In-House House Series</div>
-            <h2 class="fitlo-bento__title">Atelier Custom Oils</h2>
-            <p class="fitlo-bento__desc">75 pure attars and custom blending laboratory.</p>
-            <span class="fitlo-bento__link">Craft Blend →</span>
+          <div class="nf-bento__item nf-bento__item--atelier" onclick="window.location.hash='#/explore?range=atelier'">
+            <div class="nf-bento__badge">In-House House Series</div>
+            <h2 class="nf-bento__title">Atelier Custom Oils</h2>
+            <p class="nf-bento__desc">75 pure attars and custom blending laboratory.</p>
+            <span class="nf-bento__link">Craft Blend →</span>
           </div>
-          <div class="fitlo-bento__item fitlo-bento__item--expressions" onclick="window.location.hash='#/explore?range=expressions'">
-            <div class="fitlo-bento__badge">Inspired Extrait</div>
-            <h2 class="fitlo-bento__title">Expressions</h2>
-            <p class="fitlo-bento__desc">564 iconic inspirations crafted at +50% concentration.</p>
-            <span class="fitlo-bento__link">Discover All →</span>
+          <div class="nf-bento__item nf-bento__item--expressions" onclick="window.location.hash='#/explore?range=expressions'">
+            <div class="nf-bento__badge">Inspired Extrait</div>
+            <h2 class="nf-bento__title">Expressions</h2>
+            <p class="nf-bento__desc">564 iconic inspirations crafted at +50% concentration.</p>
+            <span class="nf-bento__link">Discover All →</span>
           </div>
         </section>
 
         <!-- Active Filter Tags & Sort -->
-        <div class="fitlo-toolbar">
-          <div class="fitlo-active-tags" id="fitlo-active-tags"></div>
-          <div class="fitlo-toolbar__controls">
-            <span class="fitlo-results-count s-mono" id="fitlo-results-count">Loading fragrances...</span>
-            <select id="fitlo-sort-select" class="fitlo-sort-select" aria-label="Sort fragrances">
+        <div class="nf-toolbar">
+          <div class="nf-active-tags" id="nf-active-tags"></div>
+          <div class="nf-toolbar__controls">
+            <span class="nf-results-count s-mono" id="nf-results-count">Loading fragrances...</span>
+            <select id="nf-sort-select" class="nf-sort-select" aria-label="Sort fragrances">
               <option value="featured">Featured / Curated</option>
               <option value="price_asc">Price: Low to High (৳)</option>
               <option value="price_desc">Price: High to Low (৳)</option>
@@ -865,34 +865,34 @@
         </div>
 
         <!-- Perfume Cards Grid -->
-        <div class="fitlo-grid" id="fitlo-grid" role="list">
+        <div class="nf-grid" id="nf-grid" role="list">
           <!-- Rendered by explore.js -->
         </div>
 
         <!-- Load More / Pagination -->
-        <div class="fitlo-pagination">
-          <button type="button" class="fitlo-load-btn" id="fitlo-load-btn">Load More Fragrances</button>
+        <div class="nf-pagination">
+          <button type="button" class="nf-load-btn" id="nf-load-btn">Load More Fragrances</button>
         </div>
       </main>
     </div>
 
     <!-- Filter Drawer -->
-    <div class="fitlo-drawer-backdrop" id="fitlo-filter-backdrop" style="display:none"></div>
-    <aside class="fitlo-filter-drawer" id="fitlo-filter-drawer" role="dialog" aria-modal="true" aria-label="Advanced Filters">
-      <div class="fitlo-drawer-head">
+    <div class="nf-drawer-backdrop" id="nf-filter-backdrop" style="display:none"></div>
+    <aside class="nf-filter-drawer" id="nf-filter-drawer" role="dialog" aria-modal="true" aria-label="Advanced Filters">
+      <div class="nf-drawer-head">
         <h3 style="margin:0;font-size:16px;font-weight:700">Filter Catalog</h3>
-        <button type="button" class="fitlo-drawer-close" id="fitlo-filter-close" aria-label="Close filter drawer">×</button>
+        <button type="button" class="nf-drawer-close" id="nf-filter-close" aria-label="Close filter drawer">×</button>
       </div>
-      <div class="fitlo-drawer-body">
-        <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label" for="fitlo-filter-inspired-type">Inspiration &amp; Provenance</label>
-          <div class="fitlo-filter-pills" id="fitlo-filter-inspired-pills" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-            <button type="button" class="fitlo-filter-pill is-active" data-inspired-type="all">All (2,078)</button>
-            <button type="button" class="fitlo-filter-pill" data-inspired-type="bd_inspired">BD Handcrafted (564)</button>
-            <button type="button" class="fitlo-filter-pill" data-inspired-type="imported_clone">Imported Clones (572)</button>
-            <button type="button" class="fitlo-filter-pill" data-inspired-type="none">Authentic &amp; Originals (942)</button>
+      <div class="nf-drawer-body">
+        <div class="nf-filter-group">
+          <label class="nf-filter-label" for="nf-filter-inspired-type">Inspiration &amp; Provenance</label>
+          <div class="nf-filter-pills" id="nf-filter-inspired-pills" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+            <button type="button" class="nf-filter-pill is-active" data-inspired-type="all">All (2,078)</button>
+            <button type="button" class="nf-filter-pill" data-inspired-type="bd_inspired">BD Handcrafted (564)</button>
+            <button type="button" class="nf-filter-pill" data-inspired-type="imported_clone">Imported Clones (572)</button>
+            <button type="button" class="nf-filter-pill" data-inspired-type="none">Authentic &amp; Originals (942)</button>
           </div>
-          <select id="fitlo-filter-inspired-type" class="fitlo-filter-select" aria-label="Inspiration &amp; Provenance Filter">
+          <select id="nf-filter-inspired-type" class="nf-filter-select" aria-label="Inspiration &amp; Provenance Filter">
             <option value="all">All Fragrances (2,078)</option>
             <option value="bd_inspired">BD Handcrafted Inspired (564)</option>
             <option value="imported_clone">Imported Clones &amp; Dupes (572)</option>
@@ -901,9 +901,9 @@
           </select>
         </div>
 
-        <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label" for="fitlo-filter-range">Range / Collection</label>
-          <select id="fitlo-filter-range" class="fitlo-filter-select">
+        <div class="nf-filter-group">
+          <label class="nf-filter-label" for="nf-filter-range">Range / Collection</label>
+          <select id="nf-filter-range" class="nf-filter-select">
             <option value="all">All Ranges</option>
             <option value="curated">Curated (Authentic)</option>
             <option value="expressions">Expressions (Inspired)</option>
@@ -911,9 +911,9 @@
           </select>
         </div>
 
-        <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label" for="fitlo-filter-origin">Origin / House Tier</label>
-          <select id="fitlo-filter-origin" class="fitlo-filter-select">
+        <div class="nf-filter-group">
+          <label class="nf-filter-label" for="nf-filter-origin">Origin / House Tier</label>
+          <select id="nf-filter-origin" class="nf-filter-select">
             <option value="all">All Origins</option>
             <option value="Niche">Niche &amp; Luxury Houses</option>
             <option value="Designer">Original Designer</option>
@@ -922,9 +922,9 @@
           </select>
         </div>
 
-        <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label" for="fitlo-filter-accord">Main Accord</label>
-          <select id="fitlo-filter-accord" class="fitlo-filter-select">
+        <div class="nf-filter-group">
+          <label class="nf-filter-label" for="nf-filter-accord">Main Accord</label>
+          <select id="nf-filter-accord" class="nf-filter-select">
             <option value="all">All Main Accords (53)</option>
             <!-- Populated dynamically by explore.js with all 53 accords & counts -->
             <option value="Woody">Woody</option>
@@ -942,9 +942,9 @@
           </select>
         </div>
 
-        <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label" for="fitlo-pricing-tier">Pricing Volume Tier</label>
-          <select id="fitlo-pricing-tier" class="fitlo-filter-select">
+        <div class="nf-filter-group">
+          <label class="nf-filter-label" for="nf-pricing-tier">Pricing Volume Tier</label>
+          <select id="nf-pricing-tier" class="nf-filter-select">
             <option value="starting" selected>All / Starting Price</option>
             <option value="6ml">6ml (Travel / Pure Oil)</option>
             <option value="30ml">30ml (Salon Flacon)</option>
@@ -955,65 +955,65 @@
         </div>
 
         <!-- Filter 1: Cost Price (BDT ৳) -->
-        <div class="fitlo-filter-group fitlo-cost-filter-group" id="fitlo-cost-filter-container">
-          <div class="fitlo-filter-header-row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <label class="fitlo-filter-label" style="margin:0" for="fitlo-cost-slider">Cost Price (BDT ৳)</label>
-            <label class="fitlo-cost-toggle-label" style="font-size:11px;opacity:0.8;display:flex;align-items:center;gap:4px;cursor:pointer">
-              <input type="checkbox" id="fitlo-cost-mode-toggle" style="accent-color:var(--gold,#c59b27);cursor:pointer" />
+        <div class="nf-filter-group nf-cost-filter-group" id="nf-cost-filter-container">
+          <div class="nf-filter-header-row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <label class="nf-filter-label" style="margin:0" for="nf-cost-slider">Cost Price (BDT ৳)</label>
+            <label class="nf-cost-toggle-label" style="font-size:11px;opacity:0.8;display:flex;align-items:center;gap:4px;cursor:pointer">
+              <input type="checkbox" id="nf-cost-mode-toggle" style="accent-color:var(--gold,#c59b27);cursor:pointer" />
               <span>Cost Analysis Mode</span>
             </label>
           </div>
-          <div class="fitlo-price-inputs-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+          <div class="nf-price-inputs-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
             <div style="flex:1;position:relative">
               <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
-              <input type="number" id="fitlo-cost-min-input" placeholder="Min" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
+              <input type="number" id="nf-cost-min-input" placeholder="Min" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
             </div>
             <span style="opacity:0.5;font-size:12px">to</span>
             <div style="flex:1;position:relative">
               <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
-              <input type="number" id="fitlo-cost-max-input" placeholder="Max" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
+              <input type="number" id="nf-cost-max-input" placeholder="Max" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
             </div>
           </div>
-          <div class="fitlo-slider-row" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
-            <span>Cost Max: <strong id="fitlo-cost-slider-val" style="color:var(--gold,#c59b27)">৳ 15,000</strong></span>
-            <span id="fitlo-cost-bound-label" style="opacity:0.6">Max ৳ 15,000</span>
+          <div class="nf-slider-row" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+            <span>Cost Max: <strong id="nf-cost-slider-val" style="color:var(--gold,#c59b27)">৳ 15,000</strong></span>
+            <span id="nf-cost-bound-label" style="opacity:0.6">Max ৳ 15,000</span>
           </div>
-          <input type="range" id="fitlo-cost-slider" class="fitlo-range-slider" min="0" max="15000" step="50" value="15000" style="width:100%;cursor:pointer" />
+          <input type="range" id="nf-cost-slider" class="nf-range-slider" min="0" max="15000" step="50" value="15000" style="width:100%;cursor:pointer" />
         </div>
 
         <!-- Filter 2: Sell Price (BDT ৳) -->
-        <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label" for="fitlo-price-slider">Sell Price (BDT ৳)</label>
-          <div class="fitlo-price-inputs-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <div class="nf-filter-group">
+          <label class="nf-filter-label" for="nf-price-slider">Sell Price (BDT ৳)</label>
+          <div class="nf-price-inputs-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
             <div style="flex:1;position:relative">
               <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
-              <input type="number" id="fitlo-sell-min-input" placeholder="Min" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
+              <input type="number" id="nf-sell-min-input" placeholder="Min" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
             </div>
             <span style="opacity:0.5;font-size:12px">to</span>
             <div style="flex:1;position:relative">
               <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
-              <input type="number" id="fitlo-sell-max-input" placeholder="Max" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
+              <input type="number" id="nf-sell-max-input" placeholder="Max" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
             </div>
           </div>
-          <div class="fitlo-slider-row" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
-            <span>Sell Max: <strong id="fitlo-price-slider-val" style="color:var(--gold,#c59b27)">৳ 35,000</strong></span>
-            <span id="fitlo-sell-bound-label" style="opacity:0.6">Max ৳ 35,000</span>
+          <div class="nf-slider-row" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+            <span>Sell Max: <strong id="nf-price-slider-val" style="color:var(--gold,#c59b27)">৳ 35,000</strong></span>
+            <span id="nf-sell-bound-label" style="opacity:0.6">Max ৳ 35,000</span>
           </div>
-          <input type="range" id="fitlo-price-slider" class="fitlo-range-slider" min="200" max="35000" step="100" value="35000" style="width:100%;cursor:pointer" />
+          <input type="range" id="nf-price-slider" class="nf-range-slider" min="200" max="35000" step="100" value="35000" style="width:100%;cursor:pointer" />
         </div>
 
-        <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label" for="fitlo-filter-avail">Availability / Format</label>
-          <select id="fitlo-filter-avail" class="fitlo-filter-select">
+        <div class="nf-filter-group">
+          <label class="nf-filter-label" for="nf-filter-avail">Availability / Format</label>
+          <select id="nf-filter-avail" class="nf-filter-select">
             <option value="all">All Formats</option>
             <option value="decant">Decants Available (5ml &amp; 10ml)</option>
             <option value="tester">Testers Available</option>
           </select>
         </div>
 
-        <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label" for="fitlo-filter-conc">Concentration</label>
-          <select id="fitlo-filter-conc" class="fitlo-filter-select">
+        <div class="nf-filter-group">
+          <label class="nf-filter-label" for="nf-filter-conc">Concentration</label>
+          <select id="nf-filter-conc" class="nf-filter-select">
             <option value="all">All Concentrations</option>
             <option value="Extrait">Extrait de Parfum (30%+)</option>
             <option value="Eau de Parfum">Eau de Parfum (EDP)</option>
@@ -1022,68 +1022,68 @@
           </select>
         </div>
 
-        <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label" for="fitlo-brand-search">Brand / Inspired House (Searchable A–Z)</label>
-          <input type="search" id="fitlo-brand-search" class="fitlo-filter-select" placeholder="Search brands A–Z…" style="margin-bottom:8px" />
-          <div class="fitlo-brand-list-scroll" id="fitlo-brand-list-scroll">
+        <div class="nf-filter-group">
+          <label class="nf-filter-label" for="nf-brand-search">Brand / Inspired House (Searchable A–Z)</label>
+          <input type="search" id="nf-brand-search" class="nf-filter-select" placeholder="Search brands A–Z…" style="margin-bottom:8px" />
+          <div class="nf-brand-list-scroll" id="nf-brand-list-scroll">
             <!-- Populated by explore.js -->
           </div>
         </div>
       </div>
-      <div class="fitlo-drawer-foot">
-        <button type="button" class="fitlo-btn-reset" id="fitlo-filter-reset">Reset All</button>
-        <button type="button" class="fitlo-btn-apply" id="fitlo-filter-apply">Apply Filters</button>
+      <div class="nf-drawer-foot">
+        <button type="button" class="nf-btn-reset" id="nf-filter-reset">Reset All</button>
+        <button type="button" class="nf-btn-apply" id="nf-filter-apply">Apply Filters</button>
       </div>
     </aside>
   </div>
 
   <!-- ======================================================================
-       FITLO-INSPIRED PRODUCT DETAIL PAGE OVERLAY (#/product/:id)
+       NEFERTUM LUXURY PRODUCT DETAIL PAGE OVERLAY (#/product/:id)
        ====================================================================== -->
-  <div id="fitlo-pdp-overlay" class="fitlo-pdp-overlay" role="dialog" aria-modal="true" aria-label="Product Detail Page">
-    <div class="fitlo-pdp-topbar">
-      <button class="fitlo-back-btn" type="button" onclick="history.length > 1 ? history.back() : (window.location.hash='#/explore')">
+  <div id="nf-pdp-overlay" class="nf-pdp-overlay" role="dialog" aria-modal="true" aria-label="Product Detail Page">
+    <div class="nf-pdp-topbar">
+      <button class="nf-back-btn" type="button" onclick="history.length > 1 ? history.back() : (window.location.hash='#/explore')">
         ← Back
       </button>
-      <div class="fitlo-pdp-breadcrumb" id="fitlo-pdp-breadcrumb">
+      <div class="nf-pdp-breadcrumb" id="nf-pdp-breadcrumb">
         <!-- Populated dynamically -->
       </div>
-      <div class="fitlo-pdp-topbar-actions">
-        <button type="button" class="fitlo-btn-bag fitlo-btn-bag--pdp" id="fitlo-btn-bag-pdp" onclick="window.NefertumStore?.openBag ? window.NefertumStore.openBag() : (window.location.hash='#shop')" aria-label="Open shopping bag">
+      <div class="nf-pdp-topbar-actions">
+        <button type="button" class="nf-btn-bag nf-btn-bag--pdp" id="nf-btn-bag-pdp" onclick="window.NefertumStore?.openBag ? window.NefertumStore.openBag() : (window.location.hash='#shop')" aria-label="Open shopping bag">
           <svg style="width:16px;height:16px"><use href="#i-bag"/></svg>
           <span>Bag</span>
-          <span class="fitlo-cartpill__pics" id="fitlo-pdp-bag-pics" style="display:none"></span>
-          <span class="fitlo-bag-badge" id="fitlo-pdp-bag-count" style="display:none">0</span>
+          <span class="nf-cartpill__pics" id="nf-pdp-bag-pics" style="display:none"></span>
+          <span class="nf-bag-badge" id="nf-pdp-bag-count" style="display:none">0</span>
         </button>
-        <button class="fitlo-drawer-close" type="button" onclick="window.location.hash='#/explore'" aria-label="Close product view">×</button>
+        <button class="nf-drawer-close" type="button" onclick="window.location.hash='#/explore'" aria-label="Close product view">×</button>
       </div>
     </div>
 
-    <div class="fitlo-pdp-container">
-      <div class="fitlo-pdp-split">
+    <div class="nf-pdp-container">
+      <div class="nf-pdp-split">
         <!-- Left Column: Media Gallery (Vertical Thumbnail Strip + Large Flacon Image) + Trust Badges -->
-        <div class="fitlo-pdp-media">
-          <div class="fitlo-gallery">
-            <div class="fitlo-thumbs" id="fitlo-pdp-thumbs" aria-label="Media gallery thumbnails">
+        <div class="nf-pdp-media">
+          <div class="nf-gallery">
+            <div class="nf-thumbs" id="nf-pdp-thumbs" aria-label="Media gallery thumbnails">
               <!-- Populated by explore.js with 4 clickable thumbnails -->
             </div>
-            <div class="fitlo-pdp-gallery-main">
-              <span class="fitlo-pdp-badge" id="fitlo-pdp-badge">Authentic</span>
-              <img id="fitlo-pdp-main-img" class="fitlo-pdp-hero-image" src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Fragrance flacon" />
+            <div class="nf-pdp-gallery-main">
+              <span class="nf-pdp-badge" id="nf-pdp-badge">Authentic</span>
+              <img id="nf-pdp-main-img" class="nf-pdp-hero-image" src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Fragrance flacon" />
             </div>
           </div>
 
           <!-- Trust & Delivery Strip directly below hero flacon to eliminate dead space -->
-          <div class="fitlo-trust-strip">
-            <div class="fitlo-trust-item">
+          <div class="nf-trust-strip">
+            <div class="nf-trust-item">
               <svg style="width:16px;height:16px"><use href="#i-shield"/></svg>
               <span>100% Provenance & Gulshan Maceration Guarantee</span>
             </div>
-            <div class="fitlo-trust-item">
+            <div class="nf-trust-item">
               <svg style="width:16px;height:16px"><use href="#i-dropper"/></svg>
               <span>Inside Dhaka ৳80 (24–48h) · Nationwide ৳150 · Free ৳5,000+</span>
             </div>
-            <div class="fitlo-trust-item">
+            <div class="nf-trust-item">
               <svg style="width:16px;height:16px"><use href="#i-bag"/></svg>
               <span>Cash on Delivery · bKash · Nagad Instant Settlement</span>
             </div>
@@ -1091,122 +1091,122 @@
         </div>
 
         <!-- Right Column: Purchase, Accord Cards, Metrics, & Vessel Selection -->
-        <div class="fitlo-pdp-info">
-          <div class="fitlo-pdp-meta-tag" id="fitlo-pdp-meta-tag">Authentic Eau de Parfum</div>
-          <h1 class="fitlo-pdp-title" id="fitlo-pdp-title">Fragrance Name</h1>
-          <p class="fitlo-pdp-subtitle" id="fitlo-pdp-subtitle">House Name</p>
+        <div class="nf-pdp-info">
+          <div class="nf-pdp-meta-tag" id="nf-pdp-meta-tag">Authentic Eau de Parfum</div>
+          <h1 class="nf-pdp-title" id="nf-pdp-title">Fragrance Name</h1>
+          <p class="nf-pdp-subtitle" id="nf-pdp-subtitle">House Name</p>
 
-          <p class="fitlo-pdp-desc" id="fitlo-pdp-desc">
+          <p class="nf-pdp-desc" id="nf-pdp-desc">
             Refined compounding crafted for longevity and sublime projection across Bangladesh climate.
           </p>
 
           <!-- Dedicated Universal Olfactory Accord Cards Section -->
-          <div class="fitlo-accord-section" id="fitlo-accord-section">
-            <div class="fitlo-accord-section__head">
-              <span class="fitlo-accord-section__eyebrow">Olfactory Accords Architecture</span>
-              <span class="fitlo-accord-section__hint">Relative prominence by compounding weight</span>
+          <div class="nf-accord-section" id="nf-accord-section">
+            <div class="nf-accord-section__head">
+              <span class="nf-accord-section__eyebrow">Olfactory Accords Architecture</span>
+              <span class="nf-accord-section__hint">Relative prominence by compounding weight</span>
             </div>
-            <div class="fitlo-accord-cards-grid" id="fitlo-accord-cards-container">
+            <div class="nf-accord-cards-grid" id="nf-accord-cards-container">
               <!-- Dynamically rendered by explore.js for each accord in product.stats.accords -->
             </div>
           </div>
 
           <!-- Scent Notes Architecture: 3-Tier Timeline Strip -->
-          <div class="fitlo-pyramid-timeline" id="fitlo-pyramid-timeline" style="display:none">
-            <div class="fitlo-pyramid-phase">
-              <span class="fitlo-pyramid-phase__time">0–15m Initial</span>
-              <h5 class="fitlo-pyramid-phase__label">Top Notes</h5>
-              <p class="fitlo-pyramid-phase__notes" id="fitlo-pyramid-top">—</p>
+          <div class="nf-pyramid-timeline" id="nf-pyramid-timeline" style="display:none">
+            <div class="nf-pyramid-phase">
+              <span class="nf-pyramid-phase__time">0–15m Initial</span>
+              <h5 class="nf-pyramid-phase__label">Top Notes</h5>
+              <p class="nf-pyramid-phase__notes" id="nf-pyramid-top">—</p>
             </div>
-            <div class="fitlo-pyramid-phase">
-              <span class="fitlo-pyramid-phase__time">15m–4h Sacred Core</span>
-              <h5 class="fitlo-pyramid-phase__label">Heart Notes</h5>
-              <p class="fitlo-pyramid-phase__notes" id="fitlo-pyramid-heart">—</p>
+            <div class="nf-pyramid-phase">
+              <span class="nf-pyramid-phase__time">15m–4h Sacred Core</span>
+              <h5 class="nf-pyramid-phase__label">Heart Notes</h5>
+              <p class="nf-pyramid-phase__notes" id="nf-pyramid-heart">—</p>
             </div>
-            <div class="fitlo-pyramid-phase">
-              <span class="fitlo-pyramid-phase__time">4–24h+ Noble Longevity</span>
-              <h5 class="fitlo-pyramid-phase__label">Base Notes</h5>
-              <p class="fitlo-pyramid-phase__notes" id="fitlo-pyramid-base">—</p>
+            <div class="nf-pyramid-phase">
+              <span class="nf-pyramid-phase__time">4–24h+ Noble Longevity</span>
+              <h5 class="nf-pyramid-phase__label">Base Notes</h5>
+              <p class="nf-pyramid-phase__notes" id="nf-pyramid-base">—</p>
             </div>
           </div>
 
           <!-- Sillage & Longevity Dual Progress Indicators -->
-          <div class="fitlo-perf-dual-wrap" id="fitlo-perf-dual-wrap">
-            <div class="fitlo-perf-dual-col">
-              <div class="fitlo-perf-dual-head">
-                <span class="fitlo-perf-dual-label">Sillage Projection</span>
-                <span class="fitlo-perf-dual-val" id="fitlo-metric-sill-val">Magnetic</span>
+          <div class="nf-perf-dual-wrap" id="nf-perf-dual-wrap">
+            <div class="nf-perf-dual-col">
+              <div class="nf-perf-dual-head">
+                <span class="nf-perf-dual-label">Sillage Projection</span>
+                <span class="nf-perf-dual-val" id="nf-metric-sill-val">Magnetic</span>
               </div>
-              <div class="fitlo-perf-dual-bar">
-                <div class="fitlo-perf-dual-fill fitlo-perf-dual-fill--sillage" id="fitlo-metric-sill-fill" style="width:82%"></div>
+              <div class="nf-perf-dual-bar">
+                <div class="nf-perf-dual-fill nf-perf-dual-fill--sillage" id="nf-metric-sill-fill" style="width:82%"></div>
               </div>
             </div>
-            <div class="fitlo-perf-dual-col">
-              <div class="fitlo-perf-dual-head">
-                <span class="fitlo-perf-dual-label">Longevity Profile</span>
-                <span class="fitlo-perf-dual-val" id="fitlo-metric-long-val">14+ Hours</span>
+            <div class="nf-perf-dual-col">
+              <div class="nf-perf-dual-head">
+                <span class="nf-perf-dual-label">Longevity Profile</span>
+                <span class="nf-perf-dual-val" id="nf-metric-long-val">14+ Hours</span>
               </div>
-              <div class="fitlo-perf-dual-bar">
-                <div class="fitlo-perf-dual-fill fitlo-perf-dual-fill--longevity" id="fitlo-metric-long-fill" style="width:88%"></div>
+              <div class="nf-perf-dual-bar">
+                <div class="nf-perf-dual-fill nf-perf-dual-fill--longevity" id="nf-metric-long-fill" style="width:88%"></div>
               </div>
             </div>
           </div>
 
           <!-- Vessel Format Selection Grid (2-3 Column Grid Cards) -->
-          <div class="fitlo-vessel-section">
-            <div class="fitlo-vessel-head">
-              <span class="fitlo-vessel-title" id="fitlo-vessel-title">Select Vessel Format</span>
+          <div class="nf-vessel-section">
+            <div class="nf-vessel-head">
+              <span class="nf-vessel-title" id="nf-vessel-title">Select Vessel Format</span>
             </div>
-            <div class="fitlo-vessel-grid" id="fitlo-pdp-selectors">
+            <div class="nf-vessel-grid" id="nf-pdp-selectors">
               <!-- Populated by explore.js with grid cards (volume + BDT price) -->
             </div>
           </div>
 
           <!-- Selected Format Summary & Add to Bag CTA Bar -->
-          <div class="fitlo-pdp-checkout-row">
-            <div class="fitlo-pdp-selected-info">
-              <span class="fitlo-pdp-selected-label">Selected Format</span>
-              <div class="fitlo-pdp-price-row">
-                <span class="fitlo-pdp-price" id="fitlo-pdp-price">৳ 3,450</span>
-                <span class="fitlo-pdp-regular-price" id="fitlo-pdp-regular-price" style="display:none">৳ 3,900</span>
+          <div class="nf-pdp-checkout-row">
+            <div class="nf-pdp-selected-info">
+              <span class="nf-pdp-selected-label">Selected Format</span>
+              <div class="nf-pdp-price-row">
+                <span class="nf-pdp-price" id="nf-pdp-price">৳ 3,450</span>
+                <span class="nf-pdp-regular-price" id="nf-pdp-regular-price" style="display:none">৳ 3,900</span>
               </div>
             </div>
-            <div class="fitlo-pdp-checkout-actions">
-              <button class="fitlo-pdp-add-btn" id="fitlo-pdp-add-btn" type="button">
+            <div class="nf-pdp-checkout-actions">
+              <button class="nf-pdp-add-btn" id="nf-pdp-add-btn" type="button">
                 Add to Bag · ৳ 3,450
               </button>
-              <button class="fitlo-pdp-wish-btn" id="fitlo-pdp-wish-btn" type="button" aria-label="Save to wishlist">♡</button>
+              <button class="nf-pdp-wish-btn" id="nf-pdp-wish-btn" type="button" aria-label="Save to wishlist">♡</button>
             </div>
           </div>
         </div>
       </div>
 
       <!-- PATRON IMPRESSIONS SECTION (Reviews Header, Submission Card & Live Feed) -->
-      <section class="fitlo-reviews-section" id="fitlo-pdp-reviews-section">
-        <header class="fitlo-reviews-head">
+      <section class="nf-reviews-section" id="nf-pdp-reviews-section">
+        <header class="nf-reviews-head">
           <div>
-            <h2 class="fitlo-reviews-title">PATRON IMPRESSIONS</h2>
-            <p class="fitlo-reviews-sub" id="fitlo-reviews-sub">Be the first patron to record your scent impression for this flacon.</p>
+            <h2 class="nf-reviews-title">PATRON IMPRESSIONS</h2>
+            <p class="nf-reviews-sub" id="nf-reviews-sub">Be the first patron to record your scent impression for this flacon.</p>
           </div>
-          <div class="fitlo-reviews-rating-badge" id="fitlo-reviews-rating-badge">
-            <span class="fitlo-reviews-star-icon">★</span>
-            <span class="fitlo-reviews-score" id="fitlo-reviews-score">4.9</span>
-            <span class="fitlo-reviews-count-text" id="fitlo-reviews-count-text">/ 5 (0 reviews)</span>
+          <div class="nf-reviews-rating-badge" id="nf-reviews-rating-badge">
+            <span class="nf-reviews-star-icon">★</span>
+            <span class="nf-reviews-score" id="nf-reviews-score">4.9</span>
+            <span class="nf-reviews-count-text" id="nf-reviews-count-text">/ 5 (0 reviews)</span>
           </div>
         </header>
 
         <!-- Share Your Impression Submission Card -->
-        <div class="fitlo-review-form-card">
-          <h4 class="fitlo-review-form-title">Share Your Impression</h4>
-          <form id="fitlo-review-form" onsubmit="window.handleFitloReviewSubmit(event)">
-            <div class="fitlo-form-row fitlo-form-row--two">
-              <div class="fitlo-form-group">
-                <label class="fitlo-form-label" for="fitlo-rev-name">Your Name</label>
-                <input class="fitlo-form-input" id="fitlo-rev-name" type="text" placeholder="e.g. Tanvir Ahmed" required />
+        <div class="nf-review-form-card">
+          <h4 class="nf-review-form-title">Share Your Impression</h4>
+          <form id="nf-review-form" onsubmit="window.handleNfReviewSubmit(event)">
+            <div class="nf-form-row nf-form-row--two">
+              <div class="nf-form-group">
+                <label class="nf-form-label" for="nf-rev-name">Your Name</label>
+                <input class="nf-form-input" id="nf-rev-name" type="text" placeholder="e.g. Tanvir Ahmed" required />
               </div>
-              <div class="fitlo-form-group">
-                <label class="fitlo-form-label" for="fitlo-rev-rating">Rating</label>
-                <select class="fitlo-form-select" id="fitlo-rev-rating" required>
+              <div class="nf-form-group">
+                <label class="nf-form-label" for="nf-rev-rating">Rating</label>
+                <select class="nf-form-select" id="nf-rev-rating" required>
                   <option value="5" selected>5 / 5 — Exceptional</option>
                   <option value="4">4 / 5 — Very Good</option>
                   <option value="3">3 / 5 — Average</option>
@@ -1215,60 +1215,60 @@
                 </select>
               </div>
             </div>
-            <div class="fitlo-form-group">
-              <label class="fitlo-form-label" for="fitlo-rev-headline">Headline</label>
-              <input class="fitlo-form-input" id="fitlo-rev-headline" type="text" placeholder="Effortless in Dhaka evening heat" required />
+            <div class="nf-form-group">
+              <label class="nf-form-label" for="nf-rev-headline">Headline</label>
+              <input class="nf-form-input" id="nf-rev-headline" type="text" placeholder="Effortless in Dhaka evening heat" required />
             </div>
-            <div class="fitlo-form-group">
-              <label class="fitlo-form-label" for="fitlo-rev-body">Scent Notes &amp; Wear Experience</label>
-              <textarea class="fitlo-form-textarea" id="fitlo-rev-body" rows="3" placeholder="Describe the opening, drydown, and longevity..." required></textarea>
+            <div class="nf-form-group">
+              <label class="nf-form-label" for="nf-rev-body">Scent Notes &amp; Wear Experience</label>
+              <textarea class="nf-form-textarea" id="nf-rev-body" rows="3" placeholder="Describe the opening, drydown, and longevity..." required></textarea>
             </div>
-            <div class="fitlo-form-actions">
-              <button class="fitlo-review-submit-btn" id="fitlo-rev-submit-btn" type="submit">Submit Review</button>
+            <div class="nf-form-actions">
+              <button class="nf-review-submit-btn" id="nf-rev-submit-btn" type="submit">Submit Review</button>
             </div>
           </form>
         </div>
 
         <!-- Live Patron Reviews List -->
-        <div class="fitlo-reviews-list" id="fitlo-reviews-list">
+        <div class="nf-reviews-list" id="nf-reviews-list">
           <!-- Populated by explore.js from /api/reviews/:productId -->
         </div>
       </section>
 
-      <!-- Fitlo-inspired Related Fragrances Section ("Patrons Also Adored") -->
-      <section class="fitlo-pdp-related" id="fitlo-pdp-related" aria-label="Similar Compositions">
-        <header class="fitlo-pdp-related__head">
+      <!-- Nf-inspired Related Fragrances Section ("Patrons Also Adored") -->
+      <section class="nf-pdp-related" id="nf-pdp-related" aria-label="Similar Compositions">
+        <header class="nf-pdp-related__head">
           <div>
-            <span class="fitlo-pdp-related__eyebrow">Olfactory Harmonization</span>
-            <h2 class="fitlo-pdp-related__title">Patrons Also Adored</h2>
+            <span class="nf-pdp-related__eyebrow">Olfactory Harmonization</span>
+            <h2 class="nf-pdp-related__title">Patrons Also Adored</h2>
           </div>
-          <span class="fitlo-pdp-related__family" id="fitlo-related-family-name">Similar Compositions</span>
+          <span class="nf-pdp-related__family" id="nf-related-family-name">Similar Compositions</span>
         </header>
-        <div class="fitlo-pdp-related__grid" id="fitlo-pdp-related-grid">
+        <div class="nf-pdp-related__grid" id="nf-pdp-related-grid">
           <!-- Dynamically populated by explore.js -->
         </div>
       </section>
     </div>
   </div>
 
-  <!-- FITLO-INSPIRED B2B WHOLESALE TRADE MODAL -->
-  <div id="fitlo-wholesale-modal" class="fitlo-modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-label="Wholesale Inquiry">
-    <div class="fitlo-wholesale-box">
+  <!-- NEFERTUM LUXURY B2B WHOLESALE TRADE MODAL -->
+  <div id="nf-wholesale-modal" class="nf-modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-label="Wholesale Inquiry">
+    <div class="nf-wholesale-box">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line-strong,#c9c1b0);padding-bottom:12px">
         <h3 style="margin:0;font-family:var(--serif,serif);font-size:18px">💼 B2B Wholesale Trade Inquiry</h3>
-        <button type="button" class="fitlo-drawer-close" onclick="window.closeWholesaleModal()" aria-label="Close wholesale modal">×</button>
+        <button type="button" class="nf-drawer-close" onclick="window.closeWholesaleModal()" aria-label="Close wholesale modal">×</button>
       </div>
       <div style="padding:16px 0;font-size:13px;line-height:1.6">
-        <p style="margin:0 0 8px"><strong>Fragrance:</strong> <span id="fitlo-ws-name">Product Name</span></p>
+        <p style="margin:0 0 8px"><strong>Fragrance:</strong> <span id="nf-ws-name">Product Name</span></p>
         <p style="margin:0 0 8px"><strong>Standard Bulk Quantity:</strong> 1 Kilogram (Pure Uncut Extrait / Compound)</p>
-        <p style="margin:0 0 12px"><strong>Estimated Trade Selling Price:</strong> <span id="fitlo-ws-quote" style="font-weight:700;color:var(--gold,#c59b27);font-size:16px">৳ 0</span></p>
+        <p style="margin:0 0 12px"><strong>Estimated Trade Selling Price:</strong> <span id="nf-ws-quote" style="font-weight:700;color:var(--gold,#c59b27);font-size:16px">৳ 0</span></p>
         <p style="margin:0;color:var(--muted,#6f685e);font-size:12px">
           Wholesale accounts receive priority cold maceration in our Gulshan atelier, tamper-evident sealed aluminum drums, batch GC-MS quality certificates, and insured nationwide delivery.
         </p>
       </div>
       <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button type="button" class="fitlo-btn-reset" onclick="window.closeWholesaleModal()">Close</button>
-        <a id="fitlo-ws-whatsapp" href="#" target="_blank" rel="noopener" class="fitlo-btn-apply" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">
+        <button type="button" class="nf-btn-reset" onclick="window.closeWholesaleModal()">Close</button>
+        <a id="nf-ws-whatsapp" href="#" target="_blank" rel="noopener" class="nf-btn-apply" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">
           Connect with Atelier Wholesale Concierge →
         </a>
       </div>

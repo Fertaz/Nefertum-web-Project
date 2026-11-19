@@ -1,12 +1,12 @@
 /* ==========================================================================
-   NEFERTUM — Fitlo-Inspired Explore Catalog & Product Detail Stylesheet
+   NEFERTUM — Nefertum Luxury Explore Catalog & Product Detail Stylesheet
    Preserving Nerfertum's refined, warm luxury brand identity
    (clean cream surfaces, crisp typography, sleek dark charcoal pill accents)
    ========================================================================== */
 
 /* Full Viewport Overlays */
-.fitlo-explore-overlay,
-.fitlo-pdp-overlay {
+.nf-explore-overlay,
+.nf-pdp-overlay {
   position: fixed;
   inset: 0;
   z-index: 1050;
@@ -19,8 +19,8 @@
   transition: opacity 0.25s var(--ease, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
-.fitlo-explore-overlay.is-active,
-.fitlo-pdp-overlay.is-active {
+.nf-explore-overlay.is-active,
+.nf-pdp-overlay.is-active {
   display: flex;
   flex-direction: column;
   opacity: 1;
@@ -29,7 +29,7 @@
 /* ==========================================================================
    1. EXPLORE TOP BAR
    ========================================================================== */
-.fitlo-topbar {
+.nf-topbar {
   position: sticky;
   top: 0;
   z-index: 100;
@@ -44,13 +44,13 @@
   backdrop-filter: blur(12px);
 }
 
-.fitlo-topbar__left {
+.nf-topbar__left {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-.fitlo-back-btn {
+.nf-back-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -64,12 +64,12 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-back-btn:hover {
+.nf-back-btn:hover {
   background: var(--sand, #eae4d8);
   border-color: var(--line-strong, #c9c1b0);
 }
 
-.fitlo-topbar__brand {
+.nf-topbar__brand {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -81,7 +81,7 @@
   color: var(--ink, #17140f);
 }
 
-.fitlo-topbar__center {
+.nf-topbar__center {
   flex: 1;
   max-width: 680px;
   display: flex;
@@ -89,14 +89,14 @@
   gap: 12px;
 }
 
-.fitlo-search-wrap {
+.nf-search-wrap {
   flex: 1;
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.fitlo-search-wrap svg {
+.nf-search-wrap svg {
   position: absolute;
   left: 14px;
   width: 16px;
@@ -105,7 +105,7 @@
   pointer-events: none;
 }
 
-.fitlo-search-input {
+.nf-search-input {
   width: 100%;
   height: 40px;
   padding: 0 36px 0 38px;
@@ -117,13 +117,13 @@
   transition: border-color 0.2s, background 0.2s;
 }
 
-.fitlo-search-input:focus {
+.nf-search-input:focus {
   outline: none;
   border-color: var(--gold, #c59b27);
   background: var(--surface, #fbfaf6);
 }
 
-.fitlo-search-clear {
+.nf-search-clear {
   position: absolute;
   right: 10px;
   width: 22px;
@@ -138,12 +138,12 @@
   justify-content: center;
 }
 
-.fitlo-search-clear.is-visible {
+.nf-search-clear.is-visible {
   display: flex;
 }
 
 /* Gender Pills in Top Bar */
-.fitlo-gender-pills {
+.nf-gender-pills {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -153,7 +153,7 @@
   border: 1px solid var(--line, #e2dccf);
 }
 
-.fitlo-gender-pill {
+.nf-gender-pill {
   padding: 4px 12px;
   border-radius: var(--r-full, 999px);
   border: none;
@@ -165,18 +165,18 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-gender-pill.is-active {
+.nf-gender-pill.is-active {
   background: var(--ink, #17140f);
   color: #ffffff;
 }
 
-.fitlo-topbar__right {
+.nf-topbar__right {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.fitlo-btn-filter {
+.nf-btn-filter {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -190,12 +190,12 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-btn-filter:hover {
+.nf-btn-filter:hover {
   background: var(--ink, #17140f);
   color: #ffffff;
 }
 
-.fitlo-filter-badge {
+.nf-filter-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -208,7 +208,7 @@
   font-weight: 700;
 }
 
-.fitlo-btn-bag {
+.nf-btn-bag {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -223,21 +223,21 @@
   transition: opacity 0.2s;
 }
 
-.fitlo-btn-bag:hover {
+.nf-btn-bag:hover {
   opacity: 0.9;
 }
 
 /* ==========================================================================
    2. EXPLORE BODY: SIDEBAR + MAIN GRID
    ========================================================================== */
-.fitlo-body {
+.nf-body {
   flex: 1;
   display: flex;
   min-height: calc(100vh - 64px);
 }
 
 /* Left Sidebar */
-.fitlo-sidebar {
+.nf-sidebar {
   width: 260px;
   flex-shrink: 0;
   background: var(--surface, #fbfaf6);
@@ -248,13 +248,13 @@
   gap: 24px;
 }
 
-.fitlo-sidebar__nav {
+.nf-sidebar__nav {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.fitlo-side-link {
+.nf-side-link {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -271,30 +271,30 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-side-link:hover {
+.nf-side-link:hover {
   background: var(--bg, #f4f1ea);
   color: var(--ink, #17140f);
 }
 
-.fitlo-side-link.is-active {
+.nf-side-link.is-active {
   background: var(--ink, #17140f);
   color: #ffffff;
   font-weight: 600;
 }
 
-.fitlo-side-link svg {
+.nf-side-link svg {
   width: 16px;
   height: 16px;
   opacity: 0.8;
 }
 
-.fitlo-sidebar__divider {
+.nf-sidebar__divider {
   height: 1px;
   background: var(--line, #e2dccf);
   margin: 4px 0;
 }
 
-.fitlo-sidebar__subtitle {
+.nf-sidebar__subtitle {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -304,14 +304,14 @@
   margin-bottom: 8px;
 }
 
-.fitlo-accord-cloud {
+.nf-accord-cloud {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   padding: 0 6px;
 }
 
-.fitlo-accord-tag {
+.nf-accord-tag {
   display: inline-block;
   padding: 4px 10px;
   border-radius: var(--r-full, 999px);
@@ -322,24 +322,24 @@
   border: 1px solid rgba(0,0,0,0.06);
 }
 
-.fitlo-accord-tag:hover {
+.nf-accord-tag:hover {
   transform: translateY(-1px);
   opacity: 0.9;
 }
 
-.fitlo-accord-tag.is-active {
+.nf-accord-tag.is-active {
   box-shadow: 0 0 0 2px var(--gold, #b08d57), 0 2px 8px rgba(0,0,0,0.25);
   transform: translateY(-1px);
 }
 
-.fitlo-accord-count {
+.nf-accord-count {
   font-size: 9px;
   opacity: 0.85;
   margin-left: 2px;
   font-weight: 500;
 }
 
-.fitlo-accord-more-btn {
+.nf-accord-more-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -357,14 +357,14 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-accord-more-btn:hover {
+.nf-accord-more-btn:hover {
   background: rgba(176, 141, 87, 0.15);
   border-style: solid;
   transform: translateY(-1px);
 }
 
 /* Main Explore Content */
-.fitlo-main {
+.nf-main {
   flex: 1;
   padding: 28px 36px 60px;
   display: flex;
@@ -376,14 +376,14 @@
 /* ==========================================================================
    3. EDITORIAL BENTO GRID HERO
    ========================================================================== */
-.fitlo-bento {
+.nf-bento {
   display: grid;
   grid-template-columns: 2fr 1.2fr 1fr;
   grid-auto-rows: minmax(180px, auto);
   gap: 16px;
 }
 
-.fitlo-bento-card {
+.nf-bento-card {
   position: relative;
   border-radius: var(--r-lg, 28px);
   padding: 24px 28px;
@@ -396,27 +396,27 @@
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.fitlo-bento-card:hover {
+.nf-bento-card:hover {
   box-shadow: var(--shadow-hover, 0 14px 36px -14px rgba(23, 20, 15, 0.15));
 }
 
-.fitlo-bento-card--primary {
+.nf-bento-card--primary {
   grid-column: span 1;
   background: linear-gradient(135deg, #17140f 0%, #2b251e 100%);
   color: #ffffff;
 }
 
-.fitlo-bento-card--atelier {
+.nf-bento-card--atelier {
   background: linear-gradient(135deg, #f7f3eb 0%, #eae4d8 100%);
   border-color: #d6ccbb;
 }
 
-.fitlo-bento-card--bestseller {
+.nf-bento-card--bestseller {
   background: var(--surface, #fbfaf6);
   cursor: pointer;
 }
 
-.fitlo-bento-card__eyebrow {
+.nf-bento-card__eyebrow {
   font-family: var(--mono, monospace);
   font-size: 11px;
   text-transform: uppercase;
@@ -425,7 +425,7 @@
   margin: 0 0 6px 0;
 }
 
-.fitlo-bento-card__title {
+.nf-bento-card__title {
   font-family: var(--serif, serif);
   font-size: 24px;
   font-weight: 600;
@@ -433,7 +433,7 @@
   margin: 0 0 10px 0;
 }
 
-.fitlo-bento-card__desc {
+.nf-bento-card__desc {
   font-size: 13px;
   line-height: 1.5;
   opacity: 0.85;
@@ -441,7 +441,7 @@
   max-width: 420px;
 }
 
-.fitlo-bento-btn {
+.nf-bento-btn {
   align-self: flex-start;
   padding: 8px 18px;
   border-radius: var(--r-full, 999px);
@@ -454,20 +454,20 @@
   transition: opacity 0.2s;
 }
 
-.fitlo-bento-btn:hover {
+.nf-bento-btn:hover {
   opacity: 0.9;
 }
 
 /* ==========================================================================
    4. RANGE PILL BAR & RESULTS CONTROLS
    ========================================================================== */
-.fitlo-controls-strip {
+.nf-controls-strip {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.fitlo-range-tabs {
+.nf-range-tabs {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -475,7 +475,7 @@
   padding-bottom: 4px;
 }
 
-.fitlo-range-tab {
+.nf-range-tab {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -491,23 +491,23 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-range-tab:hover {
+.nf-range-tab:hover {
   border-color: var(--ink, #17140f);
 }
 
-.fitlo-range-tab.is-active {
+.nf-range-tab.is-active {
   background: var(--ink, #17140f);
   color: #ffffff;
   border-color: var(--ink, #17140f);
 }
 
-.fitlo-range-tab__count {
+.nf-range-tab__count {
   font-family: var(--mono, monospace);
   font-size: 11px;
   opacity: 0.7;
 }
 
-.fitlo-results-bar {
+.nf-results-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -518,19 +518,19 @@
   border-bottom: 1px solid var(--line, #e2dccf);
 }
 
-.fitlo-results-count {
+.nf-results-count {
   font-size: 13px;
   color: var(--muted, #665f54);
 }
 
-.fitlo-active-tags {
+.nf-active-tags {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.fitlo-active-tag {
+.nf-active-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -541,7 +541,7 @@
   font-weight: 500;
 }
 
-.fitlo-active-tag button {
+.nf-active-tag button {
   border: none;
   background: transparent;
   cursor: pointer;
@@ -549,18 +549,18 @@
   line-height: 1;
 }
 
-.fitlo-sort-wrap {
+.nf-sort-wrap {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.fitlo-sort-label {
+.nf-sort-label {
   font-size: 12px;
   color: var(--muted, #665f54);
 }
 
-.fitlo-sort-select {
+.nf-sort-select {
   padding: 6px 12px;
   border-radius: var(--r-sm, 14px);
   border: 1px solid var(--line, #e2dccf);
@@ -573,13 +573,13 @@
 /* ==========================================================================
    5. PERFUME LIST GRID & PRODUCT CARD
    ========================================================================== */
-.fitlo-grid {
+.nf-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 20px;
 }
 
-.fitlo-card {
+.nf-card {
   position: relative;
   border-radius: var(--r-md, 20px);
   border: 1px solid var(--line, #e2dccf);
@@ -592,14 +592,14 @@
   transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s;
 }
 
-.fitlo-card:hover {
+.nf-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-hover, 0 14px 36px -14px rgba(23, 20, 15, 0.15));
   border-color: var(--line-strong, #c9c1b0);
 }
 
 /* Card Visual Container */
-.fitlo-card__visual {
+.nf-card__visual {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -611,18 +611,18 @@
   overflow: hidden;
 }
 
-.fitlo-card__img {
+.nf-card__img {
   width: 70%;
   height: 70%;
   object-fit: contain;
   transition: transform 0.3s ease;
 }
 
-.fitlo-card:hover .fitlo-card__img {
+.nf-card:hover .nf-card__img {
   transform: scale(1.05);
 }
 
-.fitlo-card__tag {
+.nf-card__tag {
   position: absolute;
   top: 10px;
   left: 10px;
@@ -638,7 +638,7 @@
   box-shadow: 0 2px 6px rgba(0,0,0,0.06);
 }
 
-.fitlo-card__wish-btn {
+.nf-card__wish-btn {
   position: absolute;
   top: 10px;
   right: 10px;
@@ -656,25 +656,25 @@
   box-shadow: 0 2px 6px rgba(0,0,0,0.06);
 }
 
-.fitlo-card__wish-btn:hover {
+.nf-card__wish-btn:hover {
   transform: scale(1.1);
   background: #ffffff;
   color: var(--danger, #b1412a);
 }
 
-.fitlo-card__wish-btn.is-wished {
+.nf-card__wish-btn.is-wished {
   color: var(--danger, #b1412a);
 }
 
 /* Card Info */
-.fitlo-card__info {
+.nf-card__info {
   display: flex;
   flex-direction: column;
   gap: 6px;
   flex: 1;
 }
 
-.fitlo-card__brand {
+.nf-card__brand {
   font-size: 12px;
   color: var(--muted, #665f54);
   font-weight: 500;
@@ -685,7 +685,7 @@
   text-overflow: ellipsis;
 }
 
-.fitlo-card__name {
+.nf-card__name {
   font-family: var(--serif, serif);
   font-size: 17px;
   font-weight: 600;
@@ -699,14 +699,14 @@
 }
 
 /* Card Accords Pills */
-.fitlo-card__accords {
+.nf-card__accords {
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
   margin-top: 2px;
 }
 
-.fitlo-card__accord-pill {
+.nf-card__accord-pill {
   padding: 2px 7px;
   border-radius: var(--r-full, 999px);
   font-size: 10px;
@@ -715,7 +715,7 @@
 }
 
 /* Card Footer: Price & CTA */
-.fitlo-card__footer {
+.nf-card__footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -724,21 +724,21 @@
   border-top: 1px solid var(--line, #e2dccf);
 }
 
-.fitlo-card__price-badge {
+.nf-card__price-badge {
   font-family: var(--mono, monospace);
   font-size: 14px;
   font-weight: 600;
   color: var(--ink, #17140f);
 }
 
-.fitlo-card__regular-price {
+.nf-card__regular-price {
   font-size: 12px;
   color: var(--muted, #665f54);
   text-decoration: line-through;
   margin-left: 6px;
 }
 
-.fitlo-card__action-btn {
+.nf-card__action-btn {
   padding: 6px 12px;
   border-radius: var(--r-full, 999px);
   border: 1px solid var(--line, #e2dccf);
@@ -749,14 +749,14 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-card:hover .fitlo-card__action-btn {
+.nf-card:hover .nf-card__action-btn {
   background: var(--ink, #17140f);
   color: #ffffff;
   border-color: var(--ink, #17140f);
 }
 
 /* Load More / Pagination */
-.fitlo-pagination {
+.nf-pagination {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -764,7 +764,7 @@
   margin-top: 20px;
 }
 
-.fitlo-load-btn {
+.nf-load-btn {
   padding: 12px 32px;
   border-radius: var(--r-full, 999px);
   border: 1px solid var(--ink, #17140f);
@@ -776,7 +776,7 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-load-btn:hover {
+.nf-load-btn:hover {
   background: transparent;
   color: var(--ink, #17140f);
 }
@@ -784,7 +784,7 @@
 /* ==========================================================================
    6. ADVANCED FILTER DRAWER
    ========================================================================== */
-.fitlo-filter-drawer {
+.nf-filter-drawer {
   position: fixed;
   top: 0;
   right: 0;
@@ -800,11 +800,11 @@
   transition: transform 0.3s var(--ease);
 }
 
-.fitlo-filter-drawer.is-open {
+.nf-filter-drawer.is-open {
   transform: translateX(0);
 }
 
-.fitlo-filter-drawer__header {
+.nf-filter-drawer__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -812,14 +812,14 @@
   border-bottom: 1px solid var(--line, #e2dccf);
 }
 
-.fitlo-filter-drawer__title {
+.nf-filter-drawer__title {
   font-family: var(--serif, serif);
   font-size: 20px;
   font-weight: 600;
   margin: 0;
 }
 
-.fitlo-filter-drawer__body {
+.nf-filter-drawer__body {
   flex: 1;
   overflow-y: auto;
   padding: 24px;
@@ -828,13 +828,13 @@
   gap: 24px;
 }
 
-.fitlo-filter-group {
+.nf-filter-group {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.fitlo-filter-group__label {
+.nf-filter-group__label {
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -842,13 +842,13 @@
   color: var(--muted, #665f54);
 }
 
-.fitlo-filter-options {
+.nf-filter-options {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.fitlo-filter-chip {
+.nf-filter-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -862,13 +862,13 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-filter-chip.is-active {
+.nf-filter-chip.is-active {
   background: var(--ink, #17140f);
   color: #ffffff;
   border-color: var(--ink, #17140f);
 }
 
-.fitlo-brand-search {
+.nf-brand-search {
   width: 100%;
   padding: 8px 12px;
   border-radius: var(--r-sm, 14px);
@@ -878,7 +878,7 @@
   margin-bottom: 6px;
 }
 
-.fitlo-brand-list-scroll {
+.nf-brand-list-scroll {
   max-height: 180px;
   overflow-y: auto;
   display: flex;
@@ -889,7 +889,7 @@
   border-radius: var(--r-sm, 14px);
 }
 
-.fitlo-brand-item {
+.nf-brand-item {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -899,17 +899,17 @@
   cursor: pointer;
 }
 
-.fitlo-brand-item:hover {
+.nf-brand-item:hover {
   background: var(--sand, #eae4d8);
 }
 
-.fitlo-price-slider-wrap {
+.nf-price-slider-wrap {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.fitlo-price-values {
+.nf-price-values {
   display: flex;
   justify-content: space-between;
   font-family: var(--mono, monospace);
@@ -917,7 +917,7 @@
   font-weight: 600;
 }
 
-.fitlo-filter-drawer__footer {
+.nf-filter-drawer__footer {
   display: flex;
   gap: 12px;
   padding: 18px 24px;
@@ -925,7 +925,7 @@
   background: var(--surface, #fbfaf6);
 }
 
-.fitlo-filter-reset-btn {
+.nf-filter-reset-btn {
   flex: 1;
   padding: 12px;
   border-radius: var(--r-full, 999px);
@@ -936,7 +936,7 @@
   cursor: pointer;
 }
 
-.fitlo-filter-apply-btn {
+.nf-filter-apply-btn {
   flex: 2;
   padding: 12px;
   border-radius: var(--r-full, 999px);
@@ -949,9 +949,9 @@
 }
 
 /* ==========================================================================
-   7. PRODUCT DETAIL PAGE (FITLO PDP REFERENCE)
+   7. PRODUCT DETAIL PAGE (NEFERTUM PDP REFERENCE)
    ========================================================================== */
-.fitlo-pdp-container {
+.nf-pdp-container {
   max-width: 1080px;
   margin: 0 auto;
   padding: 24px 32px 80px;
@@ -961,7 +961,7 @@
 }
 
 /* Breadcrumb */
-.fitlo-breadcrumb {
+.nf-breadcrumb {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -970,22 +970,22 @@
   color: var(--muted, #665f54);
 }
 
-.fitlo-breadcrumb a {
+.nf-breadcrumb a {
   text-decoration: none;
   color: inherit;
   transition: color 0.15s;
 }
 
-.fitlo-breadcrumb a:hover {
+.nf-breadcrumb a:hover {
   color: var(--ink, #17140f);
 }
 
-.fitlo-breadcrumb span {
+.nf-breadcrumb span {
   opacity: 0.5;
 }
 
 /* PDP Two-Column Split */
-.fitlo-pdp-split {
+.nf-pdp-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 56px;
@@ -993,13 +993,13 @@
 }
 
 /* Left Column: Media Gallery */
-.fitlo-gallery {
+.nf-gallery {
   display: flex;
   gap: 16px;
   position: relative;
 }
 
-.fitlo-thumbs {
+.nf-thumbs {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1007,7 +1007,7 @@
   flex-shrink: 0;
 }
 
-.fitlo-thumb {
+.nf-thumb {
   width: 72px;
   height: 72px;
   border-radius: var(--r-sm, 14px);
@@ -1022,18 +1022,18 @@
   overflow: hidden;
 }
 
-.fitlo-thumb img, .fitlo-thumb svg {
+.nf-thumb img, .nf-thumb svg {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.fitlo-thumb.is-active {
+.nf-thumb.is-active {
   border: 2px solid var(--ink, #17140f);
 }
 
-.fitlo-main-img-wrap,
-.fitlo-pdp-gallery-main {
+.nf-main-img-wrap,
+.nf-pdp-gallery-main {
   position: relative;
   flex: 1;
   aspect-ratio: 1 / 1;
@@ -1046,16 +1046,16 @@
   overflow: hidden;
 }
 
-.fitlo-main-img,
-.fitlo-pdp-hero-image {
+.nf-main-img,
+.nf-pdp-hero-image {
   width: 78%;
   height: 78%;
   object-fit: contain;
   transition: transform 0.4s ease;
 }
 
-.fitlo-corner-badge,
-.fitlo-pdp-badge {
+.nf-corner-badge,
+.nf-pdp-badge {
   position: absolute;
   top: 16px;
   left: 16px;
@@ -1072,15 +1072,15 @@
 }
 
 /* Right Column: Purchase & Variant Panel */
-.fitlo-panel,
-.fitlo-pdp-info {
+.nf-panel,
+.nf-pdp-info {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.fitlo-meta-tag,
-.fitlo-pdp-meta-tag {
+.nf-meta-tag,
+.nf-pdp-meta-tag {
   display: inline-block;
   font-family: var(--mono, monospace);
   font-size: 11px;
@@ -1090,7 +1090,7 @@
   color: var(--gold, #c59b27);
 }
 
-.fitlo-pdp-title {
+.nf-pdp-title {
   font-family: var(--serif, serif);
   font-size: 36px;
   font-weight: 600;
@@ -1099,36 +1099,36 @@
   color: var(--ink, #17140f);
 }
 
-.fitlo-pdp-subtitle {
+.nf-pdp-subtitle {
   font-size: 15px;
   color: var(--muted, #665f54);
   margin-top: -12px;
 }
 
-.fitlo-price-row,
-.fitlo-pdp-price-row {
+.nf-price-row,
+.nf-pdp-price-row {
   display: flex;
   align-items: baseline;
   gap: 12px;
 }
 
-.fitlo-price-bdt,
-.fitlo-pdp-price {
+.nf-price-bdt,
+.nf-pdp-price {
   font-family: var(--mono, monospace);
   font-size: 28px;
   font-weight: 700;
   color: var(--ink, #17140f);
 }
 
-.fitlo-regular-bdt,
-.fitlo-pdp-regular-price {
+.nf-regular-bdt,
+.nf-pdp-regular-price {
   font-family: var(--mono, monospace);
   font-size: 18px;
   color: var(--muted, #665f54);
   text-decoration: line-through;
 }
 
-.fitlo-discount-pill {
+.nf-discount-pill {
   padding: 3px 8px;
   border-radius: var(--r-full, 999px);
   background: var(--danger, #b1412a);
@@ -1137,21 +1137,21 @@
   font-weight: 700;
 }
 
-.fitlo-rating-strip,
-.fitlo-pdp-rating-row {
+.nf-rating-strip,
+.nf-pdp-rating-row {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
 }
 
-.fitlo-stars {
+.nf-stars {
   color: var(--gold, #c59b27);
   letter-spacing: 2px;
 }
 
-.fitlo-scent-summary,
-.fitlo-pdp-desc {
+.nf-scent-summary,
+.nf-pdp-desc {
   font-size: 14px;
   line-height: 1.6;
   color: var(--ink-soft, #3a342c);
@@ -1162,13 +1162,13 @@
 }
 
 /* Variant & Format Selector */
-.fitlo-selector-block {
+.nf-selector-block {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.fitlo-selector-label {
+.nf-selector-label {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
@@ -1178,13 +1178,13 @@
   color: var(--muted, #665f54);
 }
 
-.fitlo-pills-row {
+.nf-pills-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.fitlo-choice-pill {
+.nf-choice-pill {
   padding: 8px 16px;
   border-radius: var(--r-full, 999px);
   border: 1px solid var(--line, #e2dccf);
@@ -1195,18 +1195,18 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-choice-pill:hover {
+.nf-choice-pill:hover {
   border-color: var(--ink, #17140f);
 }
 
-.fitlo-choice-pill.is-active {
+.nf-choice-pill.is-active {
   background: var(--ink, #17140f);
   color: #ffffff;
   border-color: var(--ink, #17140f);
 }
 
 /* Custom Atelier Blending Interactive Box */
-.fitlo-blend-box {
+.nf-blend-box {
   padding: 18px;
   border-radius: var(--r-md, 20px);
   border: 1px dashed var(--gold, #c59b27);
@@ -1216,7 +1216,7 @@
   gap: 12px;
 }
 
-.fitlo-blend-title {
+.nf-blend-title {
   font-family: var(--serif, serif);
   font-size: 17px;
   font-weight: 600;
@@ -1224,7 +1224,7 @@
   color: var(--ink, #17140f);
 }
 
-.fitlo-blend-notes {
+.nf-blend-notes {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -1233,8 +1233,8 @@
   padding: 4px;
 }
 
-.fitlo-blend-chip,
-.fitlo-blend-pill {
+.nf-blend-chip,
+.nf-blend-pill {
   padding: 4px 10px;
   border-radius: var(--r-full, 999px);
   border: 1px solid var(--line, #e2dccf);
@@ -1245,23 +1245,23 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-blend-chip.is-selected,
-.fitlo-blend-pill.is-selected {
+.nf-blend-chip.is-selected,
+.nf-blend-pill.is-selected {
   background: var(--gold, #c59b27);
   color: #ffffff;
   border-color: var(--gold, #c59b27);
 }
 
 /* Primary Action Row */
-.fitlo-actions-row,
-.fitlo-pdp-actions {
+.nf-actions-row,
+.nf-pdp-actions {
   display: flex;
   gap: 12px;
   margin-top: 8px;
 }
 
-.fitlo-add-to-bag-btn,
-.fitlo-pdp-add-btn {
+.nf-add-to-bag-btn,
+.nf-pdp-add-btn {
   flex: 1;
   height: 52px;
   border-radius: var(--r-full, 999px);
@@ -1278,14 +1278,14 @@
   transition: opacity 0.2s, transform 0.15s;
 }
 
-.fitlo-add-to-bag-btn:hover,
-.fitlo-pdp-add-btn:hover {
+.nf-add-to-bag-btn:hover,
+.nf-pdp-add-btn:hover {
   opacity: 0.92;
   transform: translateY(-1px);
 }
 
-.fitlo-wishlist-toggle,
-.fitlo-pdp-wish-btn {
+.nf-wishlist-toggle,
+.nf-pdp-wish-btn {
   width: 52px;
   height: 52px;
   border-radius: 50%;
@@ -1300,21 +1300,21 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-wishlist-toggle:hover,
-.fitlo-pdp-wish-btn:hover {
+.nf-wishlist-toggle:hover,
+.nf-pdp-wish-btn:hover {
   border-color: var(--danger, #b1412a);
   color: var(--danger, #b1412a);
 }
 
-.fitlo-wishlist-toggle.is-wished,
-.fitlo-pdp-wish-btn.is-wished {
+.nf-wishlist-toggle.is-wished,
+.nf-pdp-wish-btn.is-wished {
   background: #fdf2f2;
   border-color: var(--danger, #b1412a);
   color: var(--danger, #b1412a);
 }
 
 /* Trust Strip */
-.fitlo-trust-strip {
+.nf-trust-strip {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1324,7 +1324,7 @@
   border: 1px solid var(--line, #e2dccf);
 }
 
-.fitlo-trust-item {
+.nf-trust-item {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1332,7 +1332,7 @@
   color: var(--ink-soft, #3a342c);
 }
 
-.fitlo-trust-item svg {
+.nf-trust-item svg {
   width: 16px;
   height: 16px;
   color: var(--moss, #2b5944);
@@ -1342,7 +1342,7 @@
 /* ==========================================================================
    8. FRAGRANTICA-STYLE SCENT STATS & ACCORD BARS
    ========================================================================== */
-.fitlo-fragrantica-widget {
+.nf-fragrantica-widget {
   padding: 24px;
   border-radius: var(--r-md, 20px);
   border: 1px solid var(--line, #e2dccf);
@@ -1352,7 +1352,7 @@
   gap: 20px;
 }
 
-.fitlo-house-badge {
+.nf-house-badge {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1362,7 +1362,7 @@
   border-bottom: 1px solid var(--line, #e2dccf);
 }
 
-.fitlo-house-crest {
+.nf-house-crest {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -1376,7 +1376,7 @@
   font-weight: 700;
 }
 
-.fitlo-house-name {
+.nf-house-name {
   font-family: var(--serif, serif);
   font-size: 20px;
   font-weight: 600;
@@ -1385,13 +1385,13 @@
 }
 
 /* Horizontal Main Accords Bar Chart */
-.fitlo-accords-header {
+.nf-accords-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.fitlo-accords-title {
+.nf-accords-title {
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1400,14 +1400,14 @@
   margin: 0;
 }
 
-.fitlo-accords-stack {
+.nf-accords-stack {
   display: flex;
   flex-direction: column;
   gap: 6px;
   width: 100%;
 }
 
-.fitlo-accord-bar {
+.nf-accord-bar {
   position: relative;
   height: 28px;
   border-radius: 0 14px 14px 0;
@@ -1419,12 +1419,12 @@
   overflow: hidden;
 }
 
-.fitlo-accord-bar:hover {
+.nf-accord-bar:hover {
   opacity: 0.9;
   transform: scaleX(1.01);
 }
 
-.fitlo-accord-bar__label {
+.nf-accord-bar__label {
   font-size: 12px;
   font-weight: 600;
   text-transform: lowercase;
@@ -1433,7 +1433,7 @@
   z-index: 2;
 }
 
-.fitlo-search-accords-btn {
+.nf-search-accords-btn {
   align-self: flex-start;
   padding: 6px 14px;
   border-radius: var(--r-full, 999px);
@@ -1445,13 +1445,13 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-search-accords-btn:hover {
+.nf-search-accords-btn:hover {
   background: var(--ink, #17140f);
   color: #ffffff;
 }
 
 /* Scent Metrics: Pyramid, Longevity, Sillage */
-.fitlo-metrics-grid {
+.nf-metrics-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
@@ -1459,13 +1459,13 @@
   border-top: 1px solid var(--line, #e2dccf);
 }
 
-.fitlo-metric-card {
+.nf-metric-card {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.fitlo-metric-name {
+.nf-metric-name {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -1473,27 +1473,27 @@
   color: var(--muted, #665f54);
 }
 
-.fitlo-metric-meter {
+.nf-metric-meter {
   height: 8px;
   background: var(--sand, #eae4d8);
   border-radius: 4px;
   overflow: hidden;
 }
 
-.fitlo-metric-fill {
+.nf-metric-fill {
   height: 100%;
   border-radius: 4px;
   background: linear-gradient(90deg, #c59b27, #e6c564);
 }
 
-.fitlo-metric-text {
+.nf-metric-text {
   font-size: 12px;
   color: var(--ink, #17140f);
   font-weight: 500;
 }
 
 /* Olfactory Pyramid Display */
-.fitlo-pyramid {
+.nf-pyramid {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1501,13 +1501,13 @@
   border-top: 1px solid var(--line, #e2dccf);
 }
 
-.fitlo-pyramid-tier {
+.nf-pyramid-tier {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.fitlo-pyramid-tier__title {
+.nf-pyramid-tier__title {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
@@ -1515,18 +1515,18 @@
   color: var(--ink, #17140f);
 }
 
-.fitlo-pyramid-tier__notes {
+.nf-pyramid-tier__notes {
   font-size: 13px;
   color: var(--muted, #665f54);
   line-height: 1.4;
 }
 
 /* Collapsible Accordions */
-.fitlo-accordion-item {
+.nf-accordion-item {
   border-bottom: 1px solid var(--line, #e2dccf);
 }
 
-.fitlo-accordion-trigger {
+.nf-accordion-trigger {
   width: 100%;
   display: flex;
   align-items: center;
@@ -1541,7 +1541,7 @@
   text-align: left;
 }
 
-.fitlo-accordion-content {
+.nf-accordion-content {
   display: none;
   padding-bottom: 16px;
   font-size: 13px;
@@ -1549,12 +1549,12 @@
   color: var(--muted, #665f54);
 }
 
-.fitlo-accordion-item.is-open .fitlo-accordion-content {
+.nf-accordion-item.is-open .nf-accordion-content {
   display: block;
 }
 
 /* Mobile Menu Button */
-.fitlo-btn-menu {
+.nf-btn-menu {
   display: none;
   width: 38px;
   height: 38px;
@@ -1569,13 +1569,13 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-btn-menu:hover {
+.nf-btn-menu:hover {
   background: var(--ink, #17140f);
   color: #ffffff;
 }
 
 /* Mobile Sidebar Drawer & Backdrop */
-.fitlo-sidebar__mobile-header {
+.nf-sidebar__mobile-header {
   display: none;
   align-items: center;
   justify-content: space-between;
@@ -1583,7 +1583,7 @@
   border-bottom: 1px solid var(--line, #e2dccf);
 }
 
-.fitlo-sidebar-close {
+.nf-sidebar-close {
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -1597,7 +1597,7 @@
   cursor: pointer;
 }
 
-.fitlo-sidebar-backdrop {
+.nf-sidebar-backdrop {
   display: none;
   position: fixed;
   inset: 0;
@@ -1609,14 +1609,14 @@
   pointer-events: none;
 }
 
-.fitlo-sidebar-backdrop.is-visible {
+.nf-sidebar-backdrop.is-visible {
   display: block;
   opacity: 1;
   pointer-events: auto;
 }
 
 /* Accords Search Button */
-.fitlo-accords-search-btn {
+.nf-accords-search-btn {
   font-size: 11px;
   font-weight: 600;
   padding: 4px 10px;
@@ -1628,7 +1628,7 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-accords-search-btn:hover {
+.nf-accords-search-btn:hover {
   background: var(--ink, #17140f);
   color: #ffffff;
   border-color: var(--ink, #17140f);
@@ -1638,16 +1638,16 @@
    9. RESPONSIVE BREAKPOINTS & DARK MODE
    ========================================================================== */
 @media (max-width: 1024px) {
-  .fitlo-bento {
+  .nf-bento {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (max-width: 768px) {
-  .fitlo-btn-menu {
+  .nf-btn-menu {
     display: inline-flex;
   }
-  .fitlo-sidebar {
+  .nf-sidebar {
     position: fixed;
     top: 0;
     left: 0;
@@ -1662,41 +1662,41 @@
     display: flex;
     overflow-y: auto;
   }
-  .fitlo-sidebar.is-mobile-open {
+  .nf-sidebar.is-mobile-open {
     transform: translateX(0);
   }
-  .fitlo-sidebar__mobile-header {
+  .nf-sidebar__mobile-header {
     display: flex;
   }
-  .fitlo-main {
+  .nf-main {
     padding: 20px 16px 60px;
   }
-  .fitlo-bento {
+  .nf-bento {
     grid-template-columns: 1fr;
   }
-  .fitlo-topbar {
+  .nf-topbar {
     padding: 0 16px;
   }
-  .fitlo-gender-pills {
+  .nf-gender-pills {
     display: none;
   }
-  .fitlo-grid {
+  .nf-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 12px;
   }
-  .fitlo-card {
+  .nf-card {
     padding: 12px;
   }
-  .fitlo-gallery {
+  .nf-gallery {
     position: static;
     flex-direction: column-reverse;
   }
-  .fitlo-thumbs {
+  .nf-thumbs {
     flex-direction: row;
     width: 100%;
     overflow-x: auto;
   }
-  .fitlo-thumb {
+  .nf-thumb {
     width: 56px;
     height: 56px;
     flex-shrink: 0;
@@ -1704,34 +1704,34 @@
 }
 
 /* Dark Mode Overrides */
-[data-theme="dark"] .fitlo-explore-overlay,
-[data-theme="dark"] .fitlo-pdp-overlay,
-[data-theme="dark"] .fitlo-topbar,
-[data-theme="dark"] .fitlo-sidebar,
-[data-theme="dark"] .fitlo-card,
-[data-theme="dark"] .fitlo-bento-card,
-[data-theme="dark"] .fitlo-filter-drawer,
-[data-theme="dark"] .fitlo-fragrantica-widget,
-[data-theme="dark"] .fitlo-main-img-wrap,
-[data-theme="dark"] .fitlo-thumb {
+[data-theme="dark"] .nf-explore-overlay,
+[data-theme="dark"] .nf-pdp-overlay,
+[data-theme="dark"] .nf-topbar,
+[data-theme="dark"] .nf-sidebar,
+[data-theme="dark"] .nf-card,
+[data-theme="dark"] .nf-bento-card,
+[data-theme="dark"] .nf-filter-drawer,
+[data-theme="dark"] .nf-fragrantica-widget,
+[data-theme="dark"] .nf-main-img-wrap,
+[data-theme="dark"] .nf-thumb {
   background: #171512;
   color: #f4f1ea;
   border-color: #2b2824;
 }
 
-[data-theme="dark"] .fitlo-search-input,
-[data-theme="dark"] .fitlo-back-btn,
-[data-theme="dark"] .fitlo-card__visual,
-[data-theme="dark"] .fitlo-filter-chip,
-[data-theme="dark"] .fitlo-choice-pill,
-[data-theme="dark"] .fitlo-scent-summary {
+[data-theme="dark"] .nf-search-input,
+[data-theme="dark"] .nf-back-btn,
+[data-theme="dark"] .nf-card__visual,
+[data-theme="dark"] .nf-filter-chip,
+[data-theme="dark"] .nf-choice-pill,
+[data-theme="dark"] .nf-scent-summary {
   background: #23201c;
   color: #f4f1ea;
   border-color: #332f2a;
 }
 
 /* B2B Wholesale Modal & Backdrop */
-.fitlo-modal-backdrop {
+.nf-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 100000;
@@ -1743,7 +1743,7 @@
   padding: 20px;
 }
 
-.fitlo-wholesale-box {
+.nf-wholesale-box {
   background: var(--card, #fbfaf6);
   color: var(--ink, #17140f);
   border: 1px solid var(--line-strong, #c9c1b0);
@@ -1754,14 +1754,14 @@
   padding: 24px;
 }
 
-[data-theme="dark"] .fitlo-wholesale-box {
+[data-theme="dark"] .nf-wholesale-box {
   background: #171512;
   color: #f4f1ea;
   border-color: #2b2824;
 }
 
 /* Price Range Slider in Filter Drawer */
-.fitlo-range-slider {
+.nf-range-slider {
   accent-color: var(--gold, #c59b27);
   height: 6px;
   border-radius: 999px;
@@ -1770,9 +1770,9 @@
 }
 
 /* ==========================================================================
-   FITLO INTERACTIVE ENHANCEMENTS: FLY-TO-CART, BADGES & RELATED SECTION
+   NEFERTUM INTERACTIVE ENHANCEMENTS: FLY-TO-CART, BADGES & RELATED SECTION
    ========================================================================== */
-.fitlo-bag-badge {
+.nf-bag-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1789,22 +1789,22 @@
   transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.fitlo-btn-bag {
+.nf-btn-bag {
   position: relative;
   transition: transform 0.25s ease, opacity 0.2s ease;
 }
 
-.fitlo-btn-bag--bump {
-  animation: fitlo-bump 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+.nf-btn-bag--bump {
+  animation: nf-bump 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-@keyframes fitlo-bump {
+@keyframes nf-bump {
   0% { transform: scale(1); }
   40% { transform: scale(1.15); }
   100% { transform: scale(1); }
 }
 
-.fitlo-flyer {
+.nf-flyer {
   position: fixed;
   border-radius: 50%;
   background-size: cover;
@@ -1816,7 +1816,7 @@
   will-change: transform, opacity;
 }
 
-.fitlo-pdp-topbar {
+.nf-pdp-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1829,18 +1829,18 @@
   gap: 16px;
 }
 
-[data-theme="dark"] .fitlo-pdp-topbar {
+[data-theme="dark"] .nf-pdp-topbar {
   background: #171512;
   border-color: #2b2824;
 }
 
-.fitlo-pdp-topbar-actions {
+.nf-pdp-topbar-actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.fitlo-pdp-breadcrumb {
+.nf-pdp-breadcrumb {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1850,23 +1850,23 @@
   white-space: nowrap;
 }
 
-.fitlo-pdp-breadcrumb a {
+.nf-pdp-breadcrumb a {
   color: inherit;
   text-decoration: none;
   transition: color 0.15s;
 }
 
-.fitlo-pdp-breadcrumb a:hover {
+.nf-pdp-breadcrumb a:hover {
   color: var(--ink, #17140f);
 }
 
-.fitlo-card__actions {
+.nf-card__actions {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.fitlo-card__quick-add {
+.nf-card__quick-add {
   padding: 6px 11px;
   border-radius: var(--r-full, 999px);
   border: 1px solid var(--gold, #d4af37);
@@ -1879,30 +1879,30 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-card__quick-add:hover {
+.nf-card__quick-add:hover {
   background: var(--gold, #d4af37);
   color: #17140f;
 }
 
 /* Related Fragrances Section ("Patrons Also Adored") */
-.fitlo-pdp-related {
+.nf-pdp-related {
   margin-top: 40px;
   padding-top: 32px;
   border-top: 1px solid var(--line-strong, #c9c1b0);
 }
 
-[data-theme="dark"] .fitlo-pdp-related {
+[data-theme="dark"] .nf-pdp-related {
   border-color: #2b2824;
 }
 
-.fitlo-pdp-related__head {
+.nf-pdp-related__head {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   margin-bottom: 20px;
 }
 
-.fitlo-pdp-related__eyebrow {
+.nf-pdp-related__eyebrow {
   display: block;
   font-size: 10px;
   font-weight: 700;
@@ -1912,7 +1912,7 @@
   margin-bottom: 2px;
 }
 
-.fitlo-pdp-related__title {
+.nf-pdp-related__title {
   margin: 0;
   font-family: var(--serif, 'Cinzel', serif);
   font-size: 20px;
@@ -1920,35 +1920,35 @@
   letter-spacing: 0.02em;
 }
 
-[data-theme="dark"] .fitlo-pdp-related__title {
+[data-theme="dark"] .nf-pdp-related__title {
   color: #fbfaf6;
 }
 
-.fitlo-pdp-related__family {
+.nf-pdp-related__family {
   font-size: 12px;
   color: var(--muted, #665f54);
   font-style: italic;
 }
 
-.fitlo-pdp-related__grid {
+.nf-pdp-related__grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
 }
 
 @media (max-width: 900px) {
-  .fitlo-pdp-related__grid {
+  .nf-pdp-related__grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 540px) {
-  .fitlo-pdp-related__grid {
+  .nf-pdp-related__grid {
     grid-template-columns: 1fr;
   }
 }
 
-.fitlo-related-card {
+.nf-related-card {
   background: var(--surface, #fbfaf6);
   border: 1px solid var(--line, #e2dccf);
   border-radius: var(--r-md, 16px);
@@ -1959,18 +1959,18 @@
   flex-direction: column;
 }
 
-[data-theme="dark"] .fitlo-related-card {
+[data-theme="dark"] .nf-related-card {
   background: #171512;
   border-color: #2b2824;
 }
 
-.fitlo-related-card:hover {
+.nf-related-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
   border-color: var(--gold, #d4af37);
 }
 
-.fitlo-related-card__media {
+.nf-related-card__media {
   aspect-ratio: 4 / 3;
   background: #f4f0e6;
   display: flex;
@@ -1979,29 +1979,29 @@
   padding: 12px;
 }
 
-[data-theme="dark"] .fitlo-related-card__media {
+[data-theme="dark"] .nf-related-card__media {
   background: #11100e;
 }
 
-.fitlo-related-card__media img {
+.nf-related-card__media img {
   max-width: 80%;
   max-height: 80%;
   object-fit: contain;
   transition: transform 0.3s ease;
 }
 
-.fitlo-related-card:hover .fitlo-related-card__media img {
+.nf-related-card:hover .nf-related-card__media img {
   transform: scale(1.05);
 }
 
-.fitlo-related-card__info {
+.nf-related-card__info {
   padding: 12px 14px;
   flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-.fitlo-related-card__brand {
+.nf-related-card__brand {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -2011,7 +2011,7 @@
   text-overflow: ellipsis;
 }
 
-.fitlo-related-card__name {
+.nf-related-card__name {
   margin: 3px 0 8px;
   font-size: 13px;
   font-weight: 600;
@@ -2022,11 +2022,11 @@
   text-overflow: ellipsis;
 }
 
-[data-theme="dark"] .fitlo-related-card__name {
+[data-theme="dark"] .nf-related-card__name {
   color: #fbfaf6;
 }
 
-.fitlo-related-card__bottom {
+.nf-related-card__bottom {
   margin-top: auto;
   display: flex;
   justify-content: space-between;
@@ -2034,14 +2034,14 @@
   gap: 8px;
 }
 
-.fitlo-related-card__price {
+.nf-related-card__price {
   font-family: var(--mono, monospace);
   font-size: 12px;
   font-weight: 700;
   color: var(--gold, #d4af37);
 }
 
-.fitlo-related-card__accord {
+.nf-related-card__accord {
   font-size: 9px;
   padding: 2px 7px;
   border-radius: 999px;
@@ -2049,15 +2049,15 @@
   white-space: nowrap;
 }
 
-/* Fitlo Signature Cart Pill Avatar Stack */
-.fitlo-cartpill__pics {
+/* Nf Signature Cart Pill Avatar Stack */
+.nf-cartpill__pics {
   display: inline-flex;
   align-items: center;
   margin-left: 6px;
   vertical-align: middle;
 }
 
-.fitlo-cartpill__pic {
+.nf-cartpill__pic {
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -2070,16 +2070,16 @@
   transition: transform 0.2s ease;
 }
 
-.fitlo-cartpill__pic:first-child {
+.nf-cartpill__pic:first-child {
   margin-left: 0;
 }
 
-[data-theme="dark"] .fitlo-cartpill__pic {
+[data-theme="dark"] .nf-cartpill__pic {
   border-color: #171512;
 }
 
-/* Fitlo Wishlist Spark Particles & Bounce */
-.fitlo-spark-dot {
+/* Nf Wishlist Spark Particles & Bounce */
+.nf-spark-dot {
   position: fixed;
   width: 5px;
   height: 5px;
@@ -2092,18 +2092,18 @@
   transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease-out;
 }
 
-.fitlo-wish-bump {
-  animation: fitlo-wish-bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+.nf-wish-bump {
+  animation: nf-wish-bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.4);
 }
 
-@keyframes fitlo-wish-bounce {
+@keyframes nf-wish-bounce {
   0% { transform: scale(1); }
   40% { transform: scale(1.35); }
   100% { transform: scale(1); }
 }
 
-/* Fitlo Quick-Size Popover (.qsize) */
-.fitlo-qsize-pop {
+/* Nf Quick-Size Popover (.qsize) */
+.nf-qsize-pop {
   position: fixed;
   z-index: 100000;
   background: var(--surface, #fbfaf6);
@@ -2116,21 +2116,21 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  animation: fitlo-pop-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: nf-pop-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-[data-theme="dark"] .fitlo-qsize-pop {
+[data-theme="dark"] .nf-qsize-pop {
   background: #1e1b17;
   border-color: #38332c;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
 }
 
-@keyframes fitlo-pop-enter {
+@keyframes nf-pop-enter {
   0% { opacity: 0; transform: translateY(6px) scale(0.96); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.fitlo-qsize-pop__title {
+.nf-qsize-pop__title {
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
@@ -2140,12 +2140,12 @@
   border-bottom: 1px solid var(--line, #e2dccf);
 }
 
-[data-theme="dark"] .fitlo-qsize-pop__title {
+[data-theme="dark"] .nf-qsize-pop__title {
   border-color: #2b2824;
   color: #9e9587;
 }
 
-.fitlo-qsize-pop__options {
+.nf-qsize-pop__options {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2153,7 +2153,7 @@
   overflow-y: auto;
 }
 
-.fitlo-qsize-btn {
+.nf-qsize-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2170,17 +2170,17 @@
   text-align: left;
 }
 
-[data-theme="dark"] .fitlo-qsize-btn {
+[data-theme="dark"] .nf-qsize-btn {
   color: #fbfaf6;
 }
 
-.fitlo-qsize-btn:hover {
+.nf-qsize-btn:hover {
   background: var(--gold, #d4af37);
   color: #17140f;
   border-color: var(--gold, #d4af37);
 }
 
-.fitlo-qsize-btn b {
+.nf-qsize-btn b {
   font-family: var(--mono, monospace);
   font-size: 11.5px;
   font-weight: 700;
@@ -2189,15 +2189,15 @@
 }
 
 /* Actionable Related Card Styles */
-.fitlo-related-card {
+.nf-related-card {
   position: relative;
 }
 
-.fitlo-related-card__media {
+.nf-related-card__media {
   position: relative;
 }
 
-.fitlo-related-card__wish {
+.nf-related-card__wish {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -2216,25 +2216,25 @@
   z-index: 2;
 }
 
-[data-theme="dark"] .fitlo-related-card__wish {
+[data-theme="dark"] .nf-related-card__wish {
   background: rgba(23, 21, 18, 0.9);
   border-color: #2b2824;
 }
 
-.fitlo-related-card__wish:hover,
-.fitlo-related-card__wish.is-wished {
+.nf-related-card__wish:hover,
+.nf-related-card__wish.is-wished {
   color: #c94a29;
   border-color: #c94a29;
   background: #fff;
 }
 
-.fitlo-related-card__actions {
+.nf-related-card__actions {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.fitlo-related-card__quick-add {
+.nf-related-card__quick-add {
   padding: 4px 9px;
   border-radius: 999px;
   border: 1px solid var(--gold, #d4af37);
@@ -2248,13 +2248,13 @@
   white-space: nowrap;
 }
 
-.fitlo-related-card__quick-add:hover {
+.nf-related-card__quick-add:hover {
   background: var(--gold, #d4af37);
   color: #17140f;
 }
 
 /* Dual Price Filters & Cost Analysis Mode */
-.fitlo-cost-filter-group {
+.nf-cost-filter-group {
   padding: 10px;
   background: rgba(197, 155, 39, 0.04);
   border: 1px dashed rgba(197, 155, 39, 0.25);
@@ -2262,16 +2262,16 @@
   margin-bottom: 16px;
 }
 
-.fitlo-price-inputs-row input[type="number"]::-webkit-inner-spin-button,
-.fitlo-price-inputs-row input[type="number"]::-webkit-outer-spin-button {
+.nf-price-inputs-row input[type="number"]::-webkit-inner-spin-button,
+.nf-price-inputs-row input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
-.fitlo-price-inputs-row input[type="number"] {
+.nf-price-inputs-row input[type="number"] {
   -moz-appearance: textfield;
 }
 
-.fitlo-card__cost-tag {
+.nf-card__cost-tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -2283,30 +2283,30 @@
   white-space: nowrap;
 }
 
-.fitlo-card__cost-tag.derived {
+.nf-card__cost-tag.derived {
   background: rgba(197, 155, 39, 0.12);
   color: #937118;
   border: 1px solid rgba(197, 155, 39, 0.3);
 }
 
-.fitlo-card__cost-tag.explicit {
+.nf-card__cost-tag.explicit {
   background: rgba(49, 151, 149, 0.12);
   color: #234e4d;
   border: 1px solid rgba(49, 151, 149, 0.3);
 }
 
-.fitlo-card__cost-tag.full-unit {
+.nf-card__cost-tag.full-unit {
   background: rgba(113, 128, 150, 0.12);
   color: #4a5568;
   border: 1px solid rgba(113, 128, 150, 0.3);
 }
 
-.fitlo-cost-note {
+.nf-cost-note {
   font-size: 9.5px;
   opacity: 0.85;
 }
 
-.fitlo-pdp-cost-box {
+.nf-pdp-cost-box {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2319,7 +2319,7 @@
   color: #937118;
 }
 
-.fitlo-pdp-cost-box .cost-val {
+.nf-pdp-cost-box .cost-val {
   font-weight: 700;
   font-family: var(--mono, monospace);
 }
@@ -2329,7 +2329,7 @@
    ========================================================================== */
 
 /* Left/Right Split & Spatial Harmony */
-.fitlo-pdp-split {
+.nf-pdp-split {
   display: grid;
   grid-template-columns: minmax(320px, 460px) 1fr;
   gap: 48px;
@@ -2337,22 +2337,22 @@
 }
 
 @media (max-width: 960px) {
-  .fitlo-pdp-split {
+  .nf-pdp-split {
     grid-template-columns: 1fr;
     gap: 32px;
   }
-  .fitlo-gallery {
+  .nf-gallery {
     max-width: 520px;
     margin: 0 auto;
   }
-  .fitlo-trust-strip {
+  .nf-trust-strip {
     max-width: 520px;
     margin: 0 auto;
     width: 100%;
   }
 }
 
-.fitlo-pdp-media {
+.nf-pdp-media {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -2362,20 +2362,20 @@
 }
 
 /* Universal Accord Bars Section (Fragrantica-Style Colourized Bars) */
-.fitlo-accord-section {
+.nf-accord-section {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 4px;
 }
 
-.fitlo-accord-section__head {
+.nf-accord-section__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.fitlo-accord-section__eyebrow {
+.nf-accord-section__eyebrow {
   font-family: var(--mono, monospace);
   font-size: 11px;
   font-weight: 700;
@@ -2384,19 +2384,19 @@
   color: var(--muted, #665f54);
 }
 
-.fitlo-accord-section__hint {
+.nf-accord-section__hint {
   font-size: 11px;
   color: var(--gold, #c59b27);
   font-style: italic;
 }
 
-.fitlo-accord-cards-grid {
+.nf-accord-cards-grid {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
 
-.fitlo-accord-bar-row {
+.nf-accord-bar-row {
   width: 100%;
   height: 32px;
   background: rgba(0, 0, 0, 0.04);
@@ -2408,12 +2408,12 @@
   box-sizing: border-box;
 }
 
-.fitlo-accord-bar-row:hover {
+.nf-accord-bar-row:hover {
   transform: translateX(3px);
   box-shadow: 0 3px 12px rgba(23, 20, 15, 0.08);
 }
 
-.fitlo-accord-bar-fill {
+.nf-accord-bar-fill {
   height: 100%;
   border-radius: 8px;
   display: flex;
@@ -2426,7 +2426,7 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.fitlo-accord-bar-name {
+.nf-accord-bar-name {
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -2434,7 +2434,7 @@
   white-space: nowrap;
 }
 
-.fitlo-accord-bar-metric {
+.nf-accord-bar-metric {
   font-family: var(--mono, monospace);
   font-size: 11.5px;
   font-weight: 700;
@@ -2442,18 +2442,18 @@
   white-space: nowrap;
 }
 
-.fitlo-accord-card__arrow {
+.nf-accord-card__arrow {
   font-size: 12px;
   color: var(--gold, #c59b27);
   transition: transform 0.2s ease;
 }
 
-.fitlo-accord-card:hover .fitlo-accord-card__arrow {
+.nf-accord-card:hover .nf-accord-card__arrow {
   transform: translate(2px, -2px);
 }
 
 /* 3-Tier Scent Pyramid Horizontal Timeline */
-.fitlo-pyramid-timeline {
+.nf-pyramid-timeline {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
@@ -2461,13 +2461,13 @@
 }
 
 @media (max-width: 680px) {
-  .fitlo-pyramid-timeline {
+  .nf-pyramid-timeline {
     grid-template-columns: 1fr;
     gap: 8px;
   }
 }
 
-.fitlo-pyramid-phase {
+.nf-pyramid-phase {
   padding: 12px 14px;
   border-radius: var(--r-sm, 14px);
   background: var(--surface, #fbfaf6);
@@ -2477,7 +2477,7 @@
   gap: 4px;
 }
 
-.fitlo-pyramid-phase__time {
+.nf-pyramid-phase__time {
   font-family: var(--mono, monospace);
   font-size: 10px;
   font-weight: 700;
@@ -2486,14 +2486,14 @@
   color: var(--gold-text, #785904);
 }
 
-.fitlo-pyramid-phase__label {
+.nf-pyramid-phase__label {
   font-size: 13px;
   font-weight: 700;
   margin: 0;
   color: var(--ink, #17140f);
 }
 
-.fitlo-pyramid-phase__notes {
+.nf-pyramid-phase__notes {
   font-size: 12px;
   line-height: 1.45;
   color: var(--ink-soft, #3a342c);
@@ -2501,15 +2501,15 @@
 }
 
 /* Instant tactile response */
-.fitlo-card:active,
-.fitlo-vessel-card:active,
-.fitlo-related-card:active,
+.nf-card:active,
+.nf-vessel-card:active,
+.nf-related-card:active,
 .s-card:active {
   transform: scale(0.985) !important;
 }
 
 /* Sillage & Longevity Dual Progress Bars */
-.fitlo-perf-dual-wrap {
+.nf-perf-dual-wrap {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
@@ -2521,19 +2521,19 @@
 }
 
 @media (max-width: 560px) {
-  .fitlo-perf-dual-wrap {
+  .nf-perf-dual-wrap {
     grid-template-columns: 1fr;
     gap: 14px;
   }
 }
 
-.fitlo-perf-dual-col {
+.nf-perf-dual-col {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.fitlo-perf-dual-head {
+.nf-perf-dual-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -2541,7 +2541,7 @@
   flex-wrap: wrap;
 }
 
-.fitlo-perf-dual-label {
+.nf-perf-dual-label {
   font-family: var(--mono, monospace);
   font-size: 10.5px;
   font-weight: 700;
@@ -2550,48 +2550,48 @@
   color: var(--muted, #665f54);
 }
 
-.fitlo-perf-dual-val {
+.nf-perf-dual-val {
   font-size: 12px;
   font-weight: 700;
   color: var(--ink, #17140f);
 }
 
-.fitlo-perf-dual-bar {
+.nf-perf-dual-bar {
   height: 4px;
   background: #e2dccf;
   border-radius: 999px;
   overflow: hidden;
 }
 
-.fitlo-perf-dual-fill {
+.nf-perf-dual-fill {
   height: 100%;
   border-radius: 999px;
   transition: width 0.5s ease;
 }
 
-.fitlo-perf-dual-fill--sillage {
+.nf-perf-dual-fill--sillage {
   background: var(--ink, #17140f);
 }
 
-.fitlo-perf-dual-fill--longevity {
+.nf-perf-dual-fill--longevity {
   background: var(--gold, #c59b27);
 }
 
 /* Vessel Format Selection Grid */
-.fitlo-vessel-section {
+.nf-vessel-section {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 4px;
 }
 
-.fitlo-vessel-head {
+.nf-vessel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.fitlo-vessel-title {
+.nf-vessel-title {
   font-family: var(--mono, monospace);
   font-size: 11px;
   font-weight: 700;
@@ -2600,19 +2600,19 @@
   color: var(--muted, #665f54);
 }
 
-.fitlo-vessel-grid {
+.nf-vessel-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
 }
 
 @media (max-width: 640px) {
-  .fitlo-vessel-grid {
+  .nf-vessel-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-.fitlo-vessel-card {
+.nf-vessel-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2629,25 +2629,25 @@
   box-sizing: border-box;
 }
 
-.fitlo-vessel-card:hover {
+.nf-vessel-card:hover {
   border-color: var(--ink, #17140f);
   transform: translateY(-1px);
 }
 
-.fitlo-vessel-card.is-active {
+.nf-vessel-card.is-active {
   background: var(--ink, #17140f);
   color: #ffffff;
   border-color: var(--ink, #17140f);
   box-shadow: 0 4px 16px rgba(23, 20, 15, 0.18);
 }
 
-.fitlo-vessel-card__size {
+.nf-vessel-card__size {
   font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
 }
 
-.fitlo-vessel-card__sub {
+.nf-vessel-card__sub {
   display: block;
   font-size: 11px;
   font-weight: 500;
@@ -2656,11 +2656,11 @@
   text-transform: capitalize;
 }
 
-.fitlo-vessel-card.is-active .fitlo-vessel-card__sub {
+.nf-vessel-card.is-active .nf-vessel-card__sub {
   color: rgba(255, 255, 255, 0.72);
 }
 
-.fitlo-b2b-btn {
+.nf-b2b-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2675,13 +2675,13 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-b2b-btn:hover {
+.nf-b2b-btn:hover {
   border-color: var(--gold, #c59b27);
   background: #f4efe4;
   transform: translateY(-1px);
 }
 
-.fitlo-vessel-card__price {
+.nf-vessel-card__price {
   font-family: var(--mono, monospace);
   font-size: 13.5px;
   font-weight: 600;
@@ -2689,51 +2689,51 @@
   color: var(--ink, #17140f);
 }
 
-.fitlo-vessel-card.is-active .fitlo-vessel-card__price {
+.nf-vessel-card.is-active .nf-vessel-card__price {
   color: #ffffff;
 }
 
-[data-theme="dark"] .fitlo-vessel-card {
+[data-theme="dark"] .nf-vessel-card {
   background: #23201c;
   color: #f4f1ea;
   border-color: #38332c;
 }
 
-[data-theme="dark"] .fitlo-vessel-card__price {
+[data-theme="dark"] .nf-vessel-card__price {
   color: #f4f1ea;
 }
 
-[data-theme="dark"] .fitlo-vessel-card.is-active {
+[data-theme="dark"] .nf-vessel-card.is-active {
   background: #f4f1ea;
   color: #171512;
   border-color: #f4f1ea;
 }
 
-[data-theme="dark"] .fitlo-vessel-card.is-active .fitlo-vessel-card__price {
+[data-theme="dark"] .nf-vessel-card.is-active .nf-vessel-card__price {
   color: #171512;
 }
 
-[data-theme="dark"] .fitlo-vessel-card__sub {
+[data-theme="dark"] .nf-vessel-card__sub {
   color: #a8a095;
 }
 
-[data-theme="dark"] .fitlo-vessel-card.is-active .fitlo-vessel-card__sub {
+[data-theme="dark"] .nf-vessel-card.is-active .nf-vessel-card__sub {
   color: rgba(23, 21, 18, 0.75);
 }
 
-[data-theme="dark"] .fitlo-b2b-btn {
+[data-theme="dark"] .nf-b2b-btn {
   background: #23201c;
   color: #f4f1ea;
   border-color: #38332c;
 }
 
-[data-theme="dark"] .fitlo-b2b-btn:hover {
+[data-theme="dark"] .nf-b2b-btn:hover {
   border-color: var(--gold, #c59b27);
   background: #2c2823;
 }
 
 /* Checkout Bar & CTA */
-.fitlo-pdp-checkout-row {
+.nf-pdp-checkout-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2743,13 +2743,13 @@
   margin-top: 8px;
 }
 
-.fitlo-pdp-selected-info {
+.nf-pdp-selected-info {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.fitlo-pdp-selected-label {
+.nf-pdp-selected-label {
   font-family: var(--mono, monospace);
   font-size: 11px;
   font-weight: 700;
@@ -2758,14 +2758,14 @@
   color: var(--muted, #665f54);
 }
 
-.fitlo-pdp-checkout-actions {
+.nf-pdp-checkout-actions {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
 /* Patron Impressions Suite */
-.fitlo-reviews-section {
+.nf-reviews-section {
   margin-top: 64px;
   padding-top: 48px;
   border-top: 1px solid var(--line, #e2dccf);
@@ -2774,7 +2774,7 @@
   gap: 28px;
 }
 
-.fitlo-reviews-head {
+.nf-reviews-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -2782,7 +2782,7 @@
   gap: 16px;
 }
 
-.fitlo-reviews-title {
+.nf-reviews-title {
   font-family: var(--display, 'Cinzel', serif);
   font-size: 24px;
   font-weight: 600;
@@ -2792,13 +2792,13 @@
   color: var(--ink, #17140f);
 }
 
-.fitlo-reviews-sub {
+.nf-reviews-sub {
   font-size: 13.5px;
   color: var(--muted, #665f54);
   margin: 4px 0 0;
 }
 
-.fitlo-reviews-rating-badge {
+.nf-reviews-rating-badge {
   display: flex;
   align-items: baseline;
   gap: 6px;
@@ -2812,24 +2812,24 @@
   border-radius: 999px;
 }
 
-.fitlo-reviews-star-icon {
+.nf-reviews-star-icon {
   color: var(--gold, #c59b27);
   font-size: 16px;
 }
 
-.fitlo-reviews-score {
+.nf-reviews-score {
   font-size: 18px;
   font-weight: 700;
   color: var(--gold, #c59b27);
 }
 
-.fitlo-reviews-count-text {
+.nf-reviews-count-text {
   font-size: 12.5px;
   color: var(--muted, #665f54);
   font-weight: 500;
 }
 
-.fitlo-review-form-card {
+.nf-review-form-card {
   background: var(--surface, #fbfaf6);
   border: 1px solid var(--line, #e2dccf);
   border-radius: 16px;
@@ -2840,40 +2840,40 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
 }
 
-.fitlo-review-form-title {
+.nf-review-form-title {
   font-size: 16px;
   font-weight: 700;
   margin: 0;
   color: var(--ink, #17140f);
 }
 
-.fitlo-form-row--two {
+.nf-form-row--two {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
 
 @media (max-width: 640px) {
-  .fitlo-form-row--two {
+  .nf-form-row--two {
     grid-template-columns: 1fr;
   }
 }
 
-.fitlo-form-group {
+.nf-form-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.fitlo-form-label {
+.nf-form-label {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink, #17140f);
 }
 
-.fitlo-form-input,
-.fitlo-form-select,
-.fitlo-form-textarea {
+.nf-form-input,
+.nf-form-select,
+.nf-form-textarea {
   border: 1px solid var(--line, #e2dccf);
   border-radius: 8px;
   padding: 10px 14px;
@@ -2885,19 +2885,19 @@
   outline: none;
 }
 
-.fitlo-form-input:focus,
-.fitlo-form-select:focus,
-.fitlo-form-textarea:focus {
+.nf-form-input:focus,
+.nf-form-select:focus,
+.nf-form-textarea:focus {
   border-color: var(--gold, #c59b27);
   box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.15);
 }
 
-.fitlo-form-actions {
+.nf-form-actions {
   display: flex;
   justify-content: flex-start;
 }
 
-.fitlo-review-submit-btn {
+.nf-review-submit-btn {
   background: var(--ink, #17140f);
   color: #ffffff;
   border: none;
@@ -2909,19 +2909,19 @@
   transition: all 0.2s ease;
 }
 
-.fitlo-review-submit-btn:hover {
+.nf-review-submit-btn:hover {
   background: #000000;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 }
 
-.fitlo-reviews-list {
+.nf-reviews-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.fitlo-review-item {
+.nf-review-item {
   background: var(--surface, #fbfaf6);
   border: 1px solid var(--line, #e2dccf);
   border-radius: 12px;
@@ -2932,11 +2932,11 @@
   transition: border-color 0.2s;
 }
 
-.fitlo-review-item:hover {
+.nf-review-item:hover {
   border-color: var(--ink, #17140f);
 }
 
-.fitlo-review-item__head {
+.nf-review-item__head {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -2944,19 +2944,19 @@
   gap: 8px;
 }
 
-.fitlo-review-item__author-row {
+.nf-review-item__author-row {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.fitlo-review-item__author {
+.nf-review-item__author {
   font-weight: 700;
   font-size: 14.5px;
   color: var(--ink, #17140f);
 }
 
-.fitlo-review-item__badge {
+.nf-review-item__badge {
   background: rgba(197, 155, 39, 0.12);
   color: #8a6a14;
   padding: 2px 8px;
@@ -2965,13 +2965,13 @@
   font-weight: 700;
 }
 
-.fitlo-review-item__date {
+.nf-review-item__date {
   font-family: var(--mono, monospace);
   font-size: 11.5px;
   color: var(--muted, #665f54);
 }
 
-.fitlo-review-item__rating-row {
+.nf-review-item__rating-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2979,27 +2979,27 @@
   color: var(--gold, #c59b27);
 }
 
-.fitlo-review-item__score {
+.nf-review-item__score {
   font-family: var(--mono, monospace);
   font-size: 11.5px;
   color: var(--muted, #665f54);
 }
 
-.fitlo-review-item__title {
+.nf-review-item__title {
   font-size: 15px;
   font-weight: 700;
   margin: 0;
   color: var(--ink, #17140f);
 }
 
-.fitlo-review-item__body {
+.nf-review-item__body {
   font-size: 13.5px;
   line-height: 1.6;
   color: var(--ink-soft, #3a342c);
   margin: 0;
 }
 
-.fitlo-review-empty {
+.nf-review-empty {
   text-align: center;
   padding: 40px 20px;
   background: rgba(0, 0, 0, 0.015);
@@ -3011,12 +3011,12 @@
   gap: 8px;
 }
 
-.fitlo-review-empty-icon {
+.nf-review-empty-icon {
   font-size: 28px;
   opacity: 0.4;
 }
 
-.fitlo-review-empty-text {
+.nf-review-empty-text {
   font-size: 13px;
   color: var(--muted, #665f54);
   margin: 0;

@@ -63,24 +63,24 @@ console.log('✔ Rounding step parameter correctly supports nearest-৳ 10 and n
 console.log('\n--- 4. Testing Filter Drawer & Wholesale Modal in index.html ---');
 const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
-assert(indexHtml.includes('id="fitlo-filter-range"'), 'Filter Drawer must include #fitlo-filter-range');
-assert(indexHtml.includes('id="fitlo-filter-accord"'), 'Filter Drawer must include #fitlo-filter-accord');
-assert(indexHtml.includes('id="fitlo-price-slider"'), 'Filter Drawer must include #fitlo-price-slider');
-assert(indexHtml.includes('id="fitlo-brand-search"'), 'Filter Drawer must include #fitlo-brand-search');
-assert(indexHtml.includes('id="fitlo-wholesale-modal"'), 'index.html must include #fitlo-wholesale-modal');
-assert(indexHtml.includes('id="fitlo-ws-name"'), 'Wholesale modal must include #fitlo-ws-name');
-assert(indexHtml.includes('id="fitlo-ws-quote"'), 'Wholesale modal must include #fitlo-ws-quote');
-assert(indexHtml.includes('id="fitlo-ws-whatsapp"'), 'Wholesale modal must include #fitlo-ws-whatsapp');
+assert(indexHtml.includes('id="nf-filter-range"'), 'Filter Drawer must include #nf-filter-range');
+assert(indexHtml.includes('id="nf-filter-accord"'), 'Filter Drawer must include #nf-filter-accord');
+assert(indexHtml.includes('id="nf-price-slider"'), 'Filter Drawer must include #nf-price-slider');
+assert(indexHtml.includes('id="nf-brand-search"'), 'Filter Drawer must include #nf-brand-search');
+assert(indexHtml.includes('id="nf-wholesale-modal"'), 'index.html must include #nf-wholesale-modal');
+assert(indexHtml.includes('id="nf-ws-name"'), 'Wholesale modal must include #nf-ws-name');
+assert(indexHtml.includes('id="nf-ws-quote"'), 'Wholesale modal must include #nf-ws-quote');
+assert(indexHtml.includes('id="nf-ws-whatsapp"'), 'Wholesale modal must include #nf-ws-whatsapp');
 console.log('✔ All Advanced Filter Drawer elements and B2B Wholesale Modal verified in DOM');
 
 // 5. Verification of explore.css Selectors
 console.log('\n--- 5. Testing CSS Selectors in explore.css ---');
 const exploreCss = fs.readFileSync(path.join(ROOT, 'assets', 'explore.css'), 'utf8');
-assert(exploreCss.includes('.fitlo-blend-pill'), 'explore.css must style .fitlo-blend-pill');
-assert(exploreCss.includes('.fitlo-blend-chip'), 'explore.css must style .fitlo-blend-chip');
-assert(exploreCss.includes('.fitlo-wholesale-box'), 'explore.css must style .fitlo-wholesale-box');
-assert(exploreCss.includes('.fitlo-range-slider'), 'explore.css must style .fitlo-range-slider');
-console.log('✔ All CSS selectors (.fitlo-blend-pill, .fitlo-wholesale-box, .fitlo-range-slider) verified in explore.css');
+assert(exploreCss.includes('.nf-blend-pill'), 'explore.css must style .nf-blend-pill');
+assert(exploreCss.includes('.nf-blend-chip'), 'explore.css must style .nf-blend-chip');
+assert(exploreCss.includes('.nf-wholesale-box'), 'explore.css must style .nf-wholesale-box');
+assert(exploreCss.includes('.nf-range-slider'), 'explore.css must style .nf-range-slider');
+console.log('✔ All CSS selectors (.nf-blend-pill, .nf-wholesale-box, .nf-range-slider) verified in explore.css');
 
 // 6. Verification of Confidentiality
 console.log('\n--- 6. Testing Data Confidentiality ---');
