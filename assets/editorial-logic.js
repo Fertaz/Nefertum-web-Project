@@ -447,7 +447,7 @@ export function createFragranceProfileHTML(fragranceId, fragrance) {
           <span>Sillage & Scent Cloud</span>
           <strong>${metrics.sillage.rating} (${metrics.sillage.score}%)</strong>
         </div>
-        <div class="work__meter-track">
+        <div class="work__meter-track" role="progressbar" data-metric="sillage" aria-valuenow="${metrics.sillage.score}" aria-valuemin="0" aria-valuemax="100" aria-label="Sillage Projection: ${metrics.sillage.rating}">
           <div class="work__meter-fill" style="width:${metrics.sillage.score}%;background:linear-gradient(90deg, #b08d57, #dfc18b)"></div>
         </div>
       </div>
@@ -456,7 +456,7 @@ export function createFragranceProfileHTML(fragranceId, fragrance) {
           <span>Longevity & Tenacity</span>
           <strong>${metrics.longevity.hours}</strong>
         </div>
-        <div class="work__meter-track">
+        <div class="work__meter-track" role="progressbar" data-metric="longevity" aria-valuenow="${metrics.longevity.score}" aria-valuemin="0" aria-valuemax="100" aria-label="Longevity Profile: ${metrics.longevity.hours}">
           <div class="work__meter-fill" style="width:${metrics.longevity.score}%;background:linear-gradient(90deg, #b08d57, #dfc18b)"></div>
         </div>
       </div>

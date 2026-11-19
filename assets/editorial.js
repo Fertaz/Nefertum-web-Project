@@ -123,6 +123,41 @@ function loadCart() {
   }
 }
 
+// Global bridge for Explore / PDP module
+window.NefertumStore = {
+  STATE,
+  addToBag(item) {
+    const fmt = item.formatKey || 'bottle';
+    const formatLabel = item.format || `${item.sizeMl || 50}ml Flacon`;
+    const existing = STATE.cart.find(c => c.id === item.id && c.formatKey === fmt && c.format === formatLabel);
+    if (existing) {
+      existing.qty = (existing.qty || 1) + (item.qty || 1);
+    } else {
+      STATE.cart.push({
+        id: item.id,
+        name: item.name,
+        formatKey: fmt,
+        format: formatLabel,
+        concentration: item.concentration || (item.range === 'atelier' ? 'Pure Attar Oil' : 'Extrait de Parfum'),
+        price: Number(item.price) || 0,
+        photo: item.image || item.photo || '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg',
+        qty: item.qty || 1
+      });
+    }
+    STATE.lastOrderReceipt = null;
+    saveCart();
+    updateBagHeaderCount();
+    showToast(`Added ${item.name} (${formatLabel}) to your Scent Bag`);
+  },
+  openBag() {
+    renderCartDrawer();
+    openOverlay(document.getElementById('cart-drawer'));
+  },
+  showToast(msg) {
+    showToast(msg);
+  }
+};
+
 // ============================================================================
 // OVERLAY & ACCESSIBILITY MANAGEMENT
 // ============================================================================

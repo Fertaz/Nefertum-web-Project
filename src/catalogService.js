@@ -1,0 +1,186 @@
+const fs = require('fs');
+const path = require('path');
+const { deriveStatsFromMetadata } = require('./data/fragranceStats.js');
+
+const DATA_DIR = path.join(__dirname, 'data');
+
+let CACHED_PUBLIC = null;
+let CACHED_ALL = [];
+let CACHED_BY_ID = new Map();
+
+function loadCatalogs() {
+  try {
+    const publicPath = path.join(DATA_DIR, 'publicCatalog.json');
+    if (fs.existsSync(publicPath)) {
+      CACHED_PUBLIC = JSON.parse(fs.readFileSync(publicPath, 'utf8'));
+    } else {
+      // Fallback build if not generated yet
+      const at = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'atelierCatalog.json'), 'utf8'));
+      const ex = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'expressionsCatalog.json'), 'utf8'));
+      const cu = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'curatedCatalog.json'), 'utf8'));
+      const sanitize = ({ costs, costPriceBdt, regularCostBdt, sl, ...rest }) => rest;
+      CACHED_PUBLIC = {
+        atelier: at.map(sanitize),
+        expressions: ex.map(sanitize),
+        curated: cu.map(sanitize)
+      };
+    }
+
+    CACHED_ALL = [
+      ...(CACHED_PUBLIC.atelier || []),
+      ...(CACHED_PUBLIC.expressions || []),
+      ...(CACHED_PUBLIC.curated || [])
+    ];
+
+    CACHED_BY_ID.clear();
+    for (const item of CACHED_ALL) {
+      CACHED_BY_ID.set(item.id, item);
+      if (item.sl) CACHED_BY_ID.set(String(item.sl), item);
+    }
+    console.log(`[CatalogService] Loaded ${CACHED_ALL.length} total SKUs (${CACHED_PUBLIC.curated.length} Curated, ${CACHED_PUBLIC.expressions.length} Expressions, ${CACHED_PUBLIC.atelier.length} Atelier)`);
+  } catch (err) {
+    console.error('[CatalogService] Error loading catalogs:', err.message);
+  }
+}
+
+// Initial load
+loadCatalogs();
+
+function queryCatalog(params = {}) {
+  if (!CACHED_PUBLIC) loadCatalogs();
+
+  let items = CACHED_ALL;
+
+  // 1. Range filter
+  const range = (params.range || 'all').toLowerCase();
+  if (range === 'expressions') {
+    items = CACHED_PUBLIC.expressions || [];
+  } else if (range === 'atelier') {
+    items = CACHED_PUBLIC.atelier || [];
+  } else if (range === 'curated') {
+    items = CACHED_PUBLIC.curated || [];
+  }
+
+  // 2. Gender filter
+  const gender = (params.gender || 'all').toLowerCase();
+  if (gender !== 'all') {
+    items = items.filter(i => (i.gender || 'unisex').toLowerCase() === gender);
+  }
+
+  // 3. Origin Tier filter
+  if (params.originTier && params.originTier !== 'all') {
+    const ot = params.originTier.toLowerCase();
+    items = items.filter(i => (i.originTier || '').toLowerCase().includes(ot));
+  }
+
+  // 4. Brand filter
+  if (params.brand && params.brand !== 'all') {
+    const b = params.brand.toLowerCase();
+    items = items.filter(i => (i.brand || '').toLowerCase() === b || (i.inspiredBy || '').toLowerCase() === b);
+  }
+
+  // 5. Accord filter
+  if (params.accord && params.accord !== 'all') {
+    const acc = params.accord.toLowerCase();
+    items = items.filter(i => {
+      const accords = i.stats?.accords || [];
+      return accords.some(a => a.name.toLowerCase() === acc);
+    });
+  }
+
+  // 6. Concentration filter
+  if (params.concentration && params.concentration !== 'all') {
+    const conc = params.concentration.toLowerCase();
+    items = items.filter(i => (i.concentration || '').toLowerCase().includes(conc));
+  }
+
+  // 7. Availability filter
+  if (params.availability) {
+    const av = params.availability.toLowerCase();
+    if (av === 'decant') items = items.filter(i => i.decantPrices !== null && i.decantPrices !== undefined);
+    else if (av === 'tester') items = items.filter(i => i.hasTester || /tester/i.test(i.edition || ''));
+    else if (av === 'bottle') items = items.filter(i => i.sellPriceBdt || (i.sellPrices && i.sellPrices['50ml']));
+  }
+
+  // 8. Price range filter
+  const minP = Number(params.minPrice) || 0;
+  const maxP = Number(params.maxPrice) || Infinity;
+  if (minP > 0 || maxP < Infinity) {
+    items = items.filter(i => {
+      const p = i.startingPrice || i.sellPriceBdt || 0;
+      return p >= minP && p <= maxP;
+    });
+  }
+
+  // 9. Full-text search (Name, Brand, InspiredBy, Accords)
+  if (params.search && params.search.trim()) {
+    const q = params.search.trim().toLowerCase();
+    items = items.filter(i => {
+      const name = (i.name || '').toLowerCase();
+      const rawName = (i.rawName || '').toLowerCase();
+      const brand = (i.brand || '').toLowerCase();
+      const inspired = (i.inspiredBy || '').toLowerCase();
+      const accords = (i.stats?.accords || []).map(a => a.name.toLowerCase()).join(' ');
+      return name.includes(q) || rawName.includes(q) || brand.includes(q) || inspired.includes(q) || accords.includes(q);
+    });
+  }
+
+  // 10. Sorting
+  const sort = (params.sort || 'featured').toLowerCase();
+  items = [...items];
+  if (sort === 'price_asc' || sort === 'price-low') {
+    items.sort((a, b) => (a.startingPrice || 0) - (b.startingPrice || 0));
+  } else if (sort === 'price_desc' || sort === 'price-high') {
+    items.sort((a, b) => (b.startingPrice || 0) - (a.startingPrice || 0));
+  } else if (sort === 'rating') {
+    items.sort((a, b) => ((b.stats?.metrics?.rating) || 4.2) - ((a.stats?.metrics?.rating) || 4.2));
+  } else if (sort === 'alpha' || sort === 'a-z') {
+    items.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+  }
+
+  // 11. Pagination
+  const total = items.length;
+  const page = Math.max(1, parseInt(params.page) || 1);
+  const limit = Math.max(1, Math.min(100, parseInt(params.limit) || 36));
+  const offset = (page - 1) * limit;
+  const pageItems = items.slice(offset, offset + limit);
+
+  return {
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+    items: pageItems
+  };
+}
+
+function getProductById(id) {
+  if (!CACHED_PUBLIC) loadCatalogs();
+  return CACHED_BY_ID.get(id) || null;
+}
+
+function getAllBrands() {
+  if (!CACHED_PUBLIC) loadCatalogs();
+  const brands = new Set();
+  for (const item of CACHED_ALL) {
+    if (item.brand) brands.add(item.brand);
+    if (item.inspiredBy) brands.add(item.inspiredBy);
+  }
+  return Array.from(brands).sort();
+}
+
+function getAllAccords() {
+  return [
+    'Woody', 'Vanilla', 'Fresh Spicy', 'Citrus', 'Oud', 'Sweet',
+    'Amber', 'Floral', 'Aromatic', 'Leather', 'Musky', 'Aquatic',
+    'Tobacco', 'Warm Spicy', 'Earthy', 'Powdery', 'Rose'
+  ];
+}
+
+module.exports = {
+  loadCatalogs,
+  queryCatalog,
+  getProductById,
+  getAllBrands,
+  getAllAccords
+};

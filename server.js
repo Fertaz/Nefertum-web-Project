@@ -2,6 +2,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const db = require('./db.js');
+const catalogService = require('./src/catalogService.js');
+const { getFragranceStats } = require('./src/data/fragranceStats.js');
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
@@ -515,6 +517,56 @@ const server = http.createServer(async (req, res) => {
   // ==================== REST API ROUTES ====================
   if (cleanUrl.startsWith('/api/')) {
     try {
+      // 0a. Public Catalog List & Search API
+      if (req.method === 'GET' && cleanUrl === '/api/catalog') {
+        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const params = Object.fromEntries(urlObj.searchParams.entries());
+        const result = catalogService.queryCatalog(params);
+        return sendJson(res, 200, { ok: true, ...result });
+      }
+
+      // 0b. Single Product Details API
+      if (req.method === 'GET' && cleanUrl.startsWith('/api/catalog/')) {
+        const id = cleanUrl.slice('/api/catalog/'.length);
+        const product = catalogService.getProductById(id);
+        if (!product) {
+          return sendJson(res, 404, { ok: false, error: 'Product not found' });
+        }
+        return sendJson(res, 200, { ok: true, product });
+      }
+
+      // 0c. Fragrance Stats & Main Accords API
+      if (req.method === 'GET' && cleanUrl === '/api/fragrance-stats') {
+        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const brand = urlObj.searchParams.get('brand') || '';
+        const name = urlObj.searchParams.get('name') || urlObj.searchParams.get('q') || '';
+        const inspiredBy = urlObj.searchParams.get('inspiredBy') || '';
+        const stats = getFragranceStats(brand, name, inspiredBy);
+        return sendJson(res, 200, { ok: true, stats });
+      }
+
+      // 0d. Catalog Filter Metadata API (All Brands & Accords)
+      if (req.method === 'GET' && cleanUrl === '/api/catalog-meta') {
+        return sendJson(res, 200, {
+          ok: true,
+          counts: {
+            all: catalogService.queryCatalog({ limit: 1 }).total,
+            expressions: catalogService.queryCatalog({ range: 'expressions', limit: 1 }).total,
+            atelier: catalogService.queryCatalog({ range: 'atelier', limit: 1 }).total,
+            curated: catalogService.queryCatalog({ range: 'curated', limit: 1 }).total
+          },
+          brands: catalogService.getAllBrands(),
+          accords: catalogService.getAllAccords()
+        });
+      }
+
+      // 0e. Admin Catalog Reload / Re-import
+      if (req.method === 'POST' && cleanUrl === '/api/catalog/import') {
+        const session = requireRole(req, res, ['admin']);
+        if (!session) return;
+        catalogService.loadCatalogs();
+        return sendJson(res, 200, { ok: true, message: 'Catalog reloaded successfully' });
+      }
       // 1. Auth Registration (Public: Strictly assigns role 'customer')
       if (req.method === 'POST' && cleanUrl === '/api/auth/register') {
         const body = await readBody(req);
