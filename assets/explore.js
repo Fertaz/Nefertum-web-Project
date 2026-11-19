@@ -1229,11 +1229,9 @@ function renderPDPSelectors() {
     for (const v of variants) {
       const isSelected = PDP_STATE.format !== 'decant' && (PDP_STATE.activeVariant?.id === v.id || (!PDP_STATE.activeVariant && v.id === p.id));
       const sizeLabel = v.size || '100ML';
-      const editionLabel = v.edition && v.edition !== 'Full Presentation' ? v.edition : 'Flacon';
       cardsHtml += `
         <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloVariant('${v.id}')">
           <span class="fitlo-vessel-card__size">${escapeHtml(sizeLabel)}</span>
-          <span class="fitlo-vessel-card__sub">${escapeHtml(editionLabel)}</span>
           <span class="fitlo-vessel-card__price s-mono">${formatBdt(v.price)}</span>
         </button>
       `;
@@ -1245,7 +1243,6 @@ function renderPDPSelectors() {
         cardsHtml += `
           <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloDecant('10ml', ${p.decantPrices['10ml']})">
             <span class="fitlo-vessel-card__size">10ml</span>
-            <span class="fitlo-vessel-card__sub">Pocket Decant</span>
             <span class="fitlo-vessel-card__price s-mono">${formatBdt(p.decantPrices['10ml'])}</span>
           </button>
         `;
@@ -1255,7 +1252,6 @@ function renderPDPSelectors() {
         cardsHtml += `
           <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloDecant('5ml', ${p.decantPrices['5ml']})">
             <span class="fitlo-vessel-card__size">5ml</span>
-            <span class="fitlo-vessel-card__sub">Vial Decant</span>
             <span class="fitlo-vessel-card__price s-mono">${formatBdt(p.decantPrices['5ml'])}</span>
           </button>
         `;
@@ -1264,15 +1260,14 @@ function renderPDPSelectors() {
 
     container.innerHTML = cardsHtml;
   } else if (p.range === 'expressions') {
-    // Expressions: 50ml, 30ml, 6ml, 100ml in clean vessel cards + Wholesale Inquiry
-    const sizes = ['50ml', '30ml', '6ml', '100ml'];
+    // Expressions: 100ml, 50ml, 30ml, 6ml in natural descending order + Wholesale Inquiry
+    const sizes = ['100ml', '50ml', '30ml', '6ml'];
     cardsHtml = sizes.map(s => {
       const pr = p.sellPrices?.[s] || (s === '50ml' ? p.startingPrice : Math.round((p.startingPrice || 600) * (s === '100ml' ? 1.8 : s === '30ml' ? 0.75 : 0.35)));
       const isSelected = PDP_STATE.size === s;
       return `
         <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">
           <span class="fitlo-vessel-card__size">${s}</span>
-          <span class="fitlo-vessel-card__sub">Extrait</span>
           <span class="fitlo-vessel-card__price s-mono">${formatBdt(pr)}</span>
         </button>
       `;
@@ -1287,15 +1282,14 @@ function renderPDPSelectors() {
       </div>
     `;
   } else if (p.range === 'atelier') {
-    // Atelier: 50ml, 30ml, 6ml, 100ml pure attar cards + Bespoke Blend Feature
-    const sizes = ['50ml', '30ml', '6ml', '100ml'];
+    // Atelier: 100ml, 50ml, 30ml, 6ml in natural descending order + Bespoke Blend Feature
+    const sizes = ['100ml', '50ml', '30ml', '6ml'];
     cardsHtml = sizes.map(s => {
       const pr = p.sellPrices?.[s] || (s === '50ml' ? p.startingPrice : Math.round((p.startingPrice || 750) * (s === '100ml' ? 1.73 : s === '30ml' ? 0.73 : 0.27)));
       const isSelected = PDP_STATE.size === s;
       return `
         <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">
           <span class="fitlo-vessel-card__size">${s}</span>
-          <span class="fitlo-vessel-card__sub">Pure Attar</span>
           <span class="fitlo-vessel-card__price s-mono">${formatBdt(pr)}</span>
         </button>
       `;

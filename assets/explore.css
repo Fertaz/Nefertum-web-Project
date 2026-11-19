@@ -952,7 +952,7 @@
    7. PRODUCT DETAIL PAGE (FITLO PDP REFERENCE)
    ========================================================================== */
 .fitlo-pdp-container {
-  max-width: 1280px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 24px 32px 80px;
   display: flex;
@@ -1641,10 +1641,6 @@
    9. RESPONSIVE BREAKPOINTS & DARK MODE
    ========================================================================== */
 @media (max-width: 1024px) {
-  .fitlo-pdp-split {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
   .fitlo-bento {
     grid-template-columns: 1fr 1fr;
   }
@@ -2343,7 +2339,7 @@
   align-items: start;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 768px) {
   .fitlo-pdp-split {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -2536,22 +2532,31 @@
 
 .fitlo-vessel-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .fitlo-vessel-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .fitlo-vessel-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  padding: 12px 14px;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 18px;
   border-radius: 12px;
   border: 1px solid var(--line, #e2dccf);
   background: var(--surface, #fbfaf6);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   text-align: left;
+  min-height: 64px;
+  box-sizing: border-box;
 }
 
 .fitlo-vessel-card:hover {
@@ -2567,29 +2572,45 @@
 }
 
 .fitlo-vessel-card__size {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
 }
 
 .fitlo-vessel-card__sub {
-  font-size: 11px;
-  opacity: 0.7;
-  margin-bottom: 4px;
-}
-
-.fitlo-vessel-card.is-active .fitlo-vessel-card__sub {
-  opacity: 0.85;
+  display: none;
 }
 
 .fitlo-vessel-card__price {
   font-family: var(--mono, monospace);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink, #17140f);
 }
 
 .fitlo-vessel-card.is-active .fitlo-vessel-card__price {
   color: #ffffff;
+}
+
+[data-theme="dark"] .fitlo-vessel-card {
+  background: #23201c;
+  color: #f4f1ea;
+  border-color: #38332c;
+}
+
+[data-theme="dark"] .fitlo-vessel-card__price {
+  color: #f4f1ea;
+}
+
+[data-theme="dark"] .fitlo-vessel-card.is-active {
+  background: #f4f1ea;
+  color: #171512;
+  border-color: #f4f1ea;
+}
+
+[data-theme="dark"] .fitlo-vessel-card.is-active .fitlo-vessel-card__price {
+  color: #171512;
 }
 
 /* Checkout Bar & CTA */
