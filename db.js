@@ -2,6 +2,11 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+let catalogService = null;
+try {
+  catalogService = require('./src/catalogService.js');
+} catch (_) {}
+
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const DB_TEMP_FILE = path.join(DATA_DIR, 'db.json.tmp');
@@ -530,22 +535,66 @@ const CATALOG_PRICES = {
 
 function getAuthoritativePrice(fragId, format) {
   const cat = CATALOG_PRICES[fragId];
-  if (!cat) return null;
-  const f = String(format || '').trim().toLowerCase();
-  if (f === 'sample' || f === 'decant5' || f === 'decant8' || f === 'decant' || f === 'flacon15' || f === 'flacon30' || f === 'flacon50' || f === 'bottle') {
-    return cat[f];
+  if (cat) {
+    const f = String(format || '').trim().toLowerCase();
+    if (f === 'sample' || f === 'decant5' || f === 'decant8' || f === 'decant' || f === 'flacon15' || f === 'flacon30' || f === 'flacon50' || f === 'bottle') {
+      return cat[f];
+    }
+    if (f.includes('3x 8ml') || f.includes('trio')) return cat.flacon50 || cat.bottle;
+    if (f.includes('2x 8ml') || f.includes('duo atomizer')) return cat.flacon30;
+    if (f.includes('miniature dab')) return cat.bottle;
+    if (/(?:^|\D)2ml(?:\b|$)/.test(f) || f.includes('sample') || f.includes('discovery') || f.includes('vial')) return cat.sample;
+    if (/(?:^|\D)5ml(?:\b|$)/.test(f)) return cat.decant5 || cat.sample;
+    if (/(?:^|\D)8ml(?:\b|$)/.test(f)) return cat.decant8 || cat.decant;
+    if (/(?:^|\D)10ml(?:\b|$)/.test(f)) return cat.decant;
+    if (/(?:^|\D)15ml(?:\b|$)/.test(f)) return cat.flacon15 || 750;
+    if (/(?:^|\D)30ml(?:\b|$)/.test(f)) return cat.flacon30 || 1450;
+    if (f.includes('decant')) return cat.decant;
+    return cat.flacon50 || cat.bottle;
   }
-  if (f.includes('3x 8ml') || f.includes('trio')) return cat.flacon50 || cat.bottle;
-  if (f.includes('2x 8ml') || f.includes('duo atomizer')) return cat.flacon30;
-  if (f.includes('miniature dab')) return cat.bottle;
-  if (/(?:^|\D)2ml(?:\b|$)/.test(f) || f.includes('sample') || f.includes('discovery') || f.includes('vial')) return cat.sample;
-  if (/(?:^|\D)5ml(?:\b|$)/.test(f)) return cat.decant5 || cat.sample;
-  if (/(?:^|\D)8ml(?:\b|$)/.test(f)) return cat.decant8 || cat.decant;
-  if (/(?:^|\D)10ml(?:\b|$)/.test(f)) return cat.decant;
-  if (/(?:^|\D)15ml(?:\b|$)/.test(f)) return cat.flacon15 || 750;
-  if (/(?:^|\D)30ml(?:\b|$)/.test(f)) return cat.flacon30 || 1450;
-  if (f.includes('decant')) return cat.decant;
-  return cat.flacon50 || cat.bottle;
+
+  // Authoritative pricing for all 2,078 catalog items (NCU-*, NAT-*, NEX-*)
+  if (catalogService) {
+    const prod = catalogService.getProductById(fragId);
+    if (prod) {
+      const f = String(format || '').toLowerCase();
+      // Decants
+      if (f.includes('decant') || f.includes('atomizer') || f.includes('sample')) {
+        if (f.includes('5ml') && prod.decantPrices?.['5ml']) return prod.decantPrices['5ml'];
+        if (f.includes('10ml') && prod.decantPrices?.['10ml']) return prod.decantPrices['10ml'];
+        return prod.decantPrices?.['10ml'] || prod.decantPrices?.['5ml'] || prod.startingPrice;
+      }
+      // Expressions / Atelier multi-size flacons
+      if (prod.range === 'expressions' || prod.range === 'atelier') {
+        if (f.includes('6ml') && prod.sellPrices?.['6ml']) return prod.sellPrices['6ml'];
+        if (f.includes('30ml') && prod.sellPrices?.['30ml']) return prod.sellPrices['30ml'];
+        if (f.includes('50ml') && prod.sellPrices?.['50ml']) return prod.sellPrices['50ml'];
+        if (f.includes('100ml') && prod.sellPrices?.['100ml']) return prod.sellPrices['100ml'];
+        return prod.sellPrices?.['50ml'] || prod.startingPrice;
+      }
+      // Curated authentic bottles & variants
+      if (prod.range === 'curated') {
+        if (Array.isArray(prod.variants) && prod.variants.length > 1) {
+          if (f.includes('tester')) {
+            const tv = prod.variants.find(v => /tester/i.test(v.edition));
+            if (tv && tv.price) return tv.price;
+          }
+          if (f.includes('miniature') || f.includes('dab')) {
+            const mv = prod.variants.find(v => /miniature/i.test(v.edition));
+            if (mv && mv.price) return mv.price;
+          }
+          if (f.includes('set') || f.includes('box')) {
+            const sv = prod.variants.find(v => /set/i.test(v.edition));
+            if (sv && sv.price) return sv.price;
+          }
+        }
+        return prod.sellPriceBdt;
+      }
+      return prod.startingPrice || prod.sellPriceBdt;
+    }
+  }
+
+  return null;
 }
 
 // Promotional Coupon Validation & Admin Ledger

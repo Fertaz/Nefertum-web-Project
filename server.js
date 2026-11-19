@@ -921,6 +921,25 @@ const server = http.createServer(async (req, res) => {
   }
 
   // ==================== STATIC FILE & PAGE SERVING ====================
+  // Strictly prevent disclosure of confidential supplier cost catalogs, scripts, and private configs
+  const lowerUrl = cleanUrl.toLowerCase();
+  if (
+    lowerUrl.includes('/src/data/') ||
+    lowerUrl.includes('curatedcatalog') ||
+    lowerUrl.includes('ateliercatalog') ||
+    lowerUrl.includes('expressionscatalog') ||
+    lowerUrl.includes('pricingconfig') ||
+    lowerUrl.startsWith('/scripts/') ||
+    lowerUrl.startsWith('/.') ||
+    lowerUrl.includes('..') ||
+    lowerUrl === '/package.json' ||
+    lowerUrl === '/package-lock.json' ||
+    lowerUrl === '/test.js'
+  ) {
+    res.statusCode = 403;
+    return res.end('Forbidden');
+  }
+
   let decodedUrl;
   try {
     decodedUrl = decodeURIComponent(cleanUrl);

@@ -136,8 +136,10 @@ window.NefertumStore = {
       STATE.cart.push({
         id: item.id,
         name: item.name,
+        range: item.range || 'curated',
         formatKey: fmt,
         format: formatLabel,
+        sizeMl: item.sizeMl || parseInt(item.format) || 50,
         concentration: item.concentration || (item.range === 'atelier' ? 'Pure Attar Oil' : 'Extrait de Parfum'),
         price: Number(item.price) || 0,
         photo: item.image || item.photo || '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg',

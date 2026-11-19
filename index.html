@@ -706,6 +706,7 @@
   <div id="fitlo-explore-overlay" class="fitlo-explore-overlay" role="dialog" aria-modal="true" aria-label="Explore Fragrances">
     <div class="fitlo-topbar">
       <div class="fitlo-topbar__left">
+        <button class="fitlo-btn-menu" id="fitlo-btn-open-sidebar" type="button" aria-label="Open navigation menu">☰</button>
         <button class="fitlo-back-btn" type="button" onclick="window.location.hash=''" aria-label="Back to storefront">← Storefront</button>
         <a class="fitlo-topbar__brand" href="#top">
           <svg style="width:20px;height:20px"><use href="#i-mark"/></svg>
@@ -742,13 +743,33 @@
     </div>
 
     <div class="fitlo-body">
+      <!-- Sidebar Backdrop for Mobile -->
+      <div class="fitlo-sidebar-backdrop" id="fitlo-sidebar-backdrop"></div>
+
       <!-- Sidebar -->
-      <aside class="fitlo-sidebar">
-        <div class="fitlo-sidebar__subtitle">Browse Ranges</div>
+      <aside class="fitlo-sidebar" id="fitlo-sidebar">
+        <div class="fitlo-sidebar__mobile-header">
+          <span class="fitlo-sidebar__subtitle" style="margin:0">Navigation</span>
+          <button type="button" class="fitlo-sidebar-close" id="fitlo-sidebar-close" aria-label="Close menu">✕</button>
+        </div>
+
+        <div class="fitlo-sidebar__subtitle">Explore Collections</div>
         <div class="fitlo-sidebar__nav">
           <button type="button" class="fitlo-side-link fitlo-range-tab is-active" data-range="all">
             <span>Explore All</span>
             <span id="fitlo-count-all" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(2,078)</span>
+          </button>
+          <button type="button" class="fitlo-side-link" id="fitlo-nav-new">
+            <span>Explore New</span>
+            <span class="s-mono" style="margin-left:auto;font-size:10px;padding:1px 6px;border-radius:10px;background:var(--gold);color:#000">NEW</span>
+          </button>
+          <button type="button" class="fitlo-side-link" id="fitlo-nav-popular">
+            <span>Popular Perfumes</span>
+            <span class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">★ Top</span>
+          </button>
+          <button type="button" class="fitlo-side-link fitlo-range-tab" data-range="curated">
+            <span>Curated (Authentic)</span>
+            <span id="fitlo-count-curated" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(1,439)</span>
           </button>
           <button type="button" class="fitlo-side-link fitlo-range-tab" data-range="expressions">
             <span>Expressions (Inspired)</span>
@@ -758,10 +779,6 @@
             <span>Atelier (Custom)</span>
             <span id="fitlo-count-atelier" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(75)</span>
           </button>
-          <button type="button" class="fitlo-side-link fitlo-range-tab" data-range="curated">
-            <span>Curated (Authentic)</span>
-            <span id="fitlo-count-curated" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(1,439)</span>
-          </button>
         </div>
 
         <div class="fitlo-sidebar__divider"></div>
@@ -770,7 +787,7 @@
           <span class="fitlo-accord-tag" style="background:#5C4033;color:#FFF" onclick="window.filterByAccord('Woody')">Woody</span>
           <span class="fitlo-accord-tag" style="background:#4A1525;color:#FFF" onclick="window.filterByAccord('Amber')">Amber</span>
           <span class="fitlo-accord-tag" style="background:#708238;color:#FFF" onclick="window.filterByAccord('Aromatic')">Aromatic</span>
-          <span class="fitlo-accord-tag" style="background:#4682B4;color:#FFF" onclick="window.filterByAccord('Fresh Spicy')">Fresh Spicy</span>
+          <span class="fitlo-accord-tag" style="background:#6B8E23;color:#FFF" onclick="window.filterByAccord('Fresh Spicy')">Fresh Spicy</span>
           <span class="fitlo-accord-tag" style="background:#B38B6D;color:#FFF" onclick="window.filterByAccord('Warm Spicy')">Warm Spicy</span>
           <span class="fitlo-accord-tag" style="background:#DDA0DD;color:#2D1B2D" onclick="window.filterByAccord('Floral')">Floral</span>
           <span class="fitlo-accord-tag" style="background:#FFA07A;color:#3A1F1D" onclick="window.filterByAccord('Citrus')">Citrus</span>
@@ -782,9 +799,22 @@
         <div class="fitlo-sidebar__divider"></div>
         <div class="fitlo-sidebar__subtitle">Patron Access</div>
         <div class="fitlo-sidebar__nav">
+          <button type="button" class="fitlo-side-link" id="fitlo-nav-wishlist">
+            <svg style="width:14px;height:14px"><use href="#i-heart"/></svg>
+            <span>Saved / Wishlist</span>
+            <span id="fitlo-sidebar-wish-count" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(0)</span>
+          </button>
+          <button type="button" class="fitlo-side-link" id="fitlo-nav-orders">
+            <svg style="width:14px;height:14px"><use href="#i-clock"/></svg>
+            <span>My Orders &amp; Tracking</span>
+          </button>
           <button type="button" class="fitlo-side-link" onclick="document.getElementById('nav-auth-btn')?.click()">
-            <svg><use href="#i-user"/></svg>
-            <span>Patron Portal / Orders</span>
+            <svg style="width:14px;height:14px"><use href="#i-user"/></svg>
+            <span>Patron Portal / Sign In</span>
+          </button>
+          <button type="button" class="fitlo-side-link" id="fitlo-side-theme-toggle">
+            <span>Dark / Light Mode</span>
+            <span style="margin-left:auto;font-size:13px">◐</span>
           </button>
         </div>
       </aside>
@@ -909,11 +939,16 @@
 
     <div class="fitlo-pdp-container">
       <div class="fitlo-pdp-split">
-        <!-- Left Column: Media Gallery -->
+        <!-- Left Column: Media Gallery (Vertical Thumbnail Strip + Large Flacon Image) -->
         <div class="fitlo-pdp-media">
-          <div class="fitlo-pdp-gallery-main">
-            <span class="fitlo-pdp-badge" id="fitlo-pdp-badge">Authentic</span>
-            <img id="fitlo-pdp-main-img" class="fitlo-pdp-hero-image" src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Fragrance flacon" />
+          <div class="fitlo-gallery">
+            <div class="fitlo-thumbs" id="fitlo-pdp-thumbs" aria-label="Media gallery thumbnails">
+              <!-- Populated by explore.js with 4 clickable thumbnails -->
+            </div>
+            <div class="fitlo-pdp-gallery-main">
+              <span class="fitlo-pdp-badge" id="fitlo-pdp-badge">Authentic</span>
+              <img id="fitlo-pdp-main-img" class="fitlo-pdp-hero-image" src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Fragrance flacon" />
+            </div>
           </div>
         </div>
 
@@ -947,6 +982,7 @@
             <button class="fitlo-pdp-add-btn" id="fitlo-pdp-add-btn" type="button">
               Add to Scent Bag
             </button>
+            <button class="fitlo-pdp-wish-btn" id="fitlo-pdp-wish-btn" type="button" aria-label="Save to wishlist">♡</button>
           </div>
 
           <!-- Trust & Delivery Strip -->
@@ -976,7 +1012,7 @@
 
             <div class="fitlo-accords-header">
               <span>Main Accords</span>
-              <span style="font-size:11px;color:var(--muted)">Click any bar to filter explore</span>
+              <button class="fitlo-accords-search-btn" id="fitlo-accords-search-btn" type="button" onclick="window.searchByAccords()">Search by accords ↗</button>
             </div>
             <div class="fitlo-accords-stack" id="fitlo-accords-stack">
               <!-- Populated by explore.js -->
@@ -993,6 +1029,16 @@
                 <div class="fitlo-metric-title">Sillage Projection</div>
                 <div class="fitlo-metric-bar"><div class="fitlo-metric-fill" id="fitlo-metric-sill-fill" style="width:88%"></div></div>
                 <div class="fitlo-metric-label" id="fitlo-metric-sill-text">Enveloping Cloud</div>
+              </div>
+              <div class="fitlo-metric-card">
+                <div class="fitlo-metric-title">Season &amp; Day/Night</div>
+                <div class="fitlo-metric-value" id="fitlo-metric-season-text" style="font-size:12px;font-weight:600;margin-top:4px">All Year / Evening</div>
+                <div class="fitlo-metric-label" id="fitlo-metric-daynight-text" style="font-size:11px;color:var(--muted)">High-Energy Night Out</div>
+              </div>
+              <div class="fitlo-metric-card">
+                <div class="fitlo-metric-title">Scent Stat Rating</div>
+                <div class="fitlo-metric-value" id="fitlo-metric-rating-text" style="font-size:16px;font-weight:700;color:var(--gold);margin-top:2px">4.8 <span style="font-size:12px;font-weight:400;color:var(--fg)">/ 5.0</span></div>
+                <div class="fitlo-metric-label" id="fitlo-metric-rating-sub" style="font-size:11px;color:var(--muted)">Community Scent Score</div>
               </div>
             </div>
 

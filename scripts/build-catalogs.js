@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { PDFParse } = require('pdf-parse');
 const {
+  pricingConfig,
   calculateExpressionSellPrice,
   calculateAtelierSellPrice,
   calculateCuratedSellPrice,
@@ -47,38 +48,53 @@ const FARHAN_BRANDS = [
 ];
 FARHAN_BRANDS.sort((a, b) => b.length - a.length);
 
+const KNOWN_ORIGINS = [
+  'ORIGINAL DESIGNER', 'ORIGINAL NICHE & LUXURY', 'ORIGINAL NICHE', 'ORIGINAL LUXURY', 'ORIGINAL BRAND',
+  'ORIGINAL CELEBRITY', 'ORIGINAL HIGH- STREET', 'ORIGINAL HIGH-STREET',
+  'ARABIAN / UAE & SAUDI LUXURY', 'ARABIAN / UAE', 'ARABIAN / NICHE', 'ARABIAN / SAUDI', 'SAUDI LUXURY',
+  'KUWAIT LUXURY', 'UAE LUXURY', 'UAE PERFUMER',
+  'SAUDI DUPE / ARABIAN', 'SAUDI DUPE / CLONE', 'SAUDI DUPE / UAE', 'SAUDI DUPE (FRAGRANCE WORLD)',
+  'SAUDI DUPE (PARIS CORNER)', 'SAUDI DUPE', 'SAUDI / ARABIAN', 'MIDDLE EASTERN DUPE', 'FRENCH / ARABIAN', 'FRENCH',
+  'DUPE HOUSE', 'ARABIAN'
+].sort((a, b) => b.length - a.length);
+
 function toTitleCase(str) {
   if (!str) return '';
   return str.toLowerCase().replace(/(?:^|\s|-|\/|\()\b\w/g, c => c.toUpperCase());
 }
 
 function cleanBrandName(rawBrand) {
+  if (!rawBrand) return 'Authentic House';
   let b = rawBrand.trim().toUpperCase();
+  if (b.startsWith('WOMEN ') || b.startsWith('MAN ')) b = b.replace(/^(WOMEN|MAN)\s+/, '');
   if (b === 'AMOUGE') return 'Amouage';
-  if (b === 'INTIO PARFUMS PRIVES') return 'Initio Parfums Prives';
+  if (b === 'INTIO PARFUMS PRIVES' || b === 'INITIO') return 'Initio Parfums Prives';
   if (b === 'ISSEY MEYAKE') return 'Issey Miyake';
-  if (b === 'KILLAN') return 'Kilian';
+  if (b === 'KILLAN' || b === 'BY KILIAN') return 'Kilian';
   if (b === 'MOSHINO') return 'Moschino';
   if (b === 'PACO RABBANE') return 'Paco Rabanne';
   if (b === 'CAROLINA HERRER') return 'Carolina Herrera';
   if (b === 'Al HARAMAIN' || b === 'AL HARAMAIN') return 'Al Haramain';
   if (b === 'AL NAUIM' || b === 'AL NUAIM') return 'Al Nuaim';
   if (b === 'ABDUL SMAD AL QURAISHI' || b === 'ABDUL SAMAD AL QURAISHI') return 'Abdul Samad Al Qurashi';
-  if (b === 'IBRAHEEM AL QURAISHI' || b === 'IBRAHIM AL QURASHI') return 'Ibrahim Al Qurashi';
-  if (b === 'ROJA DOVE' || b === 'ROJA PARFUMS') return 'Roja Parfums';
-  if (b === 'YVES SAINT' || b === 'YVES SAINT LAURENT') return 'Yves Saint Laurent';
+  if (b === 'IBRAHEEM AL QURAISHI' || b === 'IBRAHIM AL QURASHI' || b === 'IBRAHEEM AL.QURASHI') return 'Ibrahim Al Qurashi';
+  if (b === 'ROJA DOVE' || b === 'ROJA PARFUMS' || b === 'ROJA') return 'Roja Parfums';
+  if (b === 'YVES SAINT' || b === 'YVES SAINT LAURENT' || b === 'YSL') return 'Yves Saint Laurent';
   if (b === 'WILDSTONE' || b === 'WILD STONE') return 'Wild Stone';
   if (b.startsWith('VICTORIA')) return "Victoria's Secret";
   if (b === 'VICTOR & ROLF' || b === 'VIKTOR & ROLF') return 'Viktor & Rolf';
   if (b === 'S. H. KELKER') return 'S. H. Kelkar';
   if (b === 'SURATTI' || b === 'SURRATI') return 'Surrati';
+  if (b === 'PARFUM.AE' || b === 'PARFUME.AE') return 'Parfume.ae';
+  if (b === 'PENDORA' || b === 'PENDORA SCENTS') return 'Pendora Scents';
+  if (b === 'UNIQUE LUXURY' || b === "UNIQUE'E LUXURY") return "Unique'e Luxury";
   if (b === 'FARHAN') return 'Nerfertum Atelier';
   return toTitleCase(rawBrand);
 }
 
 function getGenderHint(name) {
-  const n = name.toUpperCase();
-  if (/\b(WOMEN|WOMAN|FEMME|HER|LADY|GIRL|SHE)\b/.test(n)) return 'Women';
+  const n = (name || '').toUpperCase();
+  if (/\b(WOMEN|WOMAN|FEMME|HER|LADY|GIRL|SHE|POUR FEMME)\b/.test(n)) return 'Women';
   if (/\b(MEN|MAN|HOMME|HIM|BOY|POUR HOMME)\b/.test(n)) return 'Men';
   return 'Unisex';
 }
@@ -87,10 +103,10 @@ function classifyOriginTier(brand, rawCategory = '') {
   const b = (brand || '').toUpperCase();
   const c = (rawCategory || '').toUpperCase();
 
-  if (c.includes('DESIGNER')) return 'Original Designer';
-  if (c.includes('NICHE')) return 'Original Niche & Luxury';
-  if (c.includes('SAUDI DUPE') || c.includes('MIDDLE EASTERN DUPE') || c.includes('CLONE')) return 'Middle Eastern Dupe / Clone Houses';
-  if (c.includes('ARABIAN') || c.includes('SAUDI LUXURY') || c.includes('UAE')) return 'Arabian / UAE & Saudi Luxury';
+  if (c.includes('DESIGNER') || c.includes('HIGH-STREET') || c.includes('CELEBRITY')) return 'Original Designer';
+  if (c.includes('NICHE') || c.includes('ORIGINAL LUXURY')) return 'Original Niche & Luxury';
+  if (c.includes('DUPE') || c.includes('CLONE')) return 'Middle Eastern Dupe / Clone Houses';
+  if (c.includes('ARABIAN') || c.includes('SAUDI') || c.includes('UAE') || c.includes('KUWAIT')) return 'Arabian / UAE & Saudi Luxury';
 
   // Fallback by brand
   const designerBrands = [
@@ -98,7 +114,7 @@ function classifyOriginTier(brand, rawCategory = '') {
     'PRADA', 'AZZARO', 'BVLGARI', 'BURBERRY', 'CALVIN KLEIN', 'CAROLINA HERRERA', 'DAVIDOFF', 'DOLCE & GABBANA',
     'HUGO BOSS', 'ISSEY MIYAKE', 'JEAN PAUL GAULTIER', 'PACO RABANNE', 'SALVATORE FERRAGAMO', 'VIKTOR & ROLF',
     'HERMES', 'TOM FORD', 'CARTIER', 'COACH', 'RALPH LAUREN', 'LACOSTE', 'NARCISO RODRIGUEZ', 'MONTBLANC',
-    'GIVENCHY', 'CHOPARD', 'VALENTINO', 'KENZO', 'MOSCHINO', 'MUGLER', 'DUNHILL', 'FERRARI'
+    'GIVENCHY', 'CHOPARD', 'VALENTINO', 'KENZO', 'MOSCHINO', 'MUGLER', 'DUNHILL', 'FERRARI', 'ZARA'
   ];
   if (designerBrands.some(db => b.includes(db))) return 'Original Designer';
 
@@ -170,6 +186,9 @@ async function buildAllCatalogs() {
     const cost100ml = rawPrices[3] || null;
     const costKg = rawPrices[4] || null;
 
+    // Wholesale trade price (cost + 15% wholesale margin rounded cleanly to nearest 50)
+    const wholesalePriceBdt = costKg ? roundToNearest(costKg * (1 + pricingConfig.expressions.wholesaleMarkup), 50) : null;
+
     // Is it FARHAN branded? Rows 234-308
     const isFarhanBranded = (sl >= 234 && sl <= 308) || (foundBrand && foundBrand.toUpperCase() === 'FARHAN');
 
@@ -201,6 +220,7 @@ async function buildAllCatalogs() {
           '1kg': costKg
         },
         sellPrices,
+        wholesalePriceBdt,
         startingPrice: sellPrices['6ml'] || sellPrices['30ml'] || sellPrices['50ml'],
         stats,
         description: `Handcrafted in our Gulshan salon in Dhaka. Pure artisanal oil formulation featuring raw ${name} essence cold-macerated for exceptional longevity.`
@@ -235,6 +255,7 @@ async function buildAllCatalogs() {
           '1kg': costKg
         },
         sellPrices,
+        wholesalePriceBdt,
         startingPrice: sellPrices['6ml'] || sellPrices['30ml'] || sellPrices['50ml'],
         stats,
         description: `Nefertum Expressions high-fidelity artisanal interpretation inspired by ${cleanBrand}'s classic ${name}. Compounded with 30% pure perfume oil in Dhaka.`
@@ -250,9 +271,6 @@ async function buildAllCatalogs() {
   const parserFragrantica = new PDFParse({ data: bufFragrantica });
   const fragRes = await parserFragrantica.getText();
   let ftFrag = fragRes.pages.map(p => p.text).join('\n');
-  ftFrag = ftFrag.replace(/\d+\/\d+\/\d+,\s*\d+:\d+\s*[AP]M\s*FRAGRANTICA BANGLADESH BRAND LIST \d+\s*\d*/gi, '');
-  ftFrag = ftFrag.replace(/FRAGRANTICA BANGLADESH BRAND LIST 2026/gi, '');
-  ftFrag = ftFrag.replace(/SL\.\s*NO\.\s*PRODUCT NAME.*?STORE\s*PRICE\s*\(BDT\)/gis, '');
 
   const reFrag = /(\n|^)\s*(\d+)\.\s+/g;
   let matchesFrag = [];
@@ -261,65 +279,97 @@ async function buildAllCatalogs() {
   }
   console.log(`Fragrantica BD PDF: found ${matchesFrag.length} items`);
 
-  let curatedList = [];
+  let curatedRawList = [];
 
   for (let i = 0; i < matchesFrag.length; i++) {
     const sl = matchesFrag[i].sl;
     const start = matchesFrag[i].index + matchesFrag[i].matchLen;
     const end = (i + 1 < matchesFrag.length) ? matchesFrag[i + 1].index : ftFrag.length;
     let block = ftFrag.slice(start, end).replace(/-- \d+ of \d+ --/g, '').trim();
-    let line = block.replace(/\n/g, ' ').replace(/\s+/g, ' ');
+    let text = block.replace(/\d+\/\d+\/\d+,\s*\d+:\d+\s*[AP]M\s*FRAGRANTICA BANGLADESH BRAND LIST \d+\s*\d*/gi, '')
+                    .replace(/FRAGRANTICA BANGLADESH BRAND LIST 2026/gi, '')
+                    .replace(/SL\.\s*NO\.\s*PRODUCT NAME.*?STORE\s*PRICE\s*\(BDT\)/gis, '')
+                    .replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
 
+    // 1. Extract regular and store cost prices from line end
     let regCost = null, storeCost = null;
-    const priceEnd = line.match(/(?:([\d,]+)\s*৳|-)\s+(?:([\d,]+)\s*৳|-)$/);
+    const priceEnd = text.match(/(?:([\d,]+)\s*৳|-)\s+(?:([\d,]+)\s*৳|-)$/);
     if (priceEnd) {
       regCost = priceEnd[1] ? parseInt(priceEnd[1].replace(/,/g, '')) : null;
       storeCost = priceEnd[2] ? parseInt(priceEnd[2].replace(/,/g, '')) : null;
-      line = line.slice(0, -priceEnd[0].length).trim();
+      text = text.slice(0, -priceEnd[0].length).trim();
     } else {
-      const singlePrice = line.match(/([\d,]+)\s*৳$/);
+      const singlePrice = text.match(/([\d,]+)\s*৳$/);
       if (singlePrice) {
         storeCost = parseInt(singlePrice[1].replace(/,/g, ''));
         regCost = storeCost;
-        line = line.slice(0, -singlePrice[0].length).trim();
+        text = text.slice(0, -singlePrice[0].length).trim();
       }
     }
 
-    const tabs = block.split('\t').map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean);
-    let name = '', brand = '', originRaw = '', size = '', type = '';
-    if (tabs.length >= 5) {
-      name = tabs[0];
-      brand = tabs[1];
-      originRaw = tabs[2];
-      size = tabs[3];
-      type = tabs[4];
-    } else {
-      // Fallback extraction
-      const sizeMatch = line.match(/\b(\d+(?:\.\d+)?\s*(?:ML|G)|TESTER|SET BOX|MINIATURE)\b/i);
-      size = sizeMatch ? sizeMatch[0] : '100ML';
-      const typeMatch = line.match(/\b(EXTRAIT DE PARFUM|EXTRAIT|EDP|EDT|PARFUM|EDC|COLOGNE|BODY MIST|SET BOX)\b/i);
-      type = typeMatch ? typeMatch[0] : 'EDP';
-      name = line;
-      brand = 'Authentic Fragrance';
-      originRaw = 'Authentic';
+    // 2. Identify origin category
+    let foundOrigin = null;
+    let originIdx = -1;
+    for (const o of KNOWN_ORIGINS) {
+      const idx = text.toUpperCase().indexOf(o);
+      if (idx !== -1) {
+        foundOrigin = o;
+        originIdx = idx;
+        break;
+      }
     }
 
-    // Clean up size in ML
+    let left = originIdx !== -1 ? text.slice(0, originIdx).trim() : text;
+    let right = originIdx !== -1 ? text.slice(originIdx + foundOrigin.length).trim() : '';
+
+    // 3. Extract Size & Concentration from right side
+    let size = '100ML';
+    const sizeM = right.match(/\b(\d+(?:\.\d+)?\s*(?:ML|G)|SET BOX|TESTER|MINIATURE)\b/i);
+    if (sizeM) {
+      size = sizeM[0];
+      right = right.slice(0, sizeM.index) + right.slice(sizeM.index + sizeM[0].length);
+    }
+    let type = 'EDP';
+    const typeM = right.match(/\b(EXTRAIT DE PARFUM|EXTRAIT DE PERFUME|EXTRAIT|EDP|EDT|PARFUM|PERFUM|EDC|COLOGNE|BODY MIST|SET BOX|DEO)\b/i);
+    if (typeM) type = typeM[0];
+
+    // 4. Extract Name and Brand from left side
+    let name = left, brand = '';
+    const rawLeft = block.slice(0, block.toUpperCase().indexOf(foundOrigin || '___'));
+    const tabsInLeft = rawLeft.split('\t').map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    if (tabsInLeft.length >= 2) {
+      name = tabsInLeft[0];
+      brand = tabsInLeft[1];
+    } else {
+      const words = left.split(' ');
+      if (words.length >= 3) {
+        brand = words.slice(-2).join(' ');
+        name = words.slice(0, -2).join(' ');
+      } else {
+        brand = words[words.length - 1] || 'Authentic Fragrance';
+        name = words[0] || left;
+      }
+    }
+
+    // Clean up brand
+    const cleanBrand = cleanBrandName(brand);
+
+    // Clean bottle size in ML
     let bottleSizeMl = 100;
     const mlNumMatch = size.match(/(\d+)\s*ML/i);
     if (mlNumMatch) bottleSizeMl = parseInt(mlNumMatch[1]);
 
-    const originTier = classifyOriginTier(brand, originRaw);
+    const originTier = classifyOriginTier(cleanBrand, foundOrigin || '');
     const sellPrice = calculateCuratedSellPrice(storeCost);
     const regularSellPrice = (regCost && regCost > storeCost) ? calculateCuratedRegularPrice(regCost) : null;
-    
+
     // Auto-generate decants if bottle is 50ml - 200ml and has sellPrice
     let decants = null;
     if (sellPrice && bottleSizeMl >= 50 && bottleSizeMl <= 200) {
       decants = calculateDecantPrices(sellPrice, bottleSizeMl);
     }
 
-    // Format & edition detection
+    // Edition detection
     const isTester = /TESTER/i.test(name) || /TESTER/i.test(size);
     const isMiniature = /MINIATURE/i.test(name) || /MINIATURE/i.test(size) || bottleSizeMl <= 15;
     const isSetBox = /SET BOX/i.test(name) || /SET BOX/i.test(size) || /GIFT SET/i.test(name);
@@ -328,21 +378,30 @@ async function buildAllCatalogs() {
     else if (isSetBox) edition = 'Gift Set / Box';
     else if (isMiniature) edition = 'Miniature Dab / Travel';
 
-    const cleanTitle = toTitleCase(name.replace(/\b(100ML|50ML|75ML|90ML|125ML|150ML|200ML|EDP|EDT|PARFUM|EXTRAIT)\b/gi, '').replace(/\s+/g, ' ').trim());
+    // Base name without size/type/edition keywords for family grouping
+    const baseTitle = toTitleCase(name
+      .replace(/\b(100ML|50ML|60ML|75ML|80ML|90ML|110ML|120ML|125ML|150ML|200ML|EDP|EDT|PARFUM|EXTRAIT DE PARFUM|EXTRAIT|TESTER|SET BOX|MINIATURE)\b/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim());
+
+    const finalTitle = baseTitle || toTitleCase(name);
+    const familyKey = (cleanBrand + '::' + finalTitle).toLowerCase().replace(/[^a-z0-9]/g, '');
+
     const stats = deriveStatsFromMetadata({
-      name: cleanTitle || name,
-      brand: cleanBrandName(brand),
+      name: finalTitle,
+      brand: cleanBrand,
       range: 'curated',
       concentration: type
     });
 
-    curatedList.push({
+    curatedRawList.push({
       id: `NCU-${String(sl).padStart(4, '0')}`,
       sl,
+      familyKey,
       rawName: name,
-      name: cleanTitle || toTitleCase(name),
-      brand: cleanBrandName(brand),
-      categoryOrigin: originRaw,
+      name: finalTitle,
+      brand: cleanBrand,
+      categoryOrigin: foundOrigin || 'Authentic',
       originTier,
       size,
       bottleSizeMl,
@@ -360,22 +419,49 @@ async function buildAllCatalogs() {
       decantPrices: decants,
       startingPrice: decants ? decants['5ml'] : sellPrice,
       stats,
-      description: `100% genuine factory sealed ${cleanTitle || name} by ${cleanBrandName(brand)}. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.`
+      description: `100% genuine factory sealed ${finalTitle} by ${cleanBrand}. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.`
     });
   }
 
-  console.log(`Extracted Curated SKUs: ${curatedList.length} (Expected: 1,439)`);
+  // ================= SMART VARIANT GROUPING FOR CURATED =================
+  // Group multiple editions of the same fragrance under unified family
+  const familyMap = new Map();
+  for (const item of curatedRawList) {
+    if (!familyMap.has(item.familyKey)) {
+      familyMap.set(item.familyKey, []);
+    }
+    familyMap.get(item.familyKey).push(item);
+  }
 
-  // Write out internal modular JSON files (contains costPriceBdt for data layer & admin)
+  // Attach variants to each item
+  for (const item of curatedRawList) {
+    const siblings = familyMap.get(item.familyKey) || [item];
+    item.variants = siblings.map(s => ({
+      id: s.id,
+      edition: s.edition,
+      size: s.size,
+      bottleSizeMl: s.bottleSizeMl,
+      concentration: s.concentration,
+      price: s.sellPriceBdt,
+      regularPrice: s.regularPriceBdt,
+      hasDecants: !!s.decantPrices
+    }));
+    // Also if any sibling is a tester, note it
+    item.hasTesterAvailable = siblings.some(s => s.hasTester);
+  }
+
+  console.log(`Extracted Curated SKUs: ${curatedRawList.length} (Expected: 1,439) across ${familyMap.size} fragrance families`);
+
+  // ================= SAVE DATA ARTIFACTS =================
   const dataDir = path.join(__dirname, '..', 'src', 'data');
   fs.writeFileSync(path.join(dataDir, 'atelierCatalog.json'), JSON.stringify(atelierList, null, 2), 'utf8');
   fs.writeFileSync(path.join(dataDir, 'expressionsCatalog.json'), JSON.stringify(expressionsList, null, 2), 'utf8');
-  fs.writeFileSync(path.join(dataDir, 'curatedCatalog.json'), JSON.stringify(curatedList, null, 2), 'utf8');
+  fs.writeFileSync(path.join(dataDir, 'curatedCatalog.json'), JSON.stringify(curatedRawList, null, 2), 'utf8');
 
   // Also write TypeScript equivalents (.ts)
   fs.writeFileSync(path.join(dataDir, 'atelierCatalog.ts'), `export const atelierCatalog = ${JSON.stringify(atelierList, null, 2)} as const;\n`, 'utf8');
   fs.writeFileSync(path.join(dataDir, 'expressionsCatalog.ts'), `export const expressionsCatalog = ${JSON.stringify(expressionsList, null, 2)} as const;\n`, 'utf8');
-  fs.writeFileSync(path.join(dataDir, 'curatedCatalog.ts'), `export const curatedCatalog = ${JSON.stringify(curatedList, null, 2)} as const;\n`, 'utf8');
+  fs.writeFileSync(path.join(dataDir, 'curatedCatalog.ts'), `export const curatedCatalog = ${JSON.stringify(curatedRawList, null, 2)} as const;\n`, 'utf8');
 
   // BUILD PUBLIC SANITIZED CATALOG (ZERO COST PRICES, ZERO SUPPLIER NAMES)
   function sanitizeItem(item) {
@@ -386,7 +472,7 @@ async function buildAllCatalogs() {
   const publicCatalog = {
     atelier: atelierList.map(sanitizeItem),
     expressions: expressionsList.map(sanitizeItem),
-    curated: curatedList.map(sanitizeItem)
+    curated: curatedRawList.map(sanitizeItem)
   };
 
   fs.writeFileSync(path.join(dataDir, 'publicCatalog.json'), JSON.stringify(publicCatalog), 'utf8');
