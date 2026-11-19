@@ -108,8 +108,8 @@
               };
             });
 
-            const newProducts = mapped.filter(p => !existingIds.has(p.id));
-            window.$.products.unshift(...newProducts);
+            // Set strictly to authentic 2,078 catalog products (demo p1-p16 purged)
+            window.$.products = mapped;
             if (window.notifyStore) window.notifyStore('products');
 
             // If user is currently looking at #/products, re-render view
