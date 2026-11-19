@@ -751,7 +751,9 @@ function renderCartDrawer() {
           items: STATE.cart.map(i => ({
             id: i.id,
             name: i.name,
+            range: i.range,
             format: i.format,
+            sizeMl: i.sizeMl,
             concentration: i.concentration,
             price: i.price,
             qty: i.qty

@@ -879,7 +879,17 @@
       </div>
       <div class="fitlo-drawer-body">
         <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label">Origin / House Tier</label>
+          <label class="fitlo-filter-label" for="fitlo-filter-range">Range / Collection</label>
+          <select id="fitlo-filter-range" class="fitlo-filter-select">
+            <option value="all">All Ranges</option>
+            <option value="curated">Curated (Authentic)</option>
+            <option value="expressions">Expressions (Inspired)</option>
+            <option value="atelier">Atelier (Custom)</option>
+          </select>
+        </div>
+
+        <div class="fitlo-filter-group">
+          <label class="fitlo-filter-label" for="fitlo-filter-origin">Origin / House Tier</label>
           <select id="fitlo-filter-origin" class="fitlo-filter-select">
             <option value="all">All Origins</option>
             <option value="Niche">Niche &amp; Luxury Houses</option>
@@ -890,7 +900,40 @@
         </div>
 
         <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label">Availability / Format</label>
+          <label class="fitlo-filter-label" for="fitlo-filter-accord">Main Accord</label>
+          <select id="fitlo-filter-accord" class="fitlo-filter-select">
+            <option value="all">All Main Accords</option>
+            <option value="Woody">Woody</option>
+            <option value="Amber">Amber</option>
+            <option value="Aromatic">Aromatic</option>
+            <option value="Fresh Spicy">Fresh Spicy</option>
+            <option value="Warm Spicy">Warm Spicy</option>
+            <option value="Floral">Floral</option>
+            <option value="Citrus">Citrus</option>
+            <option value="Oud">Oud</option>
+            <option value="Rose">Rose</option>
+            <option value="Vanilla">Vanilla</option>
+            <option value="Leather">Leather</option>
+            <option value="Musky">Musky</option>
+            <option value="Aquatic">Aquatic</option>
+            <option value="Sweet">Sweet</option>
+            <option value="Tobacco">Tobacco</option>
+            <option value="Earthy">Earthy</option>
+            <option value="Powdery">Powdery</option>
+          </select>
+        </div>
+
+        <div class="fitlo-filter-group">
+          <label class="fitlo-filter-label" for="fitlo-price-slider">Price Range Slider</label>
+          <div class="fitlo-slider-row" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+            <span>Up to: <strong id="fitlo-price-slider-val" style="color:var(--gold,#c59b27)">৳ 35,000</strong></span>
+            <span style="opacity:0.6">Max ৳ 35,000</span>
+          </div>
+          <input type="range" id="fitlo-price-slider" class="fitlo-range-slider" min="500" max="35000" step="500" value="35000" style="width:100%;cursor:pointer" />
+        </div>
+
+        <div class="fitlo-filter-group">
+          <label class="fitlo-filter-label" for="fitlo-filter-avail">Availability / Format</label>
           <select id="fitlo-filter-avail" class="fitlo-filter-select">
             <option value="all">All Formats</option>
             <option value="decant">Decants Available (5ml &amp; 10ml)</option>
@@ -899,7 +942,7 @@
         </div>
 
         <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label">Concentration</label>
+          <label class="fitlo-filter-label" for="fitlo-filter-conc">Concentration</label>
           <select id="fitlo-filter-conc" class="fitlo-filter-select">
             <option value="all">All Concentrations</option>
             <option value="Extrait">Extrait de Parfum (30%+)</option>
@@ -910,7 +953,8 @@
         </div>
 
         <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label">Brand / Inspired House (A–Z)</label>
+          <label class="fitlo-filter-label" for="fitlo-brand-search">Brand / Inspired House (Searchable A–Z)</label>
+          <input type="search" id="fitlo-brand-search" class="fitlo-filter-select" placeholder="Search brands A–Z…" style="margin-bottom:8px" />
           <div class="fitlo-brand-list-scroll" id="fitlo-brand-list-scroll">
             <!-- Populated by explore.js -->
           </div>
@@ -1088,6 +1132,29 @@
     </div>
   </div>
 
+  <!-- FITLO-INSPIRED B2B WHOLESALE TRADE MODAL -->
+  <div id="fitlo-wholesale-modal" class="fitlo-modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-label="Wholesale Inquiry">
+    <div class="fitlo-wholesale-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line-strong,#c9c1b0);padding-bottom:12px">
+        <h3 style="margin:0;font-family:var(--serif,serif);font-size:18px">💼 B2B Wholesale Trade Inquiry</h3>
+        <button type="button" class="fitlo-drawer-close" onclick="window.closeWholesaleModal()" aria-label="Close wholesale modal">×</button>
+      </div>
+      <div style="padding:16px 0;font-size:13px;line-height:1.6">
+        <p style="margin:0 0 8px"><strong>Fragrance:</strong> <span id="fitlo-ws-name">Product Name</span></p>
+        <p style="margin:0 0 8px"><strong>Standard Bulk Quantity:</strong> 1 Kilogram (Pure Uncut Extrait / Compound)</p>
+        <p style="margin:0 0 12px"><strong>Estimated Trade Selling Price:</strong> <span id="fitlo-ws-quote" style="font-weight:700;color:var(--gold,#c59b27);font-size:16px">৳ 0</span></p>
+        <p style="margin:0;color:var(--muted,#6f685e);font-size:12px">
+          Wholesale accounts receive priority cold maceration in our Gulshan atelier, tamper-evident sealed aluminum drums, batch GC-MS quality certificates, and insured nationwide delivery.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="fitlo-btn-reset" onclick="window.closeWholesaleModal()">Close</button>
+        <a id="fitlo-ws-whatsapp" href="#" target="_blank" rel="noopener" class="fitlo-btn-apply" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">
+          Connect with Atelier Wholesale Concierge →
+        </a>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="./assets/editorial.js"></script>
   <script type="module" src="./assets/explore.js"></script>

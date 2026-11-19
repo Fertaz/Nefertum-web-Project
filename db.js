@@ -555,7 +555,9 @@ function getAuthoritativePrice(fragId, format) {
 
   // Authoritative pricing for all 2,078 catalog items (NCU-*, NAT-*, NEX-*)
   if (catalogService) {
-    const prod = catalogService.getProductById(fragId);
+    const isBlend = typeof fragId === 'string' && fragId.endsWith('-blend');
+    const lookupId = isBlend ? fragId.replace(/-blend$/, '') : fragId;
+    const prod = catalogService.getProductById(lookupId);
     if (prod) {
       const f = String(format || '').toLowerCase();
       // Decants
@@ -566,11 +568,14 @@ function getAuthoritativePrice(fragId, format) {
       }
       // Expressions / Atelier multi-size flacons
       if (prod.range === 'expressions' || prod.range === 'atelier') {
-        if (f.includes('6ml') && prod.sellPrices?.['6ml']) return prod.sellPrices['6ml'];
-        if (f.includes('30ml') && prod.sellPrices?.['30ml']) return prod.sellPrices['30ml'];
-        if (f.includes('50ml') && prod.sellPrices?.['50ml']) return prod.sellPrices['50ml'];
-        if (f.includes('100ml') && prod.sellPrices?.['100ml']) return prod.sellPrices['100ml'];
-        return prod.sellPrices?.['50ml'] || prod.startingPrice;
+        const blendFee = isBlend ? 250 : 0;
+        let baseP = null;
+        if (f.includes('6ml') && prod.sellPrices?.['6ml']) baseP = prod.sellPrices['6ml'];
+        else if (f.includes('30ml') && prod.sellPrices?.['30ml']) baseP = prod.sellPrices['30ml'];
+        else if (f.includes('50ml') && prod.sellPrices?.['50ml']) baseP = prod.sellPrices['50ml'];
+        else if (f.includes('100ml') && prod.sellPrices?.['100ml']) baseP = prod.sellPrices['100ml'];
+        else baseP = prod.sellPrices?.['50ml'] || prod.startingPrice;
+        return baseP ? baseP + blendFee : null;
       }
       // Curated authentic bottles & variants
       if (prod.range === 'curated') {
@@ -865,18 +870,22 @@ function createOrder(userId, orderPayload) {
     } else {
       const authPrice = getAuthoritativePrice(fragId, item.format);
       unitPrice = authPrice !== null ? authPrice : Math.max(0, parseInt(item.price, 10) || 0);
-      queueStockDeduction(fragId, qty, item.name || fragId);
+      const stockSku = fragId.endsWith('-blend') ? fragId.replace(/-blend$/, '') : fragId;
+      queueStockDeduction(stockSku, qty, item.name || fragId);
       if (item.isCombo) {
         legacyComboUnits += qty;
       }
     }
 
     rawSubtotal += unitPrice * qty;
+    const prodMeta = catalogService ? catalogService.getProductById(fragId.replace(/-blend$/, '')) : null;
     validatedItems.push({
       id: fragId,
       name: item.name || (CATALOG_PRICES[fragId]?.name) || 'Nefertum Fragrance',
+      range: item.range || prodMeta?.range || 'curated',
       format: item.format || 'Full Flacon (50ml)',
-      concentration: item.concentration || 'Extrait de Parfum',
+      sizeMl: item.sizeMl || parseInt(item.format) || (prodMeta?.bottleSizeMl || 50),
+      concentration: item.concentration || prodMeta?.concentration || 'Extrait de Parfum',
       price: unitPrice,
       qty,
       isCombo: !!(item.isCombo || isDuoBundle || isTrioBundle),

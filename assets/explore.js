@@ -261,6 +261,14 @@ function getFilteredProducts() {
     list = list.filter(i => (i.concentration || '').toLowerCase().includes(conc));
   }
 
+  // Price Range Slider
+  if (EXPLORE_STATE.maxPrice && EXPLORE_STATE.maxPrice < 35000) {
+    list = list.filter(i => {
+      const p = i.startingPrice || i.sellPriceBdt;
+      return p !== null && p !== undefined && p <= EXPLORE_STATE.maxPrice;
+    });
+  }
+
   // Availability
   if (EXPLORE_STATE.availability === 'decant') {
     list = list.filter(i => i.decantPrices !== null && i.decantPrices !== undefined);
@@ -361,7 +369,9 @@ function renderExploreView() {
 function renderProductCard(item) {
   const startP = item.startingPrice || item.sellPriceBdt;
   let priceHtml = '';
-  if (item.range === 'expressions' || item.range === 'atelier') {
+  if (item.priceOnRequest || !startP) {
+    priceHtml = `<span class="fitlo-card__price-badge">Price on Request</span>`;
+  } else if (item.range === 'expressions' || item.range === 'atelier') {
     priceHtml = `<span class="fitlo-card__price-badge">From ${formatBdt(startP)}</span>`;
   } else {
     const regP = item.regularPriceBdt ? `<span class="fitlo-card__regular-price">${formatBdt(item.regularPriceBdt)}</span>` : '';
@@ -423,6 +433,18 @@ function renderActiveFilterTags() {
   if (EXPLORE_STATE.brand !== 'all') tags.push({ label: `Brand: ${EXPLORE_STATE.brand}`, clear: () => { EXPLORE_STATE.brand = 'all'; } });
   if (EXPLORE_STATE.originTier !== 'all') tags.push({ label: `Origin: ${EXPLORE_STATE.originTier}`, clear: () => { EXPLORE_STATE.originTier = 'all'; } });
   if (EXPLORE_STATE.gender !== 'all') tags.push({ label: `Gender: ${EXPLORE_STATE.gender}`, clear: () => { EXPLORE_STATE.gender = 'all'; } });
+  if (EXPLORE_STATE.maxPrice && EXPLORE_STATE.maxPrice < 35000) {
+    tags.push({
+      label: `Max Price: ৳ ${EXPLORE_STATE.maxPrice.toLocaleString('en-IN')}`,
+      clear: () => {
+        EXPLORE_STATE.maxPrice = 35000;
+        const slider = document.getElementById('fitlo-price-slider');
+        if (slider) slider.value = 35000;
+        const sliderVal = document.getElementById('fitlo-price-slider-val');
+        if (sliderVal) sliderVal.textContent = '৳ 35,000';
+      }
+    });
+  }
   if (EXPLORE_STATE.searchQuery) tags.push({ label: `Search: "${EXPLORE_STATE.searchQuery}"`, clear: () => { EXPLORE_STATE.searchQuery = ''; const el = document.getElementById('fitlo-search-input'); if (el) el.value = ''; } });
 
   container.innerHTML = tags.map((t, idx) => `
@@ -478,10 +500,35 @@ window.resetAllFitloFilters = function() {
   EXPLORE_STATE.availability = 'all';
   EXPLORE_STATE.searchQuery = '';
   EXPLORE_STATE.sort = 'featured';
+  EXPLORE_STATE.minPrice = 0;
+  EXPLORE_STATE.maxPrice = 35000;
   EXPLORE_STATE.onlyWishlist = false;
   EXPLORE_STATE.page = 1;
+
   const input = document.getElementById('fitlo-search-input');
   if (input) input.value = '';
+
+  const slider = document.getElementById('fitlo-price-slider');
+  if (slider) slider.value = 35000;
+  const sliderVal = document.getElementById('fitlo-price-slider-val');
+  if (sliderVal) sliderVal.textContent = '৳ 35,000';
+
+  const rangeSel = document.getElementById('fitlo-filter-range');
+  if (rangeSel) rangeSel.value = 'all';
+  const accordSel = document.getElementById('fitlo-filter-accord');
+  if (accordSel) accordSel.value = 'all';
+  const originSel = document.getElementById('fitlo-filter-origin');
+  if (originSel) originSel.value = 'all';
+  const concSel = document.getElementById('fitlo-filter-conc');
+  if (concSel) concSel.value = 'all';
+  const availSel = document.getElementById('fitlo-filter-avail');
+  if (availSel) availSel.value = 'all';
+  const brandSearch = document.getElementById('fitlo-brand-search');
+  if (brandSearch) {
+    brandSearch.value = '';
+    document.querySelectorAll('.fitlo-brand-item').forEach(el => el.style.display = 'flex');
+  }
+
   window.location.hash = '#/explore';
   renderExploreView();
 };
@@ -766,14 +813,13 @@ function renderPDPSelectors() {
       return `<button class="fitlo-choice-pill ${PDP_STATE.size === s ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">${s} Pure Attar · ${formatBdt(pr)}</button>`;
     }).join('');
 
-    // Bespoke blending candidates
+    // Bespoke blending candidates: all signature Atelier house formulations
     const blendCandidates = CATALOG_DATA.atelier
-      .filter(o => o.id !== p.id)
-      .slice(0, 8);
+      .filter(o => o.id !== p.id);
 
     const blendNotesHtml = blendCandidates.map(o => {
       const isSelected = EXPLORE_STATE.activeBlendOils.some(b => b.id === o.id);
-      return `<button class="fitlo-blend-pill ${isSelected ? 'is-selected' : ''}" type="button" onclick="window.toggleBlendOil('${o.id}')">${escapeHtml(o.name)}</button>`;
+      return `<button class="fitlo-blend-chip fitlo-blend-pill ${isSelected ? 'is-selected' : ''}" type="button" onclick="window.toggleBlendOil('${o.id}')">${escapeHtml(o.name)}</button>`;
     }).join('');
 
     container.innerHTML = `
@@ -833,9 +879,9 @@ window.selectFitloSize = function(size, price) {
     const oils = [p, ...EXPLORE_STATE.activeBlendOils];
     const totalCost = oils.reduce((sum, o) => sum + (o.sellPrices?.[size] || o.startingPrice || 1000), 0);
     const avgSell = Math.round(totalCost / oils.length);
-    PDP_STATE.calculatedPrice = avgSell + 250;
+    PDP_STATE.calculatedPrice = Math.round((avgSell + 250) / 50) * 50;
   } else {
-    PDP_STATE.calculatedPrice = price;
+    PDP_STATE.calculatedPrice = p.sellPrices?.[size] || p.startingPrice;
   }
 
   renderPDPSelectors();
@@ -864,7 +910,7 @@ window.toggleBlendOil = function(oilId) {
     const oils = [p, ...EXPLORE_STATE.activeBlendOils];
     const totalCost = oils.reduce((sum, o) => sum + (o.sellPrices?.[size] || o.startingPrice || 1000), 0);
     const avgSell = Math.round(totalCost / oils.length);
-    PDP_STATE.calculatedPrice = avgSell + 250; // + ৳250 formulation fee only when extra notes exist
+    PDP_STATE.calculatedPrice = Math.round((avgSell + 250) / 50) * 50; // + ৳250 formulation fee, rounded to nearest ৳50
   } else {
     PDP_STATE.calculatedPrice = p.sellPrices?.[size] || p.startingPrice;
   }
@@ -876,8 +922,24 @@ window.toggleBlendOil = function(oilId) {
 window.openWholesaleModal = function() {
   const p = PDP_STATE.product;
   if (!p) return;
-  const wholesaleQuote = p.wholesalePriceBdt || 10000;
-  alert(`Nefertum B2B Wholesale Trade Quote:\n\nFragrance: ${p.name}\nQuantity: 1 Kilogram Pure Bulk Fragrance Compound\nTrade Selling Price: ৳ ${wholesaleQuote.toLocaleString('en-IN')}\n\nOur Gulshan salon maceration team has logged your inquiry. Dispatch is available inside Dhaka & nationwide.`);
+  const quote = p.wholesalePriceBdt || 10000;
+  const modal = document.getElementById('fitlo-wholesale-modal');
+  const nameEl = document.getElementById('fitlo-ws-name');
+  const quoteEl = document.getElementById('fitlo-ws-quote');
+  const waBtn = document.getElementById('fitlo-ws-whatsapp');
+
+  if (nameEl) nameEl.textContent = p.name + (p.inspiredBy ? ` (Inspired by ${p.inspiredBy})` : '');
+  if (quoteEl) quoteEl.textContent = formatBdt(quote);
+  if (waBtn) {
+    const msg = encodeURIComponent(`Hello Nefertum Atelier, I would like to inquire about a 1kg Bulk Wholesale trade order for "${p.name}" (Estimated Quote: ${formatBdt(quote)}).`);
+    waBtn.href = `https://wa.me/8801711000001?text=${msg}`;
+  }
+  if (modal) modal.style.display = 'flex';
+};
+
+window.closeWholesaleModal = function() {
+  const modal = document.getElementById('fitlo-wholesale-modal');
+  if (modal) modal.style.display = 'none';
 };
 
 function handlePDPAddToBag() {
@@ -1133,6 +1195,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   const filterBackdrop = document.getElementById('fitlo-filter-backdrop');
 
   function openFilterDrawer() {
+    if (rangeSelect) rangeSelect.value = EXPLORE_STATE.range || 'all';
+    if (originSelect) originSelect.value = EXPLORE_STATE.originTier || 'all';
+    if (accordSelect) accordSelect.value = EXPLORE_STATE.accord || 'all';
+    if (availSelect) availSelect.value = EXPLORE_STATE.availability || 'all';
+    if (concSelect) concSelect.value = EXPLORE_STATE.concentration || 'all';
+    if (priceSlider) {
+      priceSlider.value = EXPLORE_STATE.maxPrice || 35000;
+      if (priceSliderVal) priceSliderVal.textContent = formatBdt(priceSlider.value);
+    }
     if (filterDrawer) filterDrawer.classList.add('is-open');
     if (filterBackdrop) filterBackdrop.style.display = 'block';
   }
@@ -1148,13 +1219,35 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Filter drawer select controls
   const rangeSelect = document.getElementById('fitlo-filter-range');
   const originSelect = document.getElementById('fitlo-filter-origin');
+  const accordSelect = document.getElementById('fitlo-filter-accord');
   const availSelect = document.getElementById('fitlo-filter-avail');
   const concSelect = document.getElementById('fitlo-filter-conc');
+  const priceSlider = document.getElementById('fitlo-price-slider');
+  const priceSliderVal = document.getElementById('fitlo-price-slider-val');
+  const brandSearch = document.getElementById('fitlo-brand-search');
 
   if (rangeSelect) rangeSelect.addEventListener('change', e => { EXPLORE_STATE.range = e.target.value; });
   if (originSelect) originSelect.addEventListener('change', e => { EXPLORE_STATE.originTier = e.target.value; });
+  if (accordSelect) accordSelect.addEventListener('change', e => { EXPLORE_STATE.accord = e.target.value; });
   if (availSelect) availSelect.addEventListener('change', e => { EXPLORE_STATE.availability = e.target.value; });
   if (concSelect) concSelect.addEventListener('change', e => { EXPLORE_STATE.concentration = e.target.value; });
+
+  if (priceSlider) {
+    priceSlider.addEventListener('input', e => {
+      EXPLORE_STATE.maxPrice = Number(e.target.value);
+      if (priceSliderVal) priceSliderVal.textContent = formatBdt(e.target.value);
+    });
+  }
+
+  if (brandSearch) {
+    brandSearch.addEventListener('input', e => {
+      const q = e.target.value.toLowerCase().trim();
+      document.querySelectorAll('.fitlo-brand-item').forEach(el => {
+        const text = el.textContent.toLowerCase();
+        el.style.display = text.includes(q) ? 'flex' : 'none';
+      });
+    });
+  }
 
   // Filter apply & reset
   document.getElementById('fitlo-filter-apply')?.addEventListener('click', () => {

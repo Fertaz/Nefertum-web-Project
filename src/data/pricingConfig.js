@@ -80,7 +80,7 @@ export function roundToNearest50(amount) {
  */
 export function roundToNearest(val, step = 50) {
   if (val === null || val === undefined || isNaN(val)) return null;
-  const safeStep = Math.max(50, step);
+  const safeStep = Math.max(1, step);
   return Math.round(val / safeStep) * safeStep;
 }
 

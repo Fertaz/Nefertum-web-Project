@@ -156,7 +156,28 @@ function queryCatalog(params = {}) {
 
 function getProductById(id) {
   if (!CACHED_PUBLIC) loadCatalogs();
-  return CACHED_BY_ID.get(id) || null;
+  if (!id) return null;
+  const cleanId = String(id).trim();
+  if (CACHED_BY_ID.has(cleanId)) return CACHED_BY_ID.get(cleanId);
+
+  const baseId = cleanId.replace(/-blend$/i, '');
+  if (CACHED_BY_ID.has(baseId)) return CACHED_BY_ID.get(baseId);
+
+  const m = baseId.match(/^([A-Za-z]+)-0*(\d+)$/);
+  if (m) {
+    const prefix = m[1].toUpperCase();
+    const num = parseInt(m[2], 10);
+    const candidates = [
+      `${prefix}-${num}`,
+      `${prefix}-${String(num).padStart(3, '0')}`,
+      `${prefix}-${String(num).padStart(4, '0')}`
+    ];
+    for (const c of candidates) {
+      if (CACHED_BY_ID.has(c)) return CACHED_BY_ID.get(c);
+    }
+  }
+
+  return null;
 }
 
 function getAllBrands() {

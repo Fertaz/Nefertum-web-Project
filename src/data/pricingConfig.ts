@@ -136,7 +136,7 @@ export function roundToNearest50(amount: number | null | undefined): number | nu
  */
 export function roundToNearest(val: number | null | undefined, step: number = 50): number | null {
   if (val === null || val === undefined || isNaN(val)) return null;
-  const safeStep = Math.max(50, step);
+  const safeStep = Math.max(1, step);
   return Math.round(val / safeStep) * safeStep;
 }
 

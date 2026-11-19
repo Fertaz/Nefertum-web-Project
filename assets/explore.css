@@ -1202,7 +1202,8 @@
   padding: 4px;
 }
 
-.fitlo-blend-chip {
+.fitlo-blend-chip,
+.fitlo-blend-pill {
   padding: 4px 10px;
   border-radius: var(--r-full, 999px);
   border: 1px solid var(--line, #e2dccf);
@@ -1210,9 +1211,11 @@
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.fitlo-blend-chip.is-selected {
+.fitlo-blend-chip.is-selected,
+.fitlo-blend-pill.is-selected {
   background: var(--gold, #c59b27);
   color: #ffffff;
   border-color: var(--gold, #c59b27);
@@ -1701,4 +1704,43 @@
   background: #23201c;
   color: #f4f1ea;
   border-color: #332f2a;
+}
+
+/* B2B Wholesale Modal & Backdrop */
+.fitlo-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(13, 27, 42, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.fitlo-wholesale-box {
+  background: var(--card, #fbfaf6);
+  color: var(--ink, #17140f);
+  border: 1px solid var(--line-strong, #c9c1b0);
+  border-radius: var(--r-md, 20px);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+  max-width: 520px;
+  width: 100%;
+  padding: 24px;
+}
+
+[data-theme="dark"] .fitlo-wholesale-box {
+  background: #171512;
+  color: #f4f1ea;
+  border-color: #2b2824;
+}
+
+/* Price Range Slider in Filter Drawer */
+.fitlo-range-slider {
+  accent-color: var(--gold, #c59b27);
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line, #e2dccf);
+  outline: none;
 }
