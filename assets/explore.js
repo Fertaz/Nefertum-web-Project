@@ -1767,19 +1767,10 @@ function renderUniversalAccordCards(product) {
     const weight = Math.round(a.weight || Math.max(25, 100 - idx * 15));
 
     return `
-      <div class="fitlo-accord-card" onclick="window.filterByAccord('${escapeHtml(rawName)}')" role="button" tabindex="0" title="Explore all ${escapeHtml(displayName)} fragrances" onkeydown="if(event.key==='Enter')window.filterByAccord('${escapeHtml(rawName)}')">
-        <div class="fitlo-accord-card__left">
-          <span class="fitlo-accord-card__chip" style="background:${bg};color:${text}">
-            <span class="fitlo-accord-card__dot" style="background:${text}"></span>
-            ${escapeHtml(displayName)}
-          </span>
-          <div class="fitlo-accord-card__bar-wrap">
-            <div class="fitlo-accord-card__bar-fill" style="width:${weight}%;background:${bg}"></div>
-          </div>
-        </div>
-        <div class="fitlo-accord-card__right">
-          <span class="fitlo-accord-card__weight s-mono">${weight}%</span>
-          <span class="fitlo-accord-card__arrow">↗</span>
+      <div class="fitlo-accord-bar-row" onclick="window.filterByAccord('${escapeHtml(rawName)}')" role="button" tabindex="0" title="Explore all ${escapeHtml(displayName)} fragrances" onkeydown="if(event.key==='Enter')window.filterByAccord('${escapeHtml(rawName)}')">
+        <div class="fitlo-accord-bar-fill" style="width: ${Math.max(18, weight)}%; background: ${bg}; color: ${text};">
+          <span class="fitlo-accord-bar-name">${escapeHtml(displayName)}</span>
+          <span class="fitlo-accord-bar-metric">${weight}% ↗</span>
         </div>
       </div>
     `;
