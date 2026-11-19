@@ -56,7 +56,12 @@ server.listen(0, '127.0.0.1', async () => {
     assert.strictEqual(rItem.status, 200);
     assert.strictEqual(rItem.json.product.id, sampleId);
     assert(rItem.json.product.sellPrices['6ml'] > 0, 'sellPrices for 6ml must exist');
-    console.log(`✔ /api/catalog/:id returns product details with dynamic sellPrices`);
+    assert.strictEqual(rItem.json.product.sellPrices['6ml'] % 50, 0, '6ml sellPrice must be multiple of 50');
+    assert.strictEqual(rItem.json.product.sellPrices['30ml'] % 50, 0, '30ml sellPrice must be multiple of 50');
+    assert.strictEqual(rItem.json.product.sellPrices['50ml'] % 50, 0, '50ml sellPrice must be multiple of 50');
+    assert.strictEqual(rItem.json.product.sellPrices['100ml'] % 50, 0, '100ml sellPrice must be multiple of 50');
+    assert.strictEqual('costs' in rItem.json.product, false, 'Product API must not leak costs');
+    console.log(`✔ /api/catalog/:id returns product details with dynamic sellPrices (all multiples of ৳ 50, zero costs leaked)`);
 
     // 6. GET /api/fragrance-stats?q=born-in-roma
     const rStats = await get('/api/fragrance-stats?q=born-in-roma');

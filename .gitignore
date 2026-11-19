@@ -5,5 +5,5 @@ Thumbs.db
 *.exe
 .agent/
 .gemini/
-data/
+/data/
 .aistudio/

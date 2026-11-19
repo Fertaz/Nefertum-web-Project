@@ -699,7 +699,7 @@ window.toggleBlendOil = function(oilId) {
   const size = PDP_STATE.size || '50ml';
   const totalCost = oils.reduce((sum, o) => sum + (o.sellPrices?.[size] || o.startingPrice || 1000), 0);
   const avgSell = Math.round(totalCost / oils.length);
-  PDP_STATE.calculatedPrice = avgSell + 250; // + ৳250 bespoke formulation fee
+  PDP_STATE.calculatedPrice = Math.round((avgSell + 250) / 50) * 50; // + ৳250 bespoke formulation fee, rounded to nearest ৳ 50
 
   renderPDPSelectors();
   updatePDPPriceDisplay();
@@ -708,7 +708,7 @@ window.toggleBlendOil = function(oilId) {
 window.openWholesaleModal = function() {
   const p = PDP_STATE.product;
   if (!p) return;
-  const wholesaleQuote = Math.round((p.costs?.['1kg'] || 8000) * 1.25);
+  const wholesaleQuote = Math.round(((p.costs?.['1kg'] || 8000) * 1.25) / 50) * 50;
   alert(`Nefertum B2B Wholesale Quote:\n\n${p.name} (1 Kilogram Pure Bulk Oil)\nWholesale Trade Price: ৳ ${wholesaleQuote.toLocaleString('en-IN')}\n\nOur Gulshan atelier team has logged your inquiry. WhatsApp us directly at +8801711000001 for dispatch.`);
 };
 
