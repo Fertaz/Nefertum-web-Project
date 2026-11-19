@@ -75,9 +75,34 @@ server.listen(0, '127.0.0.1', async () => {
     const rMeta = await get('/api/catalog-meta');
     assert.strictEqual(rMeta.status, 200);
     assert(rMeta.json.counts.all === 2078);
+    assert.strictEqual(rMeta.json.counts.bdInspired, 564, 'Meta bdInspired count must be 564');
+    assert.strictEqual(rMeta.json.counts.importedClone, 572, 'Meta importedClone count must be 572');
+    assert.strictEqual(rMeta.json.counts.authenticOriginal, 942, 'Meta authenticOriginal count must be 942');
+    assert.strictEqual(rMeta.json.counts.inspiredAll, 1136, 'Meta inspiredAll count must be 1136');
     assert(rMeta.json.brands.length > 50);
     assert(rMeta.json.accords.length >= 15);
-    console.log(`✔ /api/catalog-meta returns meta counts, ${rMeta.json.brands.length} brands, and ${rMeta.json.accords.length} accords`);
+    console.log(`✔ /api/catalog-meta returns meta counts (1136 Inspired: 564 BD + 572 Imported Clones; 942 Originals), ${rMeta.json.brands.length} brands, and ${rMeta.json.accords.length} accords`);
+
+    // 8. GET /api/catalog?inspired=yes & inspired=no
+    const rInspYes = await get('/api/catalog?inspired=yes&limit=1');
+    assert.strictEqual(rInspYes.json.total, 1136, `Total inspired should be 1136, got ${rInspYes.json.total}`);
+    const rInspNo = await get('/api/catalog?inspired=no&limit=1');
+    assert.strictEqual(rInspNo.json.total, 942, `Total non-inspired should be 942, got ${rInspNo.json.total}`);
+    console.log(`✔ /api/catalog?inspired=yes returns 1,136 SKUs and ?inspired=no returns 942 SKUs`);
+
+    // 9. GET /api/catalog?inspiredType=bd_inspired & imported_clone
+    const rBdInsp = await get('/api/catalog?inspiredType=bd_inspired&limit=1');
+    assert.strictEqual(rBdInsp.json.total, 564, `Total bd_inspired should be 564, got ${rBdInsp.json.total}`);
+    const rImpClone = await get('/api/catalog?inspiredType=imported_clone&limit=1');
+    assert.strictEqual(rImpClone.json.total, 572, `Total imported_clone should be 572, got ${rImpClone.json.total}`);
+    console.log(`✔ /api/catalog?inspiredType=bd_inspired (564) and imported_clone (572) verified`);
+
+    // 10. GET /api/catalog?origin=bangladesh & origin=imported
+    const rBdOrigin = await get('/api/catalog?origin=bangladesh&limit=1');
+    assert.strictEqual(rBdOrigin.json.total, 639, `Total BD origin should be 639, got ${rBdOrigin.json.total}`);
+    const rImpOrigin = await get('/api/catalog?origin=imported&limit=1');
+    assert.strictEqual(rImpOrigin.json.total, 1439, `Total Imported origin should be 1439, got ${rImpOrigin.json.total}`);
+    console.log(`✔ /api/catalog?origin=bangladesh (639) and origin=imported (1439) verified`);
 
     console.log('\n--- ALL CATALOG API ENDPOINTS VERIFIED SUCCESSFULLY ---');
     server.close();

@@ -6,6 +6,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -29,22 +32,40 @@ export const atelierCatalog = [
       "perfumeName": "Apple Musk",
       "accords": [
         {
-          "name": "musky",
+          "name": "fruity",
           "weight": 100,
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "musky",
+          "weight": 85,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         },
         {
-          "name": "powdery",
-          "weight": 72,
-          "color": "#9e9e9e",
+          "name": "fresh",
+          "weight": 70,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "green",
+          "weight": 40,
+          "color": "#48bb78",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled musky Heart with Precious Accords",
+        "base": "fresh Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -70,6 +91,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -93,22 +117,34 @@ export const atelierCatalog = [
       "perfumeName": "Banana Musk",
       "accords": [
         {
-          "name": "musky",
+          "name": "fruity",
           "weight": 100,
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "sweet",
+          "weight": 85,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "musky",
+          "weight": 70,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         },
         {
-          "name": "powdery",
-          "weight": 72,
-          "color": "#9e9e9e",
+          "name": "tropical",
+          "weight": 55,
+          "color": "#ff8a65",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled sweet Heart with Precious Accords",
+        "base": "musky Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -134,6 +170,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -164,47 +203,47 @@ export const atelierCatalog = [
         },
         {
           "name": "woody",
-          "weight": 88,
+          "weight": 85,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
           "name": "smoky",
-          "weight": 80,
+          "weight": 70,
           "color": "#4a5568",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 70,
-          "color": "#d97706",
+          "name": "warm spicy",
+          "weight": 55,
+          "color": "#b45309",
           "textColor": "#ffffff"
         },
         {
-          "name": "warm spicy",
-          "weight": 60,
-          "color": "#b45309",
+          "name": "earthy",
+          "weight": 40,
+          "color": "#795548",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Smoked Frankincense, Black Rose, Taif Saffron",
-        "heart": "Sylhet Barrel Aged Agarwood, Dark Cocoa, Orris",
-        "base": "Birch Tar, Mysore Sandalwood, Raw Ambergris"
+        "top": "OUD chords & fresh accords",
+        "heart": "Distilled woody Heart with Precious Accords",
+        "base": "smoky Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
-          "rating": "Eternal (24+ Hours Pure Oil)",
-          "score": 98
+          "rating": "Exceptional (14–18+ Hours)",
+          "score": 92
         },
         "sillage": {
-          "rating": "Sovereign Enveloping Sillage",
-          "score": 94
+          "rating": "Intense Enveloping Sillage",
+          "score": 88
         },
-        "season": "Fall / Winter / Dhaka Nights",
-        "dayNight": "Ceremonial & Nocturnal",
-        "rating": 4.8,
-        "reviewsCount": 1420
+        "season": "Fall / Winter / Evening Sanctuary",
+        "dayNight": "Special Occasions & Night",
+        "rating": 4.2,
+        "reviewsCount": 483
       }
     },
     "description": "Handcrafted in our Gulshan salon in Dhaka. Pure artisanal oil formulation featuring raw Black Oud essence cold-macerated for exceptional longevity."
@@ -216,6 +255,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -239,40 +281,34 @@ export const atelierCatalog = [
       "perfumeName": "Blueberry Musk",
       "accords": [
         {
-          "name": "musky",
+          "name": "fruity",
           "weight": 100,
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "musky",
+          "weight": 85,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         },
         {
-          "name": "aquatic",
-          "weight": 100,
-          "color": "#0284c7",
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
-          "name": "powdery",
-          "weight": 72,
-          "color": "#9e9e9e",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "fresh spicy",
-          "weight": 72,
-          "color": "#6b8e23",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "citrus",
-          "weight": 61,
-          "color": "#fbc02d",
-          "textColor": "#2d2d2d"
+          "name": "fresh",
+          "weight": 55,
+          "color": "#81c784",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "MUSKY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled aquatic Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled musky Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -298,6 +334,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -321,28 +360,34 @@ export const atelierCatalog = [
       "perfumeName": "Bokul Full",
       "accords": [
         {
-          "name": "woody",
+          "name": "white floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "floral",
+          "weight": 85,
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
-          "textColor": "#ffffff"
+          "name": "fresh",
+          "weight": 55,
+          "color": "#81c784",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WHITE FLORAL chords & fresh accords",
+        "heart": "Distilled floral Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -368,6 +413,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -398,21 +446,27 @@ export const atelierCatalog = [
         },
         {
           "name": "amber",
-          "weight": 88,
+          "weight": 85,
           "color": "#d97706",
           "textColor": "#ffffff"
         },
         {
+          "name": "warm spicy",
+          "weight": 70,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "musky",
-          "weight": 76,
+          "weight": 55,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WOODY chords & fresh accords",
+        "heart": "Distilled amber Heart with Precious Accords",
+        "base": "warm spicy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -438,6 +492,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -461,22 +518,34 @@ export const atelierCatalog = [
       "perfumeName": "Cherry Musk",
       "accords": [
         {
-          "name": "musky",
+          "name": "fruity",
           "weight": 100,
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "cherry",
+          "weight": 85,
+          "color": "#991b1b",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "musky",
+          "weight": 70,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         },
         {
-          "name": "powdery",
-          "weight": 72,
-          "color": "#9e9e9e",
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled cherry Heart with Precious Accords",
+        "base": "musky Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -502,6 +571,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -525,22 +597,34 @@ export const atelierCatalog = [
       "perfumeName": "Choco Moco",
       "accords": [
         {
-          "name": "vanilla",
+          "name": "chocolate",
           "weight": 100,
-          "color": "#f3e5ab",
-          "textColor": "#2d2d2d"
+          "color": "#3e2723",
+          "textColor": "#ffffff"
         },
         {
           "name": "sweet",
-          "weight": 94,
+          "weight": 85,
           "color": "#c2185b",
           "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 70,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "vanilla",
+          "weight": 55,
+          "color": "#f3e5ab",
+          "textColor": "#2d2d2d"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled sweet Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "CHOCOLATE chords & fresh accords",
+        "heart": "Distilled sweet Heart with Precious Accords",
+        "base": "warm spicy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -566,7 +650,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Men",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -596,21 +683,27 @@ export const atelierCatalog = [
         },
         {
           "name": "smoky",
-          "weight": 78,
+          "weight": 85,
           "color": "#4a5568",
           "textColor": "#ffffff"
         },
         {
           "name": "warm spicy",
-          "weight": 67,
+          "weight": 70,
           "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 55,
+          "color": "#8c6239",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "TOBACCO chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled smoky Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "TOBACCO chords & fresh accords",
+        "heart": "Distilled smoky Heart with Precious Accords",
+        "base": "warm spicy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -636,7 +729,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Women",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -659,28 +755,34 @@ export const atelierCatalog = [
       "perfumeName": "Cobra",
       "accords": [
         {
-          "name": "woody",
+          "name": "floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "white floral",
+          "weight": 85,
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "warm spicy",
+          "weight": 55,
+          "color": "#b45309",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled white floral Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -706,6 +808,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -735,16 +840,28 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
-          "name": "powdery",
-          "weight": 72,
-          "color": "#9e9e9e",
+          "name": "fresh",
+          "weight": 85,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "citrus",
+          "weight": 70,
+          "color": "#fbc02d",
+          "textColor": "#2d2d2d"
+        },
+        {
+          "name": "aquatic",
+          "weight": 55,
+          "color": "#0284c7",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "MUSKY chords & fresh accords",
+        "heart": "Distilled fresh Heart with Precious Accords",
+        "base": "citrus Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -770,6 +887,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -793,22 +913,40 @@ export const atelierCatalog = [
       "perfumeName": "Dark Chocolate",
       "accords": [
         {
-          "name": "vanilla",
+          "name": "chocolate",
           "weight": 100,
-          "color": "#f3e5ab",
-          "textColor": "#2d2d2d"
+          "color": "#3e2723",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "cacao",
+          "weight": 85,
+          "color": "#5d4037",
+          "textColor": "#ffffff"
         },
         {
           "name": "sweet",
-          "weight": 94,
+          "weight": 70,
           "color": "#c2185b",
           "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 55,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "vanilla",
+          "weight": 40,
+          "color": "#f3e5ab",
+          "textColor": "#2d2d2d"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled sweet Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "CHOCOLATE chords & fresh accords",
+        "heart": "Distilled cacao Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -834,6 +972,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -863,16 +1004,34 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
+          "name": "animalic",
+          "weight": 85,
+          "color": "#4e342e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 70,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "powdery",
-          "weight": 72,
+          "weight": 55,
           "color": "#9e9e9e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 40,
+          "color": "#8c6239",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "MUSKY chords & fresh accords",
+        "heart": "Distilled animalic Heart with Precious Accords",
+        "base": "warm spicy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -898,6 +1057,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -928,21 +1090,33 @@ export const atelierCatalog = [
         },
         {
           "name": "woody",
-          "weight": 79,
+          "weight": 85,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
-          "name": "smoky",
-          "weight": 63,
-          "color": "#4a5568",
+          "name": "balsamic",
+          "weight": 70,
+          "color": "#805ad5",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "animalic",
+          "weight": 55,
+          "color": "#4e342e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 40,
+          "color": "#b45309",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled woody Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "OUD chords & fresh accords",
+        "heart": "Distilled woody Heart with Precious Accords",
+        "base": "balsamic Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -968,6 +1142,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -998,21 +1175,33 @@ export const atelierCatalog = [
         },
         {
           "name": "woody",
-          "weight": 79,
+          "weight": 85,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
+          "name": "animalic",
+          "weight": 70,
+          "color": "#4e342e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 55,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "smoky",
-          "weight": 63,
+          "weight": 40,
           "color": "#4a5568",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled woody Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "OUD chords & fresh accords",
+        "heart": "Distilled woody Heart with Precious Accords",
+        "base": "animalic Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1038,6 +1227,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1061,28 +1253,40 @@ export const atelierCatalog = [
       "perfumeName": "Dove",
       "accords": [
         {
-          "name": "woody",
+          "name": "soapy",
           "weight": 100,
-          "color": "#8c6239",
-          "textColor": "#ffffff"
+          "color": "#cfd8dc",
+          "textColor": "#2d2d2d"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "fresh",
+          "weight": 85,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "aldehydic",
+          "weight": 70,
+          "color": "#b0bec5",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "floral",
+          "weight": 55,
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
           "name": "musky",
-          "weight": 76,
+          "weight": 40,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "SOAPY chords & fresh accords",
+        "heart": "Distilled fresh Heart with Precious Accords",
+        "base": "aldehydic Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1108,7 +1312,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Women",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -1131,28 +1338,34 @@ export const atelierCatalog = [
       "perfumeName": "Fancy Boquet",
       "accords": [
         {
-          "name": "woody",
+          "name": "floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "white floral",
+          "weight": 85,
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "powdery",
+          "weight": 70,
+          "color": "#9e9e9e",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled white floral Heart with Precious Accords",
+        "base": "powdery Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1178,7 +1391,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Women",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -1207,16 +1423,28 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
+          "name": "rose",
+          "weight": 85,
+          "color": "#e06666",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "white floral",
-          "weight": 78,
+          "weight": 70,
           "color": "#e2e8f0",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "fresh",
+          "weight": 55,
+          "color": "#81c784",
           "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled white floral Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled rose Heart with Precious Accords",
+        "base": "white floral Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1242,6 +1470,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1272,41 +1503,47 @@ export const atelierCatalog = [
         },
         {
           "name": "mineral",
-          "weight": 90,
+          "weight": 85,
           "color": "#718096",
           "textColor": "#ffffff"
         },
         {
-          "name": "aquatic",
-          "weight": 80,
-          "color": "#0284c7",
+          "name": "fresh",
+          "weight": 70,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "amber",
+          "weight": 55,
+          "color": "#d97706",
           "textColor": "#ffffff"
         },
         {
-          "name": "fresh spicy",
-          "weight": 65,
-          "color": "#6b8e23",
+          "name": "balsamic",
+          "weight": 40,
+          "color": "#805ad5",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Monsoon Rain Drops on Sunbaked Clay",
-        "heart": "Pure Distilled Petrichor, Baked Earth Hydrosol",
-        "base": "Aged Sandalwood Co-Distillate, Subtle White Musk"
+        "top": "EARTHY chords & fresh accords",
+        "heart": "Distilled mineral Heart with Precious Accords",
+        "base": "fresh Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
-          "rating": "Long Lasting (10–12 Hours)",
-          "score": 86
+          "rating": "Exceptional (14–18+ Hours)",
+          "score": 92
         },
         "sillage": {
-          "rating": "Intimate Meditative Halo",
-          "score": 76
+          "rating": "Intense Enveloping Sillage",
+          "score": 88
         },
-        "season": "Monsoon / Spring / Reflection",
-        "dayNight": "Quiet Daytime & Morning Contemplation",
-        "rating": 4.9,
-        "reviewsCount": 980
+        "season": "Fall / Winter / Evening Sanctuary",
+        "dayNight": "Special Occasions & Night",
+        "rating": 4.3,
+        "reviewsCount": 557
       }
     },
     "description": "Handcrafted in our Gulshan salon in Dhaka. Pure artisanal oil formulation featuring raw Geeli Mitti essence cold-macerated for exceptional longevity."
@@ -1318,6 +1555,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1347,16 +1587,28 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
+          "name": "warm spicy",
+          "weight": 85,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "powdery",
-          "weight": 56,
+          "weight": 70,
           "color": "#9e9e9e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "balsamic",
+          "weight": 55,
+          "color": "#805ad5",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WOODY chords & fresh accords",
+        "heart": "Distilled warm spicy Heart with Precious Accords",
+        "base": "powdery Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1382,6 +1634,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1405,28 +1660,40 @@ export const atelierCatalog = [
       "perfumeName": "Golden Dust",
       "accords": [
         {
-          "name": "woody",
-          "weight": 100,
-          "color": "#8c6239",
-          "textColor": "#ffffff"
-        },
-        {
           "name": "amber",
-          "weight": 88,
+          "weight": 100,
           "color": "#d97706",
           "textColor": "#ffffff"
         },
         {
+          "name": "vanilla",
+          "weight": 85,
+          "color": "#f3e5ab",
+          "textColor": "#2d2d2d"
+        },
+        {
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "balsamic",
+          "weight": 55,
+          "color": "#805ad5",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "musky",
-          "weight": 76,
+          "weight": 40,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "AMBER chords & fresh accords",
+        "heart": "Distilled vanilla Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1452,6 +1719,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1481,22 +1751,34 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
+          "name": "amber",
+          "weight": 85,
+          "color": "#d97706",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "woody",
-          "weight": 79,
+          "weight": 70,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
-          "name": "smoky",
-          "weight": 63,
-          "color": "#4a5568",
+          "name": "warm spicy",
+          "weight": 55,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "sweet",
+          "weight": 40,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled woody Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "OUD chords & fresh accords",
+        "heart": "Distilled amber Heart with Precious Accords",
+        "base": "woody Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1522,6 +1804,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1545,28 +1830,34 @@ export const atelierCatalog = [
       "perfumeName": "Green Apple",
       "accords": [
         {
-          "name": "woody",
+          "name": "fruity",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#f97316",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "green",
+          "weight": 85,
+          "color": "#48bb78",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "fresh",
+          "weight": 70,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled green Heart with Precious Accords",
+        "base": "fresh Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1592,6 +1883,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1615,28 +1909,34 @@ export const atelierCatalog = [
       "perfumeName": "Gule Lala",
       "accords": [
         {
-          "name": "woody",
+          "name": "floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "fresh",
+          "weight": 85,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "green",
+          "weight": 70,
+          "color": "#48bb78",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "herbal",
+          "weight": 55,
+          "color": "#558b2f",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled fresh Heart with Precious Accords",
+        "base": "green Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1662,6 +1962,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1685,28 +1988,34 @@ export const atelierCatalog = [
       "perfumeName": "Har Singhar",
       "accords": [
         {
-          "name": "woody",
+          "name": "white floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "floral",
+          "weight": 85,
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
-          "textColor": "#ffffff"
+          "name": "fresh",
+          "weight": 55,
+          "color": "#81c784",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WHITE FLORAL chords & fresh accords",
+        "heart": "Distilled floral Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1732,7 +2041,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Men",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -1755,28 +2067,34 @@ export const atelierCatalog = [
       "perfumeName": "Iceberg",
       "accords": [
         {
-          "name": "woody",
+          "name": "fresh",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "aquatic",
+          "weight": 85,
+          "color": "#0284c7",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
-          "textColor": "#ffffff"
+          "name": "citrus",
+          "weight": 70,
+          "color": "#fbc02d",
+          "textColor": "#2d2d2d"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "aromatic",
+          "weight": 55,
+          "color": "#319795",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRESH chords & fresh accords",
+        "heart": "Distilled aquatic Heart with Precious Accords",
+        "base": "citrus Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1802,6 +2120,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1825,22 +2146,34 @@ export const atelierCatalog = [
       "perfumeName": "Jasmin",
       "accords": [
         {
-          "name": "floral",
+          "name": "white floral",
           "weight": 100,
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "floral",
+          "weight": 85,
           "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "white floral",
-          "weight": 78,
-          "color": "#e2e8f0",
-          "textColor": "#1a202c"
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "animalic",
+          "weight": 55,
+          "color": "#4e342e",
+          "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled white floral Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WHITE FLORAL chords & fresh accords",
+        "heart": "Distilled floral Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1866,6 +2199,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1889,22 +2225,34 @@ export const atelierCatalog = [
       "perfumeName": "Kacchi Beli",
       "accords": [
         {
-          "name": "floral",
+          "name": "white floral",
           "weight": 100,
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "floral",
+          "weight": 85,
           "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "white floral",
-          "weight": 78,
-          "color": "#e2e8f0",
+          "name": "fresh",
+          "weight": 70,
+          "color": "#81c784",
           "textColor": "#1a202c"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled white floral Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WHITE FLORAL chords & fresh accords",
+        "heart": "Distilled floral Heart with Precious Accords",
+        "base": "fresh Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1930,6 +2278,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -1959,16 +2310,34 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
+          "name": "animalic",
+          "weight": 85,
+          "color": "#4e342e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 70,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "powdery",
-          "weight": 72,
+          "weight": 55,
           "color": "#9e9e9e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 40,
+          "color": "#8c6239",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "MUSKY chords & fresh accords",
+        "heart": "Distilled animalic Heart with Precious Accords",
+        "base": "warm spicy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -1994,6 +2363,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2017,22 +2389,40 @@ export const atelierCatalog = [
       "perfumeName": "Kessar Chandan",
       "accords": [
         {
-          "name": "woody",
+          "name": "warm spicy",
           "weight": 100,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 85,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
           "name": "powdery",
-          "weight": 56,
+          "weight": 70,
           "color": "#9e9e9e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "floral",
+          "weight": 40,
+          "color": "#d87093",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WARM SPICY chords & fresh accords",
+        "heart": "Distilled woody Heart with Precious Accords",
+        "base": "powdery Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2058,6 +2448,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2081,28 +2474,40 @@ export const atelierCatalog = [
       "perfumeName": "Lavender",
       "accords": [
         {
-          "name": "woody",
+          "name": "lavender",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#8e7cc3",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "aromatic",
+          "weight": 85,
+          "color": "#319795",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "floral",
+          "weight": 70,
+          "color": "#d87093",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh spicy",
+          "weight": 55,
+          "color": "#6b8e23",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "herbal",
+          "weight": 40,
+          "color": "#558b2f",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "LAVENDER chords & fresh accords",
+        "heart": "Distilled aromatic Heart with Precious Accords",
+        "base": "floral Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2128,6 +2533,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2157,16 +2565,28 @@ export const atelierCatalog = [
           "textColor": "#2d2d2d"
         },
         {
-          "name": "aromatic",
-          "weight": 72,
-          "color": "#319795",
+          "name": "fresh",
+          "weight": 85,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "fruity",
+          "weight": 70,
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled aromatic Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "CITRUS chords & fresh accords",
+        "heart": "Distilled fresh Heart with Precious Accords",
+        "base": "fruity Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2192,7 +2612,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Women",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -2215,28 +2638,34 @@ export const atelierCatalog = [
       "perfumeName": "Lux",
       "accords": [
         {
-          "name": "woody",
+          "name": "floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "soapy",
+          "weight": 85,
+          "color": "#cfd8dc",
+          "textColor": "#2d2d2d"
+        },
+        {
+          "name": "rose",
+          "weight": 70,
+          "color": "#e06666",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
-          "textColor": "#ffffff"
+          "name": "white floral",
+          "weight": 55,
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled soapy Heart with Precious Accords",
+        "base": "rose Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2262,6 +2691,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2285,28 +2717,34 @@ export const atelierCatalog = [
       "perfumeName": "Lychee",
       "accords": [
         {
-          "name": "woody",
+          "name": "fruity",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#f97316",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "tropical",
+          "weight": 85,
+          "color": "#ff8a65",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
           "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh",
+          "weight": 55,
+          "color": "#81c784",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled tropical Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2332,6 +2770,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2355,22 +2796,34 @@ export const atelierCatalog = [
       "perfumeName": "Lychee Musk",
       "accords": [
         {
-          "name": "musky",
+          "name": "fruity",
           "weight": 100,
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "musky",
+          "weight": 85,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         },
         {
-          "name": "powdery",
-          "weight": 72,
-          "color": "#9e9e9e",
+          "name": "tropical",
+          "weight": 70,
+          "color": "#ff8a65",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled musky Heart with Precious Accords",
+        "base": "tropical Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2396,7 +2849,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Men",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -2419,28 +2875,40 @@ export const atelierCatalog = [
       "perfumeName": "Magnet",
       "accords": [
         {
-          "name": "woody",
+          "name": "fruity",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "sweet",
+          "weight": 85,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
           "name": "amber",
-          "weight": 88,
+          "weight": 70,
           "color": "#d97706",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "vanilla",
+          "weight": 55,
+          "color": "#f3e5ab",
+          "textColor": "#2d2d2d"
+        },
+        {
+          "name": "aromatic",
+          "weight": 40,
+          "color": "#319795",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled sweet Heart with Precious Accords",
+        "base": "amber Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2466,6 +2934,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2489,28 +2960,34 @@ export const atelierCatalog = [
       "perfumeName": "Mango",
       "accords": [
         {
-          "name": "woody",
+          "name": "tropical",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#ff8a65",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "fruity",
+          "weight": 85,
+          "color": "#f97316",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
           "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh",
+          "weight": 55,
+          "color": "#81c784",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "TROPICAL chords & fresh accords",
+        "heart": "Distilled fruity Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2536,6 +3013,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2559,22 +3039,34 @@ export const atelierCatalog = [
       "perfumeName": "Mango Musk",
       "accords": [
         {
-          "name": "musky",
+          "name": "tropical",
           "weight": 100,
+          "color": "#ff8a65",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "fruity",
+          "weight": 85,
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "musky",
+          "weight": 70,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         },
         {
-          "name": "powdery",
-          "weight": 72,
-          "color": "#9e9e9e",
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "TROPICAL chords & fresh accords",
+        "heart": "Distilled fruity Heart with Precious Accords",
+        "base": "musky Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2600,6 +3092,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2623,28 +3118,40 @@ export const atelierCatalog = [
       "perfumeName": "Mukhallat Abiyad",
       "accords": [
         {
-          "name": "woody",
+          "name": "musky",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#9fa8da",
           "textColor": "#ffffff"
         },
         {
           "name": "amber",
-          "weight": 88,
+          "weight": 85,
           "color": "#d97706",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "rose",
+          "weight": 70,
+          "color": "#e06666",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 55,
+          "color": "#8c6239",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "powdery",
+          "weight": 40,
+          "color": "#9e9e9e",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "MUSKY chords & fresh accords",
+        "heart": "Distilled amber Heart with Precious Accords",
+        "base": "rose Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2670,6 +3177,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2693,28 +3203,40 @@ export const atelierCatalog = [
       "perfumeName": "Mukhallat Malaki",
       "accords": [
         {
-          "name": "woody",
+          "name": "oud",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#3e2723",
           "textColor": "#ffffff"
         },
         {
           "name": "amber",
-          "weight": 88,
+          "weight": 85,
           "color": "#d97706",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "rose",
+          "weight": 70,
+          "color": "#e06666",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 55,
+          "color": "#8c6239",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 40,
+          "color": "#b45309",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "OUD chords & fresh accords",
+        "heart": "Distilled amber Heart with Precious Accords",
+        "base": "rose Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2740,6 +3262,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2769,16 +3294,34 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
+          "name": "musky",
+          "weight": 85,
+          "color": "#9fa8da",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "warm spicy",
-          "weight": 67,
+          "weight": 70,
           "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "balsamic",
+          "weight": 55,
+          "color": "#805ad5",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 40,
+          "color": "#8c6239",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled warm spicy Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "AMBER chords & fresh accords",
+        "heart": "Distilled musky Heart with Precious Accords",
+        "base": "warm spicy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2804,6 +3347,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2827,22 +3373,34 @@ export const atelierCatalog = [
       "perfumeName": "Musk Al Roman",
       "accords": [
         {
-          "name": "musky",
+          "name": "fruity",
           "weight": 100,
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "musky",
+          "weight": 85,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         },
         {
-          "name": "powdery",
-          "weight": 72,
-          "color": "#9e9e9e",
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
           "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh",
+          "weight": 55,
+          "color": "#81c784",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled musky Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2868,6 +3426,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2897,16 +3458,34 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
+          "name": "amber",
+          "weight": 85,
+          "color": "#d97706",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "vanilla",
+          "weight": 55,
+          "color": "#f3e5ab",
+          "textColor": "#2d2d2d"
+        },
+        {
           "name": "powdery",
-          "weight": 72,
+          "weight": 40,
           "color": "#9e9e9e",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "MUSKY chords & fresh accords",
+        "heart": "Distilled amber Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -2932,6 +3511,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -2955,28 +3537,34 @@ export const atelierCatalog = [
       "perfumeName": "Night Queen",
       "accords": [
         {
-          "name": "woody",
+          "name": "white floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "floral",
+          "weight": 85,
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "green",
+          "weight": 55,
+          "color": "#48bb78",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WHITE FLORAL chords & fresh accords",
+        "heart": "Distilled floral Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3002,6 +3590,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -3032,21 +3623,33 @@ export const atelierCatalog = [
         },
         {
           "name": "woody",
-          "weight": 79,
+          "weight": 85,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
+          "name": "animalic",
+          "weight": 70,
+          "color": "#4e342e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "earthy",
+          "weight": 55,
+          "color": "#795548",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "smoky",
-          "weight": 63,
+          "weight": 40,
           "color": "#4a5568",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled woody Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "OUD chords & fresh accords",
+        "heart": "Distilled woody Heart with Precious Accords",
+        "base": "animalic Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3072,6 +3675,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -3101,16 +3707,28 @@ export const atelierCatalog = [
           "textColor": "#2d2d2d"
         },
         {
-          "name": "aromatic",
-          "weight": 72,
-          "color": "#319795",
+          "name": "fresh",
+          "weight": 85,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "fruity",
+          "weight": 70,
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled aromatic Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "CITRUS chords & fresh accords",
+        "heart": "Distilled fresh Heart with Precious Accords",
+        "base": "fruity Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3136,6 +3754,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -3166,21 +3787,33 @@ export const atelierCatalog = [
         },
         {
           "name": "woody",
-          "weight": 79,
+          "weight": 85,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
-          "name": "smoky",
-          "weight": 63,
-          "color": "#4a5568",
+          "name": "earthy",
+          "weight": 70,
+          "color": "#795548",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "animalic",
+          "weight": 55,
+          "color": "#4e342e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "balsamic",
+          "weight": 40,
+          "color": "#805ad5",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled woody Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "OUD chords & fresh accords",
+        "heart": "Distilled woody Heart with Precious Accords",
+        "base": "earthy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3206,6 +3839,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -3229,28 +3865,34 @@ export const atelierCatalog = [
       "perfumeName": "Phultora",
       "accords": [
         {
-          "name": "woody",
+          "name": "floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
-          "textColor": "#ffffff"
+          "name": "white floral",
+          "weight": 85,
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "fresh",
+          "weight": 70,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled white floral Heart with Precious Accords",
+        "base": "fresh Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3276,6 +3918,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -3299,28 +3944,34 @@ export const atelierCatalog = [
       "perfumeName": "Phulwari",
       "accords": [
         {
-          "name": "woody",
+          "name": "floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "rose",
+          "weight": 85,
+          "color": "#e06666",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "white floral",
+          "weight": 70,
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled rose Heart with Precious Accords",
+        "base": "white floral Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3346,6 +3997,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -3369,28 +4023,34 @@ export const atelierCatalog = [
       "perfumeName": "Pineapple",
       "accords": [
         {
-          "name": "woody",
+          "name": "fruity",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#f97316",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "sweet",
+          "weight": 85,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "tropical",
+          "weight": 70,
+          "color": "#ff8a65",
           "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh",
+          "weight": 55,
+          "color": "#81c784",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled sweet Heart with Precious Accords",
+        "base": "tropical Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3416,7 +4076,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Women",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -3439,28 +4102,34 @@ export const atelierCatalog = [
       "perfumeName": "Ponds",
       "accords": [
         {
-          "name": "woody",
+          "name": "powdery",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#9e9e9e",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "floral",
+          "weight": 85,
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
-          "textColor": "#ffffff"
+          "name": "fresh",
+          "weight": 70,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "soapy",
+          "weight": 55,
+          "color": "#cfd8dc",
+          "textColor": "#2d2d2d"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "POWDERY chords & fresh accords",
+        "heart": "Distilled floral Heart with Precious Accords",
+        "base": "fresh Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3486,7 +4155,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Women",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -3509,28 +4181,34 @@ export const atelierCatalog = [
       "perfumeName": "Prophecy",
       "accords": [
         {
-          "name": "woody",
+          "name": "floral",
           "weight": 100,
+          "color": "#d87093",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "aldehydic",
+          "weight": 85,
+          "color": "#b0bec5",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "powdery",
+          "weight": 70,
+          "color": "#9e9e9e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 55,
           "color": "#8c6239",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled aldehydic Heart with Precious Accords",
+        "base": "powdery Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3556,6 +4234,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -3579,28 +4260,40 @@ export const atelierCatalog = [
       "perfumeName": "Rajnigandha",
       "accords": [
         {
-          "name": "woody",
+          "name": "tuberose",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#fce4ec",
+          "textColor": "#2d2d2d"
+        },
+        {
+          "name": "white floral",
+          "weight": 85,
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "floral",
+          "weight": 70,
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "animalic",
+          "weight": 40,
+          "color": "#4e342e",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "TUBEROSE chords & fresh accords",
+        "heart": "Distilled white floral Heart with Precious Accords",
+        "base": "floral Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3626,6 +4319,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -3649,40 +4345,40 @@ export const atelierCatalog = [
       "perfumeName": "Rose Oud",
       "accords": [
         {
-          "name": "oud",
-          "weight": 100,
-          "color": "#3e2723",
-          "textColor": "#ffffff"
-        },
-        {
           "name": "rose",
-          "weight": 95,
+          "weight": 100,
           "color": "#e06666",
           "textColor": "#ffffff"
         },
         {
-          "name": "floral",
-          "weight": 84,
-          "color": "#d87093",
+          "name": "oud",
+          "weight": 85,
+          "color": "#3e2723",
           "textColor": "#ffffff"
         },
         {
           "name": "woody",
-          "weight": 79,
+          "weight": 70,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
-          "name": "smoky",
-          "weight": 63,
-          "color": "#4a5568",
+          "name": "warm spicy",
+          "weight": 55,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "floral",
+          "weight": 40,
+          "color": "#d87093",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled rose Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "ROSE chords & fresh accords",
+        "heart": "Distilled oud Heart with Precious Accords",
+        "base": "woody Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3708,6 +4404,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -3738,15 +4437,27 @@ export const atelierCatalog = [
         },
         {
           "name": "floral",
-          "weight": 89,
+          "weight": 85,
           "color": "#d87093",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh",
+          "weight": 70,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "green",
+          "weight": 55,
+          "color": "#48bb78",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled floral Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "ROSE chords & fresh accords",
+        "heart": "Distilled floral Heart with Precious Accords",
+        "base": "fresh Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3772,7 +4483,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Men",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -3801,22 +4515,28 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "aromatic",
+          "weight": 85,
+          "color": "#319795",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "warm spicy",
+          "weight": 70,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "earthy",
+          "weight": 55,
+          "color": "#795548",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WOODY chords & fresh accords",
+        "heart": "Distilled aromatic Heart with Precious Accords",
+        "base": "warm spicy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3842,6 +4562,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -3872,21 +4595,33 @@ export const atelierCatalog = [
         },
         {
           "name": "woody",
-          "weight": 79,
+          "weight": 85,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
+          "name": "warm spicy",
+          "weight": 70,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "amber",
+          "weight": 55,
+          "color": "#d97706",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "smoky",
-          "weight": 63,
+          "weight": 40,
           "color": "#4a5568",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled woody Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "OUD chords & fresh accords",
+        "heart": "Distilled woody Heart with Precious Accords",
+        "base": "warm spicy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3912,7 +4647,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Women",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -3935,28 +4673,34 @@ export const atelierCatalog = [
       "perfumeName": "Royal Prophecy",
       "accords": [
         {
-          "name": "woody",
+          "name": "floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#d87093",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "aldehydic",
+          "weight": 85,
+          "color": "#b0bec5",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "powdery",
+          "weight": 70,
+          "color": "#9e9e9e",
           "textColor": "#ffffff"
         },
         {
           "name": "amber",
-          "weight": 88,
+          "weight": 55,
           "color": "#d97706",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled aldehydic Heart with Precious Accords",
+        "base": "powdery Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -3982,6 +4726,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4012,21 +4759,33 @@ export const atelierCatalog = [
         },
         {
           "name": "woody",
-          "weight": 79,
+          "weight": 85,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
-          "name": "smoky",
-          "weight": 63,
-          "color": "#4a5568",
+          "name": "animalic",
+          "weight": 70,
+          "color": "#4e342e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 55,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "balsamic",
+          "weight": 40,
+          "color": "#805ad5",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled woody Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "OUD chords & fresh accords",
+        "heart": "Distilled woody Heart with Precious Accords",
+        "base": "animalic Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4052,7 +4811,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Women",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -4075,28 +4837,34 @@ export const atelierCatalog = [
       "perfumeName": "Salma",
       "accords": [
         {
-          "name": "woody",
+          "name": "floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
           "name": "amber",
-          "weight": 88,
+          "weight": 85,
           "color": "#d97706",
           "textColor": "#ffffff"
         },
         {
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "musky",
-          "weight": 76,
+          "weight": 55,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled amber Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4122,6 +4890,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4145,34 +4916,40 @@ export const atelierCatalog = [
       "perfumeName": "Sandal Rose",
       "accords": [
         {
-          "name": "rose",
-          "weight": 100,
-          "color": "#e06666",
-          "textColor": "#ffffff"
-        },
-        {
           "name": "woody",
           "weight": 100,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
-          "name": "floral",
-          "weight": 89,
-          "color": "#d87093",
+          "name": "rose",
+          "weight": 85,
+          "color": "#e06666",
           "textColor": "#ffffff"
         },
         {
           "name": "powdery",
-          "weight": 56,
+          "weight": 70,
           "color": "#9e9e9e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "floral",
+          "weight": 55,
+          "color": "#d87093",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 40,
+          "color": "#b45309",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "ROSE chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled woody Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WOODY chords & fresh accords",
+        "heart": "Distilled rose Heart with Precious Accords",
+        "base": "powdery Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4198,6 +4975,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4228,15 +5008,27 @@ export const atelierCatalog = [
         },
         {
           "name": "powdery",
-          "weight": 56,
+          "weight": 85,
           "color": "#9e9e9e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 70,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "balsamic",
+          "weight": 55,
+          "color": "#805ad5",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "WOODY chords & fresh accords",
+        "heart": "Distilled powdery Heart with Precious Accords",
+        "base": "warm spicy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4262,7 +5054,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Men",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -4285,28 +5080,34 @@ export const atelierCatalog = [
       "perfumeName": "Silver Stone",
       "accords": [
         {
-          "name": "woody",
+          "name": "citrus",
           "weight": 100,
+          "color": "#fbc02d",
+          "textColor": "#2d2d2d"
+        },
+        {
+          "name": "aromatic",
+          "weight": 85,
+          "color": "#319795",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 70,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "fresh spicy",
+          "weight": 55,
+          "color": "#6b8e23",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "CITRUS chords & fresh accords",
+        "heart": "Distilled aromatic Heart with Precious Accords",
+        "base": "woody Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4332,6 +5133,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4362,21 +5166,27 @@ export const atelierCatalog = [
         },
         {
           "name": "woody",
-          "weight": 79,
+          "weight": 85,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
-          "name": "smoky",
-          "weight": 63,
-          "color": "#4a5568",
+          "name": "amber",
+          "weight": 70,
+          "color": "#d97706",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 55,
+          "color": "#b45309",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled woody Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "OUD chords & fresh accords",
+        "heart": "Distilled woody Heart with Precious Accords",
+        "base": "amber Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4402,6 +5212,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4425,28 +5238,28 @@ export const atelierCatalog = [
       "perfumeName": "Strawberry",
       "accords": [
         {
-          "name": "woody",
+          "name": "fruity",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#f97316",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "sweet",
+          "weight": 85,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
-          "textColor": "#ffffff"
+          "name": "fresh",
+          "weight": 70,
+          "color": "#81c784",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled sweet Heart with Precious Accords",
+        "base": "fresh Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4472,6 +5285,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4495,22 +5311,34 @@ export const atelierCatalog = [
       "perfumeName": "Strawberry Musk",
       "accords": [
         {
-          "name": "musky",
+          "name": "fruity",
           "weight": 100,
+          "color": "#f97316",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "musky",
+          "weight": 85,
           "color": "#9fa8da",
           "textColor": "#ffffff"
         },
         {
+          "name": "sweet",
+          "weight": 70,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "powdery",
-          "weight": 72,
+          "weight": 55,
           "color": "#9e9e9e",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled powdery Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FRUITY chords & fresh accords",
+        "heart": "Distilled musky Heart with Precious Accords",
+        "base": "sweet Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4536,6 +5364,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4559,40 +5390,40 @@ export const atelierCatalog = [
       "perfumeName": "Sweet Oud",
       "accords": [
         {
-          "name": "oud",
-          "weight": 100,
-          "color": "#3e2723",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "vanilla",
-          "weight": 95,
-          "color": "#f3e5ab",
-          "textColor": "#2d2d2d"
-        },
-        {
           "name": "sweet",
-          "weight": 89,
+          "weight": 100,
           "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
+          "name": "oud",
+          "weight": 85,
+          "color": "#3e2723",
+          "textColor": "#ffffff"
+        },
+        {
           "name": "woody",
-          "weight": 79,
+          "weight": 70,
           "color": "#8c6239",
           "textColor": "#ffffff"
         },
         {
-          "name": "smoky",
-          "weight": 63,
-          "color": "#4a5568",
+          "name": "amber",
+          "weight": 55,
+          "color": "#d97706",
           "textColor": "#ffffff"
+        },
+        {
+          "name": "vanilla",
+          "weight": 40,
+          "color": "#f3e5ab",
+          "textColor": "#2d2d2d"
         }
       ],
       "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled vanilla Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "SWEET chords & fresh accords",
+        "heart": "Distilled oud Heart with Precious Accords",
+        "base": "woody Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4618,7 +5449,10 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
-    "gender": "Unisex",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
+    "gender": "Women",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
     "costs": {
@@ -4648,15 +5482,27 @@ export const atelierCatalog = [
         },
         {
           "name": "floral",
-          "weight": 89,
+          "weight": 85,
           "color": "#d87093",
           "textColor": "#ffffff"
+        },
+        {
+          "name": "green",
+          "weight": 70,
+          "color": "#48bb78",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh",
+          "weight": 55,
+          "color": "#81c784",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled floral Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "ROSE chords & fresh accords",
+        "heart": "Distilled floral Heart with Precious Accords",
+        "base": "green Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4682,6 +5528,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4705,28 +5554,34 @@ export const atelierCatalog = [
       "perfumeName": "Tibet",
       "accords": [
         {
-          "name": "woody",
+          "name": "floral",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#d87093",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "powdery",
+          "weight": 85,
+          "color": "#9e9e9e",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "soapy",
+          "weight": 70,
+          "color": "#cfd8dc",
+          "textColor": "#2d2d2d"
+        },
+        {
+          "name": "herbal",
+          "weight": 55,
+          "color": "#558b2f",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "FLORAL chords & fresh accords",
+        "heart": "Distilled powdery Heart with Precious Accords",
+        "base": "soapy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4752,6 +5607,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4775,22 +5633,34 @@ export const atelierCatalog = [
       "perfumeName": "Tuberose",
       "accords": [
         {
-          "name": "rose",
+          "name": "tuberose",
           "weight": 100,
-          "color": "#e06666",
-          "textColor": "#ffffff"
+          "color": "#fce4ec",
+          "textColor": "#2d2d2d"
+        },
+        {
+          "name": "white floral",
+          "weight": 85,
+          "color": "#e2e8f0",
+          "textColor": "#1a202c"
         },
         {
           "name": "floral",
-          "weight": 89,
+          "weight": 70,
           "color": "#d87093",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled floral Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "TUBEROSE chords & fresh accords",
+        "heart": "Distilled white floral Heart with Precious Accords",
+        "base": "floral Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4816,6 +5686,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4846,15 +5719,27 @@ export const atelierCatalog = [
         },
         {
           "name": "sweet",
-          "weight": 94,
+          "weight": 85,
           "color": "#c2185b",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "powdery",
+          "weight": 70,
+          "color": "#9e9e9e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 55,
+          "color": "#b45309",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled sweet Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "VANILLA chords & fresh accords",
+        "heart": "Distilled sweet Heart with Precious Accords",
+        "base": "powdery Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4880,6 +5765,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4903,28 +5791,40 @@ export const atelierCatalog = [
       "perfumeName": "Velvet Chocholate",
       "accords": [
         {
-          "name": "woody",
+          "name": "chocolate",
           "weight": 100,
-          "color": "#8c6239",
+          "color": "#3e2723",
           "textColor": "#ffffff"
         },
         {
-          "name": "amber",
-          "weight": 88,
-          "color": "#d97706",
+          "name": "sweet",
+          "weight": 85,
+          "color": "#c2185b",
           "textColor": "#ffffff"
         },
         {
-          "name": "musky",
-          "weight": 76,
-          "color": "#9fa8da",
+          "name": "warm spicy",
+          "weight": 70,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "vanilla",
+          "weight": 55,
+          "color": "#f3e5ab",
+          "textColor": "#2d2d2d"
+        },
+        {
+          "name": "cacao",
+          "weight": 40,
+          "color": "#5d4037",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "WOODY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "CHOCOLATE chords & fresh accords",
+        "heart": "Distilled sweet Heart with Precious Accords",
+        "base": "warm spicy Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -4950,6 +5850,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -4973,40 +5876,40 @@ export const atelierCatalog = [
       "perfumeName": "Water Melon Musk",
       "accords": [
         {
-          "name": "musky",
-          "weight": 100,
-          "color": "#9fa8da",
-          "textColor": "#ffffff"
-        },
-        {
           "name": "aquatic",
           "weight": 100,
           "color": "#0284c7",
           "textColor": "#ffffff"
         },
         {
-          "name": "powdery",
-          "weight": 72,
-          "color": "#9e9e9e",
+          "name": "fruity",
+          "weight": 85,
+          "color": "#f97316",
           "textColor": "#ffffff"
         },
         {
-          "name": "fresh spicy",
-          "weight": 72,
-          "color": "#6b8e23",
+          "name": "musky",
+          "weight": 70,
+          "color": "#9fa8da",
           "textColor": "#ffffff"
         },
         {
-          "name": "citrus",
-          "weight": 61,
-          "color": "#fbc02d",
-          "textColor": "#2d2d2d"
+          "name": "fresh",
+          "weight": 55,
+          "color": "#81c784",
+          "textColor": "#1a202c"
+        },
+        {
+          "name": "sweet",
+          "weight": 40,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "MUSKY chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled aquatic Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "AQUATIC chords & fresh accords",
+        "heart": "Distilled fruity Heart with Precious Accords",
+        "base": "musky Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -5032,6 +5935,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -5061,16 +5967,34 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
-          "name": "warm spicy",
-          "weight": 67,
-          "color": "#b45309",
+          "name": "musky",
+          "weight": 85,
+          "color": "#9fa8da",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "powdery",
+          "weight": 70,
+          "color": "#9e9e9e",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "sweet",
+          "weight": 55,
+          "color": "#c2185b",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 40,
+          "color": "#8c6239",
           "textColor": "#ffffff"
         }
       ],
       "pyramid": {
-        "top": "Calabrian Bergamot, Pink Pepper",
-        "heart": "Distilled warm spicy Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+        "top": "AMBER chords & fresh accords",
+        "heart": "Distilled musky Heart with Precious Accords",
+        "base": "powdery Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
@@ -5096,6 +6020,9 @@ export const atelierCatalog = [
     "brand": "Nerfertum Atelier",
     "range": "atelier",
     "rangeLabel": "Atelier (Custom)",
+    "isInspired": false,
+    "inspiredType": "none",
+    "originRegion": "Bangladesh",
     "gender": "Unisex",
     "concentration": "Pure Perfume Oil / Attar",
     "originTier": "Nerfertum Atelier",
@@ -5126,7 +6053,7 @@ export const atelierCatalog = [
         },
         {
           "name": "powdery",
-          "weight": 88,
+          "weight": 85,
           "color": "#9e9e9e",
           "textColor": "#ffffff"
         },
@@ -5137,30 +6064,30 @@ export const atelierCatalog = [
           "textColor": "#ffffff"
         },
         {
-          "name": "vanilla",
+          "name": "fresh",
           "weight": 55,
-          "color": "#f3e5ab",
-          "textColor": "#2d2d2d"
+          "color": "#81c784",
+          "textColor": "#1a202c"
         }
       ],
       "pyramid": {
-        "top": "Crisp Aldehydic Breeze, White Lotus Petals",
-        "heart": "Silk Orris, Ambrette Seed, Lily of the Valley",
-        "base": "Cashmeran, Velvet White Musk, Tonka Cream"
+        "top": "MUSKY chords & fresh accords",
+        "heart": "Distilled powdery Heart with Precious Accords",
+        "base": "floral Essence with Aged Woods & Enduring Musks"
       },
       "metrics": {
         "longevity": {
-          "rating": "Long Lasting (12–14 Hours)",
-          "score": 88
+          "rating": "Exceptional (14–18+ Hours)",
+          "score": 92
         },
         "sillage": {
-          "rating": "Clean Magnetic Cloud",
-          "score": 80
+          "rating": "Intense Enveloping Sillage",
+          "score": 88
         },
-        "season": "All Year / Warm Weather Sanctuary",
-        "dayNight": "Daily Freshness",
-        "rating": 4.6,
-        "reviewsCount": 1640
+        "season": "Fall / Winter / Evening Sanctuary",
+        "dayNight": "Special Occasions & Night",
+        "rating": 4.4,
+        "reviewsCount": 520
       }
     },
     "description": "Handcrafted in our Gulshan salon in Dhaka. Pure artisanal oil formulation featuring raw White Musk essence cold-macerated for exceptional longevity."

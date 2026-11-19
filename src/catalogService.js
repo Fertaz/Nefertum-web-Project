@@ -102,6 +102,24 @@ function queryCatalog(params = {}) {
     else if (av === 'bottle') items = items.filter(i => i.sellPriceBdt || (i.sellPrices && i.sellPrices['50ml']));
   }
 
+  // 7b. Inspired filter ('all' | 'yes' | 'no')
+  if (params.inspired && params.inspired !== 'all') {
+    const wantInspired = params.inspired === 'yes' || params.inspired === 'true';
+    items = items.filter(i => Boolean(i.isInspired) === wantInspired);
+  }
+
+  // 7c. Inspired Type filter ('all' | 'bd_inspired' | 'imported_clone' | 'none')
+  if (params.inspiredType && params.inspiredType !== 'all') {
+    const it = params.inspiredType.toLowerCase();
+    items = items.filter(i => (i.inspiredType || 'none').toLowerCase() === it);
+  }
+
+  // 7d. Origin filter ('all' | 'bangladesh' | 'bd' | 'imported')
+  if (params.origin && params.origin !== 'all') {
+    const isBd = params.origin.toLowerCase().includes('bd') || params.origin.toLowerCase().includes('bangladesh');
+    items = items.filter(i => (i.originRegion === 'Bangladesh') === isBd);
+  }
+
   // 8. Price range filter
   const minP = Number(params.minPrice) || 0;
   const maxP = Number(params.maxPrice) || Infinity;

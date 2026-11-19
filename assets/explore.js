@@ -22,6 +22,7 @@ let EXPLORE_STATE = {
   accord: 'all',
   concentration: 'all',
   availability: 'all',
+  inspiredType: 'all',
   searchQuery: '',
   sort: 'featured',
   minPrice: 0,
@@ -245,6 +246,7 @@ function parseExploreParamsFromHash() {
     EXPLORE_STATE.sort = params.get('sort') || 'featured';
     EXPLORE_STATE.gender = params.get('gender') || 'all';
     EXPLORE_STATE.onlyWishlist = params.get('wishlist') === '1';
+    EXPLORE_STATE.inspiredType = params.get('inspiredType') || params.get('inspired') || 'all';
   } else {
     EXPLORE_STATE.range = 'all';
     EXPLORE_STATE.accord = 'all';
@@ -252,6 +254,7 @@ function parseExploreParamsFromHash() {
     EXPLORE_STATE.sort = 'featured';
     EXPLORE_STATE.gender = 'all';
     EXPLORE_STATE.onlyWishlist = false;
+    EXPLORE_STATE.inspiredType = 'all';
   }
 }
 
@@ -269,6 +272,18 @@ function getFilteredProducts() {
   // Wishlist only filter
   if (EXPLORE_STATE.onlyWishlist) {
     list = list.filter(i => EXPLORE_STATE.wishlist.has(i.id));
+  }
+
+  // Inspiration & Provenance Filter
+  if (EXPLORE_STATE.inspiredType && EXPLORE_STATE.inspiredType !== 'all') {
+    const it = EXPLORE_STATE.inspiredType.toLowerCase();
+    if (it === 'inspired_all' || it === 'yes' || it === 'true') {
+      list = list.filter(i => Boolean(i.isInspired));
+    } else if (it === 'none' || it === 'no' || it === 'false') {
+      list = list.filter(i => !i.isInspired || i.inspiredType === 'none');
+    } else {
+      list = list.filter(i => (i.inspiredType || 'none').toLowerCase() === it);
+    }
   }
 
   // Gender
@@ -420,9 +435,22 @@ function renderProductCard(item) {
   }
 
   const isWished = EXPLORE_STATE.wishlist.has(item.id);
-  const badgeText = item.range === 'atelier'
-    ? 'House Attar'
-    : (item.range === 'expressions' ? 'Inspired Extrait' : (item.originTier || 'Authentic'));
+  let badgeText = 'Authentic';
+  let brandSub = item.brand;
+
+  if (item.inspiredType === 'bd_inspired') {
+    badgeText = 'BD Artisanal Extrait';
+    brandSub = `Handcrafted in Dhaka · Inspired by ${item.inspiredBy}`;
+  } else if (item.inspiredType === 'imported_clone') {
+    badgeText = 'Imported Dupe';
+    brandSub = `${item.brand} · Inspired by ${item.inspiredBy}`;
+  } else if (item.range === 'atelier') {
+    badgeText = 'House Atelier';
+    brandSub = 'Dhaka Sanctuary Formulary';
+  } else {
+    badgeText = item.originTier || 'Authentic Import';
+    brandSub = item.brand;
+  }
 
   const flaconImg = getFlaconImage(item);
   const topAccords = (item.stats?.accords || []).slice(0, 2);
@@ -438,7 +466,7 @@ function renderProductCard(item) {
       </div>
 
       <div class="fitlo-card__content">
-        <div class="fitlo-card__brand">${escapeHtml(item.range === 'expressions' ? `Inspired by ${item.inspiredBy}` : item.brand)}</div>
+        <div class="fitlo-card__brand">${escapeHtml(brandSub)}</div>
         <h3 class="fitlo-card__title">${escapeHtml(item.name)}</h3>
         <div class="fitlo-card__conc">${escapeHtml(item.concentration || 'Extrait de Parfum')}</div>
         <div class="fitlo-card__accords">
@@ -542,6 +570,7 @@ window.resetAllFitloFilters = function() {
   EXPLORE_STATE.accord = 'all';
   EXPLORE_STATE.concentration = 'all';
   EXPLORE_STATE.availability = 'all';
+  EXPLORE_STATE.inspiredType = 'all';
   EXPLORE_STATE.searchQuery = '';
   EXPLORE_STATE.sort = 'featured';
   EXPLORE_STATE.minPrice = 0;
@@ -567,6 +596,11 @@ window.resetAllFitloFilters = function() {
   if (concSel) concSel.value = 'all';
   const availSel = document.getElementById('fitlo-filter-avail');
   if (availSel) availSel.value = 'all';
+  const inspiredSel = document.getElementById('fitlo-filter-inspired-type');
+  if (inspiredSel) inspiredSel.value = 'all';
+  document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(pill => {
+    pill.classList.toggle('is-active', pill.getAttribute('data-inspired-type') === 'all');
+  });
   const brandSearch = document.getElementById('fitlo-brand-search');
   if (brandSearch) {
     brandSearch.value = '';
@@ -657,10 +691,25 @@ function renderPDP() {
   const descEl = document.getElementById('fitlo-pdp-desc');
   const mainImgEl = document.getElementById('fitlo-pdp-main-img');
 
-  if (badgeEl) badgeEl.textContent = p.range === 'atelier' ? 'House Atelier' : (p.range === 'expressions' ? 'Inspired Extrait' : (p.originTier || 'Authentic'));
-  if (metaTagEl) metaTagEl.textContent = `${p.brand} · ${p.concentration || 'Extrait de Parfum'}`;
+  if (badgeEl) {
+    if (p.inspiredType === 'bd_inspired') badgeEl.textContent = 'BD Artisanal Extrait';
+    else if (p.inspiredType === 'imported_clone') badgeEl.textContent = 'Imported Dupe';
+    else if (p.range === 'atelier') badgeEl.textContent = 'House Atelier';
+    else badgeEl.textContent = p.originTier || 'Authentic Import';
+  }
+  if (metaTagEl) metaTagEl.textContent = `${p.brand} · ${p.concentration || 'Extrait de Parfum'} · ${p.originRegion || 'Imported'}`;
   if (titleEl) titleEl.textContent = p.name;
-  if (subtitleEl) subtitleEl.textContent = p.range === 'expressions' ? `Artisanal High-Fidelity Interpretation · Inspired by ${p.inspiredBy}` : (p.range === 'atelier' ? 'Dhaka In-House Sanctuary Formulary' : `Authentic Sealed Import · ${p.categoryOrigin}`);
+  if (subtitleEl) {
+    if (p.inspiredType === 'bd_inspired') {
+      subtitleEl.textContent = `Artisanal High-Fidelity Interpretation (Handcrafted in Dhaka) · Inspired by ${p.inspiredBy}`;
+    } else if (p.inspiredType === 'imported_clone') {
+      subtitleEl.textContent = `Authentic Factory-Sealed Import · Inspired by ${p.inspiredBy}`;
+    } else if (p.range === 'atelier') {
+      subtitleEl.textContent = 'Dhaka In-House Sanctuary Formulary · Pure Attar Formulation';
+    } else {
+      subtitleEl.textContent = `Authentic Sealed Import · ${p.categoryOrigin}`;
+    }
+  }
   if (descEl) descEl.textContent = p.description;
 
   // Media Gallery Thumbnails
@@ -1568,6 +1617,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const filterBackdrop = document.getElementById('fitlo-filter-backdrop');
 
   function openFilterDrawer() {
+    if (inspiredSelect) inspiredSelect.value = EXPLORE_STATE.inspiredType || 'all';
+    document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(pill => {
+      pill.classList.toggle('is-active', pill.getAttribute('data-inspired-type') === (EXPLORE_STATE.inspiredType || 'all'));
+    });
     if (rangeSelect) rangeSelect.value = EXPLORE_STATE.range || 'all';
     if (originSelect) originSelect.value = EXPLORE_STATE.originTier || 'all';
     if (accordSelect) accordSelect.value = EXPLORE_STATE.accord || 'all';
@@ -1590,6 +1643,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (filterBackdrop) filterBackdrop.addEventListener('click', closeFilterDrawer);
 
   // Filter drawer select controls
+  const inspiredSelect = document.getElementById('fitlo-filter-inspired-type');
   const rangeSelect = document.getElementById('fitlo-filter-range');
   const originSelect = document.getElementById('fitlo-filter-origin');
   const accordSelect = document.getElementById('fitlo-filter-accord');
@@ -1598,6 +1652,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   const priceSlider = document.getElementById('fitlo-price-slider');
   const priceSliderVal = document.getElementById('fitlo-price-slider-val');
   const brandSearch = document.getElementById('fitlo-brand-search');
+
+  if (inspiredSelect) {
+    inspiredSelect.addEventListener('change', e => {
+      EXPLORE_STATE.inspiredType = e.target.value;
+      document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(pill => {
+        pill.classList.toggle('is-active', pill.getAttribute('data-inspired-type') === e.target.value);
+      });
+    });
+  }
+
+  document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      const val = pill.getAttribute('data-inspired-type');
+      EXPLORE_STATE.inspiredType = val;
+      if (inspiredSelect) inspiredSelect.value = val;
+      document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(p => {
+        p.classList.toggle('is-active', p === pill);
+      });
+    });
+  });
 
   if (rangeSelect) rangeSelect.addEventListener('change', e => { EXPLORE_STATE.range = e.target.value; });
   if (originSelect) originSelect.addEventListener('change', e => { EXPLORE_STATE.originTier = e.target.value; });

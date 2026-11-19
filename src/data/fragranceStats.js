@@ -11,6 +11,7 @@
  */
 
 export const ACCORD_PALETTE = {
+  // Classic Core
   lavender: { bg: '#8e7cc3', text: '#ffffff' },
   vanilla: { bg: '#f3e5ab', text: '#2d2d2d' },
   aromatic: { bg: '#319795', text: '#ffffff' },
@@ -38,8 +39,50 @@ export const ACCORD_PALETTE = {
   balsamic: { bg: '#805ad5', text: '#ffffff' },
   honey: { bg: '#d97706', text: '#ffffff' },
   cinnamon: { bg: '#9c4221', text: '#ffffff' },
-  patchouli: { bg: '#4a5d4e', text: '#ffffff' }
+  patchouli: { bg: '#4a5d4e', text: '#ffffff' },
+
+  // Expanded Fragrantica 2026 Accords (All 53 Accords)
+  aldehydic: { bg: '#b0bec5', text: '#1a202c' },
+  almond: { bg: '#d7ccc8', text: '#2d2d2d' },
+  animalic: { bg: '#4e342e', text: '#ffffff' },
+  cacao: { bg: '#5d4037', text: '#ffffff' },
+  caramel: { bg: '#c67c3b', text: '#ffffff' },
+  cherry: { bg: '#991b1b', text: '#ffffff' },
+  chocolate: { bg: '#3e2723', text: '#ffffff' },
+  coconut: { bg: '#f5f5dc', text: '#2d2d2d' },
+  coffee: { bg: '#4a2c11', text: '#ffffff' },
+  fresh: { bg: '#81c784', text: '#1a202c' },
+  herbal: { bg: '#558b2f', text: '#ffffff' },
+  incense: { bg: '#455a64', text: '#ffffff' },
+  iris: { bg: '#9575cd', text: '#ffffff' },
+  lactonic: { bg: '#fff8e7', text: '#2d2d2d' },
+  mossy: { bg: '#33691e', text: '#ffffff' },
+  nutty: { bg: '#a1887f', text: '#ffffff' },
+  ozonic: { bg: '#b3e5fc', text: '#1a202c' },
+  rum: { bg: '#8d4925', text: '#ffffff' },
+  soapy: { bg: '#cfd8dc', text: '#2d2d2d' },
+  'soft spicy': { bg: '#d48b6f', text: '#ffffff' },
+  tropical: { bg: '#ff8a65', text: '#ffffff' },
+  tuberose: { bg: '#fce4ec', text: '#2d2d2d' },
+  violet: { bg: '#7e57c2', text: '#ffffff' },
+  whiskey: { bg: '#bf7b3f', text: '#ffffff' },
+  'yellow floral': { bg: '#fff59d', text: '#2d2d2d' }
 };
+
+export function parseAccordsFromPipedString(pipedStr) {
+  if (!pipedStr || typeof pipedStr !== 'string') return [];
+  const parts = pipedStr.split('|').map(p => p.trim().toLowerCase()).filter(Boolean);
+  const baseWeights = [100, 85, 70, 55, 40, 25];
+  return parts.slice(0, 6).map((name, idx) => {
+    const pal = ACCORD_PALETTE[name] || { bg: '#8c6239', text: '#ffffff' };
+    return {
+      name,
+      weight: baseWeights[idx] !== undefined ? baseWeights[idx] : Math.max(10, 100 - idx * 15),
+      color: pal.bg,
+      textColor: pal.text
+    };
+  });
+}
 
 export const FLAGSHIP_PROFILES = {
   'valentino-born-in-roma': {
@@ -351,7 +394,36 @@ export const FLAGSHIP_PROFILES = {
 /**
  * Intelligent Semantic Parser for Dynamic Fallback
  */
-export function deriveStatsFromMetadata({ name = '', brand = '', inspiredBy = '', concentration = '', range = '' }) {
+export function deriveStatsFromMetadata({ name = '', brand = '', inspiredBy = '', concentration = '', range = '', mainAccords = '' }) {
+  // If authoritative piped accords are provided (from CSV), parse them directly
+  if (mainAccords && typeof mainAccords === 'string' && mainAccords.trim().length > 0) {
+    const parsedAccords = parseAccordsFromPipedString(mainAccords);
+    if (parsedAccords.length > 0) {
+      const isExtraitOrOil = /extrait|attar|oil/i.test(concentration) || range === 'atelier';
+      const longevityScore = isExtraitOrOil ? 92 : 84;
+      const sillageScore = isExtraitOrOil ? 88 : 82;
+
+      return {
+        brand: brand || 'Nefertum Curation',
+        perfumeName: name,
+        accords: parsedAccords,
+        pyramid: {
+          top: parsedAccords.length > 0 ? `${parsedAccords[0].name.toUpperCase()} chords & fresh accords` : 'Calabrian Bergamot, Pink Pepper',
+          heart: parsedAccords.length > 1 ? `Distilled ${parsedAccords[1].name} Heart with Precious Accords` : 'Sacred Floral Core, Warm Spices',
+          base: parsedAccords.length > 2 ? `${parsedAccords[2].name} Essence with Aged Woods & Enduring Musks` : 'Noble Ambergris, Aged Woods & Enduring Musks'
+        },
+        metrics: {
+          longevity: { rating: isExtraitOrOil ? 'Exceptional (14–18+ Hours)' : 'Long Lasting (8–10 Hours)', score: longevityScore },
+          sillage: { rating: isExtraitOrOil ? 'Intense Enveloping Sillage' : 'Moderate to Strong Aura', score: sillageScore },
+          season: isExtraitOrOil ? 'Fall / Winter / Evening Sanctuary' : 'Versatile All-Season Signature',
+          dayNight: isExtraitOrOil ? 'Special Occasions & Night' : 'Day & Evening Transition',
+          rating: +(4.2 + (Math.abs(name.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % 7) * 0.1).toFixed(1),
+          reviewsCount: 150 + (name.length * 37) % 800
+        }
+      };
+    }
+  }
+
   const text = `${name} ${brand} ${inspiredBy} ${concentration}`.toLowerCase().replace(/[-_]/g, ' ');
 
   // 1. Direct Inspiration Linkage
@@ -450,6 +522,7 @@ if (typeof module !== 'undefined' && module.exports) {
     ACCORD_PALETTE,
     FLAGSHIP_PROFILES,
     deriveStatsFromMetadata,
-    getFragranceStats
+    getFragranceStats,
+    parseAccordsFromPipedString
   };
 }

@@ -881,6 +881,23 @@
       </div>
       <div class="fitlo-drawer-body">
         <div class="fitlo-filter-group">
+          <label class="fitlo-filter-label" for="fitlo-filter-inspired-type">Inspiration &amp; Provenance</label>
+          <div class="fitlo-filter-pills" id="fitlo-filter-inspired-pills" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+            <button type="button" class="fitlo-filter-pill is-active" data-inspired-type="all">All (2,078)</button>
+            <button type="button" class="fitlo-filter-pill" data-inspired-type="bd_inspired">BD Handcrafted (564)</button>
+            <button type="button" class="fitlo-filter-pill" data-inspired-type="imported_clone">Imported Clones (572)</button>
+            <button type="button" class="fitlo-filter-pill" data-inspired-type="none">Authentic &amp; Originals (942)</button>
+          </div>
+          <select id="fitlo-filter-inspired-type" class="fitlo-filter-select" aria-label="Inspiration &amp; Provenance Filter">
+            <option value="all">All Fragrances (2,078)</option>
+            <option value="bd_inspired">BD Handcrafted Inspired (564)</option>
+            <option value="imported_clone">Imported Clones &amp; Dupes (572)</option>
+            <option value="none">Authentic &amp; Originals (942)</option>
+            <option value="inspired_all">All Inspired &amp; Clones (1,136)</option>
+          </select>
+        </div>
+
+        <div class="fitlo-filter-group">
           <label class="fitlo-filter-label" for="fitlo-filter-range">Range / Collection</label>
           <select id="fitlo-filter-range" class="fitlo-filter-select">
             <option value="all">All Ranges</option>

@@ -553,7 +553,11 @@ const server = http.createServer(async (req, res) => {
             all: catalogService.queryCatalog({ limit: 1 }).total,
             expressions: catalogService.queryCatalog({ range: 'expressions', limit: 1 }).total,
             atelier: catalogService.queryCatalog({ range: 'atelier', limit: 1 }).total,
-            curated: catalogService.queryCatalog({ range: 'curated', limit: 1 }).total
+            curated: catalogService.queryCatalog({ range: 'curated', limit: 1 }).total,
+            bdInspired: catalogService.queryCatalog({ inspiredType: 'bd_inspired', limit: 1 }).total,
+            importedClone: catalogService.queryCatalog({ inspiredType: 'imported_clone', limit: 1 }).total,
+            authenticOriginal: catalogService.queryCatalog({ inspiredType: 'none', limit: 1 }).total,
+            inspiredAll: catalogService.queryCatalog({ inspired: 'yes', limit: 1 }).total
           },
           brands: catalogService.getAllBrands(),
           accords: catalogService.getAllAccords()
