@@ -784,8 +784,12 @@
         </div>
 
         <div class="fitlo-sidebar__divider"></div>
-        <div class="fitlo-sidebar__subtitle">Explore By Accord</div>
+        <div class="fitlo-sidebar__subtitle" style="display:flex;align-items:center;justify-content:space-between">
+          <span>Explore By Accord</span>
+          <span id="fitlo-accord-count-badge" style="font-size:10px;color:var(--muted,#888);font-family:var(--font-mono,monospace)">(53)</span>
+        </div>
         <div class="fitlo-accord-cloud" id="fitlo-sidebar-accords">
+          <!-- Populated dynamically by explore.js with all 53 catalog accords -->
           <span class="fitlo-accord-tag" style="background:#5C4033;color:#FFF" onclick="window.filterByAccord('Woody')">Woody</span>
           <span class="fitlo-accord-tag" style="background:#4A1525;color:#FFF" onclick="window.filterByAccord('Amber')">Amber</span>
           <span class="fitlo-accord-tag" style="background:#708238;color:#FFF" onclick="window.filterByAccord('Aromatic')">Aromatic</span>
@@ -921,24 +925,20 @@
         <div class="fitlo-filter-group">
           <label class="fitlo-filter-label" for="fitlo-filter-accord">Main Accord</label>
           <select id="fitlo-filter-accord" class="fitlo-filter-select">
-            <option value="all">All Main Accords</option>
+            <option value="all">All Main Accords (53)</option>
+            <!-- Populated dynamically by explore.js with all 53 accords & counts -->
             <option value="Woody">Woody</option>
-            <option value="Amber">Amber</option>
-            <option value="Aromatic">Aromatic</option>
-            <option value="Fresh Spicy">Fresh Spicy</option>
             <option value="Warm Spicy">Warm Spicy</option>
-            <option value="Floral">Floral</option>
+            <option value="Sweet">Sweet</option>
             <option value="Citrus">Citrus</option>
+            <option value="Aromatic">Aromatic</option>
+            <option value="Amber">Amber</option>
+            <option value="Fruity">Fruity</option>
+            <option value="Vanilla">Vanilla</option>
+            <option value="Fresh Spicy">Fresh Spicy</option>
+            <option value="Floral">Floral</option>
             <option value="Oud">Oud</option>
             <option value="Rose">Rose</option>
-            <option value="Vanilla">Vanilla</option>
-            <option value="Leather">Leather</option>
-            <option value="Musky">Musky</option>
-            <option value="Aquatic">Aquatic</option>
-            <option value="Sweet">Sweet</option>
-            <option value="Tobacco">Tobacco</option>
-            <option value="Earthy">Earthy</option>
-            <option value="Powdery">Powdery</option>
           </select>
         </div>
 

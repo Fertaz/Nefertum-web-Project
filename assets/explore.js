@@ -228,8 +228,10 @@ function populateCatalogs(items) {
   if (countAt) countAt.textContent = `(${CATALOG_DATA.atelier.length})`;
   if (countCu) countCu.textContent = `(${CATALOG_DATA.curated.length})`;
 
-  // Populate brand list in filter drawer
+  // Populate brand list and accords in filter drawer & sidebar
   renderBrandFilterOptions();
+  renderSidebarAccords();
+  renderAccordFilterOptions();
   updateWishlistCount();
 
   // Re-run router so any deep link or initial route immediately populates
@@ -527,6 +529,17 @@ function renderExploreView() {
 
   // Active filter tags
   renderActiveFilterTags();
+  renderSidebarAccords();
+  const accordSelect = document.getElementById('fitlo-filter-accord');
+  if (accordSelect) {
+    const targetVal = (EXPLORE_STATE.accord || 'all').toLowerCase();
+    for (let i = 0; i < accordSelect.options.length; i++) {
+      if (accordSelect.options[i].value.toLowerCase() === targetVal) {
+        accordSelect.selectedIndex = i;
+        break;
+      }
+    }
+  }
 
   // Paginated chunk
   const pageLimit = EXPLORE_STATE.page * EXPLORE_STATE.pageSize;
@@ -746,6 +759,83 @@ function renderBrandFilterOptions() {
       <span>${escapeHtml(b)}</span>
     </label>
   `).join('');
+}
+
+function getCatalogAccordsWithCounts() {
+  const counts = new Map();
+  for (const item of CATALOG_DATA.all) {
+    const rawAccords = item.stats?.accords || [];
+    for (const a of rawAccords) {
+      const name = a.name ? a.name.toLowerCase() : '';
+      if (name) counts.set(name, (counts.get(name) || 0) + 1);
+    }
+  }
+  // Ensure all 53 palette accords are included
+  for (const key of Object.keys(ACCORD_PALETTE)) {
+    if (!counts.has(key)) {
+      counts.set(key, 0);
+    }
+  }
+  return Array.from(counts.entries())
+    .map(([raw, count]) => {
+      const name = raw.replace(/(?:^|\s|-)\b\w/g, c => c.toUpperCase());
+      const pal = ACCORD_PALETTE[raw] || { bg: '#8c6239', text: '#ffffff' };
+      return { raw, name, count, color: pal.bg, textColor: pal.text };
+    })
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+let SHOW_ALL_ACCORDS = false;
+
+function renderSidebarAccords() {
+  const container = document.getElementById('fitlo-sidebar-accords');
+  if (!container) return;
+
+  const accords = getCatalogAccordsWithCounts();
+  const badge = document.getElementById('fitlo-accord-count-badge');
+  if (badge) badge.textContent = `(${accords.length})`;
+
+  const activeRaw = (EXPLORE_STATE.accord || 'all').toLowerCase();
+  const visible = SHOW_ALL_ACCORDS ? accords : accords.slice(0, 16);
+
+  const pillsHtml = visible.map(a => {
+    const isActive = activeRaw === a.raw || activeRaw === a.name.toLowerCase();
+    const countDisplay = a.count > 0 ? `<span class="fitlo-accord-count">(${a.count})</span>` : '';
+    return `<span class="fitlo-accord-tag ${isActive ? 'is-active' : ''}" style="background:${a.color};color:${a.textColor}" onclick="window.filterByAccord('${escapeHtml(a.name)}')">${escapeHtml(a.name)} ${countDisplay}</span>`;
+  }).join('');
+
+  const moreCount = accords.length - 16;
+  const toggleBtnHtml = accords.length > 16 ? `
+    <button type="button" class="fitlo-accord-more-btn" onclick="window.toggleAllAccords()">
+      ${SHOW_ALL_ACCORDS ? 'Show Less ▴' : `+ ${moreCount} More Accords ▾`}
+    </button>
+  ` : '';
+
+  container.innerHTML = pillsHtml + toggleBtnHtml;
+}
+
+window.toggleAllAccords = function() {
+  SHOW_ALL_ACCORDS = !SHOW_ALL_ACCORDS;
+  renderSidebarAccords();
+};
+
+function renderAccordFilterOptions() {
+  const select = document.getElementById('fitlo-filter-accord');
+  if (!select) return;
+
+  const accords = getCatalogAccordsWithCounts();
+  const activeRaw = (EXPLORE_STATE.accord || 'all').toLowerCase();
+
+  const options = [
+    `<option value="all">All Main Accords (${accords.length})</option>`,
+    ...accords.map(a => {
+      const isSelected = activeRaw === a.raw || activeRaw === a.name.toLowerCase();
+      const countLabel = a.count > 0 ? ` (${a.count})` : '';
+      return `<option value="${escapeHtml(a.name)}" ${isSelected ? 'selected' : ''}>${escapeHtml(a.name)}${countLabel}</option>`;
+    })
+  ];
+
+  select.innerHTML = options.join('');
 }
 
 window.selectFitloBrand = function(brand) {
@@ -1698,7 +1788,13 @@ function renderFragranticaStats(product) {
 }
 
 window.filterByAccord = function(accordName) {
-  window.location.hash = `#/explore?accord=${encodeURIComponent(accordName)}`;
+  const current = (EXPLORE_STATE.accord || 'all').toLowerCase();
+  const target = (accordName || '').toLowerCase();
+  if (current === target) {
+    window.location.hash = '#/explore';
+  } else {
+    window.location.hash = `#/explore?accord=${encodeURIComponent(accordName)}`;
+  }
 };
 
 function renderPDPAccordions(product) {
@@ -1917,7 +2013,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     if (rangeSelect) rangeSelect.value = EXPLORE_STATE.range || 'all';
     if (originSelect) originSelect.value = EXPLORE_STATE.originTier || 'all';
-    if (accordSelect) accordSelect.value = EXPLORE_STATE.accord || 'all';
+    renderAccordFilterOptions();
+    if (accordSelect) {
+      const targetVal = (EXPLORE_STATE.accord || 'all').toLowerCase();
+      for (let i = 0; i < accordSelect.options.length; i++) {
+        if (accordSelect.options[i].value.toLowerCase() === targetVal) {
+          accordSelect.selectedIndex = i;
+          break;
+        }
+      }
+    }
     if (availSelect) availSelect.value = EXPLORE_STATE.availability || 'all';
     if (concSelect) concSelect.value = EXPLORE_STATE.concentration || 'all';
     if (pricingTierSelect) pricingTierSelect.value = EXPLORE_STATE.pricingTier || 'starting';
@@ -2048,6 +2153,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Filter apply & reset
   document.getElementById('fitlo-filter-apply')?.addEventListener('click', () => {
+    if (rangeSelect) EXPLORE_STATE.range = rangeSelect.value;
+    if (originSelect) EXPLORE_STATE.originTier = originSelect.value;
+    if (accordSelect) EXPLORE_STATE.accord = accordSelect.value;
+    if (concSelect) EXPLORE_STATE.concentration = concSelect.value;
+    if (availSelect) EXPLORE_STATE.availability = availSelect.value;
     closeFilterDrawer();
     EXPLORE_STATE.page = 1;
     renderExploreView();

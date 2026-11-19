@@ -433,12 +433,31 @@ function getAllBrands() {
   return Array.from(brands).sort();
 }
 
-function getAllAccords() {
-  return [
-    'Woody', 'Vanilla', 'Fresh Spicy', 'Citrus', 'Oud', 'Sweet',
-    'Amber', 'Floral', 'Aromatic', 'Leather', 'Musky', 'Aquatic',
-    'Tobacco', 'Warm Spicy', 'Earthy', 'Powdery', 'Rose'
-  ];
+function getAllAccords(options = {}) {
+  if (!CACHED_PUBLIC) loadCatalogs();
+  const counts = new Map();
+  for (const item of CACHED_ALL) {
+    const rawAccords = item.stats?.accords || [];
+    for (const a of rawAccords) {
+      const name = a.name ? a.name.toLowerCase() : '';
+      if (name) counts.set(name, (counts.get(name) || 0) + 1);
+    }
+  }
+  const sorted = Array.from(counts.entries())
+    .map(([rawName, count]) => {
+      const formattedName = rawName.replace(/(?:^|\s|-)\b\w/g, c => c.toUpperCase());
+      return { name: formattedName, raw: rawName, count };
+    })
+    .sort((a, b) => b.count - a.count);
+
+  if (options.detailed) {
+    return sorted;
+  }
+  return sorted.map(a => a.name);
+}
+
+function getDetailedAccords() {
+  return getAllAccords({ detailed: true });
 }
 
 module.exports = {
@@ -447,5 +466,6 @@ module.exports = {
   queryCatalog,
   getProductById,
   getAllBrands,
-  getAllAccords
+  getAllAccords,
+  getDetailedAccords
 };

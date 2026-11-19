@@ -569,7 +569,8 @@ const server = http.createServer(async (req, res) => {
             inspiredAll: catalogService.queryCatalog({ inspired: 'yes', limit: 1 }).total
           },
           brands: catalogService.getAllBrands(),
-          accords: catalogService.getAllAccords()
+          accords: catalogService.getAllAccords(),
+          accordStats: catalogService.getDetailedAccords()
         });
       }
 

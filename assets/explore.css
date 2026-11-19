@@ -328,7 +328,39 @@
 }
 
 .fitlo-accord-tag.is-active {
-  box-shadow: 0 0 0 2px var(--ink, #17140f);
+  box-shadow: 0 0 0 2px var(--gold, #b08d57), 0 2px 8px rgba(0,0,0,0.25);
+  transform: translateY(-1px);
+}
+
+.fitlo-accord-count {
+  font-size: 9px;
+  opacity: 0.85;
+  margin-left: 2px;
+  font-weight: 500;
+}
+
+.fitlo-accord-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  justify-content: center;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-full, 999px);
+  border: 1px dashed rgba(176, 141, 87, 0.4);
+  background: rgba(176, 141, 87, 0.05);
+  color: var(--gold-text, #b08d57);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fitlo-accord-more-btn:hover {
+  background: rgba(176, 141, 87, 0.15);
+  border-style: solid;
+  transform: translateY(-1px);
 }
 
 /* Main Explore Content */
