@@ -11,7 +11,10 @@ import {
   calculateFarhanSellPrice,
   calculateExpressionSellPrice,
   calculateAtelierSellPrice,
-  calculateCustomBlendPrice
+  calculateCustomBlendPrice,
+  calculateCuratedSellPrice,
+  calculateCuratedRegularPrice,
+  calculateDecantPrices
 } from '../src/data/pricingConfig.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -19,6 +22,7 @@ const ROOT = path.resolve(__dirname, '..');
 
 const atelierCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/atelierCatalog.json'), 'utf8'));
 const expressionsCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/expressionsCatalog.json'), 'utf8'));
+const curatedCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/curatedCatalog.json'), 'utf8'));
 const publicCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/publicCatalog.json'), 'utf8'));
 const allFarhanItems = [...atelierCatalog, ...expressionsCatalog];
 
@@ -65,7 +69,9 @@ test('calculateFarhanSellPrice adheres to 4-step pipeline and enforces floor and
   assert.strictEqual(p50_550 % 50, 0);
 
   // Standard 100ml (cost 1100): baseMarkedUp = 1100 * 1.45 = 1595
-  // Anchor = 1600. Diff = 5. Blended = 1595 + 0.3 * 5 = 1596.5 -> 1600
+  // Anchor = 1500. Diff = -95. Blended = 1595 - 0.3 * 95 = 1566.5.
+  // Margin floor = 1100 * 1.45 = 1595. Enforced floor before rounding = max(1566.5, 1595) = 1595.
+  // roundToNearest50(1595) with floor protection = 1600.
   const p100_1100 = calculateFarhanSellPrice(1100, '100ml');
   assert.strictEqual(p100_1100, 1600);
   assert.strictEqual(p100_1100 % 50, 0);
@@ -92,7 +98,7 @@ test('Ultra-rare pure luxury oil outliers skip compression and preserve natural 
   assert.strictEqual((pKhus50 - 8500) / 8500, 0.50); // exactly 50%
 });
 
-test('Minimum margin floor (minMarkupFloor: 0.45) is strictly respected for all variants', () => {
+test('Minimum margin floor (minMarkupFloor: 0.45) is strictly respected for all Farhan variants', () => {
   for (const item of allFarhanItems) {
     for (const size of ['6ml', '30ml', '50ml', '100ml']) {
       const cost = item.costs[size];
@@ -127,7 +133,7 @@ test('100% of Farhan retail prices across Expressions & Atelier are exact multip
   assert.strictEqual(count, 2556, `Expected 2556 variant prices, checked ${count}`);
 });
 
-test('Catalog-wide average markup stays within 45%–55% target window (~50% average)', () => {
+test('Farhan catalog-wide average markup stays within 45%–55% target window (~50% average)', () => {
   let totalCost = 0;
   let totalRevenue = 0;
 
@@ -155,7 +161,7 @@ test('Catalog-wide average markup stays within 45%–55% target window (~50% ave
   assert.strictEqual(avgBaseRate, 0.50, `Average of base markup rates must be exactly 0.50, found: ${avgBaseRate}`);
 });
 
-test('Standard items within each size tier cluster closely around configured anchor price', () => {
+test('Standard Farhan items within each size tier cluster closely around configured anchor price', () => {
   const anchors = pricingConfig.farhan.anchors;
 
   for (const size of ['6ml', '30ml', '50ml', '100ml']) {
@@ -164,7 +170,7 @@ test('Standard items within each size tier cluster closely around configured anc
       .map(i => i.sellPrices[size])
       .filter(p => p !== null && p !== undefined && p < anchor * 2.0); // non-outliers
 
-    // Median price should be within ৳ 50 of the anchor
+    // Median price should be within ৳ 100 of the anchor
     prices.sort((a, b) => a - b);
     const median = prices[Math.floor(prices.length / 2)];
     assert(
@@ -185,6 +191,166 @@ test('Atelier custom blend price calculation rounds to nearest ৳ 50', () => {
   assert(blendPrice > 600, 'Blend price should include base price + ৳250 surcharge');
 });
 
+// ================= CURATED (AUTHENTIC) — FRAGRANTICA BANGLADESH 2026 TESTS =================
+
+test('calculateCuratedSellPrice applies ~15% base markup, light within-tier clustering, and strict 10%–20% corridor', () => {
+  // 1. Standard Middle Eastern Dupe (cost 2800, tier 'Middle Eastern Dupe / Clone Houses', anchor 3250)
+  // base = 2800 * 1.15 = 3220. diff = 30. blended = 3220 + 0.2 * 30 = 3226.
+  // corridor: [2800 * 1.10 = 3080, 2800 * 1.20 = 3360].
+  // roundToNearest50(3226) = 3250.
+  const pDupe = calculateCuratedSellPrice(2800, 'Middle Eastern Dupe / Clone Houses');
+  assert.strictEqual(pDupe, 3250);
+  assert.strictEqual(pDupe % 50, 0);
+  const markupDupe = (pDupe - 2800) / 2800;
+  assert(markupDupe >= 0.10 && markupDupe <= 0.20, `Dupe markup ${markupDupe} must be in 10%–20%`);
+
+  // 2. Original Designer (cost 4800, tier 'Original Designer', anchor 5850)
+  // base = 4800 * 1.15 = 5520. diff = 330. blended = 5520 + 0.2 * 330 = 5586.
+  // corridor: [5280, 5760]. roundToNearest50(5586) = 5600.
+  const pDesigner = calculateCuratedSellPrice(4800, 'Original Designer');
+  assert.strictEqual(pDesigner, 5600);
+  assert.strictEqual(pDesigner % 50, 0);
+  const markupDesigner = (pDesigner - 4800) / 4800;
+  assert(markupDesigner >= 0.10 && markupDesigner <= 0.20, `Designer markup ${markupDesigner} must be in 10%–20%`);
+
+  // 3. Cheap Miniature (cost 800, tier 'Miniature / Travel (<=20ml)', anchor 1450)
+  // base = 800 * 1.15 = 920. diff = 530. blended = 920 + 0.2 * 530 = 1026.
+  // corridor: [800 * 1.10 = 880, 800 * 1.20 = 960].
+  // blended 1026 clamped to maxBound 960!
+  // roundToNearest50(960) = 950.
+  const pMini = calculateCuratedSellPrice(800, 'Miniature / Travel (<=20ml)');
+  assert.strictEqual(pMini, 950);
+  assert.strictEqual(pMini % 50, 0);
+  const markupMini = (pMini - 800) / 800;
+  assert(markupMini >= 0.10 && markupMini <= 0.20, `Mini markup ${markupMini} must be in 10%–20%`);
+
+  // 4. Ultra-luxury Niche Flacon (cost 16000, tier 'Original Niche & Luxury', anchor 8800)
+  // base = 16000 * 1.15 = 18400. diff = -9600. blended = 18400 - 1920 = 16480.
+  // corridor: [16000 * 1.10 = 17600, 16000 * 1.20 = 19200].
+  // blended 16480 clamped to minBound 17600!
+  // roundToNearest50(17600) = 17600.
+  const pNiche = calculateCuratedSellPrice(16000, 'Original Niche & Luxury');
+  assert.strictEqual(pNiche, 17600);
+  assert.strictEqual(pNiche % 50, 0);
+  const markupNiche = (pNiche - 16000) / 16000;
+  assert(markupNiche >= 0.10 && markupNiche <= 0.20, `Niche markup ${markupNiche} must be in 10%–20%`);
+
+  // 5. Handles null/undefined/0 safely
+  assert.strictEqual(calculateCuratedSellPrice(null), null);
+  assert.strictEqual(calculateCuratedSellPrice(undefined), null);
+  assert.strictEqual(calculateCuratedSellPrice(0), null);
+});
+
+test('100% of non-decant Curated authentic retail prices are exact multiples of ৳ 50', () => {
+  let pricedCount = 0;
+  for (const item of curatedCatalog) {
+    if (item.sellPriceBdt !== null && item.sellPriceBdt !== undefined) {
+      assert.strictEqual(
+        item.sellPriceBdt % 50,
+        0,
+        `Item ${item.id} (${item.name}) price ${item.sellPriceBdt} must be exact multiple of ৳ 50`
+      );
+      pricedCount++;
+    }
+  }
+  // Exactly 1,434 items have valid cost prices; 5 are blank / "Price on Request"
+  assert.strictEqual(pricedCount, 1434, `Expected 1434 priced items, verified ${pricedCount}`);
+});
+
+test('100% of Curated authentic retail prices strictly satisfy the 10%–20% retail markup bounds', () => {
+  let checked = 0;
+  for (const item of curatedCatalog) {
+    const cost = item.costPriceBdt;
+    const price = item.sellPriceBdt;
+    if (cost && cost > 0 && price !== null && price !== undefined) {
+      const markup = (price - cost) / cost;
+      assert(
+        markup >= 0.10 - 1e-6,
+        `Item ${item.id} (${item.name}) markup ${(markup * 100).toFixed(2)}% below 10% floor (cost: ${cost}, price: ${price})`
+      );
+      assert(
+        markup <= 0.20 + 1e-6,
+        `Item ${item.id} (${item.name}) markup ${(markup * 100).toFixed(2)}% above 20% ceiling (cost: ${cost}, price: ${price})`
+      );
+      checked++;
+    }
+  }
+  assert.strictEqual(checked, 1434, `Expected 1434 checked items, got ${checked}`);
+});
+
+test('Curated catalog-wide average markup stays around ~15% (14%–17% window)', () => {
+  let totalCost = 0;
+  let totalRevenue = 0;
+  let markupSum = 0;
+  let count = 0;
+
+  for (const item of curatedCatalog) {
+    const cost = item.costPriceBdt;
+    const price = item.sellPriceBdt;
+    if (cost && cost > 0 && price !== null && price !== undefined) {
+      totalCost += cost;
+      totalRevenue += price;
+      markupSum += (price - cost) / cost;
+      count++;
+    }
+  }
+
+  const unweightedAvgMarkup = markupSum / count;
+  const portfolioMarkup = (totalRevenue - totalCost) / totalCost;
+
+  assert(
+    unweightedAvgMarkup >= 0.14 && unweightedAvgMarkup <= 0.17,
+    `Curated unweighted average markup must be around ~15%, found: ${(unweightedAvgMarkup * 100).toFixed(2)}%`
+  );
+  assert(
+    portfolioMarkup >= 0.13 && portfolioMarkup <= 0.17,
+    `Curated portfolio markup must be around ~15%, found: ${(portfolioMarkup * 100).toFixed(2)}%`
+  );
+});
+
+test('Light within-tier clustering preserves wide price gaps across minis, dupes, designers, and niche tiers', () => {
+  const tierMedians = {};
+
+  for (const tier of [
+    'Miniature / Travel (<=20ml)',
+    'Middle Eastern Dupe / Clone Houses',
+    'Arabian / UAE & Saudi Luxury',
+    'Original Designer',
+    'Original Niche & Luxury'
+  ]) {
+    const prices = curatedCatalog
+      .filter(i => {
+        const isMini = i.bottleSizeMl <= 20 || /mini/i.test(i.size);
+        const actualTier = isMini ? 'Miniature / Travel (<=20ml)' : i.originTier;
+        return actualTier === tier && i.sellPriceBdt > 0;
+      })
+      .map(i => i.sellPriceBdt)
+      .sort((a, b) => a - b);
+
+    assert(prices.length > 0, `Tier ${tier} should have items`);
+    tierMedians[tier] = prices[Math.floor(prices.length / 2)];
+  }
+
+  // Verify wide, natural price tiers are preserved without forcing all items together:
+  // Miniature (< ৳1,500) < Middle Eastern Dupe (~৳3,250) < Arabian Luxury (~৳3,550) < Designer (~৳5,600) < Niche (~৳8,200)
+  assert(tierMedians['Miniature / Travel (<=20ml)'] < 2000, 'Miniatures must not be pulled up');
+  assert(tierMedians['Middle Eastern Dupe / Clone Houses'] > 2500, 'Dupes sit in expected range');
+  assert(tierMedians['Middle Eastern Dupe / Clone Houses'] < tierMedians['Original Designer'], 'Dupes cheaper than designers');
+  assert(tierMedians['Original Designer'] < tierMedians['Original Niche & Luxury'], 'Designers cheaper than niche');
+  assert(tierMedians['Original Niche & Luxury'] > 7500, 'Niche bottles not pulled down');
+});
+
+test('Curated decant pricing automatically generates multiples of ৳ 50 from full bottle price', () => {
+  const decants = calculateDecantPrices(5000, 100);
+  assert(decants !== null);
+  assert.strictEqual(decants['5ml'] % 50, 0);
+  assert.strictEqual(decants['10ml'] % 50, 0);
+  // retailPerMl = 50. 5ml = 50 * 5 * 1.25 + 100 = 412.5 -> 400.
+  assert.strictEqual(decants['5ml'], 400);
+  // 10ml = 50 * 10 * 1.20 + 150 = 750 -> 750.
+  assert.strictEqual(decants['10ml'], 750);
+});
+
 test('Confidentiality: raw costPriceBdt and supplier names are NEVER exposed in public catalog data', () => {
   const allPublic = [
     ...(publicCatalog.atelier || []),
@@ -196,6 +362,7 @@ test('Confidentiality: raw costPriceBdt and supplier names are NEVER exposed in 
     assert.strictEqual('costs' in item, false, `Item ${item.id} must not leak costs object`);
     assert.strictEqual('cost' in item, false, `Item ${item.id} must not leak cost`);
     assert.strictEqual('costPriceBdt' in item, false, `Item ${item.id} must not leak costPriceBdt`);
+    assert.strictEqual('regularCostBdt' in item, false, `Item ${item.id} must not leak regularCostBdt`);
 
     const json = JSON.stringify(item);
     assert.strictEqual(json.includes('Farhan Perfumes'), false, `Item ${item.id} must not contain supplier name`);

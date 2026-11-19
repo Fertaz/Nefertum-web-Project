@@ -31,10 +31,25 @@ export interface FarhanPricingSettings {
   customBlendSurcharge?: number;
 }
 
+export interface CuratedTierAnchors {
+  'Middle Eastern Dupe / Clone Houses': number;
+  'Arabian / UAE & Saudi Luxury': number;
+  'Original Designer': number;
+  'Original Niche & Luxury': number;
+  'Miniature / Travel (<=20ml)': number;
+  default: number;
+  [tier: string]: number;
+}
+
 export interface CuratedPricingSettings {
-  defaultMarkup: number;
-  tieredMarkups: Array<{ maxCost: number; markup: number }>;
-  rounding: number;
+  baseMarkupRate: number;      // ~0.15 (15% base markup)
+  minMarkupRate: number;       // 0.10 (10% corridor floor)
+  maxMarkupRate: number;       // 0.20 (20% corridor ceiling)
+  compressionFactor: number;   // 0.20 (light within-tier clustering 0.15–0.25)
+  tierAnchors: CuratedTierAnchors;
+  rounding: number;            // 50 (strict nearest-৳ 50 rounding, never nearest 10)
+  defaultMarkup?: number;      // backward compatibility alias -> baseMarkupRate
+  tieredMarkups?: Array<{ maxCost: number; markup: number }>; // backward compatibility
   decant: {
     size5ml: { multiplier: number; atomizerFee: number };
     size10ml: { multiplier: number; atomizerFee: number };
@@ -81,15 +96,24 @@ export const pricingConfig: PricingConfig = {
     return this.farhan;
   },
 
-  // Curated (Authentic) retail markup: 10% - 20% over cost, tiered default
+  // Curated (Authentic) retail markup: 10% - 20% over cost with light within-tier clustering
   curated: {
-    defaultMarkup: 0.15,
-    tieredMarkups: [
-      { maxCost: 3999, markup: 0.15 },       // < ৳4,000: 15% - 20%
-      { maxCost: 10000, markup: 0.15 },      // ৳4,000 - ৳10,000: 15%
-      { maxCost: Infinity, markup: 0.12 }   // > ৳10,000: 12%
-    ],
-    rounding: 50, // Round cleanly to nearest ৳ 50
+    baseMarkupRate: 0.15,      // ~15% base markup
+    minMarkupRate: 0.10,       // 10% corridor floor
+    maxMarkupRate: 0.20,       // 20% corridor ceiling
+    compressionFactor: 0.20,   // Tunable light clustering within tier (0.15–0.25)
+    tierAnchors: {
+      'Middle Eastern Dupe / Clone Houses': 3250,
+      'Arabian / UAE & Saudi Luxury': 3850,
+      'Original Designer': 5850,
+      'Original Niche & Luxury': 8800,
+      'Miniature / Travel (<=20ml)': 1450,
+      default: 4500
+    },
+    rounding: 50,              // Strict nearest-৳ 50 rounding (never nearest 10)
+    get defaultMarkup() {
+      return this.baseMarkupRate;
+    },
     decant: {
       size5ml: { multiplier: 1.25, atomizerFee: 100 },
       size10ml: { multiplier: 1.20, atomizerFee: 150 }
@@ -108,7 +132,7 @@ export function roundToNearest50(amount: number | null | undefined): number | nu
 }
 
 /**
- * Generic rounding helper ensuring step >= 50 for Farhan items
+ * Generic rounding helper ensuring step >= 50 for Farhan & Curated items
  */
 export function roundToNearest(val: number | null | undefined, step: number = 50): number | null {
   if (val === null || val === undefined || isNaN(val)) return null;
@@ -182,33 +206,90 @@ export function calculateAtelierSellPrice(
 }
 
 /**
- * Compute retail selling price for Curated Authentic bottles
+ * Compute retail selling price for Curated Authentic bottles (Fragrantica Bangladesh 2026 catalog)
+ * Applies 10%–20% retail markup corridor (~15% average) with light within-tier clustering,
+ * clamped strictly within [costPriceBdt * (1 + minMarkupRate), costPriceBdt * (1 + maxMarkupRate)],
+ * and rounded cleanly to nearest ৳ 50.
  */
-export function calculateCuratedSellPrice(costPriceBdt: number | null | undefined): number | null {
+export function calculateCuratedSellPrice(
+  costPriceBdt: number | null | undefined,
+  optionsOrTier?: string | { tier?: string; size?: string; bottleSizeMl?: number } | null,
+  customConfig?: Partial<CuratedPricingSettings> | null
+): number | null {
   if (!costPriceBdt || costPriceBdt <= 0) return null;
-  let markup = pricingConfig.curated.defaultMarkup;
-  for (const tier of pricingConfig.curated.tieredMarkups) {
-    if (costPriceBdt <= tier.maxCost) {
-      markup = tier.markup;
-      break;
+
+  const cfg = customConfig ? { ...pricingConfig.curated, ...customConfig } : pricingConfig.curated;
+
+  let tier = 'default';
+  if (typeof optionsOrTier === 'string') {
+    tier = optionsOrTier;
+  } else if (optionsOrTier && typeof optionsOrTier === 'object') {
+    if (optionsOrTier.tier) {
+      tier = optionsOrTier.tier;
+    } else if (optionsOrTier.bottleSizeMl && optionsOrTier.bottleSizeMl <= 20) {
+      tier = 'Miniature / Travel (<=20ml)';
     }
   }
-  const rawSell = costPriceBdt * (1 + markup);
-  return roundToNearest50(rawSell);
+
+  // Infer tier from cost if not explicitly provided or recognized
+  if (!cfg.tierAnchors || !cfg.tierAnchors[tier]) {
+    if (costPriceBdt <= 1500) tier = 'Miniature / Travel (<=20ml)';
+    else if (costPriceBdt <= 3000) tier = 'Middle Eastern Dupe / Clone Houses';
+    else if (costPriceBdt <= 4500) tier = 'Arabian / UAE & Saudi Luxury';
+    else if (costPriceBdt <= 7000) tier = 'Original Designer';
+    else tier = 'Original Niche & Luxury';
+  }
+
+  const anchor = (cfg.tierAnchors && cfg.tierAnchors[tier]) ?? cfg.tierAnchors?.default ?? 4500;
+  const baseMarkupRate = cfg.baseMarkupRate ?? 0.15;
+  const minMarkupRate = cfg.minMarkupRate ?? 0.10;
+  const maxMarkupRate = cfg.maxMarkupRate ?? 0.20;
+  const compressionFactor = cfg.compressionFactor ?? 0.20;
+
+  // 1. Base markup (~15%)
+  const baseMarkedUp = costPriceBdt * (1 + baseMarkupRate);
+
+  // 2. Light within-tier clustering
+  const blended = baseMarkedUp + compressionFactor * (anchor - baseMarkedUp);
+
+  // 3. Strict 10%–20% corridor clamping before rounding
+  const minBound = costPriceBdt * (1 + minMarkupRate);
+  const maxBound = costPriceBdt * (1 + maxMarkupRate);
+  const clamped = Math.min(Math.max(blended, minBound), maxBound);
+
+  // 4. Pass through roundToNearest50(...)
+  let finalPrice = roundToNearest50(clamped);
+
+  // 5. Ensure rounded price strictly stays within [cost * (1 + minMarkupRate), cost * (1 + maxMarkupRate)]
+  const min50 = Math.ceil(minBound / 50) * 50;
+  const max50 = Math.floor(maxBound / 50) * 50;
+  if (finalPrice !== null) {
+    if (finalPrice < min50) finalPrice = min50;
+    if (finalPrice > max50) finalPrice = max50;
+  }
+
+  return finalPrice;
 }
 
 /**
  * Compute regular retail price when a discount exists
  */
-export function calculateCuratedRegularPrice(regularCostPriceBdt: number | null | undefined): number | null {
+export function calculateCuratedRegularPrice(
+  regularCostPriceBdt: number | null | undefined,
+  optionsOrTier?: string | { tier?: string; size?: string; bottleSizeMl?: number } | null,
+  customConfig?: Partial<CuratedPricingSettings> | null
+): number | null {
   if (!regularCostPriceBdt || regularCostPriceBdt <= 0) return null;
-  return calculateCuratedSellPrice(regularCostPriceBdt);
+  return calculateCuratedSellPrice(regularCostPriceBdt, optionsOrTier, customConfig);
 }
 
 /**
  * Calculate dynamic 5ml and 10ml decant prices from full bottle retail sell price
  */
-export function calculateDecantPrices(sellPriceBdt: number | null | undefined, bottleSizeMl: number | null | undefined): { '5ml': number; '10ml': number } | null {
+export function calculateDecantPrices(
+  sellPriceBdt: number | null | undefined,
+  bottleSizeMl: number | null | undefined
+): { '5ml': number; '10ml': number } | null {
   if (!sellPriceBdt || !bottleSizeMl || bottleSizeMl < 15) return null;
   const retailPerMl = sellPriceBdt / bottleSizeMl;
   const p5 = roundToNearest50(retailPerMl * 5 * pricingConfig.curated.decant.size5ml.multiplier + pricingConfig.curated.decant.size5ml.atomizerFee);

@@ -1001,7 +1001,8 @@
   border: 2px solid var(--ink, #17140f);
 }
 
-.fitlo-main-img-wrap {
+.fitlo-main-img-wrap,
+.fitlo-pdp-gallery-main {
   position: relative;
   flex: 1;
   aspect-ratio: 1 / 1;
@@ -1014,14 +1015,16 @@
   overflow: hidden;
 }
 
-.fitlo-main-img {
+.fitlo-main-img,
+.fitlo-pdp-hero-image {
   width: 78%;
   height: 78%;
   object-fit: contain;
   transition: transform 0.4s ease;
 }
 
-.fitlo-corner-badge {
+.fitlo-corner-badge,
+.fitlo-pdp-badge {
   position: absolute;
   top: 16px;
   left: 16px;
@@ -1038,13 +1041,15 @@
 }
 
 /* Right Column: Purchase & Variant Panel */
-.fitlo-panel {
+.fitlo-panel,
+.fitlo-pdp-info {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.fitlo-meta-tag {
+.fitlo-meta-tag,
+.fitlo-pdp-meta-tag {
   display: inline-block;
   font-family: var(--mono, monospace);
   font-size: 11px;
@@ -1069,20 +1074,23 @@
   margin-top: -12px;
 }
 
-.fitlo-price-row {
+.fitlo-price-row,
+.fitlo-pdp-price-row {
   display: flex;
   align-items: baseline;
   gap: 12px;
 }
 
-.fitlo-price-bdt {
+.fitlo-price-bdt,
+.fitlo-pdp-price {
   font-family: var(--mono, monospace);
   font-size: 28px;
   font-weight: 700;
   color: var(--ink, #17140f);
 }
 
-.fitlo-regular-bdt {
+.fitlo-regular-bdt,
+.fitlo-pdp-regular-price {
   font-family: var(--mono, monospace);
   font-size: 18px;
   color: var(--muted, #665f54);
@@ -1098,7 +1106,8 @@
   font-weight: 700;
 }
 
-.fitlo-rating-strip {
+.fitlo-rating-strip,
+.fitlo-pdp-rating-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1110,7 +1119,8 @@
   letter-spacing: 2px;
 }
 
-.fitlo-scent-summary {
+.fitlo-scent-summary,
+.fitlo-pdp-desc {
   font-size: 14px;
   line-height: 1.6;
   color: var(--ink-soft, #3a342c);
@@ -1209,13 +1219,15 @@
 }
 
 /* Primary Action Row */
-.fitlo-actions-row {
+.fitlo-actions-row,
+.fitlo-pdp-actions {
   display: flex;
   gap: 12px;
   margin-top: 8px;
 }
 
-.fitlo-add-to-bag-btn {
+.fitlo-add-to-bag-btn,
+.fitlo-pdp-add-btn {
   flex: 1;
   height: 52px;
   border-radius: var(--r-full, 999px);
@@ -1232,12 +1244,14 @@
   transition: opacity 0.2s, transform 0.15s;
 }
 
-.fitlo-add-to-bag-btn:hover {
+.fitlo-add-to-bag-btn:hover,
+.fitlo-pdp-add-btn:hover {
   opacity: 0.92;
   transform: translateY(-1px);
 }
 
-.fitlo-wishlist-toggle {
+.fitlo-wishlist-toggle,
+.fitlo-pdp-wish-btn {
   width: 52px;
   height: 52px;
   border-radius: 50%;
@@ -1248,16 +1262,22 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  font-size: 18px;
   transition: all 0.2s ease;
 }
 
-.fitlo-wishlist-toggle:hover {
+.fitlo-wishlist-toggle:hover,
+.fitlo-pdp-wish-btn:hover {
   border-color: var(--danger, #b1412a);
   color: var(--danger, #b1412a);
 }
 
-.fitlo-wishlist-toggle.is-active {
-  background: var(--danger, #b1412a);
+.fitlo-wishlist-toggle.is-wished,
+.fitlo-pdp-wish-btn.is-wished {
+  background: #fdf2f2;
+  border-color: var(--danger, #b1412a);
+  color: var(--danger, #b1412a);
+}
   color: #ffffff;
   border-color: var(--danger, #b1412a);
 }
@@ -1502,6 +1522,87 @@
   display: block;
 }
 
+/* Mobile Menu Button */
+.fitlo-btn-menu {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-sm, 14px);
+  border: 1px solid var(--line, #e2dccf);
+  background: var(--surface, #fbfaf6);
+  color: var(--ink, #17140f);
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fitlo-btn-menu:hover {
+  background: var(--ink, #17140f);
+  color: #ffffff;
+}
+
+/* Mobile Sidebar Drawer & Backdrop */
+.fitlo-sidebar__mobile-header {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 12px;
+  border-bottom: 1px solid var(--line, #e2dccf);
+}
+
+.fitlo-sidebar-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line, #e2dccf);
+  background: var(--surface, #fbfaf6);
+  color: var(--ink, #17140f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.fitlo-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.fitlo-sidebar-backdrop.is-visible {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Accords Search Button */
+.fitlo-accords-search-btn {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--r-full, 999px);
+  border: 1px solid var(--line, #e2dccf);
+  background: var(--surface, #fbfaf6);
+  color: var(--ink, #17140f);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fitlo-accords-search-btn:hover {
+  background: var(--ink, #17140f);
+  color: #ffffff;
+  border-color: var(--ink, #17140f);
+}
+
 /* ==========================================================================
    9. RESPONSIVE BREAKPOINTS & DARK MODE
    ========================================================================== */
@@ -1516,8 +1617,29 @@
 }
 
 @media (max-width: 768px) {
+  .fitlo-btn-menu {
+    display: inline-flex;
+  }
   .fitlo-sidebar {
-    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 85vw;
+    z-index: 1010;
+    background: var(--surface, #fbfaf6);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    overflow-y: auto;
+  }
+  .fitlo-sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+  .fitlo-sidebar__mobile-header {
+    display: flex;
   }
   .fitlo-main {
     padding: 20px 16px 60px;

@@ -360,23 +360,27 @@ async function buildAllCatalogs() {
     if (mlNumMatch) bottleSizeMl = parseInt(mlNumMatch[1]);
 
     const originTier = classifyOriginTier(cleanBrand, foundOrigin || '');
-    const sellPrice = calculateCuratedSellPrice(storeCost);
-    const regularSellPrice = (regCost && regCost > storeCost) ? calculateCuratedRegularPrice(regCost) : null;
+
+    // Edition detection
+    const isTester = /TESTER/i.test(name) || /TESTER/i.test(size);
+    const isMiniature = /MINIATURE/i.test(name) || /MINIATURE/i.test(size) || bottleSizeMl <= 20;
+    const isSetBox = /SET BOX/i.test(name) || /SET BOX/i.test(size) || /GIFT SET/i.test(name);
+    let edition = 'Full Presentation';
+    if (isTester) edition = 'Tester Bottle';
+    else if (isSetBox) edition = 'Gift Set / Box';
+    else if (isMiniature) edition = 'Miniature Dab / Travel';
+
+    const tierKey = isMiniature ? 'Miniature / Travel (<=20ml)' : originTier;
+    const sellPrice = calculateCuratedSellPrice(storeCost, { tier: tierKey, size, bottleSizeMl });
+    const regularSellPrice = (regCost && regCost > storeCost)
+      ? calculateCuratedRegularPrice(regCost, { tier: tierKey, size, bottleSizeMl })
+      : null;
 
     // Auto-generate decants if bottle is 50ml - 200ml and has sellPrice
     let decants = null;
     if (sellPrice && bottleSizeMl >= 50 && bottleSizeMl <= 200) {
       decants = calculateDecantPrices(sellPrice, bottleSizeMl);
     }
-
-    // Edition detection
-    const isTester = /TESTER/i.test(name) || /TESTER/i.test(size);
-    const isMiniature = /MINIATURE/i.test(name) || /MINIATURE/i.test(size) || bottleSizeMl <= 15;
-    const isSetBox = /SET BOX/i.test(name) || /SET BOX/i.test(size) || /GIFT SET/i.test(name);
-    let edition = 'Full Presentation';
-    if (isTester) edition = 'Tester Bottle';
-    else if (isSetBox) edition = 'Gift Set / Box';
-    else if (isMiniature) edition = 'Miniature Dab / Travel';
 
     // Base name without size/type/edition keywords for family grouping
     const baseTitle = toTitleCase(name

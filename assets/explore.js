@@ -4,7 +4,7 @@
  * Hash router: #/explore, #/product/:id
  */
 
-import { ACCORD_PALETTE } from '../src/data/fragranceStats.js';
+import { ACCORD_PALETTE } from './fragranceStats.js';
 
 let CATALOG_DATA = {
   atelier: [],
@@ -29,13 +29,15 @@ let EXPLORE_STATE = {
   page: 1,
   pageSize: 36,
   wishlist: new Set(),
-  activeBlendOils: []
+  activeBlendOils: [],
+  onlyWishlist: false
 };
 
 // Current PDP state
 let PDP_STATE = {
   product: null,
-  format: 'bottle', // 'decant' | 'bottle' | 'tester' | 'miniature' | 'custom_blend'
+  activeVariant: null,
+  format: 'bottle', // 'decant' | 'bottle' | 'tester' | 'miniature' | 'set' | 'custom_blend'
   size: '50ml',
   calculatedPrice: 0,
   regularPrice: null,
@@ -61,7 +63,6 @@ function escapeHtml(s) {
 // ============================================================================
 async function initCatalogData() {
   try {
-    // Attempt fetch from server API
     const res = await fetch('/api/catalog?limit=2500');
     if (res.ok) {
       const data = await res.json();
@@ -112,6 +113,10 @@ function populateCatalogs(items) {
 
   // Populate brand list in filter drawer
   renderBrandFilterOptions();
+  updateWishlistCount();
+
+  // Re-run router so any deep link or initial route immediately populates
+  handleRoute();
 }
 
 function loadWishlist() {
@@ -121,6 +126,12 @@ function loadWishlist() {
   } catch (_) {
     EXPLORE_STATE.wishlist = new Set();
   }
+  updateWishlistCount();
+}
+
+function updateWishlistCount() {
+  const el = document.getElementById('fitlo-sidebar-wish-count');
+  if (el) el.textContent = `(${EXPLORE_STATE.wishlist.size})`;
 }
 
 function toggleWishlist(id) {
@@ -135,6 +146,7 @@ function toggleWishlist(id) {
     localStorage.setItem('nefertum:wishlist', JSON.stringify(Array.from(EXPLORE_STATE.wishlist)));
   } catch (_) {}
   updateWishlistButtons();
+  updateWishlistCount();
 }
 
 function updateWishlistButtons() {
@@ -144,6 +156,13 @@ function updateWishlistButtons() {
     btn.classList.toggle('is-wished', isWished);
     btn.innerHTML = isWished ? '♥' : '♡';
   });
+
+  const pdpWishBtn = document.getElementById('fitlo-pdp-wish-btn');
+  if (pdpWishBtn && PDP_STATE.product) {
+    const isWished = EXPLORE_STATE.wishlist.has(PDP_STATE.product.id);
+    pdpWishBtn.classList.toggle('is-wished', isWished);
+    pdpWishBtn.innerHTML = isWished ? '♥' : '♡';
+  }
 }
 
 // ============================================================================
@@ -179,11 +198,19 @@ function parseExploreParamsFromHash() {
   const qIndex = hash.indexOf('?');
   if (qIndex !== -1) {
     const params = new URLSearchParams(hash.slice(qIndex));
-    if (params.has('range')) EXPLORE_STATE.range = params.get('range');
-    if (params.has('accord')) EXPLORE_STATE.accord = params.get('accord');
-    if (params.has('search')) EXPLORE_STATE.searchQuery = params.get('search');
-    if (params.has('sort')) EXPLORE_STATE.sort = params.get('sort');
-    if (params.has('gender')) EXPLORE_STATE.gender = params.get('gender');
+    EXPLORE_STATE.range = params.get('range') || 'all';
+    EXPLORE_STATE.accord = params.get('accord') || 'all';
+    EXPLORE_STATE.searchQuery = params.get('search') || '';
+    EXPLORE_STATE.sort = params.get('sort') || 'featured';
+    EXPLORE_STATE.gender = params.get('gender') || 'all';
+    EXPLORE_STATE.onlyWishlist = params.get('wishlist') === '1';
+  } else {
+    EXPLORE_STATE.range = 'all';
+    EXPLORE_STATE.accord = 'all';
+    EXPLORE_STATE.searchQuery = '';
+    EXPLORE_STATE.sort = 'featured';
+    EXPLORE_STATE.gender = 'all';
+    EXPLORE_STATE.onlyWishlist = false;
   }
 }
 
@@ -198,6 +225,11 @@ function getFilteredProducts() {
   else if (EXPLORE_STATE.range === 'atelier') list = CATALOG_DATA.atelier;
   else if (EXPLORE_STATE.range === 'curated') list = CATALOG_DATA.curated;
 
+  // Wishlist only filter
+  if (EXPLORE_STATE.onlyWishlist) {
+    list = list.filter(i => EXPLORE_STATE.wishlist.has(i.id));
+  }
+
   // Gender
   if (EXPLORE_STATE.gender !== 'all') {
     list = list.filter(i => (i.gender || 'unisex').toLowerCase() === EXPLORE_STATE.gender.toLowerCase());
@@ -210,142 +242,154 @@ function getFilteredProducts() {
 
   // Brand
   if (EXPLORE_STATE.brand !== 'all') {
-    list = list.filter(i => (i.brand || '').toLowerCase() === EXPLORE_STATE.brand.toLowerCase() || (i.inspiredBy || '').toLowerCase() === EXPLORE_STATE.brand.toLowerCase());
+    const b = EXPLORE_STATE.brand.toLowerCase();
+    list = list.filter(i => (i.brand || '').toLowerCase() === b || (i.inspiredBy || '').toLowerCase() === b);
   }
 
-  // Accord
+  // Main Accord
   if (EXPLORE_STATE.accord !== 'all') {
     const acc = EXPLORE_STATE.accord.toLowerCase();
-    list = list.filter(i => (i.stats?.accords || []).some(a => a.name.toLowerCase() === acc));
+    list = list.filter(i => {
+      const accords = i.stats?.accords || [];
+      return accords.some(a => a.name.toLowerCase() === acc);
+    });
   }
 
   // Concentration
   if (EXPLORE_STATE.concentration !== 'all') {
-    list = list.filter(i => (i.concentration || '').toLowerCase().includes(EXPLORE_STATE.concentration.toLowerCase()));
+    const conc = EXPLORE_STATE.concentration.toLowerCase();
+    list = list.filter(i => (i.concentration || '').toLowerCase().includes(conc));
   }
 
   // Availability
   if (EXPLORE_STATE.availability === 'decant') {
     list = list.filter(i => i.decantPrices !== null && i.decantPrices !== undefined);
   } else if (EXPLORE_STATE.availability === 'tester') {
-    list = list.filter(i => i.hasTester || /tester/i.test(i.edition || ''));
+    list = list.filter(i => i.hasTester || i.hasTesterAvailable || /tester/i.test(i.edition || ''));
+  } else if (EXPLORE_STATE.availability === 'bottle') {
+    list = list.filter(i => i.sellPriceBdt !== null || (i.sellPrices && i.sellPrices['50ml']));
   }
 
-  // Price
-  if (EXPLORE_STATE.minPrice > 0 || EXPLORE_STATE.maxPrice < 35000) {
-    list = list.filter(i => {
-      const p = i.startingPrice || i.sellPriceBdt || 0;
-      return p >= EXPLORE_STATE.minPrice && p <= EXPLORE_STATE.maxPrice;
-    });
-  }
-
-  // Search
+  // Search Query
   if (EXPLORE_STATE.searchQuery.trim()) {
-    const q = EXPLORE_STATE.searchQuery.trim().toLowerCase();
+    const q = EXPLORE_STATE.searchQuery.toLowerCase().trim();
     list = list.filter(i => {
       const name = (i.name || '').toLowerCase();
-      const rawName = (i.rawName || '').toLowerCase();
       const brand = (i.brand || '').toLowerCase();
       const inspired = (i.inspiredBy || '').toLowerCase();
+      const tier = (i.originTier || '').toLowerCase();
+      const conc = (i.concentration || '').toLowerCase();
+      const notes = `${i.stats?.pyramid?.top || ''} ${i.stats?.pyramid?.heart || ''} ${i.stats?.pyramid?.base || ''}`.toLowerCase();
       const accords = (i.stats?.accords || []).map(a => a.name.toLowerCase()).join(' ');
-      return name.includes(q) || rawName.includes(q) || brand.includes(q) || inspired.includes(q) || accords.includes(q);
+      return name.includes(q) || brand.includes(q) || inspired.includes(q) || tier.includes(q) || conc.includes(q) || notes.includes(q) || accords.includes(q);
     });
   }
 
-  // Sort
-  list = [...list];
-  if (EXPLORE_STATE.sort === 'price_asc' || EXPLORE_STATE.sort === 'price-low') {
-    list.sort((a, b) => (a.startingPrice || 0) - (b.startingPrice || 0));
-  } else if (EXPLORE_STATE.sort === 'price_desc' || EXPLORE_STATE.sort === 'price-high') {
-    list.sort((a, b) => (b.startingPrice || 0) - (a.startingPrice || 0));
+  // Sorting
+  const sorted = [...list];
+  if (EXPLORE_STATE.sort === 'price-asc') {
+    sorted.sort((a, b) => (a.startingPrice || 0) - (b.startingPrice || 0));
+  } else if (EXPLORE_STATE.sort === 'price-desc') {
+    sorted.sort((a, b) => (b.startingPrice || 0) - (a.startingPrice || 0));
+  } else if (EXPLORE_STATE.sort === 'name-asc') {
+    sorted.sort((a, b) => a.name.localeCompare(b.name));
   } else if (EXPLORE_STATE.sort === 'rating') {
-    list.sort((a, b) => ((b.stats?.metrics?.rating) || 4.2) - ((a.stats?.metrics?.rating) || 4.2));
-  } else if (EXPLORE_STATE.sort === 'alpha' || EXPLORE_STATE.sort === 'a-z') {
-    list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    sorted.sort((a, b) => (b.stats?.metrics?.rating || 4.5) - (a.stats?.metrics?.rating || 4.5));
+  } else if (EXPLORE_STATE.sort === 'newest') {
+    sorted.sort((a, b) => (b.sl || 0) - (a.sl || 0));
+  } else if (EXPLORE_STATE.sort === 'popular') {
+    sorted.sort((a, b) => (b.stats?.metrics?.reviewsCount || 0) - (a.stats?.metrics?.reviewsCount || 0));
   }
 
-  return list;
+  return sorted;
 }
 
 function renderExploreView() {
-  const filtered = getFilteredProducts();
-  const total = filtered.length;
-  const countEl = document.getElementById('fitlo-results-count');
-  if (countEl) {
-    const shown = Math.min(EXPLORE_STATE.page * EXPLORE_STATE.pageSize, total);
-    countEl.textContent = `Showing 1–${shown} of ${total.toLocaleString('en-IN')} Fragrances`;
-  }
+  const products = getFilteredProducts();
+  const total = products.length;
 
-  // Range pills update
+  // Active range tab styling
   document.querySelectorAll('.fitlo-range-tab').forEach(tab => {
     const r = tab.getAttribute('data-range');
-    tab.classList.toggle('is-active', r === EXPLORE_STATE.range);
+    tab.classList.toggle('is-active', r === EXPLORE_STATE.range && !EXPLORE_STATE.onlyWishlist);
   });
 
-  // Active tags in toolbar
+  // Active gender pills styling
+  document.querySelectorAll('.fitlo-gender-pill').forEach(pill => {
+    const g = pill.getAttribute('data-gender');
+    pill.classList.toggle('is-active', g === EXPLORE_STATE.gender);
+  });
+
+  // Results count
+  const resultsCountEl = document.getElementById('fitlo-results-count');
+  if (resultsCountEl) {
+    resultsCountEl.textContent = `${total.toLocaleString('en-IN')} flacons available`;
+  }
+
+  // Active filter tags
   renderActiveFilterTags();
 
-  // Grid chunking
-  const displayed = filtered.slice(0, EXPLORE_STATE.page * EXPLORE_STATE.pageSize);
+  // Paginated chunk
+  const pageLimit = EXPLORE_STATE.page * EXPLORE_STATE.pageSize;
+  const pageItems = products.slice(0, pageLimit);
+
   const gridEl = document.getElementById('fitlo-grid');
   if (gridEl) {
-    gridEl.innerHTML = displayed.map(renderProductCardHtml).join('');
-    updateWishlistButtons();
+    if (pageItems.length === 0) {
+      gridEl.innerHTML = `
+        <div class="fitlo-empty-state">
+          <p style="font-size:28px;margin-bottom:8px">𓋹</p>
+          <h3 style="font-family:var(--font-serif);font-size:20px;font-weight:400;margin:0 0 8px">No Flacons Found</h3>
+          <p style="color:var(--muted);font-size:13px;max-width:360px;margin:0 auto 16px">No fragrances match your selected filters. Reset filters or explore our full artisanal directory.</p>
+          <button class="fitlo-btn-reset" onclick="window.resetAllFitloFilters()">Reset All Filters</button>
+        </div>
+      `;
+    } else {
+      gridEl.innerHTML = pageItems.map(renderProductCard).join('');
+    }
   }
 
   // Load more button
-  const loadBtn = document.getElementById('fitlo-load-btn');
-  if (loadBtn) {
-    const remaining = total - displayed.length;
-    if (remaining > 0) {
-      loadBtn.style.display = 'inline-flex';
-      loadBtn.textContent = `Load More Fragrances (${remaining.toLocaleString('en-IN')} remaining)`;
-    } else {
-      loadBtn.style.display = 'none';
-    }
+  const loadMoreBtn = document.getElementById('fitlo-load-btn');
+  if (loadMoreBtn) {
+    loadMoreBtn.style.display = pageLimit < total ? 'inline-flex' : 'none';
   }
+
+  updateWishlistButtons();
 }
 
-function renderProductCardHtml(item) {
-  const isWished = EXPLORE_STATE.wishlist.has(item.id);
-  const topAccords = (item.stats?.accords || []).slice(0, 3);
-  const imgUrl = getFlaconImage(item);
-
-  let tagLabel = 'Authentic';
-  if (item.range === 'expressions') tagLabel = 'Inspired';
-  else if (item.range === 'atelier') tagLabel = 'Custom Atelier';
-  else if (item.decantPrices) tagLabel = 'Decants Available';
-
+function renderProductCard(item) {
+  const startP = item.startingPrice || item.sellPriceBdt;
   let priceHtml = '';
-  if (item.priceOnRequest) {
-    priceHtml = '<span class="fitlo-card__price-badge">Price on Request</span>';
-  } else if (item.range === 'expressions' || item.range === 'atelier') {
-    const startP = item.sellPrices?.['6ml'] || item.startingPrice;
+  if (item.range === 'expressions' || item.range === 'atelier') {
     priceHtml = `<span class="fitlo-card__price-badge">From ${formatBdt(startP)}</span>`;
   } else {
-    const startP = item.startingPrice || item.sellPriceBdt;
     const regP = item.regularPriceBdt ? `<span class="fitlo-card__regular-price">${formatBdt(item.regularPriceBdt)}</span>` : '';
-    priceHtml = `<span class="fitlo-card__price-badge">${item.decantPrices ? 'From ' : ''}${formatBdt(startP)}</span>${regP}`;
+    priceHtml = `<span class="fitlo-card__price-badge">${item.decantPrices ? 'From ' : ''}${formatBdt(startP)}</span> ${regP}`;
   }
 
-  const brandLine = item.range === 'expressions'
-    ? `Inspired by <strong>${escapeHtml(item.inspiredBy || item.brand)}</strong>`
-    : escapeHtml(item.brand || 'Nefertum Atelier');
+  const isWished = EXPLORE_STATE.wishlist.has(item.id);
+  const badgeText = item.range === 'atelier'
+    ? 'House Attar'
+    : (item.range === 'expressions' ? 'Inspired Extrait' : (item.originTier || 'Authentic'));
+
+  const flaconImg = getFlaconImage(item);
+  const topAccords = (item.stats?.accords || []).slice(0, 2);
 
   return `
     <article class="fitlo-card" data-card-id="${escapeHtml(item.id)}" onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'">
       <div class="fitlo-card__visual">
-        <span class="fitlo-card__tag">${tagLabel}</span>
-        <button class="fitlo-card__wish-btn ${isWished ? 'is-wished' : ''}" type="button" data-wish-id="${escapeHtml(item.id)}" onclick="event.stopPropagation(); window.toggleFitloWish('${escapeHtml(item.id)}')" aria-label="Save to wishlist">
+        <span class="fitlo-card__badge">${escapeHtml(badgeText)}</span>
+        <button class="fitlo-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist" onclick="event.stopPropagation();window.toggleFitloWish('${escapeHtml(item.id)}')">
           ${isWished ? '♥' : '♡'}
         </button>
-        <img class="fitlo-card__img" src="${imgUrl}" alt="${escapeHtml(item.name)}" loading="lazy" />
+        <img class="fitlo-card__img" src="${flaconImg}" alt="${escapeHtml(item.name)}" loading="lazy" />
       </div>
 
-      <div class="fitlo-card__info">
-        <div class="fitlo-card__brand">${brandLine}</div>
-        <h3 class="fitlo-card__name">${escapeHtml(item.name)}</h3>
-        
+      <div class="fitlo-card__content">
+        <div class="fitlo-card__brand">${escapeHtml(item.range === 'expressions' ? `Inspired by ${item.inspiredBy}` : item.brand)}</div>
+        <h3 class="fitlo-card__title">${escapeHtml(item.name)}</h3>
+        <div class="fitlo-card__conc">${escapeHtml(item.concentration || 'Extrait de Parfum')}</div>
         <div class="fitlo-card__accords">
           ${topAccords.map(a => `<span class="fitlo-card__accord-pill" style="background:${a.color};color:${a.textColor}">${escapeHtml(a.name)}</span>`).join('')}
         </div>
@@ -373,11 +417,13 @@ function renderActiveFilterTags() {
   if (!container) return;
 
   const tags = [];
+  if (EXPLORE_STATE.onlyWishlist) tags.push({ label: 'Saved Wishlist', clear: () => { EXPLORE_STATE.onlyWishlist = false; } });
+  if (EXPLORE_STATE.range !== 'all') tags.push({ label: `Range: ${EXPLORE_STATE.range}`, clear: () => { EXPLORE_STATE.range = 'all'; } });
   if (EXPLORE_STATE.accord !== 'all') tags.push({ label: `Accord: ${EXPLORE_STATE.accord}`, clear: () => { EXPLORE_STATE.accord = 'all'; } });
   if (EXPLORE_STATE.brand !== 'all') tags.push({ label: `Brand: ${EXPLORE_STATE.brand}`, clear: () => { EXPLORE_STATE.brand = 'all'; } });
   if (EXPLORE_STATE.originTier !== 'all') tags.push({ label: `Origin: ${EXPLORE_STATE.originTier}`, clear: () => { EXPLORE_STATE.originTier = 'all'; } });
   if (EXPLORE_STATE.gender !== 'all') tags.push({ label: `Gender: ${EXPLORE_STATE.gender}`, clear: () => { EXPLORE_STATE.gender = 'all'; } });
-  if (EXPLORE_STATE.searchQuery) tags.push({ label: `Search: "${EXPLORE_STATE.searchQuery}"`, clear: () => { EXPLORE_STATE.searchQuery = ''; document.getElementById('fitlo-search-input').value = ''; } });
+  if (EXPLORE_STATE.searchQuery) tags.push({ label: `Search: "${EXPLORE_STATE.searchQuery}"`, clear: () => { EXPLORE_STATE.searchQuery = ''; const el = document.getElementById('fitlo-search-input'); if (el) el.value = ''; } });
 
   container.innerHTML = tags.map((t, idx) => `
     <span class="fitlo-active-tag">
@@ -422,19 +468,48 @@ window.selectFitloBrand = function(brand) {
   renderExploreView();
 };
 
+window.resetAllFitloFilters = function() {
+  EXPLORE_STATE.range = 'all';
+  EXPLORE_STATE.gender = 'all';
+  EXPLORE_STATE.originTier = 'all';
+  EXPLORE_STATE.brand = 'all';
+  EXPLORE_STATE.accord = 'all';
+  EXPLORE_STATE.concentration = 'all';
+  EXPLORE_STATE.availability = 'all';
+  EXPLORE_STATE.searchQuery = '';
+  EXPLORE_STATE.sort = 'featured';
+  EXPLORE_STATE.onlyWishlist = false;
+  EXPLORE_STATE.page = 1;
+  const input = document.getElementById('fitlo-search-input');
+  if (input) input.value = '';
+  window.location.hash = '#/explore';
+  renderExploreView();
+};
+
 // ============================================================================
 // 4. PRODUCT DETAIL PAGE (PDP) LOGIC
 // ============================================================================
-function openPDP(id) {
+async function openPDP(id) {
   let product = CATALOG_DATA.byId.get(id);
   if (!product) {
-    // If not in catalog yet, search in all
     product = CATALOG_DATA.all.find(i => i.id === id);
+  }
+
+  // If not yet in memory (e.g. direct URL visit before catalog loaded), fetch directly
+  if (!product) {
+    try {
+      const res = await fetch(`/api/catalog/${encodeURIComponent(id)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && data.product) product = data.product;
+      }
+    } catch (_) {}
   }
   if (!product) return;
 
   PDP_STATE.product = product;
   PDP_STATE.activeImageIndex = 0;
+  PDP_STATE.activeVariant = null;
 
   // Determine initial format & size
   if (product.range === 'curated') {
@@ -479,58 +554,78 @@ function renderPDP() {
       <span>/</span>
       <a href="#/explore?brand=${encodeURIComponent(p.brand)}">${escapeHtml(p.brand)}</a>
       <span>/</span>
-      <strong>${escapeHtml(p.name)}</strong>
+      <span>${escapeHtml(p.name)}</span>
     `;
   }
 
-  // Corner Badge & Main Image
+  // Metadata & Headers
   const badgeEl = document.getElementById('fitlo-pdp-badge');
-  const mainImgEl = document.getElementById('fitlo-pdp-main-img');
-  if (badgeEl) {
-    badgeEl.textContent = p.range === 'curated' ? '100% Authentic Sealed' : p.range === 'atelier' ? 'Atelier Signature Oil' : '30% Extrait Expression';
-  }
-  const flaconImg = getFlaconImage(p);
-  if (mainImgEl) mainImgEl.src = flaconImg;
-
-  // Metadata & Titles
-  const metaEl = document.getElementById('fitlo-pdp-meta-tag');
+  const metaTagEl = document.getElementById('fitlo-pdp-meta-tag');
   const titleEl = document.getElementById('fitlo-pdp-title');
-  const subEl = document.getElementById('fitlo-pdp-subtitle');
+  const subtitleEl = document.getElementById('fitlo-pdp-subtitle');
   const descEl = document.getElementById('fitlo-pdp-desc');
+  const mainImgEl = document.getElementById('fitlo-pdp-main-img');
 
-  if (metaEl) {
-    metaEl.textContent = p.range === 'expressions'
-      ? `Expressions · Inspired by ${p.inspiredBy || p.brand}`
-      : `${p.rangeLabel} · ${p.originTier || p.brand} · ${p.concentration}`;
-  }
+  if (badgeEl) badgeEl.textContent = p.range === 'atelier' ? 'House Atelier' : (p.range === 'expressions' ? 'Inspired Extrait' : (p.originTier || 'Authentic'));
+  if (metaTagEl) metaTagEl.textContent = `${p.brand} · ${p.concentration || 'Extrait de Parfum'}`;
   if (titleEl) titleEl.textContent = p.name;
-  if (subEl) {
-    subEl.innerHTML = p.range === 'expressions'
-      ? `Artisanal High-Concentration Extrait · Inspired by <strong>${escapeHtml(p.inspiredBy || p.brand)}</strong>`
-      : escapeHtml(p.brand);
-  }
-  if (descEl) descEl.textContent = p.description || 'Masterfully blended luxury fragrance compounded with precious oils.';
+  if (subtitleEl) subtitleEl.textContent = p.range === 'expressions' ? `Artisanal High-Fidelity Interpretation · Inspired by ${p.inspiredBy}` : (p.range === 'atelier' ? 'Dhaka In-House Sanctuary Formulary' : `Authentic Sealed Import · ${p.categoryOrigin}`);
+  if (descEl) descEl.textContent = p.description;
 
-  // Price Display
+  // Media Gallery Thumbnails
+  const flaconImg = getFlaconImage(p);
+  const galleryImages = [
+    flaconImg,
+    '/src/assets/images/nefertum_trio_bestsellers_1795070135681.jpg',
+    '/src/assets/images/nefertum_custom_atelier_1795070135577.jpg',
+    '/src/assets/images/nefertum_atelier_wall_1795070135504.jpg'
+  ];
+
+  if (mainImgEl) mainImgEl.src = galleryImages[PDP_STATE.activeImageIndex] || flaconImg;
+
+  const thumbsContainer = document.getElementById('fitlo-pdp-thumbs');
+  if (thumbsContainer) {
+    thumbsContainer.innerHTML = galleryImages.map((src, idx) => `
+      <button type="button" class="fitlo-thumb ${idx === PDP_STATE.activeImageIndex ? 'is-active' : ''}" onclick="window.selectFitloImage(${idx})">
+        <img src="${src}" alt="Flacon view ${idx + 1}" />
+      </button>
+    `).join('');
+  }
+
+  // Reviews & Rating
+  const starsEl = document.getElementById('fitlo-pdp-stars');
+  const revCountEl = document.getElementById('fitlo-pdp-reviews-count');
+  const rating = p.stats?.metrics?.rating || 4.8;
+  const reviewsCount = p.stats?.metrics?.reviewsCount || 42;
+  if (starsEl) starsEl.textContent = '★'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating));
+  if (revCountEl) revCountEl.textContent = `${rating.toFixed(1)} / 5.0 (${reviewsCount.toLocaleString('en-IN')} verified community ratings)`;
+
+  // Selectors
+  renderPDPSelectors();
   updatePDPPriceDisplay();
 
-  // Ratings
-  const starsEl = document.getElementById('fitlo-pdp-stars');
-  const reviewsCountEl = document.getElementById('fitlo-pdp-reviews-count');
-  const ratingVal = p.stats?.metrics?.rating || 4.5;
-  const countVal = p.stats?.metrics?.reviewsCount || 1240;
-  if (starsEl) starsEl.textContent = '★'.repeat(Math.round(ratingVal)) + '☆'.repeat(5 - Math.round(ratingVal));
-  if (reviewsCountEl) reviewsCountEl.textContent = `${ratingVal} (${countVal.toLocaleString()} verified reviews)`;
-
-  // Render Format & Size Pickers
-  renderPDPSelectors();
-
-  // Render Fragrantica Stats & Accord Widget
+  // Fragrantica Module & Accordions
   renderFragranticaStats(p);
-
-  // Render Accordion contents
   renderPDPAccordions(p);
+  updateWishlistButtons();
 }
+
+window.selectFitloImage = function(index) {
+  PDP_STATE.activeImageIndex = index;
+  const p = PDP_STATE.product;
+  const galleryImages = [
+    getFlaconImage(p),
+    '/src/assets/images/nefertum_trio_bestsellers_1795070135681.jpg',
+    '/src/assets/images/nefertum_custom_atelier_1795070135577.jpg',
+    '/src/assets/images/nefertum_atelier_wall_1795070135504.jpg'
+  ];
+  const mainImgEl = document.getElementById('fitlo-pdp-main-img');
+  if (mainImgEl) mainImgEl.src = galleryImages[index];
+
+  document.querySelectorAll('.fitlo-thumb').forEach((btn, idx) => {
+    btn.classList.toggle('is-active', idx === index);
+  });
+};
 
 function updatePDPPriceDisplay() {
   const p = PDP_STATE.product;
@@ -561,8 +656,22 @@ function updatePDPPriceDisplay() {
   }
 
   if (ctaBtn) {
-    ctaBtn.innerHTML = `Add to Bag — ${priceFormatted}`;
+    ctaBtn.innerHTML = `Add to Scent Bag — ${priceFormatted}`;
     ctaBtn.onclick = handlePDPAddToBag;
+  }
+
+  // Wire PDP wishlist button
+  const wishBtn = document.getElementById('fitlo-pdp-wish-btn');
+  if (wishBtn) {
+    const isWished = EXPLORE_STATE.wishlist.has(p.id);
+    wishBtn.classList.toggle('is-wished', isWished);
+    wishBtn.innerHTML = isWished ? '♥' : '♡';
+    wishBtn.onclick = () => {
+      toggleWishlist(p.id);
+      const nowWished = EXPLORE_STATE.wishlist.has(p.id);
+      wishBtn.classList.toggle('is-wished', nowWished);
+      wishBtn.innerHTML = nowWished ? '♥' : '♡';
+    };
   }
 }
 
@@ -573,17 +682,37 @@ function renderPDPSelectors() {
   const p = PDP_STATE.product;
 
   if (p.range === 'curated') {
-    // Curated: Format Toggle (Decant, Full Bottle, Tester, Miniature) + Sizes
-    let formatPillsHtml = '';
+    // Smart Variant Grouping for Curated Authentic fragrances
     const hasDecants = p.decantPrices !== null && p.decantPrices !== undefined;
-    const hasTester = p.hasTester;
+    const variants = Array.isArray(p.variants) && p.variants.length > 0 ? p.variants : [{
+      id: p.id,
+      edition: p.edition || 'Full Presentation',
+      size: p.size || '100ML',
+      price: p.sellPriceBdt,
+      regularPrice: p.regularPriceBdt,
+      hasDecants
+    }];
 
-    formatPillsHtml += `<button class="fitlo-choice-pill ${PDP_STATE.format === 'bottle' ? 'is-active' : ''}" type="button" onclick="window.selectFitloFormat('bottle')">Full Bottle</button>`;
-    if (hasDecants) {
-      formatPillsHtml += `<button class="fitlo-choice-pill ${PDP_STATE.format === 'decant' ? 'is-active' : ''}" type="button" onclick="window.selectFitloFormat('decant')">Decant Atomizer</button>`;
+    let formatPillsHtml = '';
+
+    // Edition / Variant pills
+    for (const v of variants) {
+      const isSelected = PDP_STATE.format !== 'decant' && (PDP_STATE.activeVariant?.id === v.id || (!PDP_STATE.activeVariant && v.id === p.id));
+      const label = `${v.edition} (${v.size || '100ML'}) · ${formatBdt(v.price)}`;
+      formatPillsHtml += `
+        <button class="fitlo-choice-pill ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloVariant('${v.id}')">
+          ${escapeHtml(label)}
+        </button>
+      `;
     }
-    if (hasTester) {
-      formatPillsHtml += `<button class="fitlo-choice-pill ${PDP_STATE.format === 'tester' ? 'is-active' : ''}" type="button" onclick="window.selectFitloFormat('tester')">Tester Bottle</button>`;
+
+    // Decant option if available
+    if (hasDecants) {
+      formatPillsHtml += `
+        <button class="fitlo-choice-pill ${PDP_STATE.format === 'decant' ? 'is-active' : ''}" type="button" onclick="window.selectFitloFormat('decant')">
+          Decant Atomizer
+        </button>
+      `;
     }
 
     let sizePillsHtml = '';
@@ -593,14 +722,16 @@ function renderPDPSelectors() {
         <button class="fitlo-choice-pill ${PDP_STATE.size === '10ml' ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('10ml', ${p.decantPrices?.['10ml']})">10ml Pocket Spray · ${formatBdt(p.decantPrices?.['10ml'])}</button>
       `;
     } else {
+      const curSize = PDP_STATE.activeVariant?.size || p.size || '100ML';
+      const curConc = PDP_STATE.activeVariant?.concentration || p.concentration || 'EDP';
       sizePillsHtml = `
-        <button class="fitlo-choice-pill is-active" type="button">${escapeHtml(p.size || '100ML')} Sealed Box · ${formatBdt(p.sellPriceBdt)}</button>
+        <button class="fitlo-choice-pill is-active" type="button">${escapeHtml(curSize)} Factory Sealed · ${escapeHtml(curConc)}</button>
       `;
     }
 
     container.innerHTML = `
       <div class="fitlo-selector-block">
-        <label class="fitlo-selector-label">Format Selection</label>
+        <label class="fitlo-selector-label">Format / Edition Selection</label>
         <div class="fitlo-pills-row">${formatPillsHtml}</div>
       </div>
       <div class="fitlo-selector-block">
@@ -612,32 +743,37 @@ function renderPDPSelectors() {
     // Expressions: 6ml, 30ml, 50ml, 100ml + Wholesale Inquiry
     const sizes = ['6ml', '30ml', '50ml', '100ml'];
     const sizePillsHtml = sizes.map(s => {
-      const price = p.sellPrices?.[s] || 0;
-      return `<button class="fitlo-choice-pill ${PDP_STATE.size === s ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${price})">${s} · ${formatBdt(price)}</button>`;
+      const pr = p.sellPrices?.[s];
+      return `<button class="fitlo-choice-pill ${PDP_STATE.size === s ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">${s} Extrait · ${formatBdt(pr)}</button>`;
     }).join('');
 
     container.innerHTML = `
       <div class="fitlo-selector-block">
-        <label class="fitlo-selector-label">Concentration Size (30% Pure Oil Extrait)</label>
+        <label class="fitlo-selector-label">Extrait Volume (30% Artisanal Concentration)</label>
         <div class="fitlo-pills-row">${sizePillsHtml}</div>
       </div>
-      <button class="fitlo-search-accords-btn" type="button" style="margin-top:4px" onclick="window.openWholesaleModal()">
-        📦 Bulk / 1kg Wholesale Quote Inquiry
-      </button>
+      <div class="fitlo-b2b-row" style="margin-top:12px">
+        <button class="fitlo-b2b-btn" type="button" onclick="window.openWholesaleModal()">
+          💼 Bulk / 1kg Wholesale Trade Inquiry →
+        </button>
+      </div>
     `;
   } else if (p.range === 'atelier') {
-    // Atelier: 6ml, 30ml, 50ml, 100ml + Custom Blending Module
+    // Atelier: 6ml, 30ml, 50ml, 100ml + Bespoke Blend Feature
     const sizes = ['6ml', '30ml', '50ml', '100ml'];
     const sizePillsHtml = sizes.map(s => {
-      const price = p.sellPrices?.[s] || 0;
-      return `<button class="fitlo-choice-pill ${PDP_STATE.size === s ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${price})">${s} · ${formatBdt(price)}</button>`;
+      const pr = p.sellPrices?.[s];
+      return `<button class="fitlo-choice-pill ${PDP_STATE.size === s ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">${s} Pure Attar · ${formatBdt(pr)}</button>`;
     }).join('');
 
-    // Custom blend options (select up to 3 atelier notes)
-    const blendNotes = CATALOG_DATA.atelier.slice(0, 16);
-    const blendNotesHtml = blendNotes.map(n => {
-      const isSel = EXPLORE_STATE.activeBlendOils.some(o => o.id === n.id);
-      return `<button class="fitlo-blend-chip ${isSel ? 'is-selected' : ''}" type="button" onclick="window.toggleBlendOil('${n.id}')">+ ${escapeHtml(n.name)}</button>`;
+    // Bespoke blending candidates
+    const blendCandidates = CATALOG_DATA.atelier
+      .filter(o => o.id !== p.id)
+      .slice(0, 8);
+
+    const blendNotesHtml = blendCandidates.map(o => {
+      const isSelected = EXPLORE_STATE.activeBlendOils.some(b => b.id === o.id);
+      return `<button class="fitlo-blend-pill ${isSelected ? 'is-selected' : ''}" type="button" onclick="window.toggleBlendOil('${o.id}')">${escapeHtml(o.name)}</button>`;
     }).join('');
 
     container.innerHTML = `
@@ -651,17 +787,33 @@ function renderPDPSelectors() {
         <p style="font-size:12px;margin:0;opacity:0.85">Combine this note with 1–2 other signature Atelier extracts for a personalized Dhaka-blended flacon (+৳ 250 laboratory fee):</p>
         <div class="fitlo-blend-notes">${blendNotesHtml}</div>
         <div id="fitlo-blend-status" style="font-size:12px;font-weight:600">
-          ${EXPLORE_STATE.activeBlendOils.length > 0 ? `Selected: ${p.name} + ${EXPLORE_STATE.activeBlendOils.map(o => o.name).join(' + ')}` : 'Select 1–2 complementary notes above'}
+          ${EXPLORE_STATE.activeBlendOils.length > 0 ? `Selected Custom Blend: ${p.name} + ${EXPLORE_STATE.activeBlendOils.map(o => o.name).join(' + ')}` : 'Single Note Selected. Click 1–2 notes above to craft a custom blend.'}
         </div>
       </div>
     `;
   }
 }
 
+window.selectFitloVariant = function(variantId) {
+  const p = PDP_STATE.product;
+  const v = p.variants?.find(item => item.id === variantId);
+  if (!v) return;
+
+  PDP_STATE.activeVariant = v;
+  PDP_STATE.format = /tester/i.test(v.edition) ? 'tester' : (/miniature/i.test(v.edition) ? 'miniature' : (/set/i.test(v.edition) ? 'set' : 'bottle'));
+  PDP_STATE.size = v.size || '100ML';
+  PDP_STATE.calculatedPrice = v.price;
+  PDP_STATE.regularPrice = v.regularPrice;
+
+  renderPDPSelectors();
+  updatePDPPriceDisplay();
+};
+
 window.selectFitloFormat = function(fmt) {
   PDP_STATE.format = fmt;
   const p = PDP_STATE.product;
   if (fmt === 'decant') {
+    PDP_STATE.activeVariant = null;
     PDP_STATE.size = '10ml';
     PDP_STATE.calculatedPrice = p.decantPrices?.['10ml'] || 0;
   } else {
@@ -674,7 +826,18 @@ window.selectFitloFormat = function(fmt) {
 
 window.selectFitloSize = function(size, price) {
   PDP_STATE.size = size;
-  PDP_STATE.calculatedPrice = price;
+  const p = PDP_STATE.product;
+
+  if (p.range === 'atelier' && EXPLORE_STATE.activeBlendOils.length > 0) {
+    // Preserve custom blend calculation with new size
+    const oils = [p, ...EXPLORE_STATE.activeBlendOils];
+    const totalCost = oils.reduce((sum, o) => sum + (o.sellPrices?.[size] || o.startingPrice || 1000), 0);
+    const avgSell = Math.round(totalCost / oils.length);
+    PDP_STATE.calculatedPrice = avgSell + 250;
+  } else {
+    PDP_STATE.calculatedPrice = price;
+  }
+
   renderPDPSelectors();
   updatePDPPriceDisplay();
 };
@@ -695,11 +858,16 @@ window.toggleBlendOil = function(oilId) {
 
   // Recalculate blend price
   const p = PDP_STATE.product;
-  const oils = [p, ...EXPLORE_STATE.activeBlendOils];
   const size = PDP_STATE.size || '50ml';
-  const totalCost = oils.reduce((sum, o) => sum + (o.sellPrices?.[size] || o.startingPrice || 1000), 0);
-  const avgSell = Math.round(totalCost / oils.length);
-  PDP_STATE.calculatedPrice = Math.round((avgSell + 250) / 50) * 50; // + ৳250 bespoke formulation fee, rounded to nearest ৳ 50
+
+  if (EXPLORE_STATE.activeBlendOils.length > 0) {
+    const oils = [p, ...EXPLORE_STATE.activeBlendOils];
+    const totalCost = oils.reduce((sum, o) => sum + (o.sellPrices?.[size] || o.startingPrice || 1000), 0);
+    const avgSell = Math.round(totalCost / oils.length);
+    PDP_STATE.calculatedPrice = avgSell + 250; // + ৳250 formulation fee only when extra notes exist
+  } else {
+    PDP_STATE.calculatedPrice = p.sellPrices?.[size] || p.startingPrice;
+  }
 
   renderPDPSelectors();
   updatePDPPriceDisplay();
@@ -708,8 +876,8 @@ window.toggleBlendOil = function(oilId) {
 window.openWholesaleModal = function() {
   const p = PDP_STATE.product;
   if (!p) return;
-  const wholesaleQuote = Math.round(((p.costs?.['1kg'] || 8000) * 1.25) / 50) * 50;
-  alert(`Nefertum B2B Wholesale Quote:\n\n${p.name} (1 Kilogram Pure Bulk Oil)\nWholesale Trade Price: ৳ ${wholesaleQuote.toLocaleString('en-IN')}\n\nOur Gulshan atelier team has logged your inquiry. WhatsApp us directly at +8801711000001 for dispatch.`);
+  const wholesaleQuote = p.wholesalePriceBdt || 10000;
+  alert(`Nefertum B2B Wholesale Trade Quote:\n\nFragrance: ${p.name}\nQuantity: 1 Kilogram Pure Bulk Fragrance Compound\nTrade Selling Price: ৳ ${wholesaleQuote.toLocaleString('en-IN')}\n\nOur Gulshan salon maceration team has logged your inquiry. Dispatch is available inside Dhaka & nationwide.`);
 };
 
 function handlePDPAddToBag() {
@@ -719,15 +887,19 @@ function handlePDPAddToBag() {
   const isBlend = EXPLORE_STATE.activeBlendOils.length > 0;
   const blendTitle = isBlend
     ? `${p.name} Custom Blend (${[p.name, ...EXPLORE_STATE.activeBlendOils.map(o => o.name)].join(' · ')})`
-    : p.name;
+    : (PDP_STATE.activeVariant ? `${p.name} (${PDP_STATE.activeVariant.edition})` : p.name);
+
+  const formatLabel = PDP_STATE.format === 'decant'
+    ? `Decant Atomizer (${PDP_STATE.size})`
+    : (PDP_STATE.activeVariant ? `${PDP_STATE.activeVariant.edition} (${PDP_STATE.size})` : `Flacon (${PDP_STATE.size})`);
 
   const itemToAdd = {
-    id: isBlend ? `${p.id}-blend` : p.id,
+    id: isBlend ? `${p.id}-blend` : (PDP_STATE.activeVariant ? PDP_STATE.activeVariant.id : p.id),
     name: blendTitle,
     range: p.range,
     formatKey: PDP_STATE.format,
-    format: `${PDP_STATE.format === 'decant' ? 'Decant Atomizer' : 'Flacon'} (${PDP_STATE.size})`,
-    sizeMl: parseInt(PDP_STATE.size) || 50,
+    format: formatLabel,
+    sizeMl: parseInt(PDP_STATE.size) || (p.bottleSizeMl || 50),
     price: PDP_STATE.calculatedPrice,
     image: getFlaconImage(p)
   };
@@ -762,6 +934,12 @@ function renderFragranticaStats(product) {
     `).join('');
   }
 
+  // Top accord for "Search by accords"
+  const topAccord = stats.accords?.[0]?.name || 'Woody';
+  window.searchByAccords = function() {
+    window.location.hash = `#/explore?accord=${encodeURIComponent(topAccord)}`;
+  };
+
   // Scent Metrics
   const m = stats.metrics || {};
   const longScoreEl = document.getElementById('fitlo-metric-long-fill');
@@ -773,6 +951,13 @@ function renderFragranticaStats(product) {
   if (longTextEl) longTextEl.textContent = m.longevity?.rating || 'Long Lasting (10–12 Hours)';
   if (sillScoreEl) sillScoreEl.style.width = `${m.sillage?.score || 82}%`;
   if (sillTextEl) sillTextEl.textContent = m.sillage?.rating || 'Strong Enveloping Aura';
+
+  const seasonTextEl = document.getElementById('fitlo-metric-season-text');
+  const dayNightTextEl = document.getElementById('fitlo-metric-daynight-text');
+  const ratingTextEl = document.getElementById('fitlo-metric-rating-text');
+  if (seasonTextEl) seasonTextEl.textContent = m.season || 'All Season / Versatile';
+  if (dayNightTextEl) dayNightTextEl.textContent = m.dayNight || 'Day to Evening Transiting';
+  if (ratingTextEl) ratingTextEl.innerHTML = `${(m.rating || 4.8).toFixed(1)} <span style="font-size:12px;font-weight:400;color:var(--fg)">/ 5.0</span>`;
 
   // Pyramid
   const topEl = document.getElementById('fitlo-pyr-top');
@@ -821,13 +1006,11 @@ function renderPDPAccordions(product) {
 // ============================================================================
 // 6. EVENT LISTENERS & FILTER DRAWER
 // ============================================================================
-document.addEventListener('DOMContentLoaded', () => {
-  initCatalogData();
+document.addEventListener('DOMContentLoaded', async () => {
   loadWishlist();
-
-  // Route listener
   window.addEventListener('hashchange', handleRoute);
   handleRoute();
+  await initCatalogData();
 
   // Search input listeners
   const searchInput = document.getElementById('fitlo-search-input');
@@ -844,8 +1027,8 @@ document.addEventListener('DOMContentLoaded', () => {
     clearBtn.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
       EXPLORE_STATE.searchQuery = '';
-      clearBtn.classList.remove('is-visible');
       EXPLORE_STATE.page = 1;
+      clearBtn.classList.remove('is-visible');
       renderExploreView();
     });
   }
@@ -853,22 +1036,76 @@ document.addEventListener('DOMContentLoaded', () => {
   // Gender pills
   document.querySelectorAll('.fitlo-gender-pill').forEach(btn => {
     btn.addEventListener('click', e => {
-      document.querySelectorAll('.fitlo-gender-pill').forEach(b => b.classList.remove('is-active'));
-      e.currentTarget.classList.add('is-active');
       EXPLORE_STATE.gender = e.currentTarget.getAttribute('data-gender') || 'all';
       EXPLORE_STATE.page = 1;
       renderExploreView();
     });
   });
 
-  // Range pills
+  // Range pills in explore sidebar
   document.querySelectorAll('.fitlo-range-tab').forEach(btn => {
     btn.addEventListener('click', e => {
-      EXPLORE_STATE.range = e.currentTarget.getAttribute('data-range') || 'all';
-      EXPLORE_STATE.page = 1;
-      renderExploreView();
+      const r = e.currentTarget.getAttribute('data-range') || 'all';
+      window.location.hash = r === 'all' ? '#/explore' : `#/explore?range=${encodeURIComponent(r)}`;
+      closeMobileSidebar();
     });
   });
+
+  // Sidebar extra navigation links
+  document.getElementById('fitlo-nav-new')?.addEventListener('click', () => {
+    EXPLORE_STATE.sort = 'newest';
+    EXPLORE_STATE.range = 'all';
+    EXPLORE_STATE.onlyWishlist = false;
+    EXPLORE_STATE.page = 1;
+    window.location.hash = '#/explore?sort=newest';
+    closeMobileSidebar();
+  });
+
+  document.getElementById('fitlo-nav-popular')?.addEventListener('click', () => {
+    EXPLORE_STATE.sort = 'popular';
+    EXPLORE_STATE.range = 'all';
+    EXPLORE_STATE.onlyWishlist = false;
+    EXPLORE_STATE.page = 1;
+    window.location.hash = '#/explore?sort=popular';
+    closeMobileSidebar();
+  });
+
+  document.getElementById('fitlo-nav-wishlist')?.addEventListener('click', () => {
+    EXPLORE_STATE.onlyWishlist = true;
+    EXPLORE_STATE.page = 1;
+    window.location.hash = '#/explore?wishlist=1';
+    closeMobileSidebar();
+  });
+
+  document.getElementById('fitlo-nav-orders')?.addEventListener('click', () => {
+    closeMobileSidebar();
+    const trackerModal = document.getElementById('modal-order-track');
+    if (trackerModal) {
+      trackerModal.classList.add('is-open');
+    } else {
+      window.location.hash = '#tracker';
+    }
+  });
+
+  // Mobile sidebar open / close
+  const sidebarOpenBtn = document.getElementById('fitlo-btn-open-sidebar');
+  const sidebarCloseBtn = document.getElementById('fitlo-sidebar-close');
+  const sidebarEl = document.getElementById('fitlo-sidebar');
+  const sidebarBackdrop = document.getElementById('fitlo-sidebar-backdrop');
+
+  function openMobileSidebar() {
+    if (sidebarEl) sidebarEl.classList.add('is-mobile-open');
+    if (sidebarBackdrop) sidebarBackdrop.classList.add('is-visible');
+  }
+
+  function closeMobileSidebar() {
+    if (sidebarEl) sidebarEl.classList.remove('is-mobile-open');
+    if (sidebarBackdrop) sidebarBackdrop.classList.remove('is-visible');
+  }
+
+  if (sidebarOpenBtn) sidebarOpenBtn.addEventListener('click', openMobileSidebar);
+  if (sidebarCloseBtn) sidebarCloseBtn.addEventListener('click', closeMobileSidebar);
+  if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', closeMobileSidebar);
 
   // Sort dropdown
   const sortSelect = document.getElementById('fitlo-sort-select');
@@ -908,6 +1145,17 @@ document.addEventListener('DOMContentLoaded', () => {
   if (filterCloseBtn) filterCloseBtn.addEventListener('click', closeFilterDrawer);
   if (filterBackdrop) filterBackdrop.addEventListener('click', closeFilterDrawer);
 
+  // Filter drawer select controls
+  const rangeSelect = document.getElementById('fitlo-filter-range');
+  const originSelect = document.getElementById('fitlo-filter-origin');
+  const availSelect = document.getElementById('fitlo-filter-avail');
+  const concSelect = document.getElementById('fitlo-filter-conc');
+
+  if (rangeSelect) rangeSelect.addEventListener('change', e => { EXPLORE_STATE.range = e.target.value; });
+  if (originSelect) originSelect.addEventListener('change', e => { EXPLORE_STATE.originTier = e.target.value; });
+  if (availSelect) availSelect.addEventListener('change', e => { EXPLORE_STATE.availability = e.target.value; });
+  if (concSelect) concSelect.addEventListener('change', e => { EXPLORE_STATE.concentration = e.target.value; });
+
   // Filter apply & reset
   document.getElementById('fitlo-filter-apply')?.addEventListener('click', () => {
     closeFilterDrawer();
@@ -916,19 +1164,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('fitlo-filter-reset')?.addEventListener('click', () => {
-    EXPLORE_STATE.range = 'all';
-    EXPLORE_STATE.gender = 'all';
-    EXPLORE_STATE.originTier = 'all';
-    EXPLORE_STATE.brand = 'all';
-    EXPLORE_STATE.accord = 'all';
-    EXPLORE_STATE.concentration = 'all';
-    EXPLORE_STATE.availability = 'all';
-    EXPLORE_STATE.searchQuery = '';
-    EXPLORE_STATE.sort = 'featured';
-    EXPLORE_STATE.page = 1;
-    if (searchInput) searchInput.value = '';
     closeFilterDrawer();
-    renderExploreView();
+    window.resetAllFitloFilters();
   });
 
   // Accordion triggers
@@ -940,7 +1177,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Theme toggle
-  document.getElementById('fitlo-theme-toggle')?.addEventListener('click', () => {
+  function toggleTheme() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     if (isDark) {
       document.documentElement.removeAttribute('data-theme');
@@ -949,7 +1186,10 @@ document.addEventListener('DOMContentLoaded', () => {
       document.documentElement.setAttribute('data-theme', 'dark');
       localStorage.setItem('nefertum:theme', 'dark');
     }
-  });
+  }
+
+  document.getElementById('fitlo-theme-toggle')?.addEventListener('click', toggleTheme);
+  document.getElementById('fitlo-side-theme-toggle')?.addEventListener('click', toggleTheme);
 
   // Initial theme check
   if (localStorage.getItem('nefertum:theme') === 'dark') {

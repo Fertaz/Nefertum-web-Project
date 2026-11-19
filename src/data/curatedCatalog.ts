@@ -18,14 +18,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
-      "10ml": 800
+      "5ml": 400,
+      "10ml": 750
     },
-    "startingPrice": 450,
+    "startingPrice": 400,
     "stats": {
       "brand": "Afnan",
       "perfumeName": "9PM EDP",
@@ -95,7 +95,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -121,7 +121,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -186,7 +186,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -212,7 +212,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -277,7 +277,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -303,7 +303,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -368,7 +368,7 @@ export const curatedCatalog = [
         "size": "TESTER",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -378,7 +378,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -404,7 +404,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -469,7 +469,7 @@ export const curatedCatalog = [
         "size": "TESTER",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -479,7 +479,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -505,7 +505,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -570,7 +570,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -596,7 +596,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -673,7 +673,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -699,7 +699,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -776,7 +776,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -802,7 +802,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -879,7 +879,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -905,7 +905,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -982,7 +982,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1008,12 +1008,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -1085,7 +1085,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1111,12 +1111,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -1188,7 +1188,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4850,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1214,12 +1214,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -1279,7 +1279,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1305,7 +1305,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -1370,7 +1370,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1396,12 +1396,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -1461,7 +1461,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1487,7 +1487,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -1552,7 +1552,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1578,7 +1578,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -1643,7 +1643,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1669,12 +1669,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -1722,7 +1722,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1748,7 +1748,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -1813,7 +1813,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1839,7 +1839,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -1904,7 +1904,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -1930,7 +1930,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -1995,7 +1995,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2021,7 +2021,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -2086,7 +2086,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2112,7 +2112,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -2177,7 +2177,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2203,7 +2203,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -2268,7 +2268,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2294,7 +2294,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5600,
     "regularCostBdt": 5600,
-    "sellPriceBdt": 6450,
+    "sellPriceBdt": 6200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -2359,7 +2359,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 6450,
+        "price": 6200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2385,14 +2385,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5300,
     "regularCostBdt": 5300,
-    "sellPriceBdt": 6100,
+    "sellPriceBdt": 5850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Afnan",
       "perfumeName": "Supermacy Not Only Intense",
@@ -2450,7 +2450,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6100,
+        "price": 5850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2476,12 +2476,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -2541,7 +2541,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2567,12 +2567,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8500,
     "regularCostBdt": 8500,
-    "sellPriceBdt": 9800,
+    "sellPriceBdt": 9350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1350
+      "10ml": 1250
     },
     "startingPrice": 700,
     "stats": {
@@ -2632,7 +2632,7 @@ export const curatedCatalog = [
         "size": "SET BOX",
         "bottleSizeMl": 100,
         "concentration": "SET BOX",
-        "price": 9800,
+        "price": 9350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2658,12 +2658,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5000,
     "regularCostBdt": 5000,
-    "sellPriceBdt": 5750,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -2717,7 +2717,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5750,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2743,7 +2743,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 4950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -2808,7 +2808,7 @@ export const curatedCatalog = [
         "size": "150ML",
         "bottleSizeMl": 150,
         "concentration": "EDP",
-        "price": 5200,
+        "price": 4950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2834,14 +2834,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5300,
     "regularCostBdt": 5300,
-    "sellPriceBdt": 6100,
+    "sellPriceBdt": 5850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Afnan",
       "perfumeName": "Supremacy Not Only Intense For Man",
@@ -2899,7 +2899,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6100,
+        "price": 5850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -2925,14 +2925,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
-      "10ml": 800
+      "5ml": 400,
+      "10ml": 750
     },
-    "startingPrice": 450,
+    "startingPrice": 400,
     "stats": {
       "brand": "Afnan",
       "perfumeName": "Supremacy Not Only Intense",
@@ -2990,7 +2990,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3016,14 +3016,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 400,
-      "10ml": 700
+      "5ml": 350,
+      "10ml": 650
     },
-    "startingPrice": 400,
+    "startingPrice": 350,
     "stats": {
       "brand": "Afnan",
       "perfumeName": "Turathi Blue",
@@ -3075,7 +3075,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3101,7 +3101,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -3160,7 +3160,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3186,7 +3186,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -3251,7 +3251,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3277,14 +3277,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 400,
-      "10ml": 700
+      "5ml": 350,
+      "10ml": 650
     },
-    "startingPrice": 400,
+    "startingPrice": 350,
     "stats": {
       "brand": "Afnan",
       "perfumeName": "Turathi Electric For Woman And Man",
@@ -3342,7 +3342,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3368,7 +3368,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -3433,7 +3433,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3459,7 +3459,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -3524,7 +3524,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3550,7 +3550,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -3615,7 +3615,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3641,7 +3641,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -3706,7 +3706,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3732,7 +3732,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -3791,7 +3791,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3817,7 +3817,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -3882,7 +3882,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -3908,12 +3908,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2750,
-    "regularPriceBdt": 2900,
+    "sellPriceBdt": 2850,
+    "regularPriceBdt": 3000,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -3985,8 +3985,8 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 2750,
-        "regularPrice": 2900,
+        "price": 2850,
+        "regularPrice": 3000,
         "hasDecants": true
       }
     ],
@@ -4011,8 +4011,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3000,
-    "regularPriceBdt": 3200,
+    "sellPriceBdt": 3100,
+    "regularPriceBdt": 3350,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -4076,8 +4076,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3000,
-        "regularPrice": 3200,
+        "price": 3100,
+        "regularPrice": 3350,
         "hasDecants": true
       }
     ],
@@ -4102,12 +4102,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 850
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -4167,7 +4167,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -4193,12 +4193,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6200,
     "regularCostBdt": 6200,
-    "sellPriceBdt": 7150,
+    "sellPriceBdt": 6850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1050
     },
     "startingPrice": 600,
     "stats": {
@@ -4258,7 +4258,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 7150,
+        "price": 6850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -4284,7 +4284,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -4343,7 +4343,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -4369,7 +4369,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -4428,7 +4428,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -4454,14 +4454,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5300,
     "regularCostBdt": 5300,
-    "sellPriceBdt": 6100,
+    "sellPriceBdt": 5850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Ahmed Al Maghribi",
       "perfumeName": "Bombay Oud For Man",
@@ -4513,7 +4513,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6100,
+        "price": 5850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -4539,8 +4539,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2200,
-    "regularPriceBdt": 2550,
+    "sellPriceBdt": 2250,
+    "regularPriceBdt": 2600,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -4604,8 +4604,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 2200,
-        "regularPrice": 2550,
+        "price": 2250,
+        "regularPrice": 2600,
         "hasDecants": true
       }
     ],
@@ -4630,7 +4630,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -4695,7 +4695,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -4721,14 +4721,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Ahmed Al Maghribi",
       "perfumeName": "Desire Of Shaikh 100 Ml For Men",
@@ -4786,7 +4786,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -4812,7 +4812,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -4877,7 +4877,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -4903,8 +4903,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2400,
-    "regularPriceBdt": 2750,
+    "sellPriceBdt": 2500,
+    "regularPriceBdt": 2850,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -4968,8 +4968,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
-        "regularPrice": 2750,
+        "price": 2500,
+        "regularPrice": 2850,
         "hasDecants": true
       }
     ],
@@ -4994,7 +4994,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -5059,7 +5059,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -5085,7 +5085,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -5150,7 +5150,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -5176,12 +5176,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1250
+      "10ml": 1200
     },
     "startingPrice": 650,
     "stats": {
@@ -5235,7 +5235,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -5340,7 +5340,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -5405,7 +5405,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -5431,7 +5431,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -5496,7 +5496,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -5522,12 +5522,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -5587,7 +5587,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -5613,12 +5613,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1050
     },
     "startingPrice": 600,
     "stats": {
@@ -5678,7 +5678,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 6300,
+        "price": 6100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -5704,14 +5704,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
+      "5ml": 500,
       "10ml": 850
     },
-    "startingPrice": 450,
+    "startingPrice": 500,
     "stats": {
       "brand": "Al Maghribi",
       "perfumeName": "Leather For Men And Women Ahmed",
@@ -5757,7 +5757,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -5783,14 +5783,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5300,
     "regularCostBdt": 5300,
-    "sellPriceBdt": 6100,
+    "sellPriceBdt": 5850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 750,
-      "10ml": 1350
+      "5ml": 700,
+      "10ml": 1300
     },
-    "startingPrice": 750,
+    "startingPrice": 700,
     "stats": {
       "brand": "Ahmed Al Maghribi",
       "perfumeName": "Marj For Man And Women",
@@ -5848,7 +5848,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 6100,
+        "price": 5850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -5874,7 +5874,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -5939,7 +5939,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -5965,7 +5965,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -6030,7 +6030,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -6147,7 +6147,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -6212,7 +6212,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -6238,7 +6238,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -6309,7 +6309,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -6335,14 +6335,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
+      "5ml": 500,
       "10ml": 850
     },
-    "startingPrice": 450,
+    "startingPrice": 500,
     "stats": {
       "brand": "Ahmed Al Maghribi",
       "perfumeName": "Oud Classic For Women And Men",
@@ -6394,7 +6394,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -6420,7 +6420,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -6479,7 +6479,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -6505,7 +6505,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -6564,7 +6564,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -6590,14 +6590,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Ahmed Al Maghribi",
       "perfumeName": "Peachy Peach For Women",
@@ -6655,7 +6655,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -6681,12 +6681,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1300
+      "10ml": 1250
     },
     "startingPrice": 700,
     "stats": {
@@ -6746,7 +6746,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 4850,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -6772,7 +6772,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -6837,7 +6837,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -6863,7 +6863,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -6922,7 +6922,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 4850,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -6948,7 +6948,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -7013,7 +7013,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -7039,8 +7039,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2550,
-    "regularPriceBdt": 2750,
+    "sellPriceBdt": 2600,
+    "regularPriceBdt": 2850,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -7104,8 +7104,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
-        "regularPrice": 2750,
+        "price": 2600,
+        "regularPrice": 2850,
         "hasDecants": true
       }
     ],
@@ -7306,12 +7306,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -7371,7 +7371,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -7397,7 +7397,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -7462,7 +7462,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -7488,14 +7488,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4400,
     "regularCostBdt": 4400,
-    "sellPriceBdt": 5050,
+    "sellPriceBdt": 4850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 750,
-      "10ml": 1350
+      "5ml": 700,
+      "10ml": 1300
     },
-    "startingPrice": 750,
+    "startingPrice": 700,
     "stats": {
       "brand": "Ajmal",
       "perfumeName": "Wisal Dhahab Ajmal",
@@ -7553,7 +7553,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 5050,
+        "price": 4850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -7579,14 +7579,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5300,
     "regularCostBdt": 5300,
-    "sellPriceBdt": 6100,
+    "sellPriceBdt": 5850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "Amber Oud Aqua Dubai For Man",
@@ -7656,7 +7656,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 6100,
+        "price": 5850,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -7666,7 +7666,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -7692,7 +7692,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -7769,7 +7769,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 6100,
+        "price": 5850,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -7779,7 +7779,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -7805,14 +7805,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9200,
     "regularCostBdt": 9200,
-    "sellPriceBdt": 10600,
+    "sellPriceBdt": 10150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
-      "10ml": 800
+      "5ml": 400,
+      "10ml": 750
     },
-    "startingPrice": 450,
+    "startingPrice": 400,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "Amber Oud Aqua Dubai",
@@ -7882,7 +7882,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 10600,
+        "price": 10150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -7908,7 +7908,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 8800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -7985,7 +7985,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 9200,
+        "price": 8800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8011,14 +8011,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "Amber Oud Aqua Dubai For Man And Women",
@@ -8088,7 +8088,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8114,14 +8114,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6700,
     "regularCostBdt": 6700,
-    "sellPriceBdt": 7700,
+    "sellPriceBdt": 7400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
+      "5ml": 550,
       "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "Amber Oud Black Edition For Men And Women",
@@ -8185,7 +8185,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7700,
+        "price": 7400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8211,12 +8211,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1200
+      "10ml": 1150
     },
     "startingPrice": 650,
     "stats": {
@@ -8282,7 +8282,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8308,12 +8308,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -8379,7 +8379,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8405,14 +8405,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 800,
-      "10ml": 1450
+      "5ml": 750,
+      "10ml": 1400
     },
-    "startingPrice": 800,
+    "startingPrice": 750,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "Amber Oud Carbon Edition For Men Women",
@@ -8476,7 +8476,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8502,7 +8502,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 7750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -8573,7 +8573,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8050,
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8599,12 +8599,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1200
+      "10ml": 1150
     },
     "startingPrice": 650,
     "stats": {
@@ -8670,7 +8670,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8696,12 +8696,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5800,
     "regularCostBdt": 5800,
-    "sellPriceBdt": 6650,
+    "sellPriceBdt": 6400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -8767,7 +8767,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 6650,
+        "price": 6400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8793,14 +8793,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 4950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
-      "10ml": 1200
+      "5ml": 600,
+      "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "Amber Oud",
@@ -8864,7 +8864,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 5200,
+        "price": 4950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8890,12 +8890,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5800,
     "regularCostBdt": 5800,
-    "sellPriceBdt": 6650,
+    "sellPriceBdt": 6400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -8961,7 +8961,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 6650,
+        "price": 6400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -8987,114 +8987,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7900,
     "regularCostBdt": 7900,
-    "sellPriceBdt": 9100,
-    "regularPriceBdt": null,
-    "priceOnRequest": false,
-    "decantPrices": {
-      "5ml": 400,
-      "10ml": 700
-    },
-    "startingPrice": 400,
-    "stats": {
-      "brand": "Al Haramain",
-      "perfumeName": "Amber Oud Gold Edition",
-      "accords": [
-        {
-          "name": "oud",
-          "weight": 100,
-          "color": "#3e2723",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "amber",
-          "weight": 95,
-          "color": "#d97706",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "woody",
-          "weight": 79,
-          "color": "#8c6239",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "smoky",
-          "weight": 63,
-          "color": "#4a5568",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "warm spicy",
-          "weight": 63,
-          "color": "#b45309",
-          "textColor": "#ffffff"
-        }
-      ],
-      "pyramid": {
-        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled amber Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
-      },
-      "metrics": {
-        "longevity": {
-          "rating": "Long Lasting (8–10 Hours)",
-          "score": 84
-        },
-        "sillage": {
-          "rating": "Moderate to Strong Aura",
-          "score": 82
-        },
-        "season": "Versatile All-Season Signature",
-        "dayNight": "Day & Evening Transition",
-        "rating": 4.6,
-        "reviewsCount": 164
-      }
-    },
-    "description": "100% genuine factory sealed Amber Oud Gold Edition by Al Haramain. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
-    "variants": [
-      {
-        "id": "NCU-0098",
-        "edition": "Full Presentation",
-        "size": "200ML",
-        "bottleSizeMl": 200,
-        "concentration": "EDP",
-        "price": 9100,
-        "regularPrice": null,
-        "hasDecants": true
-      },
-      {
-        "id": "NCU-0099",
-        "edition": "Tester Bottle",
-        "size": "200ML",
-        "bottleSizeMl": 200,
-        "concentration": "EDP",
-        "price": 8050,
-        "regularPrice": null,
-        "hasDecants": true
-      }
-    ],
-    "hasTesterAvailable": true
-  },
-  {
-    "id": "NCU-0099",
-    "sl": 99,
-    "familyKey": "alharamainamberoudgoldedition",
-    "rawName": "AMBER OUD GOLD EDITION 200ML EDP TESTER",
-    "name": "Amber Oud Gold Edition",
-    "brand": "Al Haramain",
-    "categoryOrigin": "ARABIAN / UAE",
-    "originTier": "Arabian / UAE & Saudi Luxury",
-    "size": "200ML",
-    "bottleSizeMl": 200,
-    "concentration": "EDP",
-    "edition": "Tester Bottle",
-    "hasTester": true,
-    "gender": "Unisex",
-    "range": "curated",
-    "rangeLabel": "Curated (Authentic)",
-    "costPriceBdt": 7000,
-    "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 8700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -9165,7 +9058,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 9100,
+        "price": 8700,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -9175,7 +9068,114 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 8050,
+        "price": 7750,
+        "regularPrice": null,
+        "hasDecants": true
+      }
+    ],
+    "hasTesterAvailable": true
+  },
+  {
+    "id": "NCU-0099",
+    "sl": 99,
+    "familyKey": "alharamainamberoudgoldedition",
+    "rawName": "AMBER OUD GOLD EDITION 200ML EDP TESTER",
+    "name": "Amber Oud Gold Edition",
+    "brand": "Al Haramain",
+    "categoryOrigin": "ARABIAN / UAE",
+    "originTier": "Arabian / UAE & Saudi Luxury",
+    "size": "200ML",
+    "bottleSizeMl": 200,
+    "concentration": "EDP",
+    "edition": "Tester Bottle",
+    "hasTester": true,
+    "gender": "Unisex",
+    "range": "curated",
+    "rangeLabel": "Curated (Authentic)",
+    "costPriceBdt": 7000,
+    "regularCostBdt": 7000,
+    "sellPriceBdt": 7750,
+    "regularPriceBdt": null,
+    "priceOnRequest": false,
+    "decantPrices": {
+      "5ml": 350,
+      "10ml": 600
+    },
+    "startingPrice": 350,
+    "stats": {
+      "brand": "Al Haramain",
+      "perfumeName": "Amber Oud Gold Edition",
+      "accords": [
+        {
+          "name": "oud",
+          "weight": 100,
+          "color": "#3e2723",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "amber",
+          "weight": 95,
+          "color": "#d97706",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 79,
+          "color": "#8c6239",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "smoky",
+          "weight": 63,
+          "color": "#4a5568",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "warm spicy",
+          "weight": 63,
+          "color": "#b45309",
+          "textColor": "#ffffff"
+        }
+      ],
+      "pyramid": {
+        "top": "OUD chords, Sparkling Citrus & Fresh Spices",
+        "heart": "Distilled amber Heart with Precious Woods",
+        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+      },
+      "metrics": {
+        "longevity": {
+          "rating": "Long Lasting (8–10 Hours)",
+          "score": 84
+        },
+        "sillage": {
+          "rating": "Moderate to Strong Aura",
+          "score": 82
+        },
+        "season": "Versatile All-Season Signature",
+        "dayNight": "Day & Evening Transition",
+        "rating": 4.6,
+        "reviewsCount": 164
+      }
+    },
+    "description": "100% genuine factory sealed Amber Oud Gold Edition by Al Haramain. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
+    "variants": [
+      {
+        "id": "NCU-0098",
+        "edition": "Full Presentation",
+        "size": "200ML",
+        "bottleSizeMl": 200,
+        "concentration": "EDP",
+        "price": 8700,
+        "regularPrice": null,
+        "hasDecants": true
+      },
+      {
+        "id": "NCU-0099",
+        "edition": "Tester Bottle",
+        "size": "200ML",
+        "bottleSizeMl": 200,
+        "concentration": "EDP",
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -9201,14 +9201,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 750,
-      "10ml": 1400
+      "5ml": 700,
+      "10ml": 1350
     },
-    "startingPrice": 750,
+    "startingPrice": 700,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "Amber Oud Gold Edition For Men And Women",
@@ -9272,7 +9272,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -9298,14 +9298,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 750,
-      "10ml": 1400
+      "5ml": 700,
+      "10ml": 1350
     },
-    "startingPrice": 750,
+    "startingPrice": 700,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "Amber Oud Gold Edition Extreme For Men And Women",
@@ -9369,7 +9369,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -9395,12 +9395,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6000,
     "regularCostBdt": 6000,
-    "sellPriceBdt": 6900,
+    "sellPriceBdt": 6650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -9466,7 +9466,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 6900,
+        "price": 6650,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -9476,7 +9476,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 5750,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -9502,7 +9502,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5000,
     "regularCostBdt": 5000,
-    "sellPriceBdt": 5750,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -9573,7 +9573,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 6900,
+        "price": 6650,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -9583,7 +9583,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 5750,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -9609,14 +9609,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7400,
     "regularCostBdt": 7400,
-    "sellPriceBdt": 8500,
+    "sellPriceBdt": 8150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
+      "5ml": 600,
       "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "Amber Oud Ruby Edition For Men And Women",
@@ -9680,7 +9680,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8500,
+        "price": 8150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -9706,12 +9706,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8300,
     "regularCostBdt": 8300,
-    "sellPriceBdt": 9550,
+    "sellPriceBdt": 9150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1050
     },
     "startingPrice": 600,
     "stats": {
@@ -9777,7 +9777,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 9550,
+        "price": 9150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -9803,12 +9803,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5900,
     "regularCostBdt": 5900,
-    "sellPriceBdt": 6800,
+    "sellPriceBdt": 6500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -9874,7 +9874,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 6800,
+        "price": 6500,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -9884,7 +9884,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -9910,12 +9910,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1200
+      "10ml": 1150
     },
     "startingPrice": 650,
     "stats": {
@@ -9981,7 +9981,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 6800,
+        "price": 6500,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -9991,7 +9991,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -10017,12 +10017,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1200
+      "10ml": 1150
     },
     "startingPrice": 650,
     "stats": {
@@ -10094,7 +10094,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -10120,14 +10120,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 4950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
-      "10ml": 1200
+      "5ml": 600,
+      "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "Amber Oud Tobacco Edition Perfumes",
@@ -10197,7 +10197,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 5200,
+        "price": 4950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -10223,12 +10223,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1200
+      "10ml": 1150
     },
     "startingPrice": 650,
     "stats": {
@@ -10294,7 +10294,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -10320,12 +10320,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7700,
     "regularCostBdt": 7700,
-    "sellPriceBdt": 8850,
+    "sellPriceBdt": 8500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1200
+      "10ml": 1150
     },
     "startingPrice": 650,
     "stats": {
@@ -10397,7 +10397,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 8850,
+        "price": 8500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -10514,7 +10514,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -10579,7 +10579,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -10605,7 +10605,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -10670,7 +10670,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -10787,7 +10787,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -10852,7 +10852,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -10862,7 +10862,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -10888,7 +10888,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -10953,7 +10953,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -10963,7 +10963,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -10989,8 +10989,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 2900,
-    "regularPriceBdt": 3200,
+    "sellPriceBdt": 3000,
+    "regularPriceBdt": 3350,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -11054,8 +11054,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
-        "regularPrice": 3200,
+        "price": 3000,
+        "regularPrice": 3350,
         "hasDecants": true
       },
       {
@@ -11064,7 +11064,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -11090,7 +11090,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -11155,8 +11155,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
-        "regularPrice": 3200,
+        "price": 3000,
+        "regularPrice": 3350,
         "hasDecants": true
       },
       {
@@ -11165,7 +11165,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -11191,8 +11191,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 2900,
-    "regularPriceBdt": 3200,
+    "sellPriceBdt": 3000,
+    "regularPriceBdt": 3350,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -11256,8 +11256,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
-        "regularPrice": 3200,
+        "price": 3000,
+        "regularPrice": 3350,
         "hasDecants": true
       },
       {
@@ -11266,7 +11266,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -11292,7 +11292,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -11357,8 +11357,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
-        "regularPrice": 3200,
+        "price": 3000,
+        "regularPrice": 3350,
         "hasDecants": true
       },
       {
@@ -11367,7 +11367,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -11393,8 +11393,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 2900,
-    "regularPriceBdt": 3200,
+    "sellPriceBdt": 3000,
+    "regularPriceBdt": 3350,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -11458,8 +11458,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
-        "regularPrice": 3200,
+        "price": 3000,
+        "regularPrice": 3350,
         "hasDecants": true
       },
       {
@@ -11468,7 +11468,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -11494,7 +11494,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -11559,8 +11559,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
-        "regularPrice": 3200,
+        "price": 3000,
+        "regularPrice": 3350,
         "hasDecants": true
       },
       {
@@ -11569,7 +11569,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -11595,8 +11595,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 2900,
-    "regularPriceBdt": 3200,
+    "sellPriceBdt": 3000,
+    "regularPriceBdt": 3350,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -11660,8 +11660,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
-        "regularPrice": 3200,
+        "price": 3000,
+        "regularPrice": 3350,
         "hasDecants": true
       },
       {
@@ -11670,7 +11670,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -11696,7 +11696,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -11761,8 +11761,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
-        "regularPrice": 3200,
+        "price": 3000,
+        "regularPrice": 3350,
         "hasDecants": true
       },
       {
@@ -11771,7 +11771,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -11797,12 +11797,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -11862,7 +11862,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -11888,12 +11888,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -11953,7 +11953,7 @@ export const curatedCatalog = [
         "size": "TESTER",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -11979,14 +11979,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
+      "5ml": 450,
       "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "L'aventure Ciel For Men",
@@ -12044,7 +12044,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -12070,7 +12070,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -12135,7 +12135,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -12161,14 +12161,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
+      "5ml": 450,
       "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Al Haramain",
       "perfumeName": "L'aventure Intense For Men",
@@ -12226,7 +12226,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -12252,7 +12252,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4400,
     "regularCostBdt": 4400,
-    "sellPriceBdt": 5050,
+    "sellPriceBdt": 4850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -12317,7 +12317,7 @@ export const curatedCatalog = [
         "size": "TESTER",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5050,
+        "price": 4850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -12428,7 +12428,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 11200,
     "regularCostBdt": 11200,
-    "sellPriceBdt": 12550,
+    "sellPriceBdt": 12350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -12487,7 +12487,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 12550,
+        "price": 12350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -12513,7 +12513,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -12578,7 +12578,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -12604,12 +12604,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 800,
     "regularCostBdt": 800,
-    "sellPriceBdt": 900,
+    "sellPriceBdt": 950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 200,
-      "10ml": 350
+      "10ml": 400
     },
     "startingPrice": 200,
     "stats": {
@@ -12669,7 +12669,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 900,
+        "price": 950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -12695,12 +12695,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 800,
     "regularCostBdt": 800,
-    "sellPriceBdt": 900,
+    "sellPriceBdt": 950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 200,
-      "10ml": 350
+      "10ml": 400
     },
     "startingPrice": 200,
     "stats": {
@@ -12760,7 +12760,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 900,
+        "price": 950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -12786,12 +12786,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 800,
     "regularCostBdt": 800,
-    "sellPriceBdt": 900,
+    "sellPriceBdt": 950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 200,
-      "10ml": 350
+      "10ml": 400
     },
     "startingPrice": 200,
     "stats": {
@@ -12851,7 +12851,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 900,
+        "price": 950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -12877,7 +12877,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -12942,7 +12942,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -12968,7 +12968,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -13033,7 +13033,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13059,7 +13059,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -13124,7 +13124,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13150,7 +13150,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -13215,7 +13215,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13241,7 +13241,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -13306,7 +13306,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13332,7 +13332,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -13397,7 +13397,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13423,7 +13423,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -13488,7 +13488,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13514,7 +13514,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -13579,7 +13579,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13605,7 +13605,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -13670,7 +13670,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13696,14 +13696,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
+      "5ml": 450,
       "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Albait Aldimashqi",
       "perfumeName": "Accento For Women",
@@ -13761,7 +13761,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4500,
+        "price": 4300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13787,7 +13787,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -13852,7 +13852,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13878,7 +13878,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -13943,7 +13943,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -13969,14 +13969,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Albait Aldimashqi",
       "perfumeName": "African Leather For Men",
@@ -14022,7 +14022,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14048,7 +14048,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -14113,7 +14113,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14139,7 +14139,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -14204,7 +14204,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14230,7 +14230,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -14295,7 +14295,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14321,7 +14321,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -14386,7 +14386,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14412,7 +14412,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -14477,7 +14477,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14503,7 +14503,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -14568,7 +14568,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14594,7 +14594,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -14659,7 +14659,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14685,7 +14685,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -14750,7 +14750,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14776,12 +14776,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -14841,7 +14841,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14867,12 +14867,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -14932,7 +14932,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -14958,8 +14958,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3000,
-    "regularPriceBdt": 3200,
+    "sellPriceBdt": 3050,
+    "regularPriceBdt": 3250,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
@@ -15017,8 +15017,8 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3000,
-        "regularPrice": 3200,
+        "price": 3050,
+        "regularPrice": 3250,
         "hasDecants": true
       }
     ],
@@ -15043,7 +15043,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -15120,7 +15120,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -15146,7 +15146,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -15211,7 +15211,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -15237,14 +15237,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Albait Aldimashqi",
       "perfumeName": "Bewitching Yasmine For Women And Men",
@@ -15302,7 +15302,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -15328,7 +15328,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -15393,7 +15393,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -15419,12 +15419,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -15484,7 +15484,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -15510,7 +15510,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -15575,7 +15575,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -15601,7 +15601,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -15666,7 +15666,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -15692,7 +15692,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -15757,7 +15757,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -15783,7 +15783,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -15848,7 +15848,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -15874,7 +15874,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -15939,7 +15939,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -15965,7 +15965,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -16030,7 +16030,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16056,12 +16056,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -16109,7 +16109,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16135,7 +16135,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -16200,7 +16200,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16226,7 +16226,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -16291,7 +16291,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16317,12 +16317,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -16382,7 +16382,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16408,7 +16408,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -16473,7 +16473,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16499,12 +16499,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -16564,7 +16564,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16590,7 +16590,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -16655,7 +16655,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16681,7 +16681,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -16746,7 +16746,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16772,12 +16772,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -16837,7 +16837,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16863,7 +16863,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -16928,7 +16928,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -16954,12 +16954,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -17019,7 +17019,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17045,12 +17045,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -17098,7 +17098,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17124,12 +17124,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -17177,7 +17177,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17203,12 +17203,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -17268,7 +17268,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17294,7 +17294,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -17359,7 +17359,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17385,7 +17385,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -17450,7 +17450,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17476,7 +17476,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -17529,7 +17529,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17555,7 +17555,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -17620,7 +17620,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17646,7 +17646,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -17711,7 +17711,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17737,7 +17737,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -17802,7 +17802,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17828,7 +17828,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -17893,7 +17893,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -17919,7 +17919,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -17984,7 +17984,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18010,7 +18010,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -18075,7 +18075,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18101,7 +18101,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -18166,7 +18166,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18192,7 +18192,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -18257,7 +18257,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18283,7 +18283,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -18348,7 +18348,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18374,7 +18374,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -18439,7 +18439,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18465,7 +18465,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -18524,7 +18524,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18550,12 +18550,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -18615,7 +18615,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18641,12 +18641,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -18706,7 +18706,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18732,12 +18732,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -18797,7 +18797,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18823,7 +18823,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -18888,7 +18888,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -18914,7 +18914,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -18979,7 +18979,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19005,7 +19005,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -19070,7 +19070,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19096,12 +19096,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -19161,7 +19161,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19187,7 +19187,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -19252,7 +19252,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19278,7 +19278,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -19343,7 +19343,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19369,7 +19369,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -19428,7 +19428,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19454,7 +19454,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -19519,7 +19519,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19545,12 +19545,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -19604,7 +19604,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19630,12 +19630,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -19695,7 +19695,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19721,7 +19721,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -19798,7 +19798,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19824,7 +19824,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -19901,7 +19901,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -19927,7 +19927,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -19992,7 +19992,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20018,7 +20018,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -20083,7 +20083,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20109,7 +20109,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -20174,7 +20174,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20200,7 +20200,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -20253,7 +20253,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20279,7 +20279,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -20344,7 +20344,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20370,7 +20370,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -20423,7 +20423,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20449,7 +20449,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -20508,7 +20508,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20534,12 +20534,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -20599,7 +20599,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20625,7 +20625,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -20690,7 +20690,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20716,7 +20716,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -20781,7 +20781,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20807,7 +20807,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -20872,7 +20872,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20898,7 +20898,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -20963,7 +20963,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -20989,7 +20989,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -21054,7 +21054,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -21080,12 +21080,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -21145,7 +21145,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -21171,7 +21171,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -21236,7 +21236,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -21262,7 +21262,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -21327,7 +21327,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -21353,7 +21353,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -21418,7 +21418,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -21444,7 +21444,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -21509,7 +21509,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -21535,14 +21535,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5300,
     "regularCostBdt": 5300,
-    "sellPriceBdt": 6100,
+    "sellPriceBdt": 5850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Alezz Oud",
       "perfumeName": "Hersh 2 For Women And Men",
@@ -21594,7 +21594,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6100,
+        "price": 5850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -21620,14 +21620,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 5000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
+      "5ml": 350,
       "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Alfred Dunhill",
       "perfumeName": "Dunhill London Century 135ml",
@@ -21685,7 +21685,7 @@ export const curatedCatalog = [
         "size": "135ML",
         "bottleSizeMl": 135,
         "concentration": "EDP",
-        "price": 4850,
+        "price": 5000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -21711,8 +21711,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3350,
-    "regularPriceBdt": 3550,
+    "sellPriceBdt": 3450,
+    "regularPriceBdt": 3700,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -21770,8 +21770,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3350,
-        "regularPrice": 3550,
+        "price": 3450,
+        "regularPrice": 3700,
         "hasDecants": true
       }
     ],
@@ -21796,8 +21796,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3350,
-    "regularPriceBdt": 3550,
+    "sellPriceBdt": 3450,
+    "regularPriceBdt": 3700,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -21861,8 +21861,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3350,
-        "regularPrice": 3550,
+        "price": 3450,
+        "regularPrice": 3700,
         "hasDecants": true
       }
     ],
@@ -22180,12 +22180,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -22233,7 +22233,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -22259,8 +22259,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": 2650,
+    "sellPriceBdt": 2400,
+    "regularPriceBdt": 2750,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -22324,8 +22324,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": 2650,
+        "price": 2400,
+        "regularPrice": 2750,
         "hasDecants": true
       }
     ],
@@ -22350,8 +22350,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": 2650,
+    "sellPriceBdt": 2400,
+    "regularPriceBdt": 2750,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -22415,8 +22415,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": 2650,
+        "price": 2400,
+        "regularPrice": 2750,
         "hasDecants": true
       }
     ],
@@ -22441,12 +22441,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -22506,7 +22506,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -22532,8 +22532,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": 2650,
+    "sellPriceBdt": 2400,
+    "regularPriceBdt": 2750,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -22597,8 +22597,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": 2650,
+        "price": 2400,
+        "regularPrice": 2750,
         "hasDecants": true
       }
     ],
@@ -22623,8 +22623,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": 2650,
+    "sellPriceBdt": 2400,
+    "regularPriceBdt": 2750,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -22682,8 +22682,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": 2650,
+        "price": 2400,
+        "regularPrice": 2750,
         "hasDecants": true
       }
     ],
@@ -22708,12 +22708,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -22773,7 +22773,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -22799,8 +22799,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": 2650,
+    "sellPriceBdt": 2400,
+    "regularPriceBdt": 2750,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -22876,8 +22876,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": 2650,
+        "price": 2400,
+        "regularPrice": 2750,
         "hasDecants": true
       }
     ],
@@ -22902,8 +22902,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": 2650,
+    "sellPriceBdt": 2400,
+    "regularPriceBdt": 2750,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -22967,8 +22967,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": 2650,
+        "price": 2400,
+        "regularPrice": 2750,
         "hasDecants": true
       }
     ],
@@ -22993,8 +22993,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": 2650,
+    "sellPriceBdt": 2400,
+    "regularPriceBdt": 2750,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -23070,8 +23070,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": 2650,
+        "price": 2400,
+        "regularPrice": 2750,
         "hasDecants": true
       }
     ],
@@ -23096,14 +23096,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 19200,
     "regularCostBdt": 19200,
-    "sellPriceBdt": 21500,
+    "sellPriceBdt": 21150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1450,
-      "10ml": 2750
+      "5ml": 1400,
+      "10ml": 2700
     },
-    "startingPrice": 1450,
+    "startingPrice": 1400,
     "stats": {
       "brand": "Amouage",
       "perfumeName": "Blossom Love For Women",
@@ -23161,7 +23161,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 21500,
+        "price": 21150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -23187,7 +23187,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 15800,
     "regularCostBdt": 15800,
-    "sellPriceBdt": 17700,
+    "sellPriceBdt": 17400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -23252,7 +23252,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 17700,
+        "price": 17400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -23278,12 +23278,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -23337,7 +23337,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -23363,12 +23363,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1250
+      "10ml": 1200
     },
     "startingPrice": 650,
     "stats": {
@@ -23428,7 +23428,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 5500,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -23454,12 +23454,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -23513,7 +23513,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -23539,102 +23539,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
-    "regularPriceBdt": null,
-    "priceOnRequest": false,
-    "decantPrices": {
-      "5ml": 400,
-      "10ml": 750
-    },
-    "startingPrice": 400,
-    "stats": {
-      "brand": "Aquarelle",
-      "perfumeName": "Ocean Pearl For Women",
-      "accords": [
-        {
-          "name": "aquatic",
-          "weight": 100,
-          "color": "#0284c7",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "fresh spicy",
-          "weight": 72,
-          "color": "#6b8e23",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "citrus",
-          "weight": 61,
-          "color": "#fbc02d",
-          "textColor": "#2d2d2d"
-        }
-      ],
-      "pyramid": {
-        "top": "AQUATIC chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled fresh spicy Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
-      },
-      "metrics": {
-        "longevity": {
-          "rating": "Long Lasting (8–10 Hours)",
-          "score": 84
-        },
-        "sillage": {
-          "rating": "Moderate to Strong Aura",
-          "score": 82
-        },
-        "season": "Versatile All-Season Signature",
-        "dayNight": "Day & Evening Transition",
-        "rating": 4.7,
-        "reviewsCount": 927
-      }
-    },
-    "description": "100% genuine factory sealed Ocean Pearl For Women by Aquarelle. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
-    "variants": [
-      {
-        "id": "NCU-0256",
-        "edition": "Full Presentation",
-        "size": "100ML",
-        "bottleSizeMl": 100,
-        "concentration": "EDP",
-        "price": 4950,
-        "regularPrice": null,
-        "hasDecants": true
-      },
-      {
-        "id": "NCU-0257",
-        "edition": "Tester Bottle",
-        "size": "100ML",
-        "bottleSizeMl": 100,
-        "concentration": "EDP",
-        "price": 4600,
-        "regularPrice": null,
-        "hasDecants": true
-      }
-    ],
-    "hasTesterAvailable": true
-  },
-  {
-    "id": "NCU-0257",
-    "sl": 257,
-    "familyKey": "aquarelleoceanpearlforwomen",
-    "rawName": "OCEAN PEARL EDP 100ML FOR WOMEN TESTER",
-    "name": "Ocean Pearl For Women",
-    "brand": "Aquarelle",
-    "categoryOrigin": "ARABIAN",
-    "originTier": "Arabian / UAE & Saudi Luxury",
-    "size": "100ML",
-    "bottleSizeMl": 100,
-    "concentration": "EDP",
-    "edition": "Tester Bottle",
-    "hasTester": true,
-    "gender": "Women",
-    "range": "curated",
-    "rangeLabel": "Curated (Authentic)",
-    "costPriceBdt": 4000,
-    "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -23693,7 +23598,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -23703,7 +23608,102 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4450,
+        "regularPrice": null,
+        "hasDecants": true
+      }
+    ],
+    "hasTesterAvailable": true
+  },
+  {
+    "id": "NCU-0257",
+    "sl": 257,
+    "familyKey": "aquarelleoceanpearlforwomen",
+    "rawName": "OCEAN PEARL EDP 100ML FOR WOMEN TESTER",
+    "name": "Ocean Pearl For Women",
+    "brand": "Aquarelle",
+    "categoryOrigin": "ARABIAN",
+    "originTier": "Arabian / UAE & Saudi Luxury",
+    "size": "100ML",
+    "bottleSizeMl": 100,
+    "concentration": "EDP",
+    "edition": "Tester Bottle",
+    "hasTester": true,
+    "gender": "Women",
+    "range": "curated",
+    "rangeLabel": "Curated (Authentic)",
+    "costPriceBdt": 4000,
+    "regularCostBdt": 4000,
+    "sellPriceBdt": 4450,
+    "regularPriceBdt": null,
+    "priceOnRequest": false,
+    "decantPrices": {
+      "5ml": 400,
+      "10ml": 700
+    },
+    "startingPrice": 400,
+    "stats": {
+      "brand": "Aquarelle",
+      "perfumeName": "Ocean Pearl For Women",
+      "accords": [
+        {
+          "name": "aquatic",
+          "weight": 100,
+          "color": "#0284c7",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh spicy",
+          "weight": 72,
+          "color": "#6b8e23",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "citrus",
+          "weight": 61,
+          "color": "#fbc02d",
+          "textColor": "#2d2d2d"
+        }
+      ],
+      "pyramid": {
+        "top": "AQUATIC chords, Sparkling Citrus & Fresh Spices",
+        "heart": "Distilled fresh spicy Heart with Precious Woods",
+        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+      },
+      "metrics": {
+        "longevity": {
+          "rating": "Long Lasting (8–10 Hours)",
+          "score": 84
+        },
+        "sillage": {
+          "rating": "Moderate to Strong Aura",
+          "score": 82
+        },
+        "season": "Versatile All-Season Signature",
+        "dayNight": "Day & Evening Transition",
+        "rating": 4.7,
+        "reviewsCount": 927
+      }
+    },
+    "description": "100% genuine factory sealed Ocean Pearl For Women by Aquarelle. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
+    "variants": [
+      {
+        "id": "NCU-0256",
+        "edition": "Full Presentation",
+        "size": "100ML",
+        "bottleSizeMl": 100,
+        "concentration": "EDP",
+        "price": 4750,
+        "regularPrice": null,
+        "hasDecants": true
+      },
+      {
+        "id": "NCU-0257",
+        "edition": "Tester Bottle",
+        "size": "100ML",
+        "bottleSizeMl": 100,
+        "concentration": "EDP",
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -23729,7 +23729,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -23794,7 +23794,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -23820,7 +23820,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -23885,7 +23885,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -23911,7 +23911,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -23976,7 +23976,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24002,14 +24002,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Aquolina",
       "perfumeName": "Pink Sugar Red Velvet Aquolina For Women",
@@ -24067,7 +24067,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24093,7 +24093,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10500,
     "regularCostBdt": 10500,
-    "sellPriceBdt": 11750,
+    "sellPriceBdt": 11600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -24152,7 +24152,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 11750,
+        "price": 11600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24178,7 +24178,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -24243,7 +24243,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24269,7 +24269,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1400,
     "regularCostBdt": 1400,
-    "sellPriceBdt": 1600,
+    "sellPriceBdt": 1650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -24328,7 +24328,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1600,
+        "price": 1650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24354,7 +24354,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1300,
     "regularCostBdt": 1300,
-    "sellPriceBdt": 1500,
+    "sellPriceBdt": 1550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -24413,7 +24413,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1500,
+        "price": 1550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24439,7 +24439,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -24504,7 +24504,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24530,7 +24530,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -24595,7 +24595,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24621,7 +24621,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -24674,7 +24674,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24700,7 +24700,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -24753,7 +24753,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24779,7 +24779,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -24844,7 +24844,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -24870,7 +24870,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -24923,7 +24923,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -25768,8 +25768,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4150,
-    "regularPriceBdt": 4600,
+    "sellPriceBdt": 4100,
+    "regularPriceBdt": 4450,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
@@ -25833,8 +25833,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
-        "regularPrice": 4600,
+        "price": 4100,
+        "regularPrice": 4450,
         "hasDecants": true
       },
       {
@@ -25869,12 +25869,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1200
+      "10ml": 1150
     },
     "startingPrice": 650,
     "stats": {
@@ -25934,7 +25934,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -26025,8 +26025,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
-        "regularPrice": 4600,
+        "price": 4100,
+        "regularPrice": 4450,
         "hasDecants": true
       },
       {
@@ -26504,7 +26504,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -26569,7 +26569,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -26959,7 +26959,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -27024,7 +27024,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -27050,7 +27050,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -27103,7 +27103,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -27129,12 +27129,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1600,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 1850,
-    "regularPriceBdt": 2050,
+    "sellPriceBdt": 1900,
+    "regularPriceBdt": 2150,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 200,
-      "10ml": 350
+      "10ml": 400
     },
     "startingPrice": 200,
     "stats": {
@@ -27194,8 +27194,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1850,
-        "regularPrice": 2050,
+        "price": 1900,
+        "regularPrice": 2150,
         "hasDecants": true
       }
     ],
@@ -27220,7 +27220,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -27285,7 +27285,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -27311,7 +27311,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -27370,7 +27370,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -27396,7 +27396,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -27461,7 +27461,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -27487,12 +27487,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -27546,7 +27546,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -27572,12 +27572,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -27637,7 +27637,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -27663,12 +27663,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6900,
     "regularCostBdt": 6900,
-    "sellPriceBdt": 7950,
+    "sellPriceBdt": 7600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1050
     },
     "startingPrice": 600,
     "stats": {
@@ -27722,7 +27722,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7950,
+        "price": 7600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -27748,7 +27748,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -27807,7 +27807,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -27833,7 +27833,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -27892,7 +27892,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -27918,8 +27918,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5300,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6100,
-    "regularPriceBdt": 6550,
+    "sellPriceBdt": 5850,
+    "regularPriceBdt": 6300,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -27995,8 +27995,8 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 6100,
-        "regularPrice": 6550,
+        "price": 5850,
+        "regularPrice": 6300,
         "hasDecants": true
       }
     ],
@@ -28021,7 +28021,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -28098,7 +28098,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -28124,7 +28124,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -28201,7 +28201,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -28227,7 +28227,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -28304,7 +28304,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -28330,12 +28330,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -28407,7 +28407,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDT",
-        "price": 4250,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -28433,12 +28433,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6800,
     "regularCostBdt": 6800,
-    "sellPriceBdt": 7800,
+    "sellPriceBdt": 7500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1050
+      "10ml": 1000
     },
     "startingPrice": 550,
     "stats": {
@@ -28510,7 +28510,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "PARFUM",
-        "price": 7800,
+        "price": 7500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -28536,7 +28536,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -28613,7 +28613,7 @@ export const curatedCatalog = [
         "size": "150ML",
         "bottleSizeMl": 150,
         "concentration": "PARFUM",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -28639,7 +28639,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6200,
     "regularCostBdt": 6200,
-    "sellPriceBdt": 7150,
+    "sellPriceBdt": 6850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -28716,7 +28716,7 @@ export const curatedCatalog = [
         "size": "150ML",
         "bottleSizeMl": 150,
         "concentration": "EDP",
-        "price": 7150,
+        "price": 6850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -28742,12 +28742,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -28819,7 +28819,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -28845,12 +28845,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4400,
     "regularCostBdt": 4400,
-    "sellPriceBdt": 5050,
+    "sellPriceBdt": 4850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -28922,7 +28922,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDP",
-        "price": 5050,
+        "price": 4850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -28948,7 +28948,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -29025,7 +29025,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -29051,12 +29051,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5000,
     "regularCostBdt": 5000,
-    "sellPriceBdt": 5750,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 750,
-      "10ml": 1400
+      "10ml": 1350
     },
     "startingPrice": 750,
     "stats": {
@@ -29128,7 +29128,7 @@ export const curatedCatalog = [
         "size": "55ML",
         "bottleSizeMl": 55,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 5750,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -29154,7 +29154,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -29231,7 +29231,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -29257,7 +29257,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -29334,7 +29334,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -29360,8 +29360,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4000,
-    "regularPriceBdt": 4600,
+    "sellPriceBdt": 3900,
+    "regularPriceBdt": 4400,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
@@ -29437,8 +29437,8 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDP",
-        "price": 4000,
-        "regularPrice": 4600,
+        "price": 3900,
+        "regularPrice": 4400,
         "hasDecants": true
       }
     ],
@@ -29463,7 +29463,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -29528,7 +29528,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -29554,7 +29554,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -29619,7 +29619,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -29645,7 +29645,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -29710,7 +29710,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -29736,12 +29736,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -29801,7 +29801,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -29827,12 +29827,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -29892,7 +29892,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -29918,7 +29918,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -29983,7 +29983,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -30009,12 +30009,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -30074,7 +30074,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4850,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -30100,7 +30100,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4400,
     "regularCostBdt": 4400,
-    "sellPriceBdt": 5050,
+    "sellPriceBdt": 4850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -30159,7 +30159,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 5050,
+        "price": 4850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -30185,7 +30185,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4400,
     "regularCostBdt": 4400,
-    "sellPriceBdt": 5050,
+    "sellPriceBdt": 4850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -30244,7 +30244,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 5050,
+        "price": 4850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -30270,12 +30270,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3100,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3550,
+    "sellPriceBdt": 3500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 600
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -30335,7 +30335,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3550,
+        "price": 3500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -30361,7 +30361,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -30426,7 +30426,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -30452,7 +30452,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -30517,7 +30517,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -30543,7 +30543,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -30608,7 +30608,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -30634,8 +30634,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1450,
     "regularCostBdt": 1550,
-    "sellPriceBdt": 1650,
-    "regularPriceBdt": 1800,
+    "sellPriceBdt": 1700,
+    "regularPriceBdt": 1850,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 200,
@@ -30699,8 +30699,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1650,
-        "regularPrice": 1800,
+        "price": 1700,
+        "regularPrice": 1850,
         "hasDecants": true
       }
     ],
@@ -30725,8 +30725,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1450,
     "regularCostBdt": 1550,
-    "sellPriceBdt": 1650,
-    "regularPriceBdt": 1800,
+    "sellPriceBdt": 1700,
+    "regularPriceBdt": 1850,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 200,
@@ -30790,8 +30790,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1650,
-        "regularPrice": 1800,
+        "price": 1700,
+        "regularPrice": 1850,
         "hasDecants": true
       }
     ],
@@ -30816,7 +30816,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -30881,7 +30881,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -30907,7 +30907,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -30960,7 +30960,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -30986,7 +30986,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -31051,7 +31051,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -31077,12 +31077,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -31142,7 +31142,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -31168,7 +31168,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -31233,7 +31233,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -31259,7 +31259,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -31324,7 +31324,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -31350,12 +31350,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -31415,7 +31415,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -31441,12 +31441,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -31506,7 +31506,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -31532,12 +31532,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -31597,7 +31597,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -31714,12 +31714,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -31779,7 +31779,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -31805,7 +31805,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -31870,7 +31870,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -31896,12 +31896,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -31961,7 +31961,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -31987,14 +31987,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7200,
     "regularCostBdt": 7200,
-    "sellPriceBdt": 8300,
+    "sellPriceBdt": 8400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
+      "5ml": 650,
       "10ml": 1150
     },
-    "startingPrice": 600,
+    "startingPrice": 650,
     "stats": {
       "brand": "Attar Collection",
       "perfumeName": "Khaltat Night Attar Collection",
@@ -32052,7 +32052,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8300,
+        "price": 8400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -32078,12 +32078,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 750
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -32143,7 +32143,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 5200,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -32169,12 +32169,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3300,
     "regularCostBdt": 3300,
-    "sellPriceBdt": 3800,
+    "sellPriceBdt": 3950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1050
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -32234,7 +32234,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 3800,
+        "price": 3950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -32348,14 +32348,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9500,
     "regularCostBdt": 9500,
-    "sellPriceBdt": 10950,
+    "sellPriceBdt": 10450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 800,
-      "10ml": 1450
+      "5ml": 750,
+      "10ml": 1400
     },
-    "startingPrice": 800,
+    "startingPrice": 750,
     "stats": {
       "brand": "Azzaro",
       "perfumeName": "The Most Wanted Intense",
@@ -32413,7 +32413,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 10950,
+        "price": 10450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -32439,12 +32439,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1050
+      "10ml": 1000
     },
     "startingPrice": 550,
     "stats": {
@@ -32504,7 +32504,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -32530,12 +32530,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10000,
     "regularCostBdt": 10000,
-    "sellPriceBdt": 11500,
+    "sellPriceBdt": 11000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 800,
-      "10ml": 1550
+      "10ml": 1450
     },
     "startingPrice": 800,
     "stats": {
@@ -32595,7 +32595,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 11500,
+        "price": 11000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -32621,7 +32621,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -32686,7 +32686,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -32712,14 +32712,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
+      "5ml": 450,
       "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Azzaro",
       "perfumeName": "Wanted By Night",
@@ -32777,7 +32777,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -32803,12 +32803,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1050
+      "10ml": 1000
     },
     "startingPrice": 550,
     "stats": {
@@ -32868,7 +32868,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -32985,7 +32985,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -33038,7 +33038,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -33064,12 +33064,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8200,
     "regularCostBdt": 8200,
-    "sellPriceBdt": 9450,
+    "sellPriceBdt": 9300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1300
+      "10ml": 1250
     },
     "startingPrice": 700,
     "stats": {
@@ -33129,7 +33129,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 9450,
+        "price": 9300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -33155,12 +33155,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -33220,7 +33220,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -33246,14 +33246,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 350,
-      "10ml": 650
+      "5ml": 400,
+      "10ml": 700
     },
-    "startingPrice": 350,
+    "startingPrice": 400,
     "stats": {
       "brand": "Bentley",
       "perfumeName": "For Men Absolute",
@@ -33311,7 +33311,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -33337,7 +33337,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 5150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -33402,7 +33402,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 5150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -33428,7 +33428,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -33493,7 +33493,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5600,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -33503,7 +33503,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -33529,12 +33529,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -33594,7 +33594,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5600,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -33604,7 +33604,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -33630,14 +33630,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 3450,
-    "regularPriceBdt": 4150,
+    "sellPriceBdt": 3600,
+    "regularPriceBdt": 4300,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
-      "10ml": 550
+      "5ml": 350,
+      "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Bentley",
       "perfumeName": "Intense For Men",
@@ -33695,8 +33695,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
-        "regularPrice": 4150,
+        "price": 3600,
+        "regularPrice": 4300,
         "hasDecants": true
       }
     ],
@@ -33721,14 +33721,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5900,
     "regularCostBdt": 5900,
-    "sellPriceBdt": 6800,
+    "sellPriceBdt": 6600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 550,
+      "5ml": 500,
       "10ml": 950
     },
-    "startingPrice": 550,
+    "startingPrice": 500,
     "stats": {
       "brand": "Billie Eilish",
       "perfumeName": "Eilish No 2 For Women And Men",
@@ -33786,7 +33786,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6800,
+        "price": 6600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -33812,14 +33812,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6700,
     "regularCostBdt": 6700,
-    "sellPriceBdt": 7700,
+    "sellPriceBdt": 7400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
+      "5ml": 550,
       "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Billie Eilish",
       "perfumeName": "For Women",
@@ -33877,7 +33877,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7700,
+        "price": 7400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -33903,12 +33903,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6000,
     "regularCostBdt": 6000,
-    "sellPriceBdt": 6900,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1250
+      "10ml": 1300
     },
     "startingPrice": 700,
     "stats": {
@@ -33962,7 +33962,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 6900,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -33988,7 +33988,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -34053,7 +34053,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -34079,7 +34079,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -34144,7 +34144,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -34170,12 +34170,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6600,
     "regularCostBdt": 6600,
-    "sellPriceBdt": 7600,
+    "sellPriceBdt": 7850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1050
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -34235,7 +34235,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7600,
+        "price": 7850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -34261,14 +34261,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
-      "10ml": 550
+      "5ml": 350,
+      "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Britney Spears",
       "perfumeName": "Fantasy Britney Spears",
@@ -34326,7 +34326,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -34352,14 +34352,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
-      "10ml": 800
+      "5ml": 400,
+      "10ml": 750
     },
-    "startingPrice": 450,
+    "startingPrice": 400,
     "stats": {
       "brand": "Bujairami",
       "perfumeName": "Executor Bujairami For Men",
@@ -34417,7 +34417,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -34443,14 +34443,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 4950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
+      "5ml": 400,
       "10ml": 750
     },
-    "startingPrice": 450,
+    "startingPrice": 400,
     "stats": {
       "brand": "Bujairami",
       "perfumeName": "Sydney Hectic For Women And Men",
@@ -34508,7 +34508,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5200,
+        "price": 4950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -34534,12 +34534,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 800
+      "10ml": 750
     },
     "startingPrice": 450,
     "stats": {
@@ -34599,7 +34599,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -34625,14 +34625,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 4950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
+      "5ml": 400,
       "10ml": 750
     },
-    "startingPrice": 450,
+    "startingPrice": 400,
     "stats": {
       "brand": "Bujairami",
       "perfumeName": "Too Damn Good 100 Ml For Women And Men",
@@ -34690,7 +34690,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 5200,
+        "price": 4950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -34716,7 +34716,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -34781,7 +34781,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 3450,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -34895,12 +34895,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -34960,7 +34960,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4600,
+        "price": 4800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -34986,12 +34986,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1150
+      "10ml": 1200
     },
     "startingPrice": 650,
     "stats": {
@@ -35051,7 +35051,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 4250,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35077,7 +35077,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -35142,7 +35142,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6300,
+        "price": 6250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35168,7 +35168,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7800,
     "regularCostBdt": 7800,
-    "sellPriceBdt": 8950,
+    "sellPriceBdt": 8600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -35233,7 +35233,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8950,
+        "price": 8600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35259,14 +35259,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6700,
     "regularCostBdt": 6700,
-    "sellPriceBdt": 7700,
+    "sellPriceBdt": 7400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
+      "5ml": 550,
       "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Bvlgari",
       "perfumeName": "Aqva",
@@ -35324,7 +35324,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 7700,
+        "price": 7400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35350,14 +35350,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 8800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 700,
-      "10ml": 1250
+      "5ml": 650,
+      "10ml": 1200
     },
-    "startingPrice": 700,
+    "startingPrice": 650,
     "stats": {
       "brand": "Bvlgari",
       "perfumeName": "Aqva Marine Pour Homme For Men",
@@ -35409,7 +35409,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 9200,
+        "price": 8800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35507,7 +35507,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 5650,
+        "price": 5700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35533,7 +35533,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4900,
     "regularCostBdt": 4900,
-    "sellPriceBdt": 5650,
+    "sellPriceBdt": 5700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -35608,7 +35608,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 5650,
+        "price": 5700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35634,14 +35634,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9500,
     "regularCostBdt": 9500,
-    "sellPriceBdt": 10950,
+    "sellPriceBdt": 10450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 800,
-      "10ml": 1450
+      "5ml": 750,
+      "10ml": 1400
     },
-    "startingPrice": 800,
+    "startingPrice": 750,
     "stats": {
       "brand": "Bvlgari",
       "perfumeName": "Man In Black",
@@ -35699,7 +35699,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 10950,
+        "price": 10450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35725,12 +35725,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7700,
     "regularCostBdt": 7700,
-    "sellPriceBdt": 8850,
+    "sellPriceBdt": 8500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1200
+      "10ml": 1150
     },
     "startingPrice": 650,
     "stats": {
@@ -35778,7 +35778,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8850,
+        "price": 8500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35804,7 +35804,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3300,
     "regularCostBdt": 3300,
-    "sellPriceBdt": 3800,
+    "sellPriceBdt": 3950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -35869,7 +35869,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3800,
+        "price": 3950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35895,7 +35895,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -35960,7 +35960,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -35986,12 +35986,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -36051,7 +36051,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36077,14 +36077,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
-      "10ml": 550
+      "5ml": 350,
+      "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Calvin Klein",
       "perfumeName": "Ck Be Calvin Klein",
@@ -36142,7 +36142,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3450,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36168,7 +36168,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -36233,7 +36233,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36259,12 +36259,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -36324,7 +36324,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36350,12 +36350,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -36415,7 +36415,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDT",
-        "price": 5400,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36441,7 +36441,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -36506,7 +36506,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36532,7 +36532,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -36597,7 +36597,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36623,14 +36623,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
-      "10ml": 550
+      "5ml": 350,
+      "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Calvin Klein",
       "perfumeName": "Ck One Summer Calvin Klein",
@@ -36688,7 +36688,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3450,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36714,14 +36714,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 350,
-      "10ml": 650
+      "5ml": 400,
+      "10ml": 700
     },
-    "startingPrice": 350,
+    "startingPrice": 400,
     "stats": {
       "brand": "Calvin Klein",
       "perfumeName": "Eternity Aqua For Men",
@@ -36773,7 +36773,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36799,12 +36799,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -36864,7 +36864,7 @@ export const curatedCatalog = [
         "size": "TESTER",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36890,7 +36890,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -36943,7 +36943,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -36969,7 +36969,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -37034,7 +37034,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4000,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -37060,7 +37060,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -37125,7 +37125,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -37151,14 +37151,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5900,
     "regularCostBdt": 6200,
-    "sellPriceBdt": 6800,
-    "regularPriceBdt": 7150,
+    "sellPriceBdt": 6600,
+    "regularPriceBdt": 6850,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 550,
+      "5ml": 500,
       "10ml": 950
     },
-    "startingPrice": 550,
+    "startingPrice": 500,
     "stats": {
       "brand": "Original Designer",
       "perfumeName": "212 Nyc Men For Men Carolina Herrera",
@@ -37216,8 +37216,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6800,
-        "regularPrice": 7150,
+        "price": 6600,
+        "regularPrice": 6850,
         "hasDecants": true
       }
     ],
@@ -37242,7 +37242,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4900,
     "regularCostBdt": 4900,
-    "sellPriceBdt": 5650,
+    "sellPriceBdt": 5700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -37307,7 +37307,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 5650,
+        "price": 5700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -37333,12 +37333,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7200,
     "regularCostBdt": 7200,
-    "sellPriceBdt": 8300,
+    "sellPriceBdt": 7950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1150
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -37398,7 +37398,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8300,
+        "price": 7950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -37424,12 +37424,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6200,
     "regularCostBdt": 6200,
-    "sellPriceBdt": 7150,
+    "sellPriceBdt": 6850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1000
+      "10ml": 950
     },
     "startingPrice": 550,
     "stats": {
@@ -37489,7 +37489,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 7150,
+        "price": 6850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -37515,108 +37515,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
-    "regularPriceBdt": null,
-    "priceOnRequest": false,
-    "decantPrices": {
-      "5ml": 550,
-      "10ml": 1050
-    },
-    "startingPrice": 550,
-    "stats": {
-      "brand": "Carolina Herrera",
-      "perfumeName": "Bad Boy Carolina Herrera",
-      "accords": [
-        {
-          "name": "aromatic",
-          "weight": 100,
-          "color": "#319795",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "fresh spicy",
-          "weight": 88,
-          "color": "#6b8e23",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "woody",
-          "weight": 76,
-          "color": "#8c6239",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "citrus",
-          "weight": 65,
-          "color": "#fbc02d",
-          "textColor": "#2d2d2d"
-        }
-      ],
-      "pyramid": {
-        "top": "AROMATIC chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled fresh spicy Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
-      },
-      "metrics": {
-        "longevity": {
-          "rating": "Long Lasting (8–10 Hours)",
-          "score": 84
-        },
-        "sillage": {
-          "rating": "Moderate to Strong Aura",
-          "score": 82
-        },
-        "season": "Versatile All-Season Signature",
-        "dayNight": "Day & Evening Transition",
-        "rating": 4.4,
-        "reviewsCount": 238
-      }
-    },
-    "description": "100% genuine factory sealed Bad Boy Carolina Herrera by Carolina Herrera. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
-    "variants": [
-      {
-        "id": "NCU-0409",
-        "edition": "Full Presentation",
-        "size": "100ML",
-        "bottleSizeMl": 100,
-        "concentration": "EDT",
-        "price": 7450,
-        "regularPrice": null,
-        "hasDecants": true
-      },
-      {
-        "id": "NCU-0410",
-        "edition": "Tester Bottle",
-        "size": "100ML",
-        "bottleSizeMl": 100,
-        "concentration": "EDT",
-        "price": 6900,
-        "regularPrice": null,
-        "hasDecants": true
-      }
-    ],
-    "hasTesterAvailable": true
-  },
-  {
-    "id": "NCU-0410",
-    "sl": 410,
-    "familyKey": "carolinaherrerabadboycarolinaherrera",
-    "rawName": "BAD BOY CAROLINA HERRERA EDT 100ML TESTER",
-    "name": "Bad Boy Carolina Herrera",
-    "brand": "Carolina Herrera",
-    "categoryOrigin": "ORIGINAL DESIGNER",
-    "originTier": "Original Designer",
-    "size": "100ML",
-    "bottleSizeMl": 100,
-    "concentration": "EDT",
-    "edition": "Tester Bottle",
-    "hasTester": true,
-    "gender": "Men",
-    "range": "curated",
-    "rangeLabel": "Curated (Authentic)",
-    "costPriceBdt": 6000,
-    "regularCostBdt": 6000,
-    "sellPriceBdt": 6900,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -37681,7 +37580,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -37691,7 +37590,108 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6900,
+        "price": 6700,
+        "regularPrice": null,
+        "hasDecants": true
+      }
+    ],
+    "hasTesterAvailable": true
+  },
+  {
+    "id": "NCU-0410",
+    "sl": 410,
+    "familyKey": "carolinaherrerabadboycarolinaherrera",
+    "rawName": "BAD BOY CAROLINA HERRERA EDT 100ML TESTER",
+    "name": "Bad Boy Carolina Herrera",
+    "brand": "Carolina Herrera",
+    "categoryOrigin": "ORIGINAL DESIGNER",
+    "originTier": "Original Designer",
+    "size": "100ML",
+    "bottleSizeMl": 100,
+    "concentration": "EDT",
+    "edition": "Tester Bottle",
+    "hasTester": true,
+    "gender": "Men",
+    "range": "curated",
+    "rangeLabel": "Curated (Authentic)",
+    "costPriceBdt": 6000,
+    "regularCostBdt": 6000,
+    "sellPriceBdt": 6700,
+    "regularPriceBdt": null,
+    "priceOnRequest": false,
+    "decantPrices": {
+      "5ml": 500,
+      "10ml": 950
+    },
+    "startingPrice": 500,
+    "stats": {
+      "brand": "Carolina Herrera",
+      "perfumeName": "Bad Boy Carolina Herrera",
+      "accords": [
+        {
+          "name": "aromatic",
+          "weight": 100,
+          "color": "#319795",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh spicy",
+          "weight": 88,
+          "color": "#6b8e23",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 76,
+          "color": "#8c6239",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "citrus",
+          "weight": 65,
+          "color": "#fbc02d",
+          "textColor": "#2d2d2d"
+        }
+      ],
+      "pyramid": {
+        "top": "AROMATIC chords, Sparkling Citrus & Fresh Spices",
+        "heart": "Distilled fresh spicy Heart with Precious Woods",
+        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+      },
+      "metrics": {
+        "longevity": {
+          "rating": "Long Lasting (8–10 Hours)",
+          "score": 84
+        },
+        "sillage": {
+          "rating": "Moderate to Strong Aura",
+          "score": 82
+        },
+        "season": "Versatile All-Season Signature",
+        "dayNight": "Day & Evening Transition",
+        "rating": 4.4,
+        "reviewsCount": 238
+      }
+    },
+    "description": "100% genuine factory sealed Bad Boy Carolina Herrera by Carolina Herrera. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
+    "variants": [
+      {
+        "id": "NCU-0409",
+        "edition": "Full Presentation",
+        "size": "100ML",
+        "bottleSizeMl": 100,
+        "concentration": "EDT",
+        "price": 7200,
+        "regularPrice": null,
+        "hasDecants": true
+      },
+      {
+        "id": "NCU-0410",
+        "edition": "Tester Bottle",
+        "size": "100ML",
+        "bottleSizeMl": 100,
+        "concentration": "EDT",
+        "price": 6700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -37717,11 +37717,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 800,
     "regularCostBdt": 800,
-    "sellPriceBdt": 900,
+    "sellPriceBdt": 950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Original Designer",
       "perfumeName": "Ch Hc Privée Carolina Herrera 5ml Carolina Herrera",
@@ -37779,7 +37779,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 900,
+        "price": 950,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -37981,7 +37981,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -38046,7 +38046,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38072,12 +38072,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 8200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1150
     },
     "startingPrice": 600,
     "stats": {
@@ -38137,7 +38137,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8050,
+        "price": 8200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38163,12 +38163,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7400,
     "regularCostBdt": 7400,
-    "sellPriceBdt": 8500,
+    "sellPriceBdt": 8550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1150
+      "10ml": 1200
     },
     "startingPrice": 650,
     "stats": {
@@ -38228,7 +38228,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8500,
+        "price": 8550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38254,12 +38254,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 8200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1150
     },
     "startingPrice": 600,
     "stats": {
@@ -38319,7 +38319,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8050,
+        "price": 8200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38345,12 +38345,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1150
     },
     "startingPrice": 600,
     "stats": {
@@ -38410,7 +38410,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 6300,
+        "price": 6600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38436,7 +38436,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -38501,7 +38501,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38527,12 +38527,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -38592,7 +38592,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38618,12 +38618,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -38683,7 +38683,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38709,14 +38709,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
+      "5ml": 500,
       "10ml": 850
     },
-    "startingPrice": 450,
+    "startingPrice": 500,
     "stats": {
       "brand": "Chopard",
       "perfumeName": "Noble Vetiver For Men 50 Ml",
@@ -38774,7 +38774,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38800,14 +38800,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 400,
-      "10ml": 750
+      "5ml": 450,
+      "10ml": 800
     },
-    "startingPrice": 400,
+    "startingPrice": 450,
     "stats": {
       "brand": "Chopard",
       "perfumeName": "Noble Vetiver For Men",
@@ -38865,7 +38865,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDT",
-        "price": 4000,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38891,14 +38891,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9000,
     "regularCostBdt": 9000,
-    "sellPriceBdt": 10350,
+    "sellPriceBdt": 9900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1400,
-      "10ml": 2650
+      "5ml": 1350,
+      "10ml": 2550
     },
-    "startingPrice": 1400,
+    "startingPrice": 1350,
     "stats": {
       "brand": "Christian Dior",
       "perfumeName": "Dior Addict Shine Dior For Women",
@@ -38956,7 +38956,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 10350,
+        "price": 9900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -38982,12 +38982,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9000,
     "regularCostBdt": 9000,
-    "sellPriceBdt": 10350,
+    "sellPriceBdt": 9900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 950,
-      "10ml": 1800
+      "10ml": 1750
     },
     "startingPrice": 950,
     "stats": {
@@ -39047,7 +39047,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 10350,
+        "price": 9900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -39073,11 +39073,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1150,
     "regularCostBdt": 1150,
-    "sellPriceBdt": 1300,
+    "sellPriceBdt": 1350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 1300,
+    "startingPrice": 1350,
     "stats": {
       "brand": "Christian Dior",
       "perfumeName": "Dior Homme For Men 10ml",
@@ -39135,7 +39135,7 @@ export const curatedCatalog = [
         "size": "10ML",
         "bottleSizeMl": 10,
         "concentration": "EDT",
-        "price": 1300,
+        "price": 1350,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -39161,7 +39161,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12000,
     "regularCostBdt": 12000,
-    "sellPriceBdt": 13450,
+    "sellPriceBdt": 13250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -39226,7 +39226,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 13450,
+        "price": 13250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -39252,14 +39252,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 13200,
     "regularCostBdt": 13200,
-    "sellPriceBdt": 14800,
+    "sellPriceBdt": 14550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1050,
-      "10ml": 1950
+      "5ml": 1000,
+      "10ml": 1900
     },
-    "startingPrice": 1050,
+    "startingPrice": 1000,
     "stats": {
       "brand": "Christian Dior",
       "perfumeName": "Sauvage Eau de Parfum",
@@ -39329,7 +39329,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 14800,
+        "price": 14550,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -39339,7 +39339,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 15100,
+        "price": 14900,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -39349,7 +39349,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 12300,
+        "price": 12150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -39375,7 +39375,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 13500,
     "regularCostBdt": 13500,
-    "sellPriceBdt": 15100,
+    "sellPriceBdt": 14900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -39452,7 +39452,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 14800,
+        "price": 14550,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -39462,7 +39462,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 15100,
+        "price": 14900,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -39472,7 +39472,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 12300,
+        "price": 12150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -39498,12 +39498,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 11000,
     "regularCostBdt": 11000,
-    "sellPriceBdt": 12300,
+    "sellPriceBdt": 12150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 850,
-      "10ml": 1650
+      "10ml": 1600
     },
     "startingPrice": 850,
     "stats": {
@@ -39575,7 +39575,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 14800,
+        "price": 14550,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -39585,7 +39585,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 15100,
+        "price": 14900,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -39595,7 +39595,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 12300,
+        "price": 12150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -39621,14 +39621,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 14000,
     "regularCostBdt": 14000,
-    "sellPriceBdt": 15700,
+    "sellPriceBdt": 15450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1750,
-      "10ml": 3300
+      "5ml": 1700,
+      "10ml": 3250
     },
-    "startingPrice": 1750,
+    "startingPrice": 1700,
     "stats": {
       "brand": "Christian Dior",
       "perfumeName": "Sauvage Elixir",
@@ -39698,7 +39698,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 15700,
+        "price": 15450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -39724,11 +39724,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 2900,
+    "startingPrice": 2750,
     "stats": {
       "brand": "Christian Dior",
       "perfumeName": "Dior Tobacolor 7.5ml Dab",
@@ -39786,7 +39786,7 @@ export const curatedCatalog = [
         "size": "7.5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -39812,7 +39812,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10500,
     "regularCostBdt": 10500,
-    "sellPriceBdt": 11750,
+    "sellPriceBdt": 11600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -39877,7 +39877,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 11750,
+        "price": 11600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -39903,14 +39903,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 4950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
+      "5ml": 400,
       "10ml": 750
     },
-    "startingPrice": 450,
+    "startingPrice": 400,
     "stats": {
       "brand": "Clinique",
       "perfumeName": "Happy For Men",
@@ -39968,7 +39968,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 5200,
+        "price": 4950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -40085,12 +40085,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -40150,7 +40150,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4600,
+        "price": 4800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -40176,12 +40176,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -40241,7 +40241,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -40267,7 +40267,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -40326,7 +40326,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDT",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -40352,7 +40352,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -40417,7 +40417,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDT",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -40443,12 +40443,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -40502,7 +40502,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -40512,7 +40512,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -40522,7 +40522,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDT",
-        "price": 4850,
+        "price": 5000,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -40532,7 +40532,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -40558,7 +40558,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -40617,7 +40617,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -40627,7 +40627,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -40637,7 +40637,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDT",
-        "price": 4850,
+        "price": 5000,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -40647,7 +40647,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -40673,7 +40673,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 5000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -40732,7 +40732,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -40742,7 +40742,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -40752,7 +40752,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDT",
-        "price": 4850,
+        "price": 5000,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -40762,7 +40762,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -40788,14 +40788,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
-      "10ml": 550
+      "5ml": 350,
+      "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Davidoff",
       "perfumeName": "Cool Water Intense",
@@ -40847,7 +40847,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -40873,14 +40873,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
-      "10ml": 550
+      "5ml": 350,
+      "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Davidoff",
       "perfumeName": "Cool Water Intense For Men",
@@ -40932,7 +40932,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -40958,14 +40958,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 350,
-      "10ml": 650
+      "5ml": 400,
+      "10ml": 700
     },
-    "startingPrice": 350,
+    "startingPrice": 400,
     "stats": {
       "brand": "Davidoff",
       "perfumeName": "Cool Water",
@@ -41017,7 +41017,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -41027,7 +41027,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -41037,7 +41037,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDT",
-        "price": 4850,
+        "price": 5000,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -41047,7 +41047,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41073,14 +41073,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Davidoff",
       "perfumeName": "Cool Water Wave",
@@ -41132,7 +41132,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3450,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41158,12 +41158,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -41217,7 +41217,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41243,12 +41243,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5800,
     "regularCostBdt": 5800,
-    "sellPriceBdt": 6650,
+    "sellPriceBdt": 6500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 800
+      "10ml": 750
     },
     "startingPrice": 450,
     "stats": {
@@ -41308,7 +41308,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 6650,
+        "price": 6500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41334,7 +41334,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -41399,7 +41399,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41425,14 +41425,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
+      "5ml": 600,
       "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Diesel",
       "perfumeName": "Loverdose Tattoo Diesel",
@@ -41490,7 +41490,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 6300,
+        "price": 6250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41516,14 +41516,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
+      "5ml": 450,
       "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Dkny",
       "perfumeName": "Be Delicious",
@@ -41581,7 +41581,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41607,12 +41607,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1250
+      "10ml": 1300
     },
     "startingPrice": 700,
     "stats": {
@@ -41672,7 +41672,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 4600,
+        "price": 4800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41698,14 +41698,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7200,
     "regularCostBdt": 7200,
-    "sellPriceBdt": 8300,
+    "sellPriceBdt": 7950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1150,
-      "10ml": 2150
+      "5ml": 1100,
+      "10ml": 2050
     },
-    "startingPrice": 1150,
+    "startingPrice": 1100,
     "stats": {
       "brand": "Dolce & Gabbana",
       "perfumeName": "Dolce&gabbana Velvet Tender Oud For Man",
@@ -41757,7 +41757,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 8300,
+        "price": 7950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41783,14 +41783,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7500,
     "regularCostBdt": 7500,
-    "sellPriceBdt": 8650,
+    "sellPriceBdt": 8250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
-      "10ml": 1200
+      "5ml": 600,
+      "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Dolce & Gabbana",
       "perfumeName": "Light Blue Eau Intense",
@@ -41842,7 +41842,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8650,
+        "price": 8250,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -41852,7 +41852,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -41862,7 +41862,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 8050,
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41888,12 +41888,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1050
+      "10ml": 1000
     },
     "startingPrice": 550,
     "stats": {
@@ -41947,7 +41947,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8650,
+        "price": 8250,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -41957,7 +41957,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -41967,7 +41967,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 8050,
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -41993,14 +41993,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 7750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1100,
-      "10ml": 2100
+      "5ml": 1050,
+      "10ml": 2000
     },
-    "startingPrice": 1100,
+    "startingPrice": 1050,
     "stats": {
       "brand": "Dolce & Gabbana",
       "perfumeName": "Light Blue Eau Intense",
@@ -42052,7 +42052,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8650,
+        "price": 8250,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -42062,7 +42062,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -42072,7 +42072,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 8050,
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -42098,12 +42098,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 750
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -42157,7 +42157,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -42183,14 +42183,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6000,
     "regularCostBdt": 6900,
-    "sellPriceBdt": 6900,
-    "regularPriceBdt": 7950,
+    "sellPriceBdt": 6700,
+    "regularPriceBdt": 7600,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 550,
-      "10ml": 1000
+      "5ml": 500,
+      "10ml": 950
     },
-    "startingPrice": 550,
+    "startingPrice": 500,
     "stats": {
       "brand": "Dolce & Gabbana",
       "perfumeName": "The One",
@@ -42248,8 +42248,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6900,
-        "regularPrice": 7950,
+        "price": 6700,
+        "regularPrice": 7600,
         "hasDecants": true
       }
     ],
@@ -42274,14 +42274,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3100,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3550,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
+      "5ml": 350,
       "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Dumont",
       "perfumeName": "Nitro Black For Man",
@@ -42339,7 +42339,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3550,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -42365,14 +42365,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3100,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3550,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
+      "5ml": 350,
       "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Dumont",
       "perfumeName": "Nitro Black Intense For Man",
@@ -42430,7 +42430,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3550,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -42456,7 +42456,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -42521,7 +42521,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -42547,7 +42547,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -42612,7 +42612,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -42638,12 +42638,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -42703,7 +42703,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -42820,7 +42820,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -42885,7 +42885,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -42911,7 +42911,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -42976,7 +42976,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43002,12 +43002,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 6200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 850
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -43055,7 +43055,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 6000,
+        "price": 6200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43081,12 +43081,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 6200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 850
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -43134,7 +43134,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 6000,
+        "price": 6200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43160,14 +43160,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6700,
     "regularCostBdt": 6700,
-    "sellPriceBdt": 7700,
+    "sellPriceBdt": 7400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
-      "10ml": 1200
+      "5ml": 600,
+      "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Elie Saab",
       "perfumeName": "Shine Girl Of Now",
@@ -43225,7 +43225,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 7700,
+        "price": 7400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43251,7 +43251,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -43316,7 +43316,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43342,7 +43342,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -43407,7 +43407,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43433,7 +43433,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -43498,7 +43498,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43524,14 +43524,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 1950,
-    "regularPriceBdt": 2050,
+    "sellPriceBdt": 2000,
+    "regularPriceBdt": 2150,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Elizabeth Arden",
       "perfumeName": "Green Tea Levender",
@@ -43589,8 +43589,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 1950,
-        "regularPrice": 2050,
+        "price": 2000,
+        "regularPrice": 2150,
         "hasDecants": true
       }
     ],
@@ -43615,7 +43615,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -43680,7 +43680,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43706,7 +43706,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -43759,7 +43759,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43785,14 +43785,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Emir (Paris Corner) Saudi Dupe (Paris Corner)",
       "perfumeName": "Emir A Chaos In The Ocean For Men And Women",
@@ -43844,7 +43844,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43870,7 +43870,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -43935,7 +43935,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -43961,7 +43961,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44026,7 +44026,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44052,7 +44052,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44117,7 +44117,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44143,7 +44143,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44208,7 +44208,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44234,7 +44234,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44287,7 +44287,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44313,7 +44313,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44366,7 +44366,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44392,7 +44392,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44457,7 +44457,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44483,7 +44483,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44548,7 +44548,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44574,7 +44574,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44639,7 +44639,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44665,7 +44665,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44730,7 +44730,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44756,7 +44756,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44821,7 +44821,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44847,7 +44847,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44906,7 +44906,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -44932,7 +44932,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -44997,7 +44997,7 @@ export const curatedCatalog = [
         "size": "85ML",
         "bottleSizeMl": 85,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -45023,14 +45023,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Emir (Paris Corner) Saudi Dupe (Paris Corner)",
       "perfumeName": "Emir Super Crush",
@@ -45088,7 +45088,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -45114,7 +45114,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -45179,7 +45179,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -45205,12 +45205,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -45258,7 +45258,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -45284,14 +45284,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Emir (Paris Corner) Saudi Dupe (Paris Corner)",
       "perfumeName": "Emir Vibrant Spicy Tobacco For Men And Women",
@@ -45343,7 +45343,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -45369,12 +45369,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -45434,7 +45434,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -45460,7 +45460,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -45525,7 +45525,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -45551,8 +45551,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1650,
     "regularCostBdt": 1750,
-    "sellPriceBdt": 1900,
-    "regularPriceBdt": 2000,
+    "sellPriceBdt": 1950,
+    "regularPriceBdt": 2100,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 200,
@@ -45610,8 +45610,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1900,
-        "regularPrice": 2000,
+        "price": 1950,
+        "regularPrice": 2100,
         "hasDecants": true
       }
     ],
@@ -45636,14 +45636,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 13200,
     "regularCostBdt": 13200,
-    "sellPriceBdt": 14800,
+    "sellPriceBdt": 14550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1050,
-      "10ml": 1950
+      "5ml": 1000,
+      "10ml": 1900
     },
-    "startingPrice": 1050,
+    "startingPrice": 1000,
     "stats": {
       "brand": "Essential Parfums",
       "perfumeName": "Bois Impérial For Woman And Man",
@@ -45701,7 +45701,7 @@ export const curatedCatalog = [
         "size": "TESTER",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 14800,
+        "price": 14550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -45815,7 +45815,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -45868,7 +45868,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -45894,12 +45894,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -45959,7 +45959,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -45985,7 +45985,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -46038,7 +46038,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6300,
+        "price": 6100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -46064,7 +46064,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -46129,7 +46129,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -46155,12 +46155,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -46220,7 +46220,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -46246,7 +46246,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -46305,7 +46305,7 @@ export const curatedCatalog = [
         "size": "70ML",
         "bottleSizeMl": 70,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -46331,7 +46331,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -46396,7 +46396,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -46422,7 +46422,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -46481,7 +46481,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -46507,7 +46507,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -46578,7 +46578,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -46604,8 +46604,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2050,
-    "regularPriceBdt": 2300,
+    "sellPriceBdt": 2150,
+    "regularPriceBdt": 2400,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -46663,8 +46663,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
-        "regularPrice": 2300,
+        "price": 2150,
+        "regularPrice": 2400,
         "hasDecants": true
       }
     ],
@@ -46689,7 +46689,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -46748,7 +46748,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -46774,7 +46774,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -46839,7 +46839,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -46865,7 +46865,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -46930,7 +46930,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -46956,7 +46956,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -47021,7 +47021,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47047,12 +47047,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -47106,7 +47106,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47132,7 +47132,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -47185,7 +47185,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47211,7 +47211,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -47276,7 +47276,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47302,7 +47302,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -47367,7 +47367,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47393,7 +47393,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -47458,7 +47458,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47484,7 +47484,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -47549,7 +47549,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47575,7 +47575,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -47634,7 +47634,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47660,7 +47660,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -47725,7 +47725,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47751,7 +47751,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -47816,7 +47816,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47842,7 +47842,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -47907,7 +47907,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -47933,12 +47933,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1600,
     "regularCostBdt": 1600,
-    "sellPriceBdt": 1850,
+    "sellPriceBdt": 1900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 200,
-      "10ml": 350
+      "10ml": 400
     },
     "startingPrice": 200,
     "stats": {
@@ -47998,7 +47998,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1850,
+        "price": 1900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48024,7 +48024,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -48089,7 +48089,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48115,12 +48115,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -48180,7 +48180,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48206,7 +48206,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -48271,7 +48271,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48297,7 +48297,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -48362,7 +48362,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48388,7 +48388,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -48453,7 +48453,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48479,14 +48479,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Fragrance World",
       "perfumeName": "Just Aswad 100 Ml For Men",
@@ -48544,7 +48544,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48570,14 +48570,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Fragrance World",
       "perfumeName": "Just Wardi For Women",
@@ -48623,7 +48623,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48649,7 +48649,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -48714,7 +48714,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48740,7 +48740,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -48805,7 +48805,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48831,14 +48831,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Fragrance World",
       "perfumeName": "La Uno El Uno Para Hombres For Men",
@@ -48896,7 +48896,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -48922,12 +48922,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1600,
     "regularCostBdt": 1600,
-    "sellPriceBdt": 1850,
+    "sellPriceBdt": 1900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 200,
-      "10ml": 350
+      "10ml": 400
     },
     "startingPrice": 200,
     "stats": {
@@ -48987,7 +48987,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1850,
+        "price": 1900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49013,12 +49013,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -49078,7 +49078,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49104,7 +49104,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -49157,7 +49157,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49183,12 +49183,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -49248,7 +49248,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49274,7 +49274,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -49339,7 +49339,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49365,7 +49365,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -49430,7 +49430,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49456,7 +49456,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -49521,7 +49521,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49547,7 +49547,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -49606,7 +49606,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49632,7 +49632,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -49703,7 +49703,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49729,12 +49729,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -49794,7 +49794,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4850,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49820,12 +49820,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -49885,7 +49885,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4850,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -49911,7 +49911,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -49976,7 +49976,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50002,7 +50002,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -50067,7 +50067,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50093,7 +50093,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -50158,7 +50158,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50184,107 +50184,6 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": null,
-    "priceOnRequest": false,
-    "decantPrices": {
-      "5ml": 250,
-      "10ml": 450
-    },
-    "startingPrice": 250,
-    "stats": {
-      "brand": "Fragrance World",
-      "perfumeName": "Star Men Nebula For Men",
-      "accords": [
-        {
-          "name": "aromatic",
-          "weight": 100,
-          "color": "#319795",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "fresh spicy",
-          "weight": 88,
-          "color": "#6b8e23",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "woody",
-          "weight": 76,
-          "color": "#8c6239",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "citrus",
-          "weight": 65,
-          "color": "#fbc02d",
-          "textColor": "#2d2d2d"
-        }
-      ],
-      "pyramid": {
-        "top": "AROMATIC chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled fresh spicy Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
-      },
-      "metrics": {
-        "longevity": {
-          "rating": "Long Lasting (8–10 Hours)",
-          "score": 84
-        },
-        "sillage": {
-          "rating": "Moderate to Strong Aura",
-          "score": 82
-        },
-        "season": "Versatile All-Season Signature",
-        "dayNight": "Day & Evening Transition",
-        "rating": 4.8,
-        "reviewsCount": 201
-      }
-    },
-    "description": "100% genuine factory sealed Star Men Nebula For Men by Fragrance World. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
-    "variants": [
-      {
-        "id": "NCU-0548",
-        "edition": "Full Presentation",
-        "size": "100ML",
-        "bottleSizeMl": 100,
-        "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": null,
-        "hasDecants": true
-      },
-      {
-        "id": "NCU-0549",
-        "edition": "Full Presentation",
-        "size": "100ML",
-        "bottleSizeMl": 100,
-        "concentration": "EDP",
-        "price": 2400,
-        "regularPrice": null,
-        "hasDecants": true
-      }
-    ],
-    "hasTesterAvailable": false
-  },
-  {
-    "id": "NCU-0549",
-    "sl": 549,
-    "familyKey": "fragranceworldstarmennebulaformen",
-    "rawName": "STAR MEN NEBULA FOR MEN EDP 100ML",
-    "name": "Star Men Nebula For Men",
-    "brand": "Fragrance World",
-    "categoryOrigin": "SAUDI DUPE / CLONE",
-    "originTier": "Middle Eastern Dupe / Clone Houses",
-    "size": "100ML",
-    "bottleSizeMl": 100,
-    "concentration": "EDP",
-    "edition": "Full Presentation",
-    "hasTester": false,
-    "gender": "Men",
-    "range": "curated",
-    "rangeLabel": "Curated (Authentic)",
-    "costPriceBdt": 2100,
-    "regularCostBdt": 2100,
     "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
@@ -50350,7 +50249,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -50360,7 +50259,108 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
+        "price": 2500,
+        "regularPrice": null,
+        "hasDecants": true
+      }
+    ],
+    "hasTesterAvailable": false
+  },
+  {
+    "id": "NCU-0549",
+    "sl": 549,
+    "familyKey": "fragranceworldstarmennebulaformen",
+    "rawName": "STAR MEN NEBULA FOR MEN EDP 100ML",
+    "name": "Star Men Nebula For Men",
+    "brand": "Fragrance World",
+    "categoryOrigin": "SAUDI DUPE / CLONE",
+    "originTier": "Middle Eastern Dupe / Clone Houses",
+    "size": "100ML",
+    "bottleSizeMl": 100,
+    "concentration": "EDP",
+    "edition": "Full Presentation",
+    "hasTester": false,
+    "gender": "Men",
+    "range": "curated",
+    "rangeLabel": "Curated (Authentic)",
+    "costPriceBdt": 2100,
+    "regularCostBdt": 2100,
+    "sellPriceBdt": 2500,
+    "regularPriceBdt": null,
+    "priceOnRequest": false,
+    "decantPrices": {
+      "5ml": 250,
+      "10ml": 450
+    },
+    "startingPrice": 250,
+    "stats": {
+      "brand": "Fragrance World",
+      "perfumeName": "Star Men Nebula For Men",
+      "accords": [
+        {
+          "name": "aromatic",
+          "weight": 100,
+          "color": "#319795",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh spicy",
+          "weight": 88,
+          "color": "#6b8e23",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 76,
+          "color": "#8c6239",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "citrus",
+          "weight": 65,
+          "color": "#fbc02d",
+          "textColor": "#2d2d2d"
+        }
+      ],
+      "pyramid": {
+        "top": "AROMATIC chords, Sparkling Citrus & Fresh Spices",
+        "heart": "Distilled fresh spicy Heart with Precious Woods",
+        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+      },
+      "metrics": {
+        "longevity": {
+          "rating": "Long Lasting (8–10 Hours)",
+          "score": 84
+        },
+        "sillage": {
+          "rating": "Moderate to Strong Aura",
+          "score": 82
+        },
+        "season": "Versatile All-Season Signature",
+        "dayNight": "Day & Evening Transition",
+        "rating": 4.8,
+        "reviewsCount": 201
+      }
+    },
+    "description": "100% genuine factory sealed Star Men Nebula For Men by Fragrance World. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
+    "variants": [
+      {
+        "id": "NCU-0548",
+        "edition": "Full Presentation",
+        "size": "100ML",
+        "bottleSizeMl": 100,
+        "concentration": "EDP",
         "price": 2400,
+        "regularPrice": null,
+        "hasDecants": true
+      },
+      {
+        "id": "NCU-0549",
+        "edition": "Full Presentation",
+        "size": "100ML",
+        "bottleSizeMl": 100,
+        "concentration": "EDP",
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50386,7 +50386,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -50451,7 +50451,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50477,7 +50477,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -50542,7 +50542,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50568,14 +50568,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Fragrance World",
       "perfumeName": "Terro Pura For Men 70ml",
@@ -50633,7 +50633,7 @@ export const curatedCatalog = [
         "size": "70ML",
         "bottleSizeMl": 70,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50659,7 +50659,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -50724,7 +50724,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50750,7 +50750,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -50803,7 +50803,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50829,7 +50829,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -50888,7 +50888,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50914,7 +50914,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -50973,7 +50973,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -50999,7 +50999,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 2950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -51064,7 +51064,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 2950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51090,7 +51090,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -51155,7 +51155,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51181,7 +51181,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -51240,7 +51240,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51266,7 +51266,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -51331,7 +51331,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51357,7 +51357,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -51416,7 +51416,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51442,7 +51442,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -51501,7 +51501,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51527,7 +51527,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -51586,7 +51586,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51612,7 +51612,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -51677,7 +51677,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51703,7 +51703,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -51768,7 +51768,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51794,12 +51794,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -51859,7 +51859,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51885,7 +51885,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -51938,7 +51938,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4150,
+        "price": 4000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -51964,12 +51964,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -52029,7 +52029,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52055,7 +52055,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4400,
     "regularCostBdt": 4400,
-    "sellPriceBdt": 5050,
+    "sellPriceBdt": 4850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -52120,7 +52120,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 5050,
+        "price": 4850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52146,12 +52146,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -52211,7 +52211,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52237,12 +52237,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -52302,7 +52302,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52328,12 +52328,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -52393,7 +52393,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52419,7 +52419,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -52484,7 +52484,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52510,12 +52510,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -52575,7 +52575,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52601,7 +52601,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -52666,7 +52666,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52692,12 +52692,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -52757,7 +52757,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52783,12 +52783,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -52848,7 +52848,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52874,7 +52874,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -52939,7 +52939,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -52965,12 +52965,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -53030,7 +53030,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4850,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53056,7 +53056,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -53121,7 +53121,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53147,7 +53147,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -53212,7 +53212,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4600,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53238,7 +53238,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -53303,7 +53303,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53329,7 +53329,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -53394,7 +53394,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53420,7 +53420,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -53485,7 +53485,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53511,7 +53511,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -53576,7 +53576,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53602,7 +53602,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -53667,7 +53667,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53693,7 +53693,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -53758,7 +53758,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53784,7 +53784,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -53849,7 +53849,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53875,7 +53875,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -53940,7 +53940,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -53966,7 +53966,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -54031,7 +54031,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -54057,7 +54057,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -54122,7 +54122,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -54148,7 +54148,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -54213,7 +54213,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -54239,12 +54239,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -54304,7 +54304,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -54330,8 +54330,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4350,
-    "regularPriceBdt": 4600,
+    "sellPriceBdt": 4200,
+    "regularPriceBdt": 4400,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
@@ -54395,8 +54395,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
-        "regularPrice": 4600,
+        "price": 4200,
+        "regularPrice": 4400,
         "hasDecants": true
       }
     ],
@@ -54421,7 +54421,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -54486,7 +54486,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -54512,7 +54512,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -54571,7 +54571,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -54597,7 +54597,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -54662,7 +54662,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -54688,11 +54688,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6000,
     "regularCostBdt": 6000,
-    "sellPriceBdt": 6900,
+    "sellPriceBdt": 6650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 6900,
+    "startingPrice": 6650,
     "stats": {
       "brand": "Ghawali",
       "perfumeName": "Al Athal Oud Perfum 30ml",
@@ -54744,7 +54744,7 @@ export const curatedCatalog = [
         "size": "30ML",
         "bottleSizeMl": 30,
         "concentration": "EDP",
-        "price": 6900,
+        "price": 6650,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -54770,12 +54770,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7200,
     "regularCostBdt": 7200,
-    "sellPriceBdt": 8300,
+    "sellPriceBdt": 7950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1150
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -54835,7 +54835,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8300,
+        "price": 7950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -54861,12 +54861,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 8800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 850,
-      "10ml": 1600
+      "10ml": 1550
     },
     "startingPrice": 850,
     "stats": {
@@ -54926,7 +54926,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 9200,
+        "price": 8800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -54952,7 +54952,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 7750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -55017,7 +55017,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8050,
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -55043,11 +55043,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 2550,
+    "startingPrice": 2450,
     "stats": {
       "brand": "Giorgio Armani",
       "perfumeName": "Armani Code Perfume 15ml Spray",
@@ -55105,7 +55105,7 @@ export const curatedCatalog = [
         "size": "15ML",
         "bottleSizeMl": 15,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2450,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -55131,14 +55131,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9000,
     "regularCostBdt": 9000,
-    "sellPriceBdt": 10350,
+    "sellPriceBdt": 9900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1200,
-      "10ml": 2200
+      "5ml": 1150,
+      "10ml": 2150
     },
-    "startingPrice": 1200,
+    "startingPrice": 1150,
     "stats": {
       "brand": "Giorgio Armani",
       "perfumeName": "Armani Code Profumo Giorgio Armani",
@@ -55196,7 +55196,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 10350,
+        "price": 9900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -55222,7 +55222,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 800,
     "regularCostBdt": 800,
-    "sellPriceBdt": 900,
+    "sellPriceBdt": 950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -55287,7 +55287,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 900,
+        "price": 950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -55313,12 +55313,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9200,
     "regularCostBdt": 9200,
-    "sellPriceBdt": 10600,
+    "sellPriceBdt": 10150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 750,
-      "10ml": 1400
+      "10ml": 1350
     },
     "startingPrice": 750,
     "stats": {
@@ -55378,7 +55378,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 10600,
+        "price": 10150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -55404,14 +55404,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7300,
     "regularCostBdt": 7300,
-    "sellPriceBdt": 8400,
+    "sellPriceBdt": 8050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
-      "10ml": 1150
+      "5ml": 600,
+      "10ml": 1100
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Giorgio Armani",
       "perfumeName": "Emporio Armani Stronger With You Freeze Unbox",
@@ -55469,7 +55469,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8400,
+        "price": 8050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -55495,14 +55495,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 11800,
     "regularCostBdt": 11800,
-    "sellPriceBdt": 13200,
+    "sellPriceBdt": 13000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 950,
-      "10ml": 1750
+      "5ml": 900,
+      "10ml": 1700
     },
-    "startingPrice": 950,
+    "startingPrice": 900,
     "stats": {
       "brand": "Original Designer",
       "perfumeName": "Emporio Armani Stronger With You Intensely Giorgio Armani Giorgio Armani",
@@ -55560,7 +55560,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 13200,
+        "price": 13000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -55586,14 +55586,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9000,
     "regularCostBdt": 9000,
-    "sellPriceBdt": 10350,
+    "sellPriceBdt": 9900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 750,
-      "10ml": 1400
+      "5ml": 700,
+      "10ml": 1350
     },
-    "startingPrice": 750,
+    "startingPrice": 700,
     "stats": {
       "brand": "Giorgio Armani",
       "perfumeName": "Emporio Armani Stronger With You Oud Giorgio Armani 100 Ml",
@@ -55645,7 +55645,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 10350,
+        "price": 9900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -55671,11 +55671,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 2550,
+    "startingPrice": 2450,
     "stats": {
       "brand": "Giorgio Armani",
       "perfumeName": "My Way 15ml Spray",
@@ -55733,7 +55733,7 @@ export const curatedCatalog = [
         "size": "15ML",
         "bottleSizeMl": 15,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2450,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -55759,7 +55759,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12000,
     "regularCostBdt": 12000,
-    "sellPriceBdt": 13450,
+    "sellPriceBdt": 13250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -55824,7 +55824,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 13450,
+        "price": 13250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -55850,7 +55850,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12000,
     "regularCostBdt": 12000,
-    "sellPriceBdt": 13450,
+    "sellPriceBdt": 13250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -55915,7 +55915,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 13450,
+        "price": 13250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -55941,7 +55941,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12000,
     "regularCostBdt": 12000,
-    "sellPriceBdt": 13450,
+    "sellPriceBdt": 13250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -56006,7 +56006,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 13450,
+        "price": 13250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -56032,12 +56032,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8500,
     "regularCostBdt": 8500,
-    "sellPriceBdt": 9800,
+    "sellPriceBdt": 9350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1350
+      "10ml": 1250
     },
     "startingPrice": 700,
     "stats": {
@@ -56097,7 +56097,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 9800,
+        "price": 9350,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -56107,7 +56107,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8650,
+        "price": 8250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -56133,14 +56133,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7500,
     "regularCostBdt": 7500,
-    "sellPriceBdt": 8650,
+    "sellPriceBdt": 8250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
-      "10ml": 1200
+      "5ml": 600,
+      "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Givenchy",
       "perfumeName": "Gentleman Givenchy Boisee",
@@ -56198,7 +56198,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 9800,
+        "price": 9350,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -56208,7 +56208,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8650,
+        "price": 8250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -56234,12 +56234,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7200,
     "regularCostBdt": 7200,
-    "sellPriceBdt": 8300,
+    "sellPriceBdt": 7950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1150
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -56299,7 +56299,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8300,
+        "price": 7950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -56325,14 +56325,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 8800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 700,
-      "10ml": 1250
+      "5ml": 650,
+      "10ml": 1200
     },
-    "startingPrice": 700,
+    "startingPrice": 650,
     "stats": {
       "brand": "Givenchy",
       "perfumeName": "Gentleman Givenchy Intense",
@@ -56390,7 +56390,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 9200,
+        "price": 8800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -56416,7 +56416,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7800,
     "regularCostBdt": 7800,
-    "sellPriceBdt": 8950,
+    "sellPriceBdt": 8600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -56481,7 +56481,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8950,
+        "price": 8600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -56595,11 +56595,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 2550,
+    "startingPrice": 2450,
     "stats": {
       "brand": "Givenchy",
       "perfumeName": "L'interdit Givenchy For Women 15ml",
@@ -56657,7 +56657,7 @@ export const curatedCatalog = [
         "size": "15ML",
         "bottleSizeMl": 15,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2450,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -56683,14 +56683,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 5000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 700,
-      "10ml": 1300
+      "5ml": 750,
+      "10ml": 1350
     },
-    "startingPrice": 700,
+    "startingPrice": 750,
     "stats": {
       "brand": "Givenchy",
       "perfumeName": "Pour Homme Blue Lebel",
@@ -56742,7 +56742,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 4850,
+        "price": 5000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -56768,12 +56768,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 11000,
     "regularCostBdt": 11000,
-    "sellPriceBdt": 12300,
+    "sellPriceBdt": 12150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 850,
-      "10ml": 1650
+      "10ml": 1600
     },
     "startingPrice": 850,
     "stats": {
@@ -56833,7 +56833,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 12300,
+        "price": 12150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -56859,12 +56859,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1150
+      "10ml": 1200
     },
     "startingPrice": 650,
     "stats": {
@@ -56924,7 +56924,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -56950,12 +56950,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7100,
     "regularCostBdt": 7100,
-    "sellPriceBdt": 8150,
+    "sellPriceBdt": 7850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1250
+      "10ml": 1200
     },
     "startingPrice": 650,
     "stats": {
@@ -57015,7 +57015,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDT",
-        "price": 8150,
+        "price": 7850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -57041,14 +57041,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6800,
     "regularCostBdt": 6800,
-    "sellPriceBdt": 7800,
+    "sellPriceBdt": 7500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
-      "10ml": 1200
+      "5ml": 600,
+      "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Gucci",
       "perfumeName": "By Gucci Pour Homme Sport For Men",
@@ -57106,7 +57106,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDT",
-        "price": 7800,
+        "price": 7500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -57132,7 +57132,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -57197,7 +57197,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6300,
+        "price": 6250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -57223,11 +57223,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 5200,
+    "startingPrice": 5300,
     "stats": {
       "brand": "Gucci",
       "perfumeName": "Flora By Gucci Glorious Mandarin 30ml",
@@ -57285,7 +57285,7 @@ export const curatedCatalog = [
         "size": "30ML",
         "bottleSizeMl": 30,
         "concentration": "EDT",
-        "price": 5200,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -57399,12 +57399,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7500,
     "regularCostBdt": 7500,
-    "sellPriceBdt": 8650,
+    "sellPriceBdt": 8250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 800,
-      "10ml": 1550
+      "10ml": 1450
     },
     "startingPrice": 800,
     "stats": {
@@ -57464,7 +57464,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 8650,
+        "price": 8250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -57490,12 +57490,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 7750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 750,
-      "10ml": 1450
+      "10ml": 1400
     },
     "startingPrice": 750,
     "stats": {
@@ -57555,7 +57555,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 8050,
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -57581,7 +57581,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -57646,7 +57646,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 5200,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -57763,12 +57763,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -57828,7 +57828,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58030,14 +58030,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12000,
     "regularCostBdt": 12000,
-    "sellPriceBdt": 13450,
+    "sellPriceBdt": 13250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1050,
-      "10ml": 1950
+      "5ml": 1000,
+      "10ml": 1900
     },
-    "startingPrice": 1050,
+    "startingPrice": 1000,
     "stats": {
       "brand": "Gucci",
       "perfumeName": "Intense Oud",
@@ -58089,7 +58089,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 13450,
+        "price": 13250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58115,7 +58115,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12200,
     "regularCostBdt": 12200,
-    "sellPriceBdt": 13650,
+    "sellPriceBdt": 13450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -58174,7 +58174,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 13650,
+        "price": 13450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58200,12 +58200,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6200,
     "regularCostBdt": 6200,
-    "sellPriceBdt": 7150,
+    "sellPriceBdt": 6850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1050
     },
     "startingPrice": 600,
     "stats": {
@@ -58265,7 +58265,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDT",
-        "price": 7150,
+        "price": 6850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58291,14 +58291,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7500,
     "regularCostBdt": 7500,
-    "sellPriceBdt": 8650,
+    "sellPriceBdt": 8250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 700,
-      "10ml": 1300
+      "5ml": 650,
+      "10ml": 1250
     },
-    "startingPrice": 700,
+    "startingPrice": 650,
     "stats": {
       "brand": "Gucci",
       "perfumeName": "Made To Measure Pour Homme",
@@ -58356,7 +58356,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDT",
-        "price": 8650,
+        "price": 8250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58382,12 +58382,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6300,
     "regularCostBdt": 6300,
-    "sellPriceBdt": 7250,
+    "sellPriceBdt": 6950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1300
+      "10ml": 1250
     },
     "startingPrice": 700,
     "stats": {
@@ -58447,7 +58447,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 7250,
+        "price": 6950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58473,12 +58473,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 8200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1150
     },
     "startingPrice": 600,
     "stats": {
@@ -58538,7 +58538,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8050,
+        "price": 8200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58564,12 +58564,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10300,
     "regularCostBdt": 10300,
-    "sellPriceBdt": 11550,
+    "sellPriceBdt": 11350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 800,
-      "10ml": 1550
+      "10ml": 1500
     },
     "startingPrice": 800,
     "stats": {
@@ -58629,7 +58629,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 11550,
+        "price": 11350,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -58639,7 +58639,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8050,
+        "price": 8200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58665,12 +58665,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 8200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1150
     },
     "startingPrice": 600,
     "stats": {
@@ -58730,7 +58730,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 11550,
+        "price": 11350,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -58740,7 +58740,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8050,
+        "price": 8200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58766,14 +58766,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 9100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 700,
+      "5ml": 650,
       "10ml": 1250
     },
-    "startingPrice": 700,
+    "startingPrice": 650,
     "stats": {
       "brand": "Guerlain",
       "perfumeName": "L'homme Ideal Extreme",
@@ -58831,7 +58831,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 9200,
+        "price": 9100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58857,12 +58857,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 11000,
     "regularCostBdt": 11000,
-    "sellPriceBdt": 12300,
+    "sellPriceBdt": 12150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 850,
-      "10ml": 1650
+      "10ml": 1600
     },
     "startingPrice": 850,
     "stats": {
@@ -58922,7 +58922,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 12300,
+        "price": 12150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -58948,12 +58948,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 8200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1150
     },
     "startingPrice": 600,
     "stats": {
@@ -59013,7 +59013,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8050,
+        "price": 8200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -59039,12 +59039,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -59104,7 +59104,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 3450,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -59130,7 +59130,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -59189,7 +59189,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -59215,7 +59215,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -59280,7 +59280,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -59306,12 +59306,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3100,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3550,
+    "sellPriceBdt": 3700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -59371,7 +59371,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 3550,
+        "price": 3700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -59397,7 +59397,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 5000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -59462,7 +59462,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4850,
+        "price": 5000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -59488,7 +59488,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -59553,7 +59553,7 @@ export const curatedCatalog = [
         "size": "110ML",
         "bottleSizeMl": 110,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -59579,7 +59579,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -59644,7 +59644,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -59670,14 +59670,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Gulf Orchid",
       "perfumeName": "Mango Heaven For Man And Women",
@@ -59735,7 +59735,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -59761,8 +59761,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 3200,
-    "regularPriceBdt": 4250,
+    "sellPriceBdt": 3350,
+    "regularPriceBdt": 4150,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -59826,8 +59826,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
-        "regularPrice": 4250,
+        "price": 3350,
+        "regularPrice": 4150,
         "hasDecants": true
       }
     ],
@@ -59852,7 +59852,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -59917,7 +59917,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -59943,7 +59943,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -60008,7 +60008,7 @@ export const curatedCatalog = [
         "size": "110ML",
         "bottleSizeMl": 110,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -60034,7 +60034,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -60099,7 +60099,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -60213,7 +60213,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 5150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -60278,7 +60278,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 4950,
+        "price": 5150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -60304,7 +60304,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 5150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -60369,7 +60369,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4950,
+        "price": 5150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -60395,7 +60395,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -60460,7 +60460,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -60486,7 +60486,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -60551,7 +60551,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -60577,7 +60577,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -60642,7 +60642,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "PARFUM",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -60668,7 +60668,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -60733,7 +60733,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "PARFUM",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -60759,7 +60759,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -60824,7 +60824,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "PARFUM",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -60850,7 +60850,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -60915,7 +60915,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4000,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -60941,7 +60941,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -61006,7 +61006,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -61032,7 +61032,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -61097,7 +61097,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -61123,7 +61123,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -61188,7 +61188,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4150,
+        "price": 4300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -61214,14 +61214,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 550,
+      "5ml": 600,
       "10ml": 1050
     },
-    "startingPrice": 550,
+    "startingPrice": 600,
     "stats": {
       "brand": "Hugo Boss",
       "perfumeName": "Hugo Bottled Hugo Boss",
@@ -61279,7 +61279,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -61305,12 +61305,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -61364,7 +61364,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 3450,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -61390,12 +61390,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4100,
     "regularCostBdt": 4100,
-    "sellPriceBdt": 4700,
+    "sellPriceBdt": 4900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -61455,7 +61455,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4700,
+        "price": 4900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -61481,7 +61481,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4900,
     "regularCostBdt": 4900,
-    "sellPriceBdt": 5650,
+    "sellPriceBdt": 5700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -61546,7 +61546,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 5650,
+        "price": 5700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -61572,7 +61572,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 5000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -61625,7 +61625,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4850,
+        "price": 5000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -61651,7 +61651,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -61716,7 +61716,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 5200,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -61742,14 +61742,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 8800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 700,
-      "10ml": 1250
+      "5ml": 650,
+      "10ml": 1200
     },
-    "startingPrice": 700,
+    "startingPrice": 650,
     "stats": {
       "brand": "Hugo Boss",
       "perfumeName": "The Scent For Men",
@@ -61807,7 +61807,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 9200,
+        "price": 8800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -61833,12 +61833,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -61898,7 +61898,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -62015,7 +62015,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -62080,7 +62080,7 @@ export const curatedCatalog = [
         "size": "150ML",
         "bottleSizeMl": 150,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -62197,14 +62197,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9100,
     "regularCostBdt": 9100,
-    "sellPriceBdt": 10450,
+    "sellPriceBdt": 10050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
-      "10ml": 800
+      "5ml": 400,
+      "10ml": 750
     },
-    "startingPrice": 450,
+    "startingPrice": 400,
     "stats": {
       "brand": "Ibrahim Al Qurashi",
       "perfumeName": "French Tobacco For Men And Women",
@@ -62256,7 +62256,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 10450,
+        "price": 10050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -62282,14 +62282,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
+      "5ml": 250,
       "10ml": 500
     },
-    "startingPrice": 300,
+    "startingPrice": 250,
     "stats": {
       "brand": "Ibrahim Al Qurashi",
       "perfumeName": "Grey Pearl Diamond For Woman And Man",
@@ -62347,7 +62347,7 @@ export const curatedCatalog = [
         "size": "150ML",
         "bottleSizeMl": 150,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -62373,12 +62373,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1350
+      "10ml": 1300
     },
     "startingPrice": 700,
     "stats": {
@@ -62438,7 +62438,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -62464,8 +62464,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 4600,
-    "regularPriceBdt": 5300,
+    "sellPriceBdt": 4450,
+    "regularPriceBdt": 5100,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
@@ -62541,8 +62541,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
-        "regularPrice": 5300,
+        "price": 4450,
+        "regularPrice": 5100,
         "hasDecants": true
       }
     ],
@@ -62567,7 +62567,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -62620,7 +62620,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -62646,7 +62646,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6300,
     "regularCostBdt": 6300,
-    "sellPriceBdt": 7250,
+    "sellPriceBdt": 6950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -62699,7 +62699,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7250,
+        "price": 6950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -62725,12 +62725,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1050
+      "10ml": 1000
     },
     "startingPrice": 550,
     "stats": {
@@ -62796,7 +62796,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -62822,7 +62822,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -62875,7 +62875,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -62901,7 +62901,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9000,
     "regularCostBdt": 9000,
-    "sellPriceBdt": 10350,
+    "sellPriceBdt": 9900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -62966,7 +62966,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 10350,
+        "price": 9900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -62992,7 +62992,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -63045,7 +63045,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63071,14 +63071,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8700,
     "regularCostBdt": 8700,
-    "sellPriceBdt": 10000,
+    "sellPriceBdt": 9600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 750,
-      "10ml": 1350
+      "5ml": 700,
+      "10ml": 1300
     },
-    "startingPrice": 750,
+    "startingPrice": 700,
     "stats": {
       "brand": "Ibrahim Al Qurashi",
       "perfumeName": "Ibraheem Al Qurashi Spanish Tobacco For Men",
@@ -63130,7 +63130,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 10000,
+        "price": 9600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63156,12 +63156,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5600,
     "regularCostBdt": 5600,
-    "sellPriceBdt": 6450,
+    "sellPriceBdt": 6200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 900,
-      "10ml": 1700
+      "10ml": 1650
     },
     "startingPrice": 900,
     "stats": {
@@ -63215,7 +63215,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6450,
+        "price": 6200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63241,12 +63241,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1350
+      "10ml": 1300
     },
     "startingPrice": 700,
     "stats": {
@@ -63294,7 +63294,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63320,12 +63320,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 500
+      "10ml": 450
     },
     "startingPrice": 250,
     "stats": {
@@ -63379,7 +63379,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 5500,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63405,14 +63405,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 8800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 700,
-      "10ml": 1250
+      "5ml": 650,
+      "10ml": 1200
     },
-    "startingPrice": 700,
+    "startingPrice": 650,
     "stats": {
       "brand": "Ibrahim Al Qurashi",
       "perfumeName": "Ibraheem Al.qurashi Cuban Tobacco For Men",
@@ -63464,7 +63464,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 9200,
+        "price": 8800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63490,7 +63490,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6300,
     "regularCostBdt": 6300,
-    "sellPriceBdt": 7250,
+    "sellPriceBdt": 6950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -63555,7 +63555,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7250,
+        "price": 6950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63581,12 +63581,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1350
+      "10ml": 1300
     },
     "startingPrice": 700,
     "stats": {
@@ -63640,7 +63640,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63666,7 +63666,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6300,
     "regularCostBdt": 6300,
-    "sellPriceBdt": 7250,
+    "sellPriceBdt": 6950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -63737,7 +63737,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7250,
+        "price": 6950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63763,12 +63763,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1000
+      "10ml": 950
     },
     "startingPrice": 550,
     "stats": {
@@ -63828,7 +63828,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63854,12 +63854,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1350
+      "10ml": 1300
     },
     "startingPrice": 700,
     "stats": {
@@ -63907,7 +63907,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -63933,108 +63933,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
-    "regularPriceBdt": null,
-    "priceOnRequest": false,
-    "decantPrices": {
-      "5ml": 300,
-      "10ml": 500
-    },
-    "startingPrice": 300,
-    "stats": {
-      "brand": "Al Qurashi",
-      "perfumeName": "Ibraheem Alqurashi Black Diamond Incense For Man And Women Ibrahim",
-      "accords": [
-        {
-          "name": "aromatic",
-          "weight": 100,
-          "color": "#319795",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "fresh spicy",
-          "weight": 88,
-          "color": "#6b8e23",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "woody",
-          "weight": 76,
-          "color": "#8c6239",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "citrus",
-          "weight": 65,
-          "color": "#fbc02d",
-          "textColor": "#2d2d2d"
-        }
-      ],
-      "pyramid": {
-        "top": "AROMATIC chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled fresh spicy Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
-      },
-      "metrics": {
-        "longevity": {
-          "rating": "Long Lasting (8–10 Hours)",
-          "score": 84
-        },
-        "sillage": {
-          "rating": "Moderate to Strong Aura",
-          "score": 82
-        },
-        "season": "Versatile All-Season Signature",
-        "dayNight": "Day & Evening Transition",
-        "rating": 4.5,
-        "reviewsCount": 192
-      }
-    },
-    "description": "100% genuine factory sealed Ibraheem Alqurashi Black Diamond Incense For Man And Women Ibrahim by Al Qurashi. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
-    "variants": [
-      {
-        "id": "NCU-0701",
-        "edition": "Full Presentation",
-        "size": "150ML",
-        "bottleSizeMl": 150,
-        "concentration": "EDP",
-        "price": 4250,
-        "regularPrice": null,
-        "hasDecants": true
-      },
-      {
-        "id": "NCU-0702",
-        "edition": "Full Presentation",
-        "size": "200ML",
-        "bottleSizeMl": 200,
-        "concentration": "EDP",
-        "price": 5500,
-        "regularPrice": null,
-        "hasDecants": true
-      }
-    ],
-    "hasTesterAvailable": false
-  },
-  {
-    "id": "NCU-0702",
-    "sl": 702,
-    "familyKey": "alqurashiibraheemalqurashiblackdiamondincenseformanandwomenibrahim",
-    "rawName": "IBRAHEEM ALQURASHI BLACK DIAMOND INCENSE EDP 200ML FOR MAN AND WOMEN IBRAHIM",
-    "name": "Ibraheem Alqurashi Black Diamond Incense For Man And Women Ibrahim",
-    "brand": "Al Qurashi",
-    "categoryOrigin": "SAUDI LUXURY",
-    "originTier": "Arabian / UAE & Saudi Luxury",
-    "size": "200ML",
-    "bottleSizeMl": 200,
-    "concentration": "EDP",
-    "edition": "Full Presentation",
-    "hasTester": false,
-    "gender": "Women",
-    "range": "curated",
-    "rangeLabel": "Curated (Authentic)",
-    "costPriceBdt": 4800,
-    "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 4150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -64099,7 +63998,7 @@ export const curatedCatalog = [
         "size": "150ML",
         "bottleSizeMl": 150,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4150,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -64109,7 +64008,108 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5300,
+        "regularPrice": null,
+        "hasDecants": true
+      }
+    ],
+    "hasTesterAvailable": false
+  },
+  {
+    "id": "NCU-0702",
+    "sl": 702,
+    "familyKey": "alqurashiibraheemalqurashiblackdiamondincenseformanandwomenibrahim",
+    "rawName": "IBRAHEEM ALQURASHI BLACK DIAMOND INCENSE EDP 200ML FOR MAN AND WOMEN IBRAHIM",
+    "name": "Ibraheem Alqurashi Black Diamond Incense For Man And Women Ibrahim",
+    "brand": "Al Qurashi",
+    "categoryOrigin": "SAUDI LUXURY",
+    "originTier": "Arabian / UAE & Saudi Luxury",
+    "size": "200ML",
+    "bottleSizeMl": 200,
+    "concentration": "EDP",
+    "edition": "Full Presentation",
+    "hasTester": false,
+    "gender": "Women",
+    "range": "curated",
+    "rangeLabel": "Curated (Authentic)",
+    "costPriceBdt": 4800,
+    "regularCostBdt": 4800,
+    "sellPriceBdt": 5300,
+    "regularPriceBdt": null,
+    "priceOnRequest": false,
+    "decantPrices": {
+      "5ml": 250,
+      "10ml": 450
+    },
+    "startingPrice": 250,
+    "stats": {
+      "brand": "Al Qurashi",
+      "perfumeName": "Ibraheem Alqurashi Black Diamond Incense For Man And Women Ibrahim",
+      "accords": [
+        {
+          "name": "aromatic",
+          "weight": 100,
+          "color": "#319795",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh spicy",
+          "weight": 88,
+          "color": "#6b8e23",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 76,
+          "color": "#8c6239",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "citrus",
+          "weight": 65,
+          "color": "#fbc02d",
+          "textColor": "#2d2d2d"
+        }
+      ],
+      "pyramid": {
+        "top": "AROMATIC chords, Sparkling Citrus & Fresh Spices",
+        "heart": "Distilled fresh spicy Heart with Precious Woods",
+        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+      },
+      "metrics": {
+        "longevity": {
+          "rating": "Long Lasting (8–10 Hours)",
+          "score": 84
+        },
+        "sillage": {
+          "rating": "Moderate to Strong Aura",
+          "score": 82
+        },
+        "season": "Versatile All-Season Signature",
+        "dayNight": "Day & Evening Transition",
+        "rating": 4.5,
+        "reviewsCount": 192
+      }
+    },
+    "description": "100% genuine factory sealed Ibraheem Alqurashi Black Diamond Incense For Man And Women Ibrahim by Al Qurashi. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
+    "variants": [
+      {
+        "id": "NCU-0701",
+        "edition": "Full Presentation",
+        "size": "150ML",
+        "bottleSizeMl": 150,
+        "concentration": "EDP",
+        "price": 4150,
+        "regularPrice": null,
+        "hasDecants": true
+      },
+      {
+        "id": "NCU-0702",
+        "edition": "Full Presentation",
+        "size": "200ML",
+        "bottleSizeMl": 200,
+        "concentration": "EDP",
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -64135,7 +64135,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -64194,7 +64194,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -64220,7 +64220,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -64285,7 +64285,7 @@ export const curatedCatalog = [
         "size": "150ML",
         "bottleSizeMl": 150,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -64311,12 +64311,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7600,
     "regularCostBdt": 7600,
-    "sellPriceBdt": 8750,
+    "sellPriceBdt": 8400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1150
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -64376,7 +64376,7 @@ export const curatedCatalog = [
         "size": "105ML",
         "bottleSizeMl": 105,
         "concentration": "EDP",
-        "price": 8750,
+        "price": 8400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -64402,7 +64402,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -64467,7 +64467,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -64942,7 +64942,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -65001,7 +65001,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -65209,7 +65209,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7800,
     "regularCostBdt": 7800,
-    "sellPriceBdt": 8950,
+    "sellPriceBdt": 8600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -65268,7 +65268,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8950,
+        "price": 8600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -65294,8 +65294,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4250,
-    "regularPriceBdt": 4600,
+    "sellPriceBdt": 4150,
+    "regularPriceBdt": 4450,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
@@ -65359,8 +65359,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4250,
-        "regularPrice": 4600,
+        "price": 4150,
+        "regularPrice": 4450,
         "hasDecants": true
       }
     ],
@@ -65385,14 +65385,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
+      "5ml": 250,
       "10ml": 500
     },
-    "startingPrice": 300,
+    "startingPrice": 250,
     "stats": {
       "brand": "Ibrahim Al Qurashi",
       "perfumeName": "Purple Heart Diamond For Woman And Man",
@@ -65450,7 +65450,7 @@ export const curatedCatalog = [
         "size": "150ML",
         "bottleSizeMl": 150,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -65476,8 +65476,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7800,
-    "sellPriceBdt": 8050,
-    "regularPriceBdt": 8950,
+    "sellPriceBdt": 7750,
+    "regularPriceBdt": 8600,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
@@ -65535,8 +65535,8 @@ export const curatedCatalog = [
         "size": "SET BOX",
         "bottleSizeMl": 100,
         "concentration": "SET BOX",
-        "price": 8050,
-        "regularPrice": 8950,
+        "price": 7750,
+        "regularPrice": 8600,
         "hasDecants": true
       }
     ],
@@ -65561,7 +65561,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -65620,7 +65620,7 @@ export const curatedCatalog = [
         "size": "110ML",
         "bottleSizeMl": 110,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -65646,7 +65646,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -65711,7 +65711,7 @@ export const curatedCatalog = [
         "size": "150ML",
         "bottleSizeMl": 150,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -65737,14 +65737,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
-      "10ml": 850
+      "5ml": 500,
+      "10ml": 900
     },
-    "startingPrice": 450,
+    "startingPrice": 500,
     "stats": {
       "brand": "Issey Miyake",
       "perfumeName": "L'eau Bleue D'issey Pour Homme",
@@ -65802,7 +65802,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -65828,7 +65828,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -65893,7 +65893,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 4250,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -65903,7 +65903,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3800,
+        "price": 3950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -65929,12 +65929,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3300,
     "regularCostBdt": 3300,
-    "sellPriceBdt": 3800,
+    "sellPriceBdt": 3950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -65994,7 +65994,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 4250,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -66004,7 +66004,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 3800,
+        "price": 3950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -66030,12 +66030,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -66083,7 +66083,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -66109,12 +66109,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5800,
     "regularCostBdt": 5800,
-    "sellPriceBdt": 6650,
+    "sellPriceBdt": 6500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1050
+      "10ml": 1000
     },
     "startingPrice": 550,
     "stats": {
@@ -66162,7 +66162,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 6650,
+        "price": 6500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -66188,11 +66188,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 750,
     "regularCostBdt": 750,
-    "sellPriceBdt": 850,
+    "sellPriceBdt": 900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 850,
+    "startingPrice": 900,
     "stats": {
       "brand": "Issey Miyake",
       "perfumeName": "Pleats Please 7.5ml",
@@ -66250,7 +66250,7 @@ export const curatedCatalog = [
         "size": "7.5ML",
         "bottleSizeMl": 5,
         "concentration": "EDT",
-        "price": 850,
+        "price": 900,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -66276,7 +66276,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -66341,7 +66341,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -66367,12 +66367,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -66432,7 +66432,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -66458,7 +66458,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -66523,7 +66523,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -66549,7 +66549,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 15700,
     "regularCostBdt": 15700,
-    "sellPriceBdt": 17600,
+    "sellPriceBdt": 17300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -66614,7 +66614,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 17600,
+        "price": 17300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -66640,7 +66640,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8800,
     "regularCostBdt": 8800,
-    "sellPriceBdt": 10100,
+    "sellPriceBdt": 9700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -66705,7 +66705,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDP",
-        "price": 10100,
+        "price": 9700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -66731,14 +66731,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 11200,
     "regularCostBdt": 11200,
-    "sellPriceBdt": 12550,
+    "sellPriceBdt": 12350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 750,
+      "5ml": 700,
       "10ml": 1350
     },
-    "startingPrice": 750,
+    "startingPrice": 700,
     "stats": {
       "brand": "Jean Paul Gaultier",
       "perfumeName": "Ultra Male Jean Paul Gaultier Intense",
@@ -66796,7 +66796,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 12550,
+        "price": 12350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -66822,14 +66822,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3100,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3550,
+    "sellPriceBdt": 3700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
+      "5ml": 350,
       "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Jessica Simpson",
       "perfumeName": "Fancy Jessica Simpson",
@@ -66887,7 +66887,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3550,
+        "price": 3700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -66913,14 +66913,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3100,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3550,
+    "sellPriceBdt": 3700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
+      "5ml": 350,
       "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Jessica Simpson",
       "perfumeName": "Fancy Love Jessica Simpson",
@@ -66978,7 +66978,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3550,
+        "price": 3700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -67004,12 +67004,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4100,
     "regularCostBdt": 4100,
-    "sellPriceBdt": 4700,
+    "sellPriceBdt": 4900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -67069,7 +67069,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4700,
+        "price": 4900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -67271,7 +67271,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -67336,7 +67336,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 5200,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -67362,7 +67362,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -67427,7 +67427,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 4600,
+        "price": 4800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -67544,7 +67544,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4100,
     "regularCostBdt": 4100,
-    "sellPriceBdt": 4700,
+    "sellPriceBdt": 4900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -67609,7 +67609,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 4700,
+        "price": 4900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -67635,7 +67635,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -67700,7 +67700,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 4000,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -67726,7 +67726,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -67791,7 +67791,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "PARFUM",
-        "price": 4250,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -67817,14 +67817,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
-      "10ml": 550
+      "5ml": 350,
+      "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Joop!",
       "perfumeName": "Homme Wild",
@@ -67882,7 +67882,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDT",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -67908,7 +67908,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -67973,7 +67973,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4000,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -67999,7 +67999,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -68064,7 +68064,7 @@ export const curatedCatalog = [
         "size": "110ML",
         "bottleSizeMl": 110,
         "concentration": "EDT",
-        "price": 5400,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -68090,12 +68090,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6300,
     "regularCostBdt": 7600,
-    "sellPriceBdt": 7250,
-    "regularPriceBdt": 8750,
+    "sellPriceBdt": 6950,
+    "regularPriceBdt": 8400,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -68155,8 +68155,8 @@ export const curatedCatalog = [
         "size": "110ML",
         "bottleSizeMl": 110,
         "concentration": "EDT",
-        "price": 7250,
-        "regularPrice": 8750,
+        "price": 6950,
+        "regularPrice": 8400,
         "hasDecants": true
       }
     ],
@@ -68181,12 +68181,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6400,
     "regularCostBdt": 6400,
-    "sellPriceBdt": 7350,
+    "sellPriceBdt": 7050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -68246,7 +68246,7 @@ export const curatedCatalog = [
         "size": "110ML",
         "bottleSizeMl": 110,
         "concentration": "EDP",
-        "price": 7350,
+        "price": 7050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -68272,11 +68272,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 890,
     "regularCostBdt": 890,
-    "sellPriceBdt": 1000,
+    "sellPriceBdt": 1050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 1000,
+    "startingPrice": 1050,
     "stats": {
       "brand": "Kenzo",
       "perfumeName": "L'eau Par Kenzo Pour Homme 5ml",
@@ -68334,7 +68334,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDT",
-        "price": 1000,
+        "price": 1050,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -68360,12 +68360,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3100,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3550,
+    "sellPriceBdt": 3700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1000
+      "10ml": 1050
     },
     "startingPrice": 550,
     "stats": {
@@ -68425,7 +68425,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 3550,
+        "price": 3700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -68451,7 +68451,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -68504,7 +68504,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -68530,7 +68530,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -68595,7 +68595,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -68797,7 +68797,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -68862,7 +68862,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -68888,7 +68888,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -68953,7 +68953,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -68979,12 +68979,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -69044,7 +69044,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69070,12 +69070,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -69135,7 +69135,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69161,7 +69161,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -69226,7 +69226,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69252,7 +69252,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -69317,7 +69317,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69343,7 +69343,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -69396,7 +69396,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69422,7 +69422,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -69475,7 +69475,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69501,7 +69501,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -69566,7 +69566,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69592,7 +69592,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -69651,7 +69651,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69677,7 +69677,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -69730,7 +69730,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69756,12 +69756,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -69821,7 +69821,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69847,7 +69847,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -69912,7 +69912,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -69938,12 +69938,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -70003,7 +70003,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -70029,7 +70029,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -70094,7 +70094,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -70120,14 +70120,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3100,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3550,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
+      "5ml": 350,
       "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Khadlaj",
       "perfumeName": "Nafais Sharq For Man",
@@ -70185,7 +70185,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3550,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -70211,7 +70211,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -70276,7 +70276,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -70302,7 +70302,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -70367,7 +70367,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -70393,7 +70393,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -70458,7 +70458,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -70484,7 +70484,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -70549,7 +70549,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -70666,7 +70666,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -70731,7 +70731,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -70757,7 +70757,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -70822,7 +70822,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -70848,8 +70848,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2400,
-    "regularPriceBdt": 2900,
+    "sellPriceBdt": 2500,
+    "regularPriceBdt": 3000,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -70907,8 +70907,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
-        "regularPrice": 2900,
+        "price": 2500,
+        "regularPrice": 3000,
         "hasDecants": true
       }
     ],
@@ -70933,7 +70933,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -70998,7 +70998,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71024,7 +71024,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -71089,7 +71089,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71115,7 +71115,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -71180,7 +71180,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71206,7 +71206,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -71271,7 +71271,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71297,7 +71297,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -71362,7 +71362,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71388,7 +71388,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -71453,7 +71453,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71479,12 +71479,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -71544,7 +71544,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71570,7 +71570,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -71635,7 +71635,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71661,7 +71661,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -71726,7 +71726,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71752,7 +71752,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10500,
     "regularCostBdt": 10500,
-    "sellPriceBdt": 11750,
+    "sellPriceBdt": 11600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -71817,7 +71817,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 11750,
+        "price": 11600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71843,7 +71843,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1500,
     "regularCostBdt": 1500,
-    "sellPriceBdt": 1700,
+    "sellPriceBdt": 1800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -71908,7 +71908,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 1700,
+        "price": 1800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -71934,7 +71934,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5800,
     "regularCostBdt": 5800,
-    "sellPriceBdt": 6650,
+    "sellPriceBdt": 6500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -71999,7 +71999,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6650,
+        "price": 6500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -72025,12 +72025,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 750
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -72090,7 +72090,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 5200,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -72116,12 +72116,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 750
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -72181,7 +72181,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 5200,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -72207,12 +72207,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6200,
     "regularCostBdt": 6200,
-    "sellPriceBdt": 7150,
+    "sellPriceBdt": 6850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -72272,7 +72272,7 @@ export const curatedCatalog = [
         "size": "175ML",
         "bottleSizeMl": 175,
         "concentration": "EDT",
-        "price": 7150,
+        "price": 6850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -72298,14 +72298,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 350,
-      "10ml": 650
+      "5ml": 400,
+      "10ml": 700
     },
-    "startingPrice": 350,
+    "startingPrice": 400,
     "stats": {
       "brand": "Lalique",
       "perfumeName": "Encre Noire A L'extreme",
@@ -72363,7 +72363,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -72373,7 +72373,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -72399,14 +72399,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 350,
-      "10ml": 650
+      "5ml": 400,
+      "10ml": 700
     },
-    "startingPrice": 350,
+    "startingPrice": 400,
     "stats": {
       "brand": "Lalique",
       "perfumeName": "Encre Noire A L'extreme",
@@ -72464,7 +72464,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -72474,7 +72474,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -72500,7 +72500,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -72565,7 +72565,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4000,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -72591,12 +72591,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -72656,7 +72656,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -72682,12 +72682,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 800
+      "10ml": 850
     },
     "startingPrice": 450,
     "stats": {
@@ -72747,7 +72747,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -72757,7 +72757,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6100,
+        "price": 6350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -72783,7 +72783,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5300,
     "regularCostBdt": 5300,
-    "sellPriceBdt": 6100,
+    "sellPriceBdt": 6350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -72848,7 +72848,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -72858,7 +72858,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6100,
+        "price": 6350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -72884,7 +72884,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5300,
     "regularCostBdt": 5300,
-    "sellPriceBdt": 6100,
+    "sellPriceBdt": 6350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -72949,7 +72949,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6100,
+        "price": 6350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -73151,7 +73151,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6700,
     "regularCostBdt": 6700,
-    "sellPriceBdt": 7700,
+    "sellPriceBdt": 7900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -73216,7 +73216,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 7700,
+        "price": 7900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -73242,11 +73242,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1050,
     "regularCostBdt": 1050,
-    "sellPriceBdt": 1200,
+    "sellPriceBdt": 1250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 1200,
+    "startingPrice": 1250,
     "stats": {
       "brand": "Lancome",
       "perfumeName": "Poeme Lancome 4ml",
@@ -73304,7 +73304,7 @@ export const curatedCatalog = [
         "size": "4ML",
         "bottleSizeMl": 4,
         "concentration": "EDT",
-        "price": 1200,
+        "price": 1250,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -73330,14 +73330,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Afkaar 100 Ml",
@@ -73395,7 +73395,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -73421,7 +73421,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -73486,7 +73486,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -73512,7 +73512,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 2950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -73577,7 +73577,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 2950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -73603,7 +73603,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -73668,7 +73668,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -73694,7 +73694,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -73759,7 +73759,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -73785,12 +73785,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -73850,7 +73850,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -73876,12 +73876,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -73941,7 +73941,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -73967,12 +73967,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -74032,7 +74032,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -74058,7 +74058,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -74117,7 +74117,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -74143,12 +74143,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -74208,7 +74208,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -74234,12 +74234,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -74299,7 +74299,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -74325,7 +74325,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -74390,7 +74390,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -74416,7 +74416,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -74481,7 +74481,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -74500,18 +74500,18 @@ export const curatedCatalog = [
     "size": "20ML",
     "bottleSizeMl": 20,
     "concentration": "EDP",
-    "edition": "Full Presentation",
+    "edition": "Miniature Dab / Travel",
     "hasTester": false,
     "gender": "Women",
     "range": "curated",
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 800,
     "regularCostBdt": 800,
-    "sellPriceBdt": 900,
+    "sellPriceBdt": 950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Art Of Universe 20ml For Man And Women",
@@ -74565,11 +74565,11 @@ export const curatedCatalog = [
     "variants": [
       {
         "id": "NCU-0818",
-        "edition": "Full Presentation",
+        "edition": "Miniature Dab / Travel",
         "size": "20ML",
         "bottleSizeMl": 20,
         "concentration": "EDP",
-        "price": 900,
+        "price": 950,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -74595,12 +74595,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 800
+      "10ml": 750
     },
     "startingPrice": 450,
     "stats": {
@@ -74660,7 +74660,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -74686,14 +74686,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Art Of Universe Gift Set",
@@ -74751,7 +74751,7 @@ export const curatedCatalog = [
         "size": "SET BOX",
         "bottleSizeMl": 100,
         "concentration": "SET BOX",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -74777,14 +74777,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 2750,
-    "regularPriceBdt": 3700,
+    "sellPriceBdt": 2850,
+    "regularPriceBdt": 3600,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Art Of Wood For Man",
@@ -74830,8 +74830,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
-        "regularPrice": 3700,
+        "price": 2850,
+        "regularPrice": 3600,
         "hasDecants": true
       }
     ],
@@ -74856,14 +74856,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Asad Bourbon For Men",
@@ -74921,7 +74921,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -74947,7 +74947,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -75012,7 +75012,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -75038,14 +75038,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Asad Zanzibar 100 Ml For Men",
@@ -75103,7 +75103,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -75129,7 +75129,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -75194,7 +75194,7 @@ export const curatedCatalog = [
         "size": "55ML",
         "bottleSizeMl": 55,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -75220,7 +75220,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -75279,7 +75279,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -75305,7 +75305,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -75364,7 +75364,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -75390,7 +75390,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -75449,7 +75449,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -75563,7 +75563,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -75628,7 +75628,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -75654,7 +75654,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -75719,7 +75719,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -75745,7 +75745,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -75810,7 +75810,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -75836,7 +75836,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -75901,7 +75901,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -75927,7 +75927,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -75992,7 +75992,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76018,7 +76018,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -76083,7 +76083,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76109,7 +76109,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -76168,7 +76168,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -76178,7 +76178,7 @@ export const curatedCatalog = [
         "size": "SET BOX",
         "bottleSizeMl": 100,
         "concentration": "SET BOX",
-        "price": 6000,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76204,14 +76204,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
+      "5ml": 450,
       "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Eternal Oud",
@@ -76263,7 +76263,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -76273,7 +76273,7 @@ export const curatedCatalog = [
         "size": "SET BOX",
         "bottleSizeMl": 100,
         "concentration": "SET BOX",
-        "price": 6000,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76299,7 +76299,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 2950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -76364,7 +76364,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 2950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76390,14 +76390,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Fakhar For Women",
@@ -76455,7 +76455,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76481,14 +76481,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Fakhar Gold For Men And Women",
@@ -76546,7 +76546,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76572,7 +76572,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -76637,7 +76637,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76663,7 +76663,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -76728,7 +76728,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76754,12 +76754,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5000,
     "regularCostBdt": 5000,
-    "sellPriceBdt": 5750,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 850
+      "10ml": 800
     },
     "startingPrice": 450,
     "stats": {
@@ -76819,7 +76819,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5750,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76845,14 +76845,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "His Confession For Man",
@@ -76910,7 +76910,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -76936,7 +76936,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -77001,7 +77001,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77027,7 +77027,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3300,
     "regularCostBdt": 3300,
-    "sellPriceBdt": 3800,
+    "sellPriceBdt": 3700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -77104,7 +77104,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3800,
+        "price": 3700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77130,7 +77130,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -77207,7 +77207,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77233,12 +77233,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -77310,7 +77310,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77336,7 +77336,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -77401,7 +77401,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77427,7 +77427,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -77486,7 +77486,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77512,7 +77512,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -77577,7 +77577,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77603,7 +77603,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -77668,7 +77668,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77694,7 +77694,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -77759,7 +77759,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77785,7 +77785,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 2950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -77844,7 +77844,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 2950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77870,12 +77870,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -77935,7 +77935,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -77961,7 +77961,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -78026,7 +78026,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -78052,12 +78052,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -78117,7 +78117,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -78143,8 +78143,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3200,
-    "regularPriceBdt": 3450,
+    "sellPriceBdt": 3250,
+    "regularPriceBdt": 3400,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -78208,8 +78208,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
-        "regularPrice": 3450,
+        "price": 3250,
+        "regularPrice": 3400,
         "hasDecants": true
       }
     ],
@@ -78234,12 +78234,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -78299,7 +78299,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -78325,12 +78325,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -78390,7 +78390,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -78416,12 +78416,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -78481,7 +78481,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -78507,7 +78507,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -78572,7 +78572,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -78598,7 +78598,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -78663,7 +78663,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -78689,7 +78689,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -78754,7 +78754,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -78780,7 +78780,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -78845,7 +78845,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -78871,7 +78871,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -78936,7 +78936,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -78962,7 +78962,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -79027,7 +79027,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79053,7 +79053,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -79118,7 +79118,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79144,14 +79144,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Opulent Dubai For Women And Men",
@@ -79209,7 +79209,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79235,7 +79235,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -79294,7 +79294,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79320,7 +79320,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -79379,7 +79379,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79405,7 +79405,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -79464,7 +79464,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79490,7 +79490,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -79549,7 +79549,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79575,7 +79575,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -79640,7 +79640,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79666,7 +79666,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -79731,7 +79731,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79757,7 +79757,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -79822,7 +79822,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79848,12 +79848,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -79913,7 +79913,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -79939,12 +79939,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 400
+      "10ml": 450
     },
     "startingPrice": 250,
     "stats": {
@@ -80004,7 +80004,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80030,12 +80030,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 400
+      "10ml": 450
     },
     "startingPrice": 250,
     "stats": {
@@ -80095,7 +80095,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80121,12 +80121,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 400
+      "10ml": 450
     },
     "startingPrice": 250,
     "stats": {
@@ -80186,7 +80186,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80212,7 +80212,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -80277,7 +80277,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80303,7 +80303,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 2950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -80362,7 +80362,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 2950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80388,7 +80388,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -80453,7 +80453,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80479,7 +80479,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -80532,7 +80532,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80558,7 +80558,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -80623,7 +80623,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80649,7 +80649,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -80714,7 +80714,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80740,7 +80740,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -80805,7 +80805,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80831,7 +80831,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -80896,7 +80896,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -80922,7 +80922,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -80987,7 +80987,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81013,7 +81013,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -81078,7 +81078,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81104,7 +81104,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -81169,7 +81169,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81195,7 +81195,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -81260,7 +81260,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81286,12 +81286,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -81351,7 +81351,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81377,7 +81377,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -81442,7 +81442,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81468,14 +81468,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Velvet Oud",
@@ -81527,7 +81527,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81553,14 +81553,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Velvet Rose For Men And Women",
@@ -81606,7 +81606,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81632,7 +81632,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -81697,7 +81697,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81723,7 +81723,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -81788,7 +81788,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81814,7 +81814,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -81879,7 +81879,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81905,14 +81905,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Yara Moi",
@@ -81970,7 +81970,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -81996,14 +81996,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Lattafa",
       "perfumeName": "Yara Tous For Women",
@@ -82061,7 +82061,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -82087,12 +82087,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 500
     },
     "startingPrice": 300,
     "stats": {
@@ -82152,7 +82152,7 @@ export const curatedCatalog = [
         "size": "200ML",
         "bottleSizeMl": 200,
         "concentration": "EDP",
-        "price": 6300,
+        "price": 6100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -82266,14 +82266,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 1950,
-    "regularPriceBdt": 2200,
+    "sellPriceBdt": 2000,
+    "regularPriceBdt": 2250,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Louis Cardin",
       "perfumeName": "Credible Mask",
@@ -82331,8 +82331,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
-        "regularPrice": 2200,
+        "price": 2000,
+        "regularPrice": 2250,
         "hasDecants": true
       }
     ],
@@ -82357,14 +82357,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 1950,
-    "regularPriceBdt": 2200,
+    "sellPriceBdt": 2000,
+    "regularPriceBdt": 2250,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Louis Cardin",
       "perfumeName": "Credible Noir",
@@ -82422,8 +82422,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
-        "regularPrice": 2200,
+        "price": 2000,
+        "regularPrice": 2250,
         "hasDecants": true
       }
     ],
@@ -82448,14 +82448,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Louis Cardin",
       "perfumeName": "Exotic Scent",
@@ -82513,7 +82513,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -82539,7 +82539,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -82604,7 +82604,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -82630,8 +82630,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2050,
-    "regularPriceBdt": 2300,
+    "sellPriceBdt": 2150,
+    "regularPriceBdt": 2400,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -82695,8 +82695,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
-        "regularPrice": 2300,
+        "price": 2150,
+        "regularPrice": 2400,
         "hasDecants": true
       }
     ],
@@ -82721,7 +82721,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -82786,7 +82786,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -82812,12 +82812,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -82877,7 +82877,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -82903,7 +82903,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -82956,7 +82956,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -82982,12 +82982,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -83041,7 +83041,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83067,12 +83067,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -83132,7 +83132,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83158,7 +83158,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -83223,7 +83223,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83249,12 +83249,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -83314,7 +83314,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83340,12 +83340,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -83405,7 +83405,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83431,7 +83431,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -83496,7 +83496,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83522,7 +83522,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -83587,7 +83587,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83613,14 +83613,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Avant",
@@ -83678,7 +83678,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83704,7 +83704,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -83769,7 +83769,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83795,7 +83795,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -83860,7 +83860,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83886,7 +83886,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -83945,7 +83945,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -83971,7 +83971,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -84036,7 +84036,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84062,7 +84062,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -84127,7 +84127,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84153,7 +84153,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -84218,7 +84218,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84244,12 +84244,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -84309,7 +84309,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84335,7 +84335,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -84400,7 +84400,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84426,12 +84426,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -84491,7 +84491,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84517,7 +84517,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -84582,7 +84582,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84608,14 +84608,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Glacier Bold For Men",
@@ -84673,7 +84673,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84699,7 +84699,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -84764,7 +84764,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84790,7 +84790,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -84855,7 +84855,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84881,7 +84881,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -84946,7 +84946,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -84972,7 +84972,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -85037,7 +85037,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85063,7 +85063,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -85128,7 +85128,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85154,7 +85154,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -85219,7 +85219,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85245,12 +85245,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3100,
     "regularCostBdt": 3100,
-    "sellPriceBdt": 3550,
+    "sellPriceBdt": 3500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 600
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -85310,7 +85310,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3550,
+        "price": 3500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85336,14 +85336,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Kismet For Men",
@@ -85401,7 +85401,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -85411,7 +85411,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85437,14 +85437,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Kismet For Men",
@@ -85502,7 +85502,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -85512,7 +85512,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85538,7 +85538,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -85603,7 +85603,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85629,7 +85629,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -85694,7 +85694,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85720,7 +85720,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -85785,7 +85785,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85811,7 +85811,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -85876,7 +85876,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85902,7 +85902,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -85955,7 +85955,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -85981,7 +85981,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -86046,7 +86046,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86072,7 +86072,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -86131,7 +86131,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86157,7 +86157,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 2950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -86222,7 +86222,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 2950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86248,7 +86248,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -86301,7 +86301,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86327,14 +86327,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Maison Al Hambra Galatea",
@@ -86392,7 +86392,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86418,7 +86418,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 2950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -86483,7 +86483,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 2950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86509,14 +86509,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Maison Al Hambra Kalos",
@@ -86574,7 +86574,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86600,14 +86600,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Maison Al Hambra Perseus For Men -",
@@ -86665,7 +86665,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86691,7 +86691,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -86756,7 +86756,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86782,7 +86782,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -86847,7 +86847,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86873,7 +86873,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -86926,7 +86926,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -86952,7 +86952,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -87017,7 +87017,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87043,7 +87043,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -87108,7 +87108,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87134,12 +87134,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -87199,7 +87199,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87225,7 +87225,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -87290,7 +87290,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87316,7 +87316,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -87369,7 +87369,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87395,7 +87395,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -87460,7 +87460,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87486,14 +87486,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Salvo Elixir Perfume For Men",
@@ -87551,7 +87551,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87577,7 +87577,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -87642,7 +87642,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87668,7 +87668,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -87733,7 +87733,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87759,12 +87759,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -87824,7 +87824,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87850,7 +87850,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -87909,7 +87909,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -87935,12 +87935,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -87988,7 +87988,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88014,7 +88014,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -88067,7 +88067,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88093,7 +88093,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -88158,7 +88158,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88184,14 +88184,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 300,
+      "5ml": 350,
       "10ml": 600
     },
-    "startingPrice": 300,
+    "startingPrice": 350,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Winsome",
@@ -88249,7 +88249,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88275,7 +88275,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -88340,7 +88340,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88366,7 +88366,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -88431,7 +88431,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88457,14 +88457,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Your Touch Santal For Man",
@@ -88522,7 +88522,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88548,7 +88548,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -88607,7 +88607,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88633,7 +88633,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -88692,7 +88692,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88718,14 +88718,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Maison Alhambra",
       "perfumeName": "Zaffiro Regale",
@@ -88783,7 +88783,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88809,12 +88809,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -88874,7 +88874,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88900,14 +88900,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 400,
-      "10ml": 700
+      "5ml": 350,
+      "10ml": 650
     },
-    "startingPrice": 400,
+    "startingPrice": 350,
     "stats": {
       "brand": "Maison Asrar",
       "perfumeName": "Legacy For Women And Men",
@@ -88965,7 +88965,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4500,
+        "price": 4350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -88991,7 +88991,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -89056,7 +89056,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -89082,12 +89082,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -89147,7 +89147,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -89173,14 +89173,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 400,
-      "10ml": 700
+      "5ml": 350,
+      "10ml": 650
     },
-    "startingPrice": 400,
+    "startingPrice": 350,
     "stats": {
       "brand": "Maison Asrar",
       "perfumeName": "Majesty For Women And Men",
@@ -89238,7 +89238,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4500,
+        "price": 4350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -89264,7 +89264,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -89329,7 +89329,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -89355,14 +89355,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 400,
-      "10ml": 700
+      "5ml": 350,
+      "10ml": 650
     },
-    "startingPrice": 400,
+    "startingPrice": 350,
     "stats": {
       "brand": "Maison Asrar",
       "perfumeName": "Regent For Women And Men",
@@ -89420,7 +89420,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4500,
+        "price": 4350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -89446,12 +89446,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -89511,7 +89511,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -89537,14 +89537,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 400,
-      "10ml": 700
+      "5ml": 350,
+      "10ml": 650
     },
-    "startingPrice": 400,
+    "startingPrice": 350,
     "stats": {
       "brand": "Maison Asrar",
       "perfumeName": "Vanguard By Maison Asrar",
@@ -89602,7 +89602,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4500,
+        "price": 4350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -89628,12 +89628,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -89681,7 +89681,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -89707,11 +89707,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 3200,
+    "startingPrice": 3100,
     "stats": {
       "brand": "Francis Kurkdjian",
       "perfumeName": "Aqua Celestia For Women And Me 5ml Maison",
@@ -89763,7 +89763,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -89789,11 +89789,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 2900,
+    "startingPrice": 2750,
     "stats": {
       "brand": "Francis Kurkdjian",
       "perfumeName": "Aqua Collection Cologne Set 2ml 3 Piece Maison",
@@ -89845,7 +89845,7 @@ export const curatedCatalog = [
         "size": "2ML",
         "bottleSizeMl": 2,
         "concentration": "EDC",
-        "price": 2900,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -89871,11 +89871,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 6550,
+    "startingPrice": 6300,
     "stats": {
       "brand": "Francis Kurkdjian",
       "perfumeName": "Aqua Collection 5ml 3 Piece Maison",
@@ -89927,7 +89927,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6300,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -89953,11 +89953,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 3200,
+    "startingPrice": 3100,
     "stats": {
       "brand": "Francis Kurkdjian",
       "perfumeName": "Aqua Media For Women And Men 5ml Maison",
@@ -90009,7 +90009,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -90035,11 +90035,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 3200,
+    "startingPrice": 3100,
     "stats": {
       "brand": "Maison Francis Kurkdjian",
       "perfumeName": "Aqua Universalis 5ml",
@@ -90091,7 +90091,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -90117,11 +90117,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 3100,
+    "startingPrice": 3000,
     "stats": {
       "brand": "Francis Kurkdjian",
       "perfumeName": "Aqua Vitae For Women And Men 5ml Maison",
@@ -90173,7 +90173,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -90199,11 +90199,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 3200,
+    "startingPrice": 3100,
     "stats": {
       "brand": "Francis Kurkdjian",
       "perfumeName": "Gentle Fluidity Gold For Women And Men 5ml Maison",
@@ -90261,7 +90261,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -90287,11 +90287,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 3100,
+    "startingPrice": 3000,
     "stats": {
       "brand": "Francis Kurkdjian",
       "perfumeName": "Oud Satin Mood For Women And Men 5ml Maison",
@@ -90343,7 +90343,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -90369,14 +90369,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9000,
     "regularCostBdt": 9000,
-    "sellPriceBdt": 10350,
+    "sellPriceBdt": 10050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
-      "10ml": 1200
+      "5ml": 600,
+      "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Mancera",
       "perfumeName": "Amberful For Women And Men Full Presentation",
@@ -90422,7 +90422,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 10350,
+        "price": 10050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -90527,7 +90527,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8400,
     "regularCostBdt": 8400,
-    "sellPriceBdt": 9650,
+    "sellPriceBdt": 9500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -90598,7 +90598,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 9650,
+        "price": 9500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -90624,7 +90624,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8700,
     "regularCostBdt": 8700,
-    "sellPriceBdt": 10000,
+    "sellPriceBdt": 9750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -90695,7 +90695,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 10000,
+        "price": 9750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -91000,7 +91000,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -91065,7 +91065,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -91456,7 +91456,7 @@ export const curatedCatalog = [
     "costPriceBdt": 7800,
     "regularCostBdt": 8800,
     "sellPriceBdt": 8950,
-    "regularPriceBdt": 10100,
+    "regularPriceBdt": 9850,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
@@ -91521,7 +91521,7 @@ export const curatedCatalog = [
         "bottleSizeMl": 120,
         "concentration": "EDP",
         "price": 8950,
-        "regularPrice": 10100,
+        "regularPrice": 9850,
         "hasDecants": true
       },
       {
@@ -91530,8 +91530,8 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 7700,
-        "regularPrice": 9200,
+        "price": 7900,
+        "regularPrice": 9100,
         "hasDecants": true
       }
     ],
@@ -91556,12 +91556,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6700,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 7700,
-    "regularPriceBdt": 9200,
+    "sellPriceBdt": 7900,
+    "regularPriceBdt": 9100,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 900
+      "10ml": 950
     },
     "startingPrice": 500,
     "stats": {
@@ -91622,7 +91622,7 @@ export const curatedCatalog = [
         "bottleSizeMl": 120,
         "concentration": "EDP",
         "price": 8950,
-        "regularPrice": 10100,
+        "regularPrice": 9850,
         "hasDecants": true
       },
       {
@@ -91631,8 +91631,8 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 7700,
-        "regularPrice": 9200,
+        "price": 7900,
+        "regularPrice": 9100,
         "hasDecants": true
       }
     ],
@@ -91657,7 +91657,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7300,
     "regularCostBdt": 7300,
-    "sellPriceBdt": 8400,
+    "sellPriceBdt": 8500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -91722,7 +91722,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 8400,
+        "price": 8500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -91748,14 +91748,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8800,
     "regularCostBdt": 8800,
-    "sellPriceBdt": 10100,
+    "sellPriceBdt": 9850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
+      "5ml": 600,
       "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Mancera",
       "perfumeName": "Red Tobacco",
@@ -91807,7 +91807,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 10100,
+        "price": 9850,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -91902,7 +91902,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 10100,
+        "price": 9850,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -91938,14 +91938,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6200,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7150,
-    "regularPriceBdt": 7450,
+    "sellPriceBdt": 7400,
+    "regularPriceBdt": 7750,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
-      "10ml": 850
+      "5ml": 500,
+      "10ml": 900
     },
-    "startingPrice": 450,
+    "startingPrice": 500,
     "stats": {
       "brand": "Mancera",
       "perfumeName": "Roses Vanille For Women",
@@ -91991,8 +91991,8 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 7150,
-        "regularPrice": 7450,
+        "price": 7400,
+        "regularPrice": 7750,
         "hasDecants": true
       }
     ],
@@ -92199,14 +92199,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 9100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
+      "5ml": 550,
       "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Mancera",
       "perfumeName": "Tonka Cola For Woman And Man Full Presentation",
@@ -92264,7 +92264,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 9200,
+        "price": 9100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -92290,7 +92290,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8400,
     "regularCostBdt": 8400,
-    "sellPriceBdt": 9650,
+    "sellPriceBdt": 9500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -92355,7 +92355,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDP",
-        "price": 9650,
+        "price": 9500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -92478,7 +92478,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -92543,7 +92543,7 @@ export const curatedCatalog = [
         "size": "120ML",
         "bottleSizeMl": 120,
         "concentration": "EDT",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -92569,14 +92569,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 900
+      "5ml": 450,
+      "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Mercedes-Benz",
       "perfumeName": "Mercedes Benz Club Black",
@@ -92634,7 +92634,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -92660,14 +92660,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6800,
     "regularCostBdt": 6800,
-    "sellPriceBdt": 7800,
+    "sellPriceBdt": 7500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
-      "10ml": 1100
+      "5ml": 550,
+      "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Mercedes-Benz",
       "perfumeName": "Mercedes Benz Club Black For Men",
@@ -92725,7 +92725,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 7800,
+        "price": 7500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -92839,12 +92839,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8500,
     "regularCostBdt": 8500,
-    "sellPriceBdt": 9800,
+    "sellPriceBdt": 9350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1350
+      "10ml": 1250
     },
     "startingPrice": 700,
     "stats": {
@@ -92904,7 +92904,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 9800,
+        "price": 9350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -92930,14 +92930,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Ministry Of Oud Saudi Dupe (Paris Corner)",
       "perfumeName": "Oud Satin For Women And Men",
@@ -92989,7 +92989,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -93103,7 +93103,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -93168,7 +93168,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -93282,7 +93282,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -93347,7 +93347,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -93373,7 +93373,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -93438,7 +93438,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 5500,
+        "price": 5600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -93464,12 +93464,113 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7750,
+    "regularPriceBdt": null,
+    "priceOnRequest": false,
+    "decantPrices": {
+      "5ml": 600,
+      "10ml": 1100
+    },
+    "startingPrice": 600,
+    "stats": {
+      "brand": "Montblanc",
+      "perfumeName": "Explorer For Men",
+      "accords": [
+        {
+          "name": "aromatic",
+          "weight": 100,
+          "color": "#319795",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh spicy",
+          "weight": 88,
+          "color": "#6b8e23",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "woody",
+          "weight": 76,
+          "color": "#8c6239",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "citrus",
+          "weight": 65,
+          "color": "#fbc02d",
+          "textColor": "#2d2d2d"
+        }
+      ],
+      "pyramid": {
+        "top": "AROMATIC chords, Sparkling Citrus & Fresh Spices",
+        "heart": "Distilled fresh spicy Heart with Precious Woods",
+        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+      },
+      "metrics": {
+        "longevity": {
+          "rating": "Long Lasting (8–10 Hours)",
+          "score": 84
+        },
+        "sillage": {
+          "rating": "Moderate to Strong Aura",
+          "score": 82
+        },
+        "season": "Versatile All-Season Signature",
+        "dayNight": "Day & Evening Transition",
+        "rating": 4.7,
+        "reviewsCount": 742
+      }
+    },
+    "description": "100% genuine factory sealed Explorer For Men by Montblanc. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
+    "variants": [
+      {
+        "id": "NCU-1029",
+        "edition": "Full Presentation",
+        "size": "100ML",
+        "bottleSizeMl": 100,
+        "concentration": "EDP",
+        "price": 7750,
+        "regularPrice": null,
+        "hasDecants": true
+      },
+      {
+        "id": "NCU-1030",
+        "edition": "Full Presentation",
+        "size": "100ML",
+        "bottleSizeMl": 100,
+        "concentration": "EDP",
+        "price": 6950,
+        "regularPrice": null,
+        "hasDecants": true
+      }
+    ],
+    "hasTesterAvailable": false
+  },
+  {
+    "id": "NCU-1030",
+    "sl": 1030,
+    "familyKey": "montblancexplorerformen",
+    "rawName": "EXPLORER FOR MEN EDP 100ML",
+    "name": "Explorer For Men",
+    "brand": "Montblanc",
+    "categoryOrigin": "ORIGINAL LUXURY",
+    "originTier": "Original Niche & Luxury",
+    "size": "100ML",
+    "bottleSizeMl": 100,
+    "concentration": "EDP",
+    "edition": "Full Presentation",
+    "hasTester": false,
+    "gender": "Men",
+    "range": "curated",
+    "rangeLabel": "Curated (Authentic)",
+    "costPriceBdt": 5800,
+    "regularCostBdt": 5800,
+    "sellPriceBdt": 6950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1050
+      "10ml": 1000
     },
     "startingPrice": 550,
     "stats": {
@@ -93529,7 +93630,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -93539,108 +93640,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6650,
-        "regularPrice": null,
-        "hasDecants": true
-      }
-    ],
-    "hasTesterAvailable": false
-  },
-  {
-    "id": "NCU-1030",
-    "sl": 1030,
-    "familyKey": "montblancexplorerformen",
-    "rawName": "EXPLORER FOR MEN EDP 100ML",
-    "name": "Explorer For Men",
-    "brand": "Montblanc",
-    "categoryOrigin": "ORIGINAL LUXURY",
-    "originTier": "Original Niche & Luxury",
-    "size": "100ML",
-    "bottleSizeMl": 100,
-    "concentration": "EDP",
-    "edition": "Full Presentation",
-    "hasTester": false,
-    "gender": "Men",
-    "range": "curated",
-    "rangeLabel": "Curated (Authentic)",
-    "costPriceBdt": 5800,
-    "regularCostBdt": 5800,
-    "sellPriceBdt": 6650,
-    "regularPriceBdt": null,
-    "priceOnRequest": false,
-    "decantPrices": {
-      "5ml": 500,
-      "10ml": 950
-    },
-    "startingPrice": 500,
-    "stats": {
-      "brand": "Montblanc",
-      "perfumeName": "Explorer For Men",
-      "accords": [
-        {
-          "name": "aromatic",
-          "weight": 100,
-          "color": "#319795",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "fresh spicy",
-          "weight": 88,
-          "color": "#6b8e23",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "woody",
-          "weight": 76,
-          "color": "#8c6239",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "citrus",
-          "weight": 65,
-          "color": "#fbc02d",
-          "textColor": "#2d2d2d"
-        }
-      ],
-      "pyramid": {
-        "top": "AROMATIC chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled fresh spicy Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
-      },
-      "metrics": {
-        "longevity": {
-          "rating": "Long Lasting (8–10 Hours)",
-          "score": 84
-        },
-        "sillage": {
-          "rating": "Moderate to Strong Aura",
-          "score": 82
-        },
-        "season": "Versatile All-Season Signature",
-        "dayNight": "Day & Evening Transition",
-        "rating": 4.7,
-        "reviewsCount": 742
-      }
-    },
-    "description": "100% genuine factory sealed Explorer For Men by Montblanc. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
-    "variants": [
-      {
-        "id": "NCU-1029",
-        "edition": "Full Presentation",
-        "size": "100ML",
-        "bottleSizeMl": 100,
-        "concentration": "EDP",
-        "price": 7450,
-        "regularPrice": null,
-        "hasDecants": true
-      },
-      {
-        "id": "NCU-1030",
-        "edition": "Full Presentation",
-        "size": "100ML",
-        "bottleSizeMl": 100,
-        "concentration": "EDP",
-        "price": 6650,
+        "price": 6950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -93666,14 +93666,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5800,
     "regularCostBdt": 5800,
-    "sellPriceBdt": 6650,
+    "sellPriceBdt": 6950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
-      "10ml": 950
+      "5ml": 550,
+      "10ml": 1000
     },
-    "startingPrice": 500,
+    "startingPrice": 550,
     "stats": {
       "brand": "Montblanc",
       "perfumeName": "Explorer Ultra Blue For Men",
@@ -93725,7 +93725,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6650,
+        "price": 6950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -93839,7 +93839,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6900,
     "regularCostBdt": 6900,
-    "sellPriceBdt": 7950,
+    "sellPriceBdt": 8100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -93898,7 +93898,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7950,
+        "price": 8100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -93924,12 +93924,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 850
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -93989,7 +93989,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 4500,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -94015,7 +94015,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -94080,7 +94080,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4500,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -94106,12 +94106,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6700,
     "regularCostBdt": 6700,
-    "sellPriceBdt": 7700,
+    "sellPriceBdt": 7900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1050
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -94171,7 +94171,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7700,
+        "price": 7900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -94197,7 +94197,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 5150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -94262,7 +94262,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4950,
+        "price": 5150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -94288,12 +94288,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 850
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -94353,7 +94353,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 4500,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -94555,11 +94555,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 750,
     "regularCostBdt": 750,
-    "sellPriceBdt": 850,
+    "sellPriceBdt": 900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 850,
+    "startingPrice": 900,
     "stats": {
       "brand": "Moschino",
       "perfumeName": "Forever Sailing For Men 4.5ml",
@@ -94617,7 +94617,7 @@ export const curatedCatalog = [
         "size": "4.5ML",
         "bottleSizeMl": 5,
         "concentration": "EDT",
-        "price": 850,
+        "price": 900,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -94643,7 +94643,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3300,
     "regularCostBdt": 3300,
-    "sellPriceBdt": 3800,
+    "sellPriceBdt": 3950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -94702,7 +94702,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3800,
+        "price": 3950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -94728,7 +94728,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3300,
     "regularCostBdt": 3300,
-    "sellPriceBdt": 3800,
+    "sellPriceBdt": 3950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -94787,7 +94787,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3800,
+        "price": 3950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -94813,12 +94813,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -94878,7 +94878,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -94904,7 +94904,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -94969,7 +94969,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6300,
+        "price": 6250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -94995,7 +94995,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 6150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -95060,7 +95060,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 6150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95086,7 +95086,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5800,
     "regularCostBdt": 5800,
-    "sellPriceBdt": 6650,
+    "sellPriceBdt": 6500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -95151,7 +95151,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6650,
+        "price": 6500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95177,14 +95177,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 8800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 700,
-      "10ml": 1250
+      "5ml": 650,
+      "10ml": 1200
     },
-    "startingPrice": 700,
+    "startingPrice": 650,
     "stats": {
       "brand": "Mugler",
       "perfumeName": "A*men Pour Havane",
@@ -95242,7 +95242,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 9200,
+        "price": 8800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95268,14 +95268,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10000,
     "regularCostBdt": 10000,
-    "sellPriceBdt": 11500,
+    "sellPriceBdt": 11000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1300,
-      "10ml": 2450
+      "5ml": 1250,
+      "10ml": 2350
     },
-    "startingPrice": 1300,
+    "startingPrice": 1250,
     "stats": {
       "brand": "Mugler",
       "perfumeName": "Alien Eau Sublime",
@@ -95333,7 +95333,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDT",
-        "price": 11500,
+        "price": 11000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95359,14 +95359,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10000,
     "regularCostBdt": 10000,
-    "sellPriceBdt": 11500,
+    "sellPriceBdt": 11000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1300,
-      "10ml": 2450
+      "5ml": 1250,
+      "10ml": 2350
     },
-    "startingPrice": 1300,
+    "startingPrice": 1250,
     "stats": {
       "brand": "Mugler",
       "perfumeName": "Alien Fusion",
@@ -95424,7 +95424,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDP",
-        "price": 11500,
+        "price": 11000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95450,12 +95450,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -95515,7 +95515,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4600,
+        "price": 4800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95541,14 +95541,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 400,
-      "10ml": 750
+      "5ml": 450,
+      "10ml": 800
     },
-    "startingPrice": 400,
+    "startingPrice": 450,
     "stats": {
       "brand": "Mugler",
       "perfumeName": "Alien Mugler",
@@ -95606,7 +95606,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95632,7 +95632,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5800,
     "regularCostBdt": 5800,
-    "sellPriceBdt": 6650,
+    "sellPriceBdt": 6500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -95697,7 +95697,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6650,
+        "price": 6500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95723,7 +95723,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7800,
     "regularCostBdt": 7800,
-    "sellPriceBdt": 8950,
+    "sellPriceBdt": 8600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -95788,7 +95788,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8950,
+        "price": 8600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95814,14 +95814,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10000,
     "regularCostBdt": 10000,
-    "sellPriceBdt": 11500,
+    "sellPriceBdt": 11000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1300,
-      "10ml": 2450
+      "5ml": 1250,
+      "10ml": 2350
     },
-    "startingPrice": 1300,
+    "startingPrice": 1250,
     "stats": {
       "brand": "Mugler",
       "perfumeName": "Thierry Mugler Alien Eau Luminescente",
@@ -95879,7 +95879,7 @@ export const curatedCatalog = [
         "size": "60ML",
         "bottleSizeMl": 60,
         "concentration": "EDT",
-        "price": 11500,
+        "price": 11000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95905,14 +95905,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 8800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 700,
-      "10ml": 1250
+      "5ml": 650,
+      "10ml": 1200
     },
-    "startingPrice": 700,
+    "startingPrice": 650,
     "stats": {
       "brand": "Mugler",
       "perfumeName": "Thierry Mugler Ice Men For Men",
@@ -95970,7 +95970,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 9200,
+        "price": 8800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -95996,14 +95996,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 25500,
     "regularCostBdt": 25500,
-    "sellPriceBdt": 28550,
+    "sellPriceBdt": 28100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1900,
-      "10ml": 3600
+      "5ml": 1850,
+      "10ml": 3500
     },
-    "startingPrice": 1900,
+    "startingPrice": 1850,
     "stats": {
       "brand": "Mugler",
       "perfumeName": "Thierry Mugler Pure Havane For Men",
@@ -96061,7 +96061,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 28550,
+        "price": 28100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -96087,11 +96087,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 2550,
+    "startingPrice": 2450,
     "stats": {
       "brand": "Narciso Rodriguez",
       "perfumeName": "Bleu Noir 10ml Dab",
@@ -96149,7 +96149,7 @@ export const curatedCatalog = [
         "size": "10ML",
         "bottleSizeMl": 10,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2450,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -96175,7 +96175,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -96240,7 +96240,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -96266,12 +96266,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -96331,7 +96331,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -96357,12 +96357,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -96422,7 +96422,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3100,
+        "price": 3200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -96448,14 +96448,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
+      "5ml": 450,
       "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Ne'emah",
       "perfumeName": "Pour Homme Ne'emah For Fragrance & Oudh For Men",
@@ -96507,7 +96507,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -96533,12 +96533,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 14500,
     "regularCostBdt": 14500,
-    "sellPriceBdt": 16250,
+    "sellPriceBdt": 16000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 1100,
-      "10ml": 2100
+      "10ml": 2050
     },
     "startingPrice": 1100,
     "stats": {
@@ -96598,7 +96598,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 16250,
+        "price": 16000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -96715,14 +96715,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 15500,
     "regularCostBdt": 15500,
-    "sellPriceBdt": 17350,
+    "sellPriceBdt": 17050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1200,
-      "10ml": 2250
+      "5ml": 1150,
+      "10ml": 2200
     },
-    "startingPrice": 1200,
+    "startingPrice": 1150,
     "stats": {
       "brand": "Nishane",
       "perfumeName": "Hacivat",
@@ -96780,7 +96780,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 17350,
+        "price": 17050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -96806,14 +96806,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10300,
     "regularCostBdt": 10300,
-    "sellPriceBdt": 11550,
+    "sellPriceBdt": 11350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1550,
-      "10ml": 2900
+      "5ml": 1500,
+      "10ml": 2850
     },
-    "startingPrice": 1550,
+    "startingPrice": 1500,
     "stats": {
       "brand": "Nishane",
       "perfumeName": "Hacivat For Men And Women",
@@ -96871,7 +96871,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 11550,
+        "price": 11350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -96897,14 +96897,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 19000,
     "regularCostBdt": 19000,
-    "sellPriceBdt": 21300,
+    "sellPriceBdt": 20900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1450,
-      "10ml": 2700
+      "5ml": 1400,
+      "10ml": 2650
     },
-    "startingPrice": 1450,
+    "startingPrice": 1400,
     "stats": {
       "brand": "Nishane",
       "perfumeName": "Hacivat X For Women And Men",
@@ -96962,7 +96962,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 21300,
+        "price": 20900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -96988,14 +96988,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 14000,
     "regularCostBdt": 14000,
-    "sellPriceBdt": 15700,
+    "sellPriceBdt": 15450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1100,
-      "10ml": 2050
+      "5ml": 1050,
+      "10ml": 2000
     },
-    "startingPrice": 1100,
+    "startingPrice": 1050,
     "stats": {
       "brand": "Nishane",
       "perfumeName": "Hundred Silent Ways For Women And Men",
@@ -97053,7 +97053,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 15700,
+        "price": 15450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97079,14 +97079,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9000,
     "regularCostBdt": 9000,
-    "sellPriceBdt": 10350,
+    "sellPriceBdt": 10050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1400,
-      "10ml": 2650
+      "5ml": 1350,
+      "10ml": 2550
     },
-    "startingPrice": 1400,
+    "startingPrice": 1350,
     "stats": {
       "brand": "Nishane",
       "perfumeName": "Wulong Cha",
@@ -97144,7 +97144,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 10350,
+        "price": 10050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97170,7 +97170,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 15000,
     "regularCostBdt": 15000,
-    "sellPriceBdt": 16800,
+    "sellPriceBdt": 16500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -97235,7 +97235,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 16800,
+        "price": 16500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97261,14 +97261,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9000,
     "regularCostBdt": 9000,
-    "sellPriceBdt": 10350,
+    "sellPriceBdt": 10050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1400,
-      "10ml": 2650
+      "5ml": 1350,
+      "10ml": 2550
     },
-    "startingPrice": 1400,
+    "startingPrice": 1350,
     "stats": {
       "brand": "Nishane",
       "perfumeName": "Zenne Nishane",
@@ -97326,7 +97326,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 10350,
+        "price": 10050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97352,12 +97352,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -97417,7 +97417,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97443,7 +97443,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -97508,7 +97508,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97534,7 +97534,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -97599,7 +97599,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97625,7 +97625,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -97690,7 +97690,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97716,7 +97716,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -97781,7 +97781,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97807,7 +97807,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -97872,7 +97872,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97898,7 +97898,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -97951,7 +97951,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -97977,7 +97977,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -98042,7 +98042,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -98068,12 +98068,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 14000,
     "regularCostBdt": 14000,
-    "sellPriceBdt": 15700,
+    "sellPriceBdt": 15450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 2050,
-      "10ml": 3900
+      "10ml": 3850
     },
     "startingPrice": 2050,
     "stats": {
@@ -98133,7 +98133,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 15700,
+        "price": 15450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -98159,14 +98159,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 16500,
     "regularCostBdt": 16500,
-    "sellPriceBdt": 18500,
+    "sellPriceBdt": 18150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 2400,
-      "10ml": 4600
+      "5ml": 2350,
+      "10ml": 4500
     },
-    "startingPrice": 2400,
+    "startingPrice": 2350,
     "stats": {
       "brand": "Orto Parisi",
       "perfumeName": "Cuoium",
@@ -98224,7 +98224,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 18500,
+        "price": 18150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -98250,14 +98250,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 16000,
     "regularCostBdt": 16000,
-    "sellPriceBdt": 17900,
+    "sellPriceBdt": 17600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 2350,
-      "10ml": 4450
+      "5ml": 2300,
+      "10ml": 4350
     },
-    "startingPrice": 2350,
+    "startingPrice": 2300,
     "stats": {
       "brand": "Orto Parisi",
       "perfumeName": "Megamare For Women And Men",
@@ -98315,7 +98315,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 17900,
+        "price": 17600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -98341,12 +98341,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 13700,
     "regularCostBdt": 13700,
-    "sellPriceBdt": 15350,
+    "sellPriceBdt": 15100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 1050,
-      "10ml": 2000
+      "10ml": 1950
     },
     "startingPrice": 1050,
     "stats": {
@@ -98406,7 +98406,7 @@ export const curatedCatalog = [
         "size": "TESTER",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 15350,
+        "price": 15100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -98432,12 +98432,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 14000,
     "regularCostBdt": 14000,
-    "sellPriceBdt": 15700,
+    "sellPriceBdt": 15450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 2050,
-      "10ml": 3900
+      "10ml": 3850
     },
     "startingPrice": 2050,
     "stats": {
@@ -98497,7 +98497,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 15700,
+        "price": 15450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -98523,12 +98523,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 14000,
     "regularCostBdt": 14000,
-    "sellPriceBdt": 15700,
+    "sellPriceBdt": 15450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 2050,
-      "10ml": 3900
+      "10ml": 3850
     },
     "startingPrice": 2050,
     "stats": {
@@ -98588,7 +98588,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 15700,
+        "price": 15450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -98614,12 +98614,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 14000,
     "regularCostBdt": 14000,
-    "sellPriceBdt": 15700,
+    "sellPriceBdt": 15450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 2050,
-      "10ml": 3900
+      "10ml": 3850
     },
     "startingPrice": 2050,
     "stats": {
@@ -98679,7 +98679,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 15700,
+        "price": 15450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -98705,12 +98705,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 14000,
     "regularCostBdt": 14000,
-    "sellPriceBdt": 15700,
+    "sellPriceBdt": 15450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 2050,
-      "10ml": 3900
+      "10ml": 3850
     },
     "startingPrice": 2050,
     "stats": {
@@ -98770,7 +98770,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 15700,
+        "price": 15450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -98796,7 +98796,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -98873,7 +98873,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -98899,7 +98899,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -98958,7 +98958,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -99072,7 +99072,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -99137,7 +99137,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6300,
+        "price": 6250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -99163,12 +99163,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6200,
     "regularCostBdt": 6200,
-    "sellPriceBdt": 7150,
+    "sellPriceBdt": 6850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1000
+      "10ml": 950
     },
     "startingPrice": 550,
     "stats": {
@@ -99228,7 +99228,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 7150,
+        "price": 6850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -99254,7 +99254,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 7750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -99319,7 +99319,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8050,
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -99345,14 +99345,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5900,
     "regularCostBdt": 5900,
-    "sellPriceBdt": 6800,
+    "sellPriceBdt": 6600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 550,
+      "5ml": 500,
       "10ml": 950
     },
-    "startingPrice": 550,
+    "startingPrice": 500,
     "stats": {
       "brand": "Paco Rabanne",
       "perfumeName": "Invictus",
@@ -99410,7 +99410,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6800,
+        "price": 6600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -99436,14 +99436,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
+      "5ml": 450,
       "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Paco Rabanne",
       "perfumeName": "One Million",
@@ -99501,7 +99501,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6000,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -99615,7 +99615,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7000,
     "regularCostBdt": 7000,
-    "sellPriceBdt": 8050,
+    "sellPriceBdt": 7750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -99680,7 +99680,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8050,
+        "price": 7750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -99706,14 +99706,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7300,
     "regularCostBdt": 7300,
-    "sellPriceBdt": 8400,
+    "sellPriceBdt": 8050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
-      "10ml": 1150
+      "5ml": 600,
+      "10ml": 1100
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Paco Rabanne",
       "perfumeName": "Phantom For Men",
@@ -99771,7 +99771,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8400,
+        "price": 8050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -99869,7 +99869,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -99895,7 +99895,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -99970,7 +99970,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -99996,7 +99996,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100061,7 +100061,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100087,7 +100087,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100152,7 +100152,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100178,7 +100178,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100249,7 +100249,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100275,7 +100275,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100340,7 +100340,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100366,7 +100366,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100425,7 +100425,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100451,7 +100451,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100516,7 +100516,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100542,7 +100542,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100607,7 +100607,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100633,7 +100633,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100686,7 +100686,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100712,7 +100712,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100777,7 +100777,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100803,7 +100803,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100868,7 +100868,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100894,7 +100894,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -100959,7 +100959,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -100985,7 +100985,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101050,7 +101050,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101076,7 +101076,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101141,7 +101141,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101167,7 +101167,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101220,7 +101220,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101246,7 +101246,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101305,7 +101305,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101331,7 +101331,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101396,7 +101396,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101422,7 +101422,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101487,7 +101487,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101513,7 +101513,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101578,7 +101578,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101604,7 +101604,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101669,7 +101669,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101695,7 +101695,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101754,7 +101754,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101780,7 +101780,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101857,7 +101857,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101883,7 +101883,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -101948,7 +101948,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -101974,7 +101974,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -102033,7 +102033,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102059,7 +102059,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -102136,7 +102136,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102162,7 +102162,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -102227,7 +102227,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102253,7 +102253,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -102318,7 +102318,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102344,7 +102344,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -102421,7 +102421,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102447,7 +102447,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -102512,7 +102512,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102538,7 +102538,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -102603,7 +102603,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102629,7 +102629,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -102694,7 +102694,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102720,12 +102720,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -102785,7 +102785,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102811,7 +102811,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -102876,7 +102876,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102902,7 +102902,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -102967,7 +102967,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -102993,12 +102993,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 3900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 650
+      "10ml": 600
     },
     "startingPrice": 350,
     "stats": {
@@ -103052,7 +103052,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 4000,
+        "price": 3900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103078,7 +103078,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -103143,7 +103143,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 4250,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103169,7 +103169,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -103234,7 +103234,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103260,7 +103260,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -103325,7 +103325,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103351,7 +103351,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -103416,7 +103416,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103442,7 +103442,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -103507,7 +103507,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103533,7 +103533,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -103598,7 +103598,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 4250,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103624,7 +103624,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -103689,7 +103689,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103715,7 +103715,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -103780,7 +103780,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103806,7 +103806,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -103871,7 +103871,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103897,7 +103897,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -103962,7 +103962,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -103988,7 +103988,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -104053,7 +104053,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104079,7 +104079,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -104144,7 +104144,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104170,12 +104170,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -104235,7 +104235,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104261,7 +104261,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -104326,7 +104326,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104352,7 +104352,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -104417,7 +104417,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104443,7 +104443,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -104508,7 +104508,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104534,7 +104534,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -104599,7 +104599,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3900,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104625,7 +104625,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -104684,7 +104684,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104710,7 +104710,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -104775,7 +104775,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104801,7 +104801,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -104866,7 +104866,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104892,7 +104892,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -104957,7 +104957,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -104983,7 +104983,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -105048,7 +105048,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105074,7 +105074,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12300,
     "regularCostBdt": 12300,
-    "sellPriceBdt": 13800,
+    "sellPriceBdt": 13550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -105139,7 +105139,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDP",
-        "price": 13800,
+        "price": 13550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105165,12 +105165,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -105230,7 +105230,7 @@ export const curatedCatalog = [
         "size": "65ML",
         "bottleSizeMl": 65,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105256,12 +105256,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -105321,7 +105321,7 @@ export const curatedCatalog = [
         "size": "65ML",
         "bottleSizeMl": 65,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105347,12 +105347,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -105412,7 +105412,7 @@ export const curatedCatalog = [
         "size": "65ML",
         "bottleSizeMl": 65,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105438,7 +105438,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -105503,7 +105503,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105529,12 +105529,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2700,
     "regularCostBdt": 2700,
-    "sellPriceBdt": 3100,
+    "sellPriceBdt": 3150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -105582,7 +105582,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3100,
+        "price": 3150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105608,7 +105608,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -105673,7 +105673,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105699,7 +105699,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -105764,7 +105764,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105790,7 +105790,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -105855,7 +105855,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105881,7 +105881,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -105946,7 +105946,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -105972,7 +105972,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -106037,7 +106037,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106063,12 +106063,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -106128,7 +106128,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106154,7 +106154,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -106219,7 +106219,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106245,7 +106245,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -106310,7 +106310,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106336,7 +106336,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -106401,7 +106401,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106427,7 +106427,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -106492,7 +106492,7 @@ export const curatedCatalog = [
         "size": "70ML",
         "bottleSizeMl": 70,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106518,7 +106518,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -106583,7 +106583,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106609,7 +106609,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -106674,7 +106674,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106700,7 +106700,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -106765,7 +106765,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106791,7 +106791,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -106856,7 +106856,7 @@ export const curatedCatalog = [
         "size": "85ML",
         "bottleSizeMl": 85,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106882,7 +106882,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -106947,7 +106947,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -106973,12 +106973,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -107038,7 +107038,7 @@ export const curatedCatalog = [
         "size": "65ML",
         "bottleSizeMl": 65,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107064,7 +107064,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -107117,7 +107117,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107143,7 +107143,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -107208,7 +107208,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107234,7 +107234,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -107299,7 +107299,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107325,7 +107325,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -107390,7 +107390,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107416,7 +107416,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -107469,7 +107469,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107495,7 +107495,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -107560,7 +107560,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107586,7 +107586,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -107645,7 +107645,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107671,7 +107671,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -107736,7 +107736,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107762,7 +107762,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -107827,7 +107827,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107853,7 +107853,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -107918,7 +107918,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -107944,7 +107944,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -108009,7 +108009,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -108035,8 +108035,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1400,
     "regularCostBdt": 1500,
-    "sellPriceBdt": 1600,
-    "regularPriceBdt": 1700,
+    "sellPriceBdt": 1650,
+    "regularPriceBdt": 1800,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 200,
@@ -108100,8 +108100,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 1600,
-        "regularPrice": 1700,
+        "price": 1650,
+        "regularPrice": 1800,
         "hasDecants": true
       }
     ],
@@ -108126,7 +108126,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1500,
     "regularCostBdt": 1500,
-    "sellPriceBdt": 1700,
+    "sellPriceBdt": 1800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -108197,7 +108197,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1700,
+        "price": 1800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -108223,7 +108223,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1500,
     "regularCostBdt": 1500,
-    "sellPriceBdt": 1700,
+    "sellPriceBdt": 1800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -108282,7 +108282,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1700,
+        "price": 1800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -108390,14 +108390,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6800,
     "regularCostBdt": 6800,
-    "sellPriceBdt": 7800,
+    "sellPriceBdt": 7500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
-      "10ml": 1100
+      "5ml": 550,
+      "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Prada",
       "perfumeName": "Amber Pour Homme",
@@ -108443,7 +108443,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 7800,
+        "price": 7500,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -108453,7 +108453,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 6900,
+        "price": 6700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -108479,12 +108479,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6000,
     "regularCostBdt": 6000,
-    "sellPriceBdt": 6900,
+    "sellPriceBdt": 6700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 950,
-      "10ml": 1800
+      "10ml": 1750
     },
     "startingPrice": 950,
     "stats": {
@@ -108532,7 +108532,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 7800,
+        "price": 7500,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -108542,7 +108542,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 6900,
+        "price": 6700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -108568,12 +108568,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7200,
     "regularCostBdt": 7200,
-    "sellPriceBdt": 8300,
+    "sellPriceBdt": 7950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1150
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -108621,7 +108621,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8300,
+        "price": 7950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -108647,11 +108647,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 800,
     "regularCostBdt": 800,
-    "sellPriceBdt": 900,
+    "sellPriceBdt": 950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Prada",
       "perfumeName": "Candy 6.5 Ml For Women Dab",
@@ -108709,7 +108709,7 @@ export const curatedCatalog = [
         "size": "6.5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 900,
+        "price": 950,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -108735,7 +108735,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -108800,7 +108800,7 @@ export const curatedCatalog = [
         "size": "80ML",
         "bottleSizeMl": 80,
         "concentration": "EDP",
-        "price": 6300,
+        "price": 6250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -108826,7 +108826,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -108891,7 +108891,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 6300,
+        "price": 6250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -108917,14 +108917,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12500,
     "regularCostBdt": 12500,
-    "sellPriceBdt": 14000,
+    "sellPriceBdt": 13800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1000,
-      "10ml": 1850
+      "5ml": 950,
+      "10ml": 1800
     },
-    "startingPrice": 1000,
+    "startingPrice": 950,
     "stats": {
       "brand": "Prada",
       "perfumeName": "L'homme Intense For Men",
@@ -108982,7 +108982,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 14000,
+        "price": 13800,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -108992,7 +108992,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 15700,
+        "price": 15450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -109018,14 +109018,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 14000,
     "regularCostBdt": 14000,
-    "sellPriceBdt": 15700,
+    "sellPriceBdt": 15450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1100,
-      "10ml": 2050
+      "5ml": 1050,
+      "10ml": 2000
     },
-    "startingPrice": 1100,
+    "startingPrice": 1050,
     "stats": {
       "brand": "Prada",
       "perfumeName": "L'homme Intense For Men",
@@ -109083,7 +109083,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 14000,
+        "price": 13800,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -109093,7 +109093,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 15700,
+        "price": 15450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -109119,12 +109119,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7200,
     "regularCostBdt": 7200,
-    "sellPriceBdt": 8300,
+    "sellPriceBdt": 7950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1150
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -109184,7 +109184,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8300,
+        "price": 7950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -109210,14 +109210,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6700,
     "regularCostBdt": 6700,
-    "sellPriceBdt": 7700,
+    "sellPriceBdt": 7400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
+      "5ml": 550,
       "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Prada",
       "perfumeName": "Luna Rossa",
@@ -109275,7 +109275,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 7700,
+        "price": 7400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -109301,11 +109301,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1000,
     "regularCostBdt": 1000,
-    "sellPriceBdt": 1150,
+    "sellPriceBdt": 1200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 1150,
+    "startingPrice": 1200,
     "stats": {
       "brand": "Ralph Lauren",
       "perfumeName": "Romance Ralph Lauren For Women 7ml",
@@ -109363,7 +109363,7 @@ export const curatedCatalog = [
         "size": "7ML",
         "bottleSizeMl": 7,
         "concentration": "EDP",
-        "price": 1150,
+        "price": 1200,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -109480,7 +109480,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -109545,7 +109545,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -109571,7 +109571,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -109624,7 +109624,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -109650,14 +109650,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10200,
     "regularCostBdt": 10200,
-    "sellPriceBdt": 11400,
+    "sellPriceBdt": 11250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1550,
-      "10ml": 2900
+      "5ml": 1500,
+      "10ml": 2850
     },
-    "startingPrice": 1550,
+    "startingPrice": 1500,
     "stats": {
       "brand": "Rasasi",
       "perfumeName": "Attar Al Boruzz Lamaat Musk Tabriz For Men",
@@ -109703,7 +109703,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 11400,
+        "price": 11250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -109729,7 +109729,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -109794,7 +109794,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -109820,12 +109820,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -109885,7 +109885,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -109911,7 +109911,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -109976,7 +109976,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -110002,7 +110002,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -110067,7 +110067,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -110093,7 +110093,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -110158,7 +110158,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -110184,12 +110184,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 900
+      "10ml": 950
     },
     "startingPrice": 500,
     "stats": {
@@ -110249,7 +110249,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -110275,7 +110275,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -110340,7 +110340,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -110366,8 +110366,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2050,
-    "regularPriceBdt": 2550,
+    "sellPriceBdt": 2150,
+    "regularPriceBdt": 2600,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
@@ -110431,8 +110431,8 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 2050,
-        "regularPrice": 2550,
+        "price": 2150,
+        "regularPrice": 2600,
         "hasDecants": true
       }
     ],
@@ -110457,12 +110457,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -110534,7 +110534,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4850,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -110560,12 +110560,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -110637,7 +110637,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -110663,12 +110663,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -110740,7 +110740,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -110766,7 +110766,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -110843,7 +110843,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -110869,12 +110869,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -110946,7 +110946,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -110972,7 +110972,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -111049,7 +111049,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -111178,8 +111178,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3200,
-    "regularPriceBdt": 3450,
+    "sellPriceBdt": 3350,
+    "regularPriceBdt": 3550,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -111255,8 +111255,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
-        "regularPrice": 3450,
+        "price": 3350,
+        "regularPrice": 3550,
         "hasDecants": true
       }
     ],
@@ -111281,7 +111281,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -111358,7 +111358,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -111384,7 +111384,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -111461,7 +111461,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -111487,12 +111487,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 800
+      "10ml": 750
     },
     "startingPrice": 450,
     "stats": {
@@ -111564,7 +111564,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -111590,8 +111590,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3200,
-    "regularPriceBdt": 3450,
+    "sellPriceBdt": 3350,
+    "regularPriceBdt": 3550,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -111667,8 +111667,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
-        "regularPrice": 3450,
+        "price": 3350,
+        "regularPrice": 3550,
         "hasDecants": true
       }
     ],
@@ -111796,7 +111796,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -111873,7 +111873,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -111899,12 +111899,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3300,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": 3800,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -111976,7 +111976,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": 3800,
         "hasDecants": true
       }
@@ -112105,8 +112105,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 3200,
-    "regularPriceBdt": 4250,
+    "sellPriceBdt": 3350,
+    "regularPriceBdt": 4150,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
@@ -112182,8 +112182,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
-        "regularPrice": 4250,
+        "price": 3350,
+        "regularPrice": 4150,
         "hasDecants": true
       }
     ],
@@ -112208,7 +112208,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -112285,7 +112285,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -112414,7 +112414,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3700,
     "regularCostBdt": 3700,
-    "sellPriceBdt": 4250,
+    "sellPriceBdt": 4150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -112491,7 +112491,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4250,
+        "price": 4150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -112723,7 +112723,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -112800,7 +112800,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -112826,7 +112826,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -112903,7 +112903,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -112929,12 +112929,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -113006,7 +113006,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4850,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -113032,12 +113032,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6900,
     "regularCostBdt": 6900,
-    "sellPriceBdt": 7950,
+    "sellPriceBdt": 7600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 750,
-      "10ml": 1400
+      "10ml": 1350
     },
     "startingPrice": 750,
     "stats": {
@@ -113085,7 +113085,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 7950,
+        "price": 7600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -113111,12 +113111,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6900,
     "regularCostBdt": 6900,
-    "sellPriceBdt": 7950,
+    "sellPriceBdt": 7600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 750,
-      "10ml": 1400
+      "10ml": 1350
     },
     "startingPrice": 750,
     "stats": {
@@ -113170,7 +113170,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 7950,
+        "price": 7600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -113287,7 +113287,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -113352,7 +113352,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4150,
+        "price": 4100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -113378,7 +113378,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -113443,7 +113443,7 @@ export const curatedCatalog = [
         "size": "65ML",
         "bottleSizeMl": 65,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -113469,7 +113469,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -113534,7 +113534,7 @@ export const curatedCatalog = [
         "size": "65ML",
         "bottleSizeMl": 65,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -113560,7 +113560,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -113625,7 +113625,7 @@ export const curatedCatalog = [
         "size": "65ML",
         "bottleSizeMl": 65,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -113651,7 +113651,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -113716,7 +113716,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -113742,7 +113742,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -113807,7 +113807,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -113833,7 +113833,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -113898,7 +113898,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -113924,12 +113924,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 500
+      "10ml": 550
     },
     "startingPrice": 300,
     "stats": {
@@ -113989,7 +113989,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -114015,7 +114015,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2900,
     "regularCostBdt": 2900,
-    "sellPriceBdt": 3350,
+    "sellPriceBdt": 3450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -114080,7 +114080,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 3350,
+        "price": 3450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -114106,12 +114106,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -114171,7 +114171,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -114197,14 +114197,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Adonis Icarus For Man And Women",
@@ -114262,7 +114262,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -114288,12 +114288,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -114347,7 +114347,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -114373,12 +114373,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -114426,7 +114426,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -114452,14 +114452,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Aquatica For Man And Women",
@@ -114511,7 +114511,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -114537,7 +114537,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -114602,7 +114602,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -114628,14 +114628,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Azul For Men",
@@ -114693,7 +114693,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -114719,8 +114719,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": 2550,
+    "sellPriceBdt": 2400,
+    "regularPriceBdt": 2600,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -114784,8 +114784,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": 2550,
+        "price": 2400,
+        "regularPrice": 2600,
         "hasDecants": true
       }
     ],
@@ -114810,8 +114810,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": 2550,
+    "sellPriceBdt": 2400,
+    "regularPriceBdt": 2600,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -114875,8 +114875,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": 2550,
+        "price": 2400,
+        "regularPrice": 2600,
         "hasDecants": true
       }
     ],
@@ -114901,12 +114901,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -114966,7 +114966,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -114992,7 +114992,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -115057,7 +115057,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -115083,12 +115083,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -115148,7 +115148,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -115174,7 +115174,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -115239,7 +115239,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -115265,7 +115265,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1900,
     "regularCostBdt": 1900,
-    "sellPriceBdt": 2200,
+    "sellPriceBdt": 2250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -115330,7 +115330,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2200,
+        "price": 2250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -115356,14 +115356,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Divine For Women",
@@ -115421,7 +115421,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -115447,8 +115447,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 2550,
-    "regularPriceBdt": 3000,
+    "sellPriceBdt": 2600,
+    "regularPriceBdt": 3100,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -115500,8 +115500,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
-        "regularPrice": 3000,
+        "price": 2600,
+        "regularPrice": 3100,
         "hasDecants": true
       }
     ],
@@ -115526,14 +115526,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Elixir For Men",
@@ -115591,7 +115591,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -115617,7 +115617,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -115670,7 +115670,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -115696,7 +115696,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -115761,7 +115761,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -115787,7 +115787,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -115852,7 +115852,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -115878,7 +115878,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -115931,7 +115931,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -115957,7 +115957,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -116016,7 +116016,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116042,12 +116042,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -116101,7 +116101,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116127,7 +116127,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -116192,7 +116192,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116218,12 +116218,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -116283,7 +116283,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116309,7 +116309,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -116374,7 +116374,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116400,12 +116400,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -116465,7 +116465,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116491,14 +116491,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Jungle Vibe For Man And Women",
@@ -116556,7 +116556,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116582,12 +116582,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -116647,7 +116647,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116673,7 +116673,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -116738,7 +116738,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116764,14 +116764,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Nava Sol",
@@ -116829,7 +116829,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116855,7 +116855,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -116920,7 +116920,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -116946,12 +116946,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -117011,7 +117011,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -117037,12 +117037,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -117102,7 +117102,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -117128,8 +117128,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2050,
-    "regularPriceBdt": 2300,
+    "sellPriceBdt": 2150,
+    "regularPriceBdt": 2400,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -117187,8 +117187,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
-        "regularPrice": 2300,
+        "price": 2150,
+        "regularPrice": 2400,
         "hasDecants": true
       }
     ],
@@ -117213,14 +117213,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Pacific Aloha For Women And Men",
@@ -117278,7 +117278,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -117304,14 +117304,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Pacific Aura For Man",
@@ -117369,7 +117369,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -117395,7 +117395,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -117460,7 +117460,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -117486,7 +117486,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -117551,7 +117551,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -117577,14 +117577,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Pharaoh",
@@ -117642,7 +117642,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -117668,7 +117668,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -117733,7 +117733,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -117759,8 +117759,8 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2300,
-    "regularPriceBdt": 2550,
+    "sellPriceBdt": 2400,
+    "regularPriceBdt": 2600,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
@@ -117824,8 +117824,8 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2300,
-        "regularPrice": 2550,
+        "price": 2400,
+        "regularPrice": 2600,
         "hasDecants": true
       }
     ],
@@ -117850,14 +117850,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Terra For Man And Women",
@@ -117915,7 +117915,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -117941,14 +117941,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Tiger Cal Cologne Edition Eau De",
@@ -118006,7 +118006,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118032,14 +118032,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Tonquin Giza For Woman And Man",
@@ -118097,7 +118097,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118123,14 +118123,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Tropical Vibe For Man",
@@ -118188,7 +118188,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118214,14 +118214,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Rayhaan",
       "perfumeName": "Valhalla For Man",
@@ -118279,7 +118279,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118305,7 +118305,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -118358,7 +118358,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118384,7 +118384,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -118449,7 +118449,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118475,12 +118475,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -118540,7 +118540,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118566,7 +118566,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2100,
     "regularCostBdt": 2100,
-    "sellPriceBdt": 2400,
+    "sellPriceBdt": 2500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -118619,7 +118619,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2400,
+        "price": 2500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118645,7 +118645,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4400,
     "regularCostBdt": 4400,
-    "sellPriceBdt": 5050,
+    "sellPriceBdt": 4850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -118710,7 +118710,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 5050,
+        "price": 4850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118736,7 +118736,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -118801,7 +118801,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118827,7 +118827,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -118892,7 +118892,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -118918,7 +118918,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 3000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -118983,7 +118983,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 3000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -119010,7 +119010,7 @@ export const curatedCatalog = [
     "costPriceBdt": 3500,
     "regularCostBdt": 3800,
     "sellPriceBdt": 4000,
-    "regularPriceBdt": 4350,
+    "regularPriceBdt": 4250,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
@@ -119075,7 +119075,7 @@ export const curatedCatalog = [
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
         "price": 4000,
-        "regularPrice": 4350,
+        "regularPrice": 4250,
         "hasDecants": true
       }
     ],
@@ -119191,7 +119191,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -119256,7 +119256,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EXTRAIT DE PARFUM",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -119282,7 +119282,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -119347,7 +119347,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -119373,7 +119373,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 5300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -119438,7 +119438,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 5200,
+        "price": 5300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -119464,7 +119464,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 6150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -119529,7 +119529,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 6150,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -119539,7 +119539,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -119565,7 +119565,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -119630,7 +119630,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 6150,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -119640,7 +119640,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -119666,7 +119666,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1800,
     "regularCostBdt": 1800,
-    "sellPriceBdt": 2050,
+    "sellPriceBdt": 2150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -119731,7 +119731,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 2050,
+        "price": 2150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -119757,7 +119757,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -119822,7 +119822,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4000,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -119848,12 +119848,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6700,
     "regularCostBdt": 6700,
-    "sellPriceBdt": 7700,
+    "sellPriceBdt": 7900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1050
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -119901,7 +119901,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7700,
+        "price": 7900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -120018,7 +120018,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -120083,7 +120083,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 5400,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -120200,7 +120200,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4650,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -120265,7 +120265,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4500,
+        "price": 4650,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -120291,7 +120291,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3500,
     "regularCostBdt": 3500,
-    "sellPriceBdt": 4000,
+    "sellPriceBdt": 4200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -120356,7 +120356,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4000,
+        "price": 4200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -120558,12 +120558,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -120617,7 +120617,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -120643,7 +120643,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -120708,7 +120708,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -120734,7 +120734,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -120799,7 +120799,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 5400,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -120825,7 +120825,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4800,
     "regularCostBdt": 4800,
-    "sellPriceBdt": 5500,
+    "sellPriceBdt": 5600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -120890,7 +120890,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5500,
+        "price": 5600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -120916,7 +120916,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -120981,7 +120981,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6300,
+        "price": 6250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -121007,7 +121007,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3600,
     "regularCostBdt": 3600,
-    "sellPriceBdt": 4150,
+    "sellPriceBdt": 4300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -121072,7 +121072,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4150,
+        "price": 4300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -121280,12 +121280,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6800,
     "regularCostBdt": 6800,
-    "sellPriceBdt": 7800,
+    "sellPriceBdt": 8000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 1100,
-      "10ml": 2000
+      "10ml": 2050
     },
     "startingPrice": 1100,
     "stats": {
@@ -121345,7 +121345,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 7800,
+        "price": 8000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -121371,14 +121371,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4500,
     "regularCostBdt": 4500,
-    "sellPriceBdt": 5200,
+    "sellPriceBdt": 4950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
+      "5ml": 400,
       "10ml": 750
     },
-    "startingPrice": 450,
+    "startingPrice": 400,
     "stats": {
       "brand": "Swiss Arabian",
       "perfumeName": "Casablanca For Women And Men",
@@ -121436,7 +121436,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5200,
+        "price": 4950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -121462,7 +121462,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -121527,7 +121527,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -121553,7 +121553,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -121618,7 +121618,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -121644,12 +121644,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6400,
     "regularCostBdt": 6400,
-    "sellPriceBdt": 7350,
+    "sellPriceBdt": 7050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 1000,
-      "10ml": 1900
+      "10ml": 1850
     },
     "startingPrice": 1000,
     "stats": {
@@ -121709,7 +121709,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 7350,
+        "price": 7050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -121735,14 +121735,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 400,
-      "10ml": 700
+      "5ml": 350,
+      "10ml": 650
     },
-    "startingPrice": 400,
+    "startingPrice": 350,
     "stats": {
       "brand": "Swiss Arabian",
       "perfumeName": "Intense Pride",
@@ -121800,7 +121800,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4500,
+        "price": 4350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -121826,7 +121826,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -121891,7 +121891,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122008,7 +122008,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4000,
     "regularCostBdt": 4000,
-    "sellPriceBdt": 4600,
+    "sellPriceBdt": 4450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -122073,7 +122073,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4600,
+        "price": 4450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122099,12 +122099,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 750
+      "10ml": 700
     },
     "startingPrice": 400,
     "stats": {
@@ -122164,7 +122164,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122190,14 +122190,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4600,
     "regularCostBdt": 4600,
-    "sellPriceBdt": 5300,
+    "sellPriceBdt": 5100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 450,
-      "10ml": 800
+      "5ml": 400,
+      "10ml": 750
     },
-    "startingPrice": 450,
+    "startingPrice": 400,
     "stats": {
       "brand": "Swiss Arabian",
       "perfumeName": "Pure Instinct",
@@ -122255,7 +122255,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5300,
+        "price": 5100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122281,12 +122281,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4300,
     "regularCostBdt": 4300,
-    "sellPriceBdt": 4950,
+    "sellPriceBdt": 4750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 700,
-      "10ml": 1350
+      "10ml": 1300
     },
     "startingPrice": 700,
     "stats": {
@@ -122346,7 +122346,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 4950,
+        "price": 4750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122372,7 +122372,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -122437,7 +122437,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122463,12 +122463,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6400,
     "regularCostBdt": 6400,
-    "sellPriceBdt": 7350,
+    "sellPriceBdt": 7050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 1000,
-      "10ml": 1900
+      "10ml": 1850
     },
     "startingPrice": 1000,
     "stats": {
@@ -122516,7 +122516,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 7350,
+        "price": 7050,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -122526,7 +122526,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122552,14 +122552,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 900,
-      "10ml": 1650
+      "5ml": 850,
+      "10ml": 1600
     },
-    "startingPrice": 900,
+    "startingPrice": 850,
     "stats": {
       "brand": "Swiss Arabian",
       "perfumeName": "Rose 01 For Women",
@@ -122605,7 +122605,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 7350,
+        "price": 7050,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -122615,7 +122615,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122732,14 +122732,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3900,
     "regularCostBdt": 3900,
-    "sellPriceBdt": 4500,
+    "sellPriceBdt": 4350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 500,
+      "5ml": 450,
       "10ml": 850
     },
-    "startingPrice": 500,
+    "startingPrice": 450,
     "stats": {
       "brand": "Swiss Arabian",
       "perfumeName": "Shaghaf Oud Abyad",
@@ -122791,7 +122791,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4500,
+        "price": 4350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122817,12 +122817,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1050
     },
     "startingPrice": 600,
     "stats": {
@@ -122876,7 +122876,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122902,7 +122902,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -122961,7 +122961,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -122987,14 +122987,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5000,
     "regularCostBdt": 5000,
-    "sellPriceBdt": 5750,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
+      "5ml": 550,
       "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Swiss Arabian",
       "perfumeName": "Shaghaf Oud Azraq",
@@ -123046,7 +123046,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 5750,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -123072,12 +123072,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 650,
-      "10ml": 1200
+      "10ml": 1150
     },
     "startingPrice": 650,
     "stats": {
@@ -123131,7 +123131,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6300,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -123141,7 +123141,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 5750,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -123167,14 +123167,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5000,
     "regularCostBdt": 5000,
-    "sellPriceBdt": 5750,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
+      "5ml": 550,
       "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Swiss Arabian",
       "perfumeName": "Shaghaf Oud Elixir For Women And Men",
@@ -123226,7 +123226,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6300,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -123236,7 +123236,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 5750,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -123262,12 +123262,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4900,
     "regularCostBdt": 4900,
-    "sellPriceBdt": 5650,
+    "sellPriceBdt": 5400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1050
+      "10ml": 1000
     },
     "startingPrice": 550,
     "stats": {
@@ -123321,7 +123321,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 5650,
+        "price": 5400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -123432,12 +123432,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1150
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -123491,7 +123491,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -123517,14 +123517,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5000,
     "regularCostBdt": 5000,
-    "sellPriceBdt": 5750,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
+      "5ml": 550,
       "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Swiss Arabian",
       "perfumeName": "Shaghaf Vanilla Toffee For Man And Woman",
@@ -123570,7 +123570,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 5750,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -123596,12 +123596,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 5750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1100
+      "10ml": 1050
     },
     "startingPrice": 600,
     "stats": {
@@ -123649,7 +123649,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 5750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -123675,12 +123675,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -123740,7 +123740,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -123766,14 +123766,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5400,
     "regularCostBdt": 5400,
-    "sellPriceBdt": 6200,
+    "sellPriceBdt": 5950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 900,
-      "10ml": 1650
+      "5ml": 850,
+      "10ml": 1600
     },
-    "startingPrice": 900,
+    "startingPrice": 850,
     "stats": {
       "brand": "Swiss Arabian",
       "perfumeName": "Tobacco 01 For Man",
@@ -123825,7 +123825,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6200,
+        "price": 5950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -123851,12 +123851,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5200,
     "regularCostBdt": 5200,
-    "sellPriceBdt": 6000,
+    "sellPriceBdt": 6200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 850
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -123904,7 +123904,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6000,
+        "price": 6200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -123930,14 +123930,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 900,
-      "10ml": 1700
+      "5ml": 950,
+      "10ml": 1800
     },
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Theodoros Kalotinis",
       "perfumeName": "Alluring Fig For Women And Men",
@@ -123995,7 +123995,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124021,14 +124021,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 900,
-      "10ml": 1700
+      "5ml": 950,
+      "10ml": 1800
     },
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Theodoros Kalotinis",
       "perfumeName": "Caramel Oud For Women And Men",
@@ -124092,7 +124092,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124118,14 +124118,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 900,
-      "10ml": 1700
+      "5ml": 950,
+      "10ml": 1800
     },
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Theodoros Kalotinis",
       "perfumeName": "Coffee Addict For Women And Men",
@@ -124183,7 +124183,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124209,14 +124209,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 900,
-      "10ml": 1700
+      "5ml": 950,
+      "10ml": 1800
     },
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Theodoros Kalotinis",
       "perfumeName": "I Am Beautiful For Women",
@@ -124274,7 +124274,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124300,14 +124300,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 900,
-      "10ml": 1700
+      "5ml": 950,
+      "10ml": 1800
     },
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Theodoros Kalotinis",
       "perfumeName": "Lemon Tart For Women And Men",
@@ -124353,7 +124353,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124379,14 +124379,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 900,
-      "10ml": 1700
+      "5ml": 950,
+      "10ml": 1800
     },
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Theodoros Kalotinis",
       "perfumeName": "Velvet Chocolate For Women And Men",
@@ -124432,7 +124432,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124458,7 +124458,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 9100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -124523,7 +124523,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 9200,
+        "price": 9100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124549,7 +124549,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4200,
     "regularCostBdt": 4200,
-    "sellPriceBdt": 4850,
+    "sellPriceBdt": 5000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -124614,7 +124614,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 4850,
+        "price": 5000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124640,7 +124640,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2800,
     "regularCostBdt": 2800,
-    "sellPriceBdt": 3200,
+    "sellPriceBdt": 3350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -124705,7 +124705,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3200,
+        "price": 3350,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124731,14 +124731,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 13200,
     "regularCostBdt": 13200,
-    "sellPriceBdt": 14800,
+    "sellPriceBdt": 14550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1050,
-      "10ml": 1950
+      "5ml": 1000,
+      "10ml": 1900
     },
-    "startingPrice": 1050,
+    "startingPrice": 1000,
     "stats": {
       "brand": "Unique'e Luxury",
       "perfumeName": "Akdeniz For Women And Men",
@@ -124796,7 +124796,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 14800,
+        "price": 14550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124822,12 +124822,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12200,
     "regularCostBdt": 12200,
-    "sellPriceBdt": 13650,
+    "sellPriceBdt": 13450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 950,
-      "10ml": 1800
+      "10ml": 1750
     },
     "startingPrice": 950,
     "stats": {
@@ -124875,7 +124875,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 13650,
+        "price": 13450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124901,7 +124901,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12000,
     "regularCostBdt": 12000,
-    "sellPriceBdt": 13450,
+    "sellPriceBdt": 13250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -124954,7 +124954,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 13450,
+        "price": 13250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -124980,14 +124980,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12500,
     "regularCostBdt": 12500,
-    "sellPriceBdt": 14000,
+    "sellPriceBdt": 13800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1000,
-      "10ml": 1850
+      "5ml": 950,
+      "10ml": 1800
     },
-    "startingPrice": 1000,
+    "startingPrice": 950,
     "stats": {
       "brand": "Unique'e Luxury",
       "perfumeName": "Unique'e Luxury Istanbul",
@@ -125045,7 +125045,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 14000,
+        "price": 13800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -125071,7 +125071,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12000,
     "regularCostBdt": 12000,
-    "sellPriceBdt": 13450,
+    "sellPriceBdt": 13250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -125136,7 +125136,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 13450,
+        "price": 13250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -125162,14 +125162,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 13200,
     "regularCostBdt": 13200,
-    "sellPriceBdt": 14800,
+    "sellPriceBdt": 14550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 1050,
-      "10ml": 1950
+      "5ml": 1000,
+      "10ml": 1900
     },
-    "startingPrice": 1050,
+    "startingPrice": 1000,
     "stats": {
       "brand": "Unique'e Luxury",
       "perfumeName": "Unique'e Luxury Kutay",
@@ -125227,7 +125227,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 14800,
+        "price": 14550,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -125253,12 +125253,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 11500,
     "regularCostBdt": 11500,
-    "sellPriceBdt": 12900,
+    "sellPriceBdt": 12700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 900,
-      "10ml": 1700
+      "10ml": 1650
     },
     "startingPrice": 900,
     "stats": {
@@ -125318,7 +125318,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 12900,
+        "price": 12700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -125344,7 +125344,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 15000,
     "regularCostBdt": 15000,
-    "sellPriceBdt": 16800,
+    "sellPriceBdt": 16500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -125409,7 +125409,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDP",
-        "price": 16800,
+        "price": 16500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -125435,12 +125435,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 400,
-      "10ml": 700
+      "10ml": 750
     },
     "startingPrice": 400,
     "stats": {
@@ -125494,7 +125494,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 3450,
+        "price": 3600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -125520,12 +125520,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 850
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -125585,7 +125585,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -125611,14 +125611,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6000,
     "regularCostBdt": 6000,
-    "sellPriceBdt": 6900,
+    "sellPriceBdt": 6700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 600,
+      "5ml": 550,
       "10ml": 1050
     },
-    "startingPrice": 600,
+    "startingPrice": 550,
     "stats": {
       "brand": "Versace",
       "perfumeName": "Bright Crystal",
@@ -125676,7 +125676,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDT",
-        "price": 6900,
+        "price": 6700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -125702,7 +125702,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -125767,7 +125767,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDT",
-        "price": 6300,
+        "price": 6250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -125793,11 +125793,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 750,
     "regularCostBdt": 750,
-    "sellPriceBdt": 850,
+    "sellPriceBdt": 900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 850,
+    "startingPrice": 900,
     "stats": {
       "brand": "Versace",
       "perfumeName": "Dylan Blue Femme 5ml For Woman",
@@ -125849,7 +125849,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 850,
+        "price": 900,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -125875,12 +125875,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6200,
     "regularCostBdt": 6200,
-    "sellPriceBdt": 7150,
+    "sellPriceBdt": 6850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1000
+      "10ml": 950
     },
     "startingPrice": 550,
     "stats": {
@@ -125940,7 +125940,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7150,
+        "price": 6850,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -125950,7 +125950,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 10950,
+        "price": 10450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -125976,14 +125976,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7400,
     "regularCostBdt": 7400,
-    "sellPriceBdt": 8500,
+    "sellPriceBdt": 8150,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 650,
+      "5ml": 600,
       "10ml": 1150
     },
-    "startingPrice": 650,
+    "startingPrice": 600,
     "stats": {
       "brand": "Versace",
       "perfumeName": "Eros",
@@ -126041,7 +126041,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 8500,
+        "price": 8150,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -126067,7 +126067,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5800,
     "regularCostBdt": 5800,
-    "sellPriceBdt": 6650,
+    "sellPriceBdt": 6500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -126132,7 +126132,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6650,
+        "price": 6500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -126158,12 +126158,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 7200,
     "regularCostBdt": 7200,
-    "sellPriceBdt": 8300,
+    "sellPriceBdt": 7950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 600,
-      "10ml": 1150
+      "10ml": 1100
     },
     "startingPrice": 600,
     "stats": {
@@ -126223,7 +126223,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 8300,
+        "price": 7950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -126249,14 +126249,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9500,
     "regularCostBdt": 9500,
-    "sellPriceBdt": 10950,
+    "sellPriceBdt": 10450,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 800,
-      "10ml": 1450
+      "5ml": 750,
+      "10ml": 1400
     },
-    "startingPrice": 800,
+    "startingPrice": 750,
     "stats": {
       "brand": "Versace",
       "perfumeName": "Eros For Men",
@@ -126314,7 +126314,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7150,
+        "price": 6850,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -126324,7 +126324,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 10950,
+        "price": 10450,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -126350,11 +126350,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 750,
     "regularCostBdt": 750,
-    "sellPriceBdt": 850,
+    "sellPriceBdt": 900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 850,
+    "startingPrice": 900,
     "stats": {
       "brand": "Versace",
       "perfumeName": "Eros Pour Femme 5ml For Woman",
@@ -126412,7 +126412,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 850,
+        "price": 900,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -126438,7 +126438,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5600,
     "regularCostBdt": 5600,
-    "sellPriceBdt": 6450,
+    "sellPriceBdt": 6300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -126503,7 +126503,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6450,
+        "price": 6300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -126529,7 +126529,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5500,
     "regularCostBdt": 5500,
-    "sellPriceBdt": 6300,
+    "sellPriceBdt": 6250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -126594,7 +126594,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6300,
+        "price": 6250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -126620,102 +126620,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6400,
     "regularCostBdt": 6400,
-    "sellPriceBdt": 7350,
-    "regularPriceBdt": null,
-    "priceOnRequest": false,
-    "decantPrices": {
-      "5ml": 550,
-      "10ml": 1050
-    },
-    "startingPrice": 550,
-    "stats": {
-      "brand": "Versace",
-      "perfumeName": "Pour Homme Dylan Blue",
-      "accords": [
-        {
-          "name": "aquatic",
-          "weight": 100,
-          "color": "#0284c7",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "fresh spicy",
-          "weight": 72,
-          "color": "#6b8e23",
-          "textColor": "#ffffff"
-        },
-        {
-          "name": "citrus",
-          "weight": 61,
-          "color": "#fbc02d",
-          "textColor": "#2d2d2d"
-        }
-      ],
-      "pyramid": {
-        "top": "AQUATIC chords, Sparkling Citrus & Fresh Spices",
-        "heart": "Distilled fresh spicy Heart with Precious Woods",
-        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
-      },
-      "metrics": {
-        "longevity": {
-          "rating": "Long Lasting (8–10 Hours)",
-          "score": 84
-        },
-        "sillage": {
-          "rating": "Moderate to Strong Aura",
-          "score": 82
-        },
-        "season": "Versatile All-Season Signature",
-        "dayNight": "Day & Evening Transition",
-        "rating": 4.7,
-        "reviewsCount": 927
-      }
-    },
-    "description": "100% genuine factory sealed Pour Homme Dylan Blue by Versace. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
-    "variants": [
-      {
-        "id": "NCU-1394",
-        "edition": "Full Presentation",
-        "size": "100ML",
-        "bottleSizeMl": 100,
-        "concentration": "EDT",
-        "price": 7350,
-        "regularPrice": null,
-        "hasDecants": true
-      },
-      {
-        "id": "NCU-1395",
-        "edition": "Tester Bottle",
-        "size": "100ML",
-        "bottleSizeMl": 100,
-        "concentration": "EDT",
-        "price": 6900,
-        "regularPrice": null,
-        "hasDecants": true
-      }
-    ],
-    "hasTesterAvailable": true
-  },
-  {
-    "id": "NCU-1395",
-    "sl": 1395,
-    "familyKey": "versacepourhommedylanblue",
-    "rawName": "POUR HOMME DYLAN BLUE EDT 100ML TESTER",
-    "name": "Pour Homme Dylan Blue",
-    "brand": "Versace",
-    "categoryOrigin": "ORIGINAL DESIGNER",
-    "originTier": "Original Designer",
-    "size": "100ML",
-    "bottleSizeMl": 100,
-    "concentration": "EDT",
-    "edition": "Tester Bottle",
-    "hasTester": true,
-    "gender": "Men",
-    "range": "curated",
-    "rangeLabel": "Curated (Authentic)",
-    "costPriceBdt": 6000,
-    "regularCostBdt": 6000,
-    "sellPriceBdt": 6900,
+    "sellPriceBdt": 7050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -126774,7 +126679,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 7350,
+        "price": 7050,
         "regularPrice": null,
         "hasDecants": true
       },
@@ -126784,7 +126689,102 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6900,
+        "price": 6700,
+        "regularPrice": null,
+        "hasDecants": true
+      }
+    ],
+    "hasTesterAvailable": true
+  },
+  {
+    "id": "NCU-1395",
+    "sl": 1395,
+    "familyKey": "versacepourhommedylanblue",
+    "rawName": "POUR HOMME DYLAN BLUE EDT 100ML TESTER",
+    "name": "Pour Homme Dylan Blue",
+    "brand": "Versace",
+    "categoryOrigin": "ORIGINAL DESIGNER",
+    "originTier": "Original Designer",
+    "size": "100ML",
+    "bottleSizeMl": 100,
+    "concentration": "EDT",
+    "edition": "Tester Bottle",
+    "hasTester": true,
+    "gender": "Men",
+    "range": "curated",
+    "rangeLabel": "Curated (Authentic)",
+    "costPriceBdt": 6000,
+    "regularCostBdt": 6000,
+    "sellPriceBdt": 6700,
+    "regularPriceBdt": null,
+    "priceOnRequest": false,
+    "decantPrices": {
+      "5ml": 500,
+      "10ml": 950
+    },
+    "startingPrice": 500,
+    "stats": {
+      "brand": "Versace",
+      "perfumeName": "Pour Homme Dylan Blue",
+      "accords": [
+        {
+          "name": "aquatic",
+          "weight": 100,
+          "color": "#0284c7",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "fresh spicy",
+          "weight": 72,
+          "color": "#6b8e23",
+          "textColor": "#ffffff"
+        },
+        {
+          "name": "citrus",
+          "weight": 61,
+          "color": "#fbc02d",
+          "textColor": "#2d2d2d"
+        }
+      ],
+      "pyramid": {
+        "top": "AQUATIC chords, Sparkling Citrus & Fresh Spices",
+        "heart": "Distilled fresh spicy Heart with Precious Woods",
+        "base": "Noble Ambergris, Aged Woods & Enduring Musks"
+      },
+      "metrics": {
+        "longevity": {
+          "rating": "Long Lasting (8–10 Hours)",
+          "score": 84
+        },
+        "sillage": {
+          "rating": "Moderate to Strong Aura",
+          "score": 82
+        },
+        "season": "Versatile All-Season Signature",
+        "dayNight": "Day & Evening Transition",
+        "rating": 4.7,
+        "reviewsCount": 927
+      }
+    },
+    "description": "100% genuine factory sealed Pour Homme Dylan Blue by Versace. Sourced from authorized Middle Eastern and European distributors with authenticity guarantee.",
+    "variants": [
+      {
+        "id": "NCU-1394",
+        "edition": "Full Presentation",
+        "size": "100ML",
+        "bottleSizeMl": 100,
+        "concentration": "EDT",
+        "price": 7050,
+        "regularPrice": null,
+        "hasDecants": true
+      },
+      {
+        "id": "NCU-1395",
+        "edition": "Tester Bottle",
+        "size": "100ML",
+        "bottleSizeMl": 100,
+        "concentration": "EDT",
+        "price": 6700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -126810,11 +126810,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 800,
     "regularCostBdt": 800,
-    "sellPriceBdt": 900,
+    "sellPriceBdt": 950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Versace",
       "perfumeName": "Pour Homme Dylan Blue 5ml",
@@ -126866,7 +126866,7 @@ export const curatedCatalog = [
         "size": "5ML",
         "bottleSizeMl": 5,
         "concentration": "EDT",
-        "price": 900,
+        "price": 950,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -126892,14 +126892,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6000,
     "regularCostBdt": 6000,
-    "sellPriceBdt": 6900,
+    "sellPriceBdt": 6700,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 550,
-      "10ml": 1000
+      "5ml": 500,
+      "10ml": 950
     },
-    "startingPrice": 550,
+    "startingPrice": 500,
     "stats": {
       "brand": "Versace",
       "perfumeName": "Pour Homme",
@@ -126957,7 +126957,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 6900,
+        "price": 6700,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -126983,12 +126983,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 6500,
     "regularCostBdt": 6500,
-    "sellPriceBdt": 7450,
+    "sellPriceBdt": 7200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 550,
-      "10ml": 1050
+      "10ml": 1000
     },
     "startingPrice": 550,
     "stats": {
@@ -127042,7 +127042,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 7450,
+        "price": 7200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -127068,7 +127068,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2600,
     "regularCostBdt": 2600,
-    "sellPriceBdt": 3000,
+    "sellPriceBdt": 3100,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -127133,7 +127133,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDT",
-        "price": 3000,
+        "price": 3100,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -127159,12 +127159,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3400,
     "regularCostBdt": 3400,
-    "sellPriceBdt": 3900,
+    "sellPriceBdt": 4050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 350,
-      "10ml": 600
+      "10ml": 650
     },
     "startingPrice": 350,
     "stats": {
@@ -127224,7 +127224,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3900,
+        "price": 4050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -127338,12 +127338,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 850
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -127403,7 +127403,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -127429,14 +127429,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8000,
     "regularCostBdt": 8000,
-    "sellPriceBdt": 9200,
+    "sellPriceBdt": 8800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 750,
-      "10ml": 1400
+      "5ml": 700,
+      "10ml": 1300
     },
-    "startingPrice": 750,
+    "startingPrice": 700,
     "stats": {
       "brand": "Viktor & Rolf",
       "perfumeName": "Spicebomb Victor & Rolf Extreme",
@@ -127482,7 +127482,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDP",
-        "price": 9200,
+        "price": 8800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -127508,11 +127508,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 800,
     "regularCostBdt": 800,
-    "sellPriceBdt": 900,
+    "sellPriceBdt": 950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 900,
+    "startingPrice": 950,
     "stats": {
       "brand": "Viktor & Rolf",
       "perfumeName": "Viktor&rolf Flowerbomb 7ml Dab",
@@ -127558,7 +127558,7 @@ export const curatedCatalog = [
         "size": "7ML",
         "bottleSizeMl": 7,
         "concentration": "EDP",
-        "price": 900,
+        "price": 950,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -127669,12 +127669,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 800
+      "10ml": 750
     },
     "startingPrice": 450,
     "stats": {
@@ -127746,7 +127746,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -127954,12 +127954,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 4700,
     "regularCostBdt": 4700,
-    "sellPriceBdt": 5400,
+    "sellPriceBdt": 5200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 450,
-      "10ml": 800
+      "10ml": 750
     },
     "startingPrice": 450,
     "stats": {
@@ -128019,7 +128019,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 5400,
+        "price": 5200,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -128045,7 +128045,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3800,
     "regularCostBdt": 3800,
-    "sellPriceBdt": 4350,
+    "sellPriceBdt": 4250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -128110,7 +128110,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 4350,
+        "price": 4250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -128239,12 +128239,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 5700,
     "regularCostBdt": 5700,
-    "sellPriceBdt": 6550,
+    "sellPriceBdt": 6300,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 500,
-      "10ml": 950
+      "10ml": 900
     },
     "startingPrice": 500,
     "stats": {
@@ -128304,7 +128304,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 6550,
+        "price": 6300,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -128603,12 +128603,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 8200,
     "regularCostBdt": 8200,
-    "sellPriceBdt": 9450,
+    "sellPriceBdt": 9050,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 750,
-      "10ml": 1400
+      "10ml": 1350
     },
     "startingPrice": 750,
     "stats": {
@@ -128668,7 +128668,7 @@ export const curatedCatalog = [
         "size": "90ML",
         "bottleSizeMl": 90,
         "concentration": "EDT",
-        "price": 9450,
+        "price": 9050,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -128694,11 +128694,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1000,
     "regularCostBdt": 1000,
-    "sellPriceBdt": 1150,
+    "sellPriceBdt": 1200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 1150,
+    "startingPrice": 1200,
     "stats": {
       "brand": "Yves Saint Laurent",
       "perfumeName": "Black Opium Yves Saint Laurent For Women 7.5ml",
@@ -128756,7 +128756,7 @@ export const curatedCatalog = [
         "size": "7.5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 1150,
+        "price": 1200,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -128782,11 +128782,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1150,
     "regularCostBdt": 1150,
-    "sellPriceBdt": 1300,
+    "sellPriceBdt": 1350,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 1300,
+    "startingPrice": 1350,
     "stats": {
       "brand": "Original Designer",
       "perfumeName": "Mon Paris Yves Saint Laurent 7.5ml Yves Saint Laurent",
@@ -128844,7 +128844,7 @@ export const curatedCatalog = [
         "size": "7.5ML",
         "bottleSizeMl": 5,
         "concentration": "EDP",
-        "price": 1300,
+        "price": 1350,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -128870,7 +128870,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 15000,
     "regularCostBdt": 15000,
-    "sellPriceBdt": 16800,
+    "sellPriceBdt": 16500,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -128935,7 +128935,7 @@ export const curatedCatalog = [
         "size": "125ML",
         "bottleSizeMl": 125,
         "concentration": "EDP",
-        "price": 16800,
+        "price": 16500,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -128961,7 +128961,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10500,
     "regularCostBdt": 10500,
-    "sellPriceBdt": 11750,
+    "sellPriceBdt": 11600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -129026,7 +129026,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 11750,
+        "price": 11600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -129052,7 +129052,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 12000,
     "regularCostBdt": 12000,
-    "sellPriceBdt": 13450,
+    "sellPriceBdt": 13250,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -129117,7 +129117,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 13450,
+        "price": 13250,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -129143,12 +129143,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 9000,
     "regularCostBdt": 9000,
-    "sellPriceBdt": 10350,
+    "sellPriceBdt": 9900,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 950,
-      "10ml": 1800
+      "10ml": 1750
     },
     "startingPrice": 950,
     "stats": {
@@ -129208,7 +129208,7 @@ export const curatedCatalog = [
         "size": "75ML",
         "bottleSizeMl": 75,
         "concentration": "EDP",
-        "price": 10350,
+        "price": 9900,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -129234,11 +129234,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 2550,
+    "startingPrice": 2600,
     "stats": {
       "brand": "Yves Saint Laurent",
       "perfumeName": "Ysl Black Opium Hair Mist 30ml For Women",
@@ -129296,7 +129296,7 @@ export const curatedCatalog = [
         "size": "30ML",
         "bottleSizeMl": 30,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -129322,7 +129322,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10500,
     "regularCostBdt": 10500,
-    "sellPriceBdt": 11750,
+    "sellPriceBdt": 11600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -129387,7 +129387,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 11750,
+        "price": 11600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -129413,12 +129413,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 10000,
     "regularCostBdt": 10000,
-    "sellPriceBdt": 11500,
+    "sellPriceBdt": 11000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 800,
-      "10ml": 1550
+      "10ml": 1450
     },
     "startingPrice": 800,
     "stats": {
@@ -129478,7 +129478,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "PARFUM",
-        "price": 11500,
+        "price": 11000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -129504,11 +129504,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2000,
     "regularCostBdt": 2000,
-    "sellPriceBdt": 2300,
+    "sellPriceBdt": 2200,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 2300,
+    "startingPrice": 2200,
     "stats": {
       "brand": "Yves Saint Laurent",
       "perfumeName": "Ysl Libre 10ml",
@@ -129566,7 +129566,7 @@ export const curatedCatalog = [
         "size": "10ML",
         "bottleSizeMl": 10,
         "concentration": "EDP",
-        "price": 2300,
+        "price": 2200,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -129592,11 +129592,11 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": null,
-    "startingPrice": 2550,
+    "startingPrice": 2600,
     "stats": {
       "brand": "Yves Saint Laurent",
       "perfumeName": "Ysl Mon Paris 30ml Hair Mist",
@@ -129654,7 +129654,7 @@ export const curatedCatalog = [
         "size": "30ML",
         "bottleSizeMl": 30,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": false
       }
@@ -129680,14 +129680,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3200,
     "regularCostBdt": 3200,
-    "sellPriceBdt": 3700,
+    "sellPriceBdt": 3800,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 550,
+      "5ml": 600,
       "10ml": 1050
     },
-    "startingPrice": 550,
+    "startingPrice": 600,
     "stats": {
       "brand": "Zadig & Voltaire",
       "perfumeName": "This Is Him!",
@@ -129745,7 +129745,7 @@ export const curatedCatalog = [
         "size": "50ML",
         "bottleSizeMl": 50,
         "concentration": "EDT",
-        "price": 3700,
+        "price": 3800,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -129771,14 +129771,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 1700,
     "regularCostBdt": 1700,
-    "sellPriceBdt": 1950,
+    "sellPriceBdt": 2000,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 200,
+      "5ml": 250,
       "10ml": 400
     },
-    "startingPrice": 200,
+    "startingPrice": 250,
     "stats": {
       "brand": "Zara",
       "perfumeName": "Prive Zara Barcode For Men And Women",
@@ -129836,7 +129836,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 1950,
+        "price": 2000,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -129862,14 +129862,14 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2400,
     "regularCostBdt": 2400,
-    "sellPriceBdt": 2750,
+    "sellPriceBdt": 2850,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
-      "5ml": 250,
+      "5ml": 300,
       "10ml": 500
     },
-    "startingPrice": 250,
+    "startingPrice": 300,
     "stats": {
       "brand": "Zimaya",
       "perfumeName": "Al Kaser For Men And Women",
@@ -129927,7 +129927,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2750,
+        "price": 2850,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -129953,7 +129953,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2500,
     "regularCostBdt": 2500,
-    "sellPriceBdt": 2900,
+    "sellPriceBdt": 2950,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -130018,7 +130018,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2900,
+        "price": 2950,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -130044,12 +130044,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -130109,7 +130109,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -130135,12 +130135,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -130200,7 +130200,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -130226,7 +130226,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3400,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -130291,7 +130291,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 3450,
+        "price": 3400,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -130317,12 +130317,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -130382,7 +130382,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -130408,12 +130408,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -130473,7 +130473,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -130499,12 +130499,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2300,
     "regularCostBdt": 2300,
-    "sellPriceBdt": 2650,
+    "sellPriceBdt": 2750,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 250,
-      "10ml": 450
+      "10ml": 500
     },
     "startingPrice": 250,
     "stats": {
@@ -130564,7 +130564,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2650,
+        "price": 2750,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -130590,7 +130590,7 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 2200,
     "regularCostBdt": 2200,
-    "sellPriceBdt": 2550,
+    "sellPriceBdt": 2600,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
@@ -130643,7 +130643,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDP",
-        "price": 2550,
+        "price": 2600,
         "regularPrice": null,
         "hasDecants": true
       }
@@ -130669,12 +130669,12 @@ export const curatedCatalog = [
     "rangeLabel": "Curated (Authentic)",
     "costPriceBdt": 3000,
     "regularCostBdt": 3000,
-    "sellPriceBdt": 3450,
+    "sellPriceBdt": 3550,
     "regularPriceBdt": null,
     "priceOnRequest": false,
     "decantPrices": {
       "5ml": 300,
-      "10ml": 550
+      "10ml": 600
     },
     "startingPrice": 300,
     "stats": {
@@ -130734,7 +130734,7 @@ export const curatedCatalog = [
         "size": "100ML",
         "bottleSizeMl": 100,
         "concentration": "EDT",
-        "price": 3450,
+        "price": 3550,
         "regularPrice": null,
         "hasDecants": true
       }
