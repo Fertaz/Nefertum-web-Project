@@ -10,6 +10,26 @@ import { ACCORD_PALETTE } from './fragranceStats.js';
 const CATALOG_BY_FAMILY = new Map();
 const REVIEWS_CACHE = new Map();
 
+export function showFitloToast(msg) {
+  if (window.NefertumStore?.showToast) {
+    window.NefertumStore.showToast(msg);
+    return;
+  }
+  let toastEl = document.getElementById('s-toast');
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.id = 's-toast';
+    toastEl.className = 's-toast';
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = msg;
+  toastEl.classList.add('is-visible');
+  clearTimeout(toastEl._timer);
+  toastEl._timer = setTimeout(() => {
+    toastEl.classList.remove('is-visible');
+  }, 3200);
+}
+
 let CATALOG_DATA = {
   atelier: [],
   expressions: [],
@@ -1921,7 +1941,7 @@ window.handleFitloReviewSubmit = async function(e) {
   const body = (bodyInput?.value || '').trim();
 
   if (!authorName || !body) {
-    alert('Please enter your name and wear experience.');
+    showFitloToast('Please enter your name and wear impression.');
     return;
   }
 
@@ -1947,22 +1967,18 @@ window.handleFitloReviewSubmit = async function(e) {
     if (res.ok && data.ok) {
       if (headlineInput) headlineInput.value = '';
       if (bodyInput) bodyInput.value = '';
-      if (window.showToast) {
-        window.showToast('Your scent impression has been recorded in the Nefertum archive.');
-      } else {
-        alert('Thank you! Your scent impression has been recorded.');
-      }
+      REVIEWS_CACHE.delete(p.id);
+      showFitloToast('Your scent impression has been recorded in the Nefertum archive.');
       loadProductReviews(p.id);
     } else {
-      alert(data.error || 'Failed to submit review.');
+      showFitloToast(data.error || 'Failed to submit review.');
     }
   } catch (err) {
-    console.error('Review submit error:', err);
-    alert('Network error submitting review.');
+    showFitloToast('Connection error while saving review.');
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Submit Review';
+      submitBtn.textContent = 'Record Scent Impression';
     }
   }
 };

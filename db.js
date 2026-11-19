@@ -1214,10 +1214,31 @@ function getProductReviews(productId) {
   };
 }
 
+let ALL_CATALOG_IDS = null;
+function isValidCatalogProductId(pid) {
+  if (!pid) return false;
+  if (CATALOG_PRICES[pid]) return true;
+  if (!ALL_CATALOG_IDS) {
+    try {
+      const p = path.join(__dirname, 'assets', 'publicCatalog.json');
+      if (fs.existsSync(p)) {
+        const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+        const allItems = [...(raw.atelier || []), ...(raw.expressions || []), ...(raw.curated || [])];
+        ALL_CATALOG_IDS = new Set(allItems.map(i => i.id));
+      } else {
+        ALL_CATALOG_IDS = new Set();
+      }
+    } catch (_) {
+      ALL_CATALOG_IDS = new Set();
+    }
+  }
+  return ALL_CATALOG_IDS.has(pid);
+}
+
 function addProductReview({ productId, userId = 'guest', authorName = '', customerName = '', phone = '', city = '', format = '', formatPurchased = '', rating, title = '', comment = '', body = '' }) {
   const currentDb = loadDb();
   const pid = String(productId || '').trim();
-  if (!CATALOG_PRICES[pid]) {
+  if (!isValidCatalogProductId(pid)) {
     throw new Error('Unknown fragrance product ID');
   }
   const numRating = Number(rating);
