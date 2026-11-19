@@ -170,6 +170,7 @@ function updateWishlistButtons() {
 // ============================================================================
 function handleRoute() {
   const hash = window.location.hash || '';
+  updateFitloBagBadge();
   const exploreEl = document.getElementById('fitlo-explore-overlay');
   const pdpEl = document.getElementById('fitlo-pdp-overlay');
 
@@ -409,7 +410,10 @@ function renderProductCard(item) {
         <div class="fitlo-card__price-block">
           ${priceHtml}
         </div>
-        <button class="fitlo-card__action-btn" type="button">Details →</button>
+        <div class="fitlo-card__actions">
+          <button class="fitlo-card__quick-add" type="button" title="Quick add to Scent Bag" onclick="event.stopPropagation();window.fitloQuickAdd('${escapeHtml(item.id)}', this)">+ Bag</button>
+          <button class="fitlo-card__action-btn" type="button" aria-label="View flacon details">Details →</button>
+        </div>
       </div>
     </article>
   `;
@@ -654,7 +658,49 @@ function renderPDP() {
   // Fragrantica Module & Accordions
   renderFragranticaStats(p);
   renderPDPAccordions(p);
+  renderPDPRelated(p);
   updateWishlistButtons();
+}
+
+function renderPDPRelated(p) {
+  const relatedGrid = document.getElementById('fitlo-pdp-related-grid');
+  const relatedFamilyLabel = document.getElementById('fitlo-related-family-name');
+  if (!relatedGrid) return;
+
+  const family = p.family || 'Woody';
+  if (relatedFamilyLabel) {
+    relatedFamilyLabel.textContent = `${family} Olfactory Resonance`;
+  }
+
+  // Find up to 4 items in same family or same range, excluding current product
+  let similar = CATALOG_DATA.all.filter(item => item.id !== p.id && item.family === family);
+  if (similar.length < 4) {
+    const rangeSimilar = CATALOG_DATA.all.filter(item => item.id !== p.id && item.range === p.range && !similar.some(s => s.id === item.id));
+    similar = [...similar, ...rangeSimilar];
+  }
+  const picks = similar.slice(0, 4);
+
+  relatedGrid.innerHTML = picks.map(item => {
+    const img = getFlaconImage(item);
+    const price = item.startingPrice || item.sellPriceBdt;
+    const topAccord = (item.stats?.accords || [])[0];
+    const brandLabel = item.range === 'expressions' ? `Inspired by ${item.inspiredBy}` : item.brand;
+    return `
+      <div class="fitlo-related-card" onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'">
+        <div class="fitlo-related-card__media">
+          <img src="${img}" alt="${escapeHtml(item.name)}" loading="lazy" />
+        </div>
+        <div class="fitlo-related-card__info">
+          <span class="fitlo-related-card__brand">${escapeHtml(brandLabel)}</span>
+          <h4 class="fitlo-related-card__name">${escapeHtml(item.name)}</h4>
+          <div class="fitlo-related-card__bottom">
+            <span class="fitlo-related-card__price">From ${formatBdt(price)}</span>
+            ${topAccord ? `<span class="fitlo-related-card__accord" style="background:${topAccord.color};color:${topAccord.textColor}">${escapeHtml(topAccord.name)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 window.selectFitloImage = function(index) {
@@ -942,6 +988,113 @@ window.closeWholesaleModal = function() {
   if (modal) modal.style.display = 'none';
 };
 
+// ============================================================================
+// FITLO CART INTEGRATION & FLY-TO-BAG ANIMATION
+// ============================================================================
+export function updateFitloBagBadge() {
+  const countEl = document.getElementById('fitlo-bag-count');
+  const pdpCountEl = document.getElementById('fitlo-pdp-bag-count');
+  const cart = window.NefertumStore?.STATE?.cart || [];
+  const totalQty = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+  if (countEl) {
+    countEl.textContent = String(totalQty);
+    countEl.style.display = totalQty > 0 ? 'inline-flex' : 'none';
+  }
+  if (pdpCountEl) {
+    pdpCountEl.textContent = String(totalQty);
+    pdpCountEl.style.display = totalQty > 0 ? 'inline-flex' : 'none';
+  }
+}
+window.updateFitloBagBadge = updateFitloBagBadge;
+
+function bumpBagButton(bagBtn) {
+  if (!bagBtn) return;
+  bagBtn.classList.remove('fitlo-btn-bag--bump');
+  void bagBtn.offsetWidth;
+  bagBtn.classList.add('fitlo-btn-bag--bump');
+  setTimeout(() => bagBtn.classList.remove('fitlo-btn-bag--bump'), 400);
+}
+
+function flyToBag(sourceEl, imgSrc) {
+  const bagBtn = (document.getElementById('fitlo-pdp-overlay')?.classList.contains('is-active')
+    ? document.getElementById('fitlo-btn-bag-pdp')
+    : null) ||
+    document.getElementById('fitlo-btn-bag') ||
+    document.getElementById('nav-bag-btn') ||
+    document.querySelector('.nav__cart-btn');
+  if (!bagBtn) return;
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced || !sourceEl || !imgSrc) {
+    bumpBagButton(bagBtn);
+    return;
+  }
+
+  const from = sourceEl.getBoundingClientRect();
+  const to = bagBtn.getBoundingClientRect();
+
+  const flyer = document.createElement('div');
+  flyer.className = 'fitlo-flyer';
+  const size = Math.min(80, Math.max(48, from.width * 0.35));
+  flyer.style.cssText = `
+    position: fixed;
+    z-index: 100000;
+    left: ${from.left + from.width / 2 - size / 2}px;
+    top: ${from.top + from.height / 2 - size / 2}px;
+    width: ${size}px;
+    height: ${size}px;
+    border-radius: 50%;
+    background-image: url('${imgSrc}');
+    background-size: cover;
+    background-position: center;
+    border: 2px solid var(--gold, #d4af37);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    transition: transform 0.65s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.65s ease-in;
+  `;
+  document.body.appendChild(flyer);
+
+  flyer.getBoundingClientRect();
+
+  const deltaX = (to.left + to.width / 2) - (from.left + from.width / 2);
+  const deltaY = (to.top + to.height / 2) - (from.top + from.height / 2);
+
+  flyer.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(0.2) rotate(15deg)`;
+  flyer.style.opacity = '0.3';
+
+  setTimeout(() => {
+    flyer.remove();
+    bumpBagButton(bagBtn);
+  }, 650);
+}
+
+window.fitloQuickAdd = function(id, btn) {
+  const item = CATALOG_DATA.byId.get(id);
+  if (!item) return;
+
+  const card = btn.closest('.fitlo-card');
+  const imgEl = card?.querySelector('.fitlo-card__img');
+  const imgSrc = getFlaconImage(item);
+  const startP = item.startingPrice || item.sellPriceBdt;
+
+  const itemToAdd = {
+    id: item.id,
+    name: item.name,
+    range: item.range || 'curated',
+    formatKey: 'bottle',
+    format: `${item.bottleSizeMl || 50}ml Flacon`,
+    sizeMl: item.bottleSizeMl || 50,
+    price: startP,
+    image: imgSrc
+  };
+
+  if (window.NefertumStore?.addToBag) {
+    window.NefertumStore.addToBag(itemToAdd);
+    flyToBag(imgEl || btn, imgSrc);
+    updateFitloBagBadge();
+  }
+};
+
 function handlePDPAddToBag() {
   const p = PDP_STATE.product;
   if (!p) return;
@@ -968,6 +1121,10 @@ function handlePDPAddToBag() {
 
   if (window.NefertumStore?.addToBag) {
     window.NefertumStore.addToBag(itemToAdd);
+    const heroImg = document.getElementById('fitlo-pdp-main-img');
+    const addBtn = document.getElementById('fitlo-pdp-add-btn');
+    flyToBag(heroImg || addBtn, itemToAdd.image);
+    updateFitloBagBadge();
   } else {
     alert(`Added ${itemToAdd.name} (${itemToAdd.format}) to your bag — ${formatBdt(itemToAdd.price)}`);
   }
@@ -1288,6 +1445,53 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (localStorage.getItem('nefertum:theme') === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
   }
+
+  // Initial Bag Badge Sync
+  updateFitloBagBadge();
+
+  // Fitlo-inspired Keyboard Shortcuts
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+    if (e.key === 'Escape') {
+      const wsModal = document.getElementById('fitlo-wholesale-modal');
+      if (wsModal && wsModal.style.display !== 'none') {
+        window.closeWholesaleModal();
+        return;
+      }
+      const pdpOverlay = document.getElementById('fitlo-pdp-overlay');
+      if (pdpOverlay && pdpOverlay.classList.contains('is-active')) {
+        window.location.hash = '#/explore';
+        return;
+      }
+      const filterDrawer = document.getElementById('fitlo-filter-drawer');
+      if (filterDrawer && filterDrawer.classList.contains('is-open')) {
+        const closeBtn = document.getElementById('fitlo-filter-close');
+        if (closeBtn) closeBtn.click();
+        return;
+      }
+    }
+
+    if (isInput) return;
+
+    if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+      const searchInput = document.getElementById('fitlo-search-input');
+      const exploreOverlay = document.getElementById('fitlo-explore-overlay');
+      if (searchInput && exploreOverlay && exploreOverlay.classList.contains('is-active')) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
+    }
+
+    if (e.key === 'b' || e.key === 'B') {
+      if (window.NefertumStore?.openBag) {
+        e.preventDefault();
+        window.NefertumStore.openBag();
+      }
+    }
+  });
 });
 
 window.toggleFitloWish = toggleWishlist;

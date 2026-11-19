@@ -735,9 +735,10 @@
           <span>Filters</span>
         </button>
         <button type="button" class="fitlo-back-btn" id="fitlo-theme-toggle" aria-label="Toggle theme">◐</button>
-        <button type="button" class="fitlo-btn-bag" onclick="window.NefertumStore?.openBag ? window.NefertumStore.openBag() : (window.location.hash='#shop')">
+        <button type="button" class="fitlo-btn-bag" id="fitlo-btn-bag" onclick="window.NefertumStore?.openBag ? window.NefertumStore.openBag() : (window.location.hash='#shop')" aria-label="Open shopping bag">
           <svg style="width:16px;height:16px"><use href="#i-bag"/></svg>
           <span>Bag</span>
+          <span class="fitlo-bag-badge" id="fitlo-bag-count" style="display:none">0</span>
         </button>
       </div>
     </div>
@@ -978,7 +979,14 @@
       <div class="fitlo-pdp-breadcrumb" id="fitlo-pdp-breadcrumb">
         <!-- Populated dynamically -->
       </div>
-      <button class="fitlo-drawer-close" type="button" onclick="window.location.hash='#/explore'" aria-label="Close product view">×</button>
+      <div class="fitlo-pdp-topbar-actions">
+        <button type="button" class="fitlo-btn-bag fitlo-btn-bag--pdp" id="fitlo-btn-bag-pdp" onclick="window.NefertumStore?.openBag ? window.NefertumStore.openBag() : (window.location.hash='#shop')" aria-label="Open shopping bag">
+          <svg style="width:16px;height:16px"><use href="#i-bag"/></svg>
+          <span>Bag</span>
+          <span class="fitlo-bag-badge" id="fitlo-pdp-bag-count" style="display:none">0</span>
+        </button>
+        <button class="fitlo-drawer-close" type="button" onclick="window.location.hash='#/explore'" aria-label="Close product view">×</button>
+      </div>
     </div>
 
     <div class="fitlo-pdp-container">
@@ -1129,6 +1137,20 @@
           </div>
         </div>
       </div>
+
+      <!-- Fitlo-inspired Related Fragrances Section ("Patrons Also Adored") -->
+      <section class="fitlo-pdp-related" id="fitlo-pdp-related" aria-label="Similar Compositions">
+        <header class="fitlo-pdp-related__head">
+          <div>
+            <span class="fitlo-pdp-related__eyebrow">Olfactory Harmonization</span>
+            <h3 class="fitlo-pdp-related__title">Patrons Also Adored</h3>
+          </div>
+          <span class="fitlo-pdp-related__family" id="fitlo-related-family-name">Similar Compositions</span>
+        </header>
+        <div class="fitlo-pdp-related__grid" id="fitlo-pdp-related-grid">
+          <!-- Dynamically populated by explore.js -->
+        </div>
+      </section>
     </div>
   </div>
 
