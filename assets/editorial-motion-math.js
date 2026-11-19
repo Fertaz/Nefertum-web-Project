@@ -1,6 +1,6 @@
 /**
  * NEFERTUM — Pure Motion & Easing Math Module
- * Zero-DOM pure helpers powering the Sorrel intro choreography,
+ * Zero-DOM pure helpers powering the intro choreography,
  * scroll-driven parallax/lighting, and velocity-reactive marquee.
  */
 

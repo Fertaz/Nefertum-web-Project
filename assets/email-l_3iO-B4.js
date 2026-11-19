@@ -27,12 +27,12 @@ import{A as e,At as t,C as n,D as r,Dt as i,O as a,R as o,S as s,T as c,Tt as l,
   </a></li>`};function me(e){let t=ce(e),n=e.preview||`A few things from the workshop this week.`;return`<div class="em-mail" style="--h:${e.hue}">
     <div class="em-mail__inbox">
       <span class="em-mail__from-av" aria-hidden="true">${h(`logo`)}</span>
-      <div class="em-mail__from"><b>Corbel Supply Co.</b><small>hello@corbelsupply.co</small></div>
+      <div class="em-mail__from"><b>Nefertum Atelier</b><small>atelier@nefertum.com.bd</small></div>
       <small class="em-mail__when">${e.status===`sent`?p(m(e.at)):`Now`}</small>
       <div class="em-mail__subj"><b>${p(e.subject)}</b><span>${p(n)}</span></div>
     </div>
     <div class="em-mail__body">
-      <header class="em-mail__brand"><span class="em-mail__logo">${h(`logo`)}</span><b>Corbel Supply Co.</b><span class="em-mail__nav"><span>Shop</span><span>Journal</span><span>Visit us</span></span></header>
+      <header class="em-mail__brand"><span class="em-mail__logo">${h(`logo`)}</span><b>Nefertum Atelier</b><span class="em-mail__nav"><span>Shop</span><span>Journal</span><span>Visit us</span></span></header>
       <div class="em-mail__hero">
         <small>${p(e.name)}</small>
         <h3>${p(e.subject)}</h3>
@@ -41,7 +41,7 @@ import{A as e,At as t,C as n,D as r,Dt as i,O as a,R as o,S as s,T as c,Tt as l,
       </div>
       <div class="em-mail__grid">${t.map(e=>`<div class="em-mail__tile">${r(e.name,e.hue,92)}<b>${p(e.name)}</b><span>${T(e.price)}</span></div>`).join(``)}</div>
       <div class="em-mail__visit"><b>Come and see them in person</b><span>Our Main St and Harbor shops are open every day, 10 AM to 7 PM.</span></div>
-      <footer class="em-mail__foot">You’re getting this because you signed up at corbelsupply.co.<br><span class="em-mail__links"><u>Unsubscribe</u><u>Email preferences</u></span></footer>
+      <footer class="em-mail__foot">You’re getting this because you signed up at nefertum.com.bd.<br><span class="em-mail__links"><u>Unsubscribe</u><u>Email preferences</u></span></footer>
     </div>
   </div>`}function F(e,t){return`<div class="em-ring" data-v="${e}">
     <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="em-ring__track" cx="50" cy="50" r="41"/><circle class="em-ring__val" cx="50" cy="50" r="41" pathLength="100" transform="rotate(-90 50 50)"/></svg>

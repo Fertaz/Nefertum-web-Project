@@ -1,9 +1,9 @@
-import{At as e,C as t,Dt as n,Et as r,N as i,O as a,S as o,Tt as s,bt as c,d as l,dt as u,ht as ee,j as d,kt as te,mt as f,pt as p,v as m,vt as h,x as g,xt as _}from"./index-CPU6Hf-a.js";var v=[`Idea`,`Problem`,`Praise`],ne={Idea:`spark`,Problem:`alert`,Praise:`star`},y={review:[`In review`,`amber`],planned:[`Planned`,`blue`],shipped:[`Shipped`,`mint`]},b=[`Dashboard`,`Orders`,`Products`,`Messages`,`Email`,`Other`],x=[`Poor`,`Fair`,`Good`,`Great`,`Excellent`],S=600,C=10,w=[{id:`m1`,kind:`Idea`,text:`Let me filter orders by shop, Main St or Harbor`,area:`Orders`,status:`planned`,at:Date.now()-12*d},{id:`m2`,kind:`Praise`,text:`The live shoppers counter is great on a busy Saturday`,area:`Dashboard`,status:`review`,at:Date.now()-4*d-3*i},{id:`m3`,kind:`Problem`,text:`Order export put dates in the wrong format for our accountant`,area:`Orders`,status:`shipped`,at:Date.now()-26*d}],T=[{id:`q1`,title:`Gift cards that work online and in both shops`,area:`Orders`,votes:143,at:Date.now()-60*d,status:`planned`},{id:`q2`,title:`Bulk-edit prices from the products table`,area:`Products`,votes:128,at:Date.now()-40*d,status:`planned`},{id:`q3`,title:`Show stock for each shop separately`,area:`Products`,votes:96,at:Date.now()-22*d,status:`review`},{id:`q4`,title:`Send campaigns in each customer’s time zone`,area:`Email`,votes:74,at:Date.now()-9*d,status:`review`},{id:`q5`,title:`Reply to Instagram comments from Messages`,area:`Messages`,votes:61,at:Date.now()-3*d,status:`review`},{id:`q6`,title:`A weekly sales summary as a PDF`,area:`Dashboard`,votes:39,at:Date.now()-1*d,status:`shipped`}],E=`corbel:votes`,D=new Set;try{D=new Set(JSON.parse(localStorage.getItem(E)||`[]`))}catch{}var O=()=>{try{localStorage.setItem(E,JSON.stringify([...D]))}catch{}},k=e=>e.votes+ +!!D.has(e.id),A,j,M,N=`Idea`,P=0,F=`top`,I=e=>`<input class="fb-star__input" type="radio" name="fb-rating" id="fb-r${e}" value="${e}" />
+import{At as e,C as t,Dt as n,Et as r,N as i,O as a,S as o,Tt as s,bt as c,d as l,dt as u,ht as ee,j as d,kt as te,mt as f,pt as p,v as m,vt as h,x as g,xt as _}from"./index-CPU6Hf-a.js";var v=[`Idea`,`Problem`,`Praise`],ne={Idea:`spark`,Problem:`alert`,Praise:`star`},y={review:[`In review`,`amber`],planned:[`Planned`,`blue`],shipped:[`Shipped`,`mint`]},b=[`Dashboard`,`Orders`,`Products`,`Messages`,`Email`,`Other`],x=[`Poor`,`Fair`,`Good`,`Great`,`Excellent`],S=600,C=10,w=[{id:`m1`,kind:`Idea`,text:`Let me filter orders by shop, Main St or Harbor`,area:`Orders`,status:`planned`,at:Date.now()-12*d},{id:`m2`,kind:`Praise`,text:`The live shoppers counter is great on a busy Saturday`,area:`Dashboard`,status:`review`,at:Date.now()-4*d-3*i},{id:`m3`,kind:`Problem`,text:`Order export put dates in the wrong format for our accountant`,area:`Orders`,status:`shipped`,at:Date.now()-26*d}],T=[{id:`q1`,title:`Gift cards that work online and in both shops`,area:`Orders`,votes:143,at:Date.now()-60*d,status:`planned`},{id:`q2`,title:`Bulk-edit prices from the products table`,area:`Products`,votes:128,at:Date.now()-40*d,status:`planned`},{id:`q3`,title:`Show stock for each shop separately`,area:`Products`,votes:96,at:Date.now()-22*d,status:`review`},{id:`q4`,title:`Send campaigns in each customer’s time zone`,area:`Email`,votes:74,at:Date.now()-9*d,status:`review`},{id:`q5`,title:`Reply to Instagram comments from Messages`,area:`Messages`,votes:61,at:Date.now()-3*d,status:`review`},{id:`q6`,title:`A weekly sales summary as a PDF`,area:`Dashboard`,votes:39,at:Date.now()-1*d,status:`shipped`}],E=`nefertum:votes`,D=new Set;try{D=new Set(JSON.parse(localStorage.getItem(E)||`[]`))}catch{}var O=()=>{try{localStorage.setItem(E,JSON.stringify([...D]))}catch{}},k=e=>e.votes+ +!!D.has(e.id),A,j,M,N=`Idea`,P=0,F=`top`,I=e=>`<input class="fb-star__input" type="radio" name="fb-rating" id="fb-r${e}" value="${e}" />
   <label class="fb-star" for="fb-r${e}" data-i="${e}"><svg class="fb-star__svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg><span class="sr-only">${e} ${e===1?`star`:`stars`}, ${x[e-1]}</span></label>`;function L(){return`
   <section class="card fb-card" aria-labelledby="fb-h">
     <header class="card__head fb-card__head">
       <span class="fb-card__ico">${l(`feedback`)}</span>
-      <div><h2 class="card__title" id="fb-h">Share feedback</h2><p class="card__sub">It goes straight to the people who build Corbel.</p></div>
+      <div><h2 class="card__title" id="fb-h">Share feedback</h2><p class="card__sub">It goes straight to the atelier team.</p></div>
     </header>
     <form class="fb-form" novalidate>
       <div class="field">
@@ -11,14 +11,14 @@ import{At as e,C as t,Dt as n,Et as r,N as i,O as a,S as o,Tt as s,bt as c,d as 
         ${o(v,`What kind of feedback`,!1,`fb-kind`)}
       </div>
       <fieldset class="fb-rate">
-        <legend class="label">How is Corbel working for you?</legend>
+        <legend class="label">How is the operations dashboard working for you?</legend>
         <div class="fb-rate__row">
           <div class="fb-stars">${[1,2,3,4,5].map(I).join(``)}</div>
           <span class="fb-rate__word" aria-hidden="true" data-word>Choose a rating</span>
         </div>
       </fieldset>
       <div class="field">
-        <label class="label" for="fb-area">Which part of Corbel?</label>
+        <label class="label" for="fb-area">Which part of the dashboard?</label>
         <select class="select" id="fb-area" required><option value="">Choose an area</option>${b.map(e=>`<option>${e}</option>`).join(``)}</select>
       </div>
       <div class="field">

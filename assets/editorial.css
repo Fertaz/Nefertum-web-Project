@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NEFERTUM — Sorrel Editorial Storefront Stylesheet
+   NEFERTUM — Editorial Storefront Stylesheet
    "The god of fragrance, reborn." · Dhaka, Bangladesh
    Palette & Identity: Papyrus Ivory, Alabaster Cream, Obsidian Midnight,
    Deep Lapis, Solar Crown Gold, Sacred Cedar Moss.
@@ -153,7 +153,7 @@ button, a {
 }
 
 /* ==========================================================================
-   1. FLOATING SORREL PILL NAVIGATION BAR
+   1. FLOATING PILL NAVIGATION BAR
    ========================================================================== */
 .s-nav-shell {
   position: fixed;
@@ -471,7 +471,7 @@ button, a {
 }
 
 /* ==========================================================================
-   2. FULL-BLEED EDITORIAL HERO (SORREL ARCHITECTURE)
+   2. FULL-BLEED EDITORIAL HERO (EDITORIAL ARCHITECTURE)
    ========================================================================== */
 .s-hero {
   position: relative;
@@ -903,7 +903,7 @@ button, a {
   display: none;
 }
 
-/* Sorrel Product Card */
+/* Product Card */
 .s-card {
   flex: 0 0 calc((100% - 60px) / 4);
   min-width: 272px;
@@ -973,7 +973,7 @@ button, a {
   flex: 1;
 }
 
-/* Sorrel Swatch Radio Row */
+/* Swatch Radio Row */
 .s-swatches {
   display: flex;
   align-items: center;
@@ -1189,7 +1189,7 @@ button, a {
 }
 
 /* ==========================================================================
-   5. THREE SACRED VALUE PILLS (EXACT SORREL SILHOUETTE)
+   5. THREE SACRED VALUE PILLS
    ========================================================================== */
 .s-values {
   padding: 0 0 clamp(64px, 7vw, 104px);
@@ -1268,7 +1268,7 @@ button, a {
 }
 
 /* ==========================================================================
-   6. FOUR-COLUMN PORTRAIT RANGES (SORREL RITUALS SECTION)
+   6. FOUR-COLUMN PORTRAIT RANGES
    ========================================================================== */
 .s-cats {
   padding: 0 0 clamp(68px, 8vw, 118px);
@@ -1555,7 +1555,7 @@ button, a {
 }
 
 /* ==========================================================================
-   9. PATRON REVIEWS MARQUEE STRIP (SORREL SANDSTONE BANNER)
+   9. PATRON REVIEWS MARQUEE STRIP
    ========================================================================== */
 .s-reviews {
   padding: 20px 0 clamp(68px, 7vw, 108px);
@@ -2627,7 +2627,7 @@ button, a {
 }
 
 /* ==========================================================================
-   14. SORREL CINEMATIC INTRO, CHOREOGRAPHY & SCROLL TRANSITIONS
+   14. CINEMATIC INTRO, CHOREOGRAPHY & SCROLL TRANSITIONS
    ========================================================================== */
 
 /* Lock scroll while intro curtain is active */
@@ -2900,7 +2900,7 @@ body.is-hero-ready .s-hero__scroll {
   transition: opacity 0.7s var(--ease) 0.65s, transform 0.7s var(--ease) 0.65s, border-color 0.2s var(--ease);
 }
 
-/* Swaying Lotus Emblem on Hero Stat Card (matching Sorrel swaying emblem) */
+/* Swaying Lotus Emblem on Hero Stat Card */
 .s-hero__stat-icon {
   transform-origin: center 75%;
   animation: lotusSway 4.8s ease-in-out infinite;
@@ -2960,7 +2960,7 @@ body.has-scroll-reveals [data-reveal].is-revealed {
   transform: translate3d(0, 0, 0);
 }
 
-/* 14.4 Staggered Product Card Entrances (Sorrel Carousel) */
+/* 14.4 Staggered Product Card Entrances (Product Carousel) */
 body.has-scroll-reveals .s-carousel-wrap:not(.is-revealed) .s-card {
   opacity: 0;
   transform: translate3d(0, 52px, 0) rotate(1.4deg);
@@ -3178,4 +3178,71 @@ body.has-scroll-reveals .s-footer__wordmark.is-revealed .s-footchar {
   [data-curtain]::after {
     transform: scaleY(0) !important;
   }
+}
+
+
+/* 15. Olfactory Metrics & Performance Profile */
+.work__profile {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  padding: 8px 10px 9px;
+  background: rgba(176, 141, 87, 0.05);
+  border: 1px solid rgba(176, 141, 87, 0.18);
+  border-radius: 8px;
+}
+.work__profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(176, 141, 87, 0.12);
+}
+.work__profile-badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(176, 141, 87, 0.12);
+  color: var(--ink, #17140f);
+  border: 1px solid rgba(176, 141, 87, 0.22);
+}
+.work__profile-oil {
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--gold-text, #b08d57);
+}
+.work__metric-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+}
+.work__metric-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: var(--muted, #666);
+}
+.work__meter-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(176, 141, 87, 0.16);
+  overflow: hidden;
+}
+.work__meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b08d57, #dfc18b);
 }

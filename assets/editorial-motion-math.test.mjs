@@ -9,7 +9,7 @@ import {
   easeOutBack,
   computeScrollProgress,
   computeMarqueeStep
-} from './sorrel-motion-math.js';
+} from './editorial-motion-math.js';
 
 test('clamp and lerp stay within expected bounds', () => {
   assert.equal(clamp(-5, 0, 1), 0);

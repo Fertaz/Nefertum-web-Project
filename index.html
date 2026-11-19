@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- NEFERTUM (N-E-F-E-R-T-U-M) — The god of fragrance, reborn · Dhaka, Bangladesh -->
-<!-- Sorrel Editorial Storefront connected to Corbel Operations Backend (/admin) -->
+<!-- Editorial Storefront connected to Operations Backend (/admin) -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -16,14 +16,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./assets/sorrel.css" />
+  <link rel="stylesheet" href="./assets/editorial.css" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Sorrel Cinematic Obsidian Intro Curtain -->
-  <div class="s-loader" id="sorrel-loader" aria-hidden="true">
+  <!-- Cinematic Obsidian Intro Curtain -->
+  <div class="s-loader" id="nefertum-loader" aria-hidden="true">
     <div class="s-loader__inner">
       <svg class="s-loader__lotus" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 3c1.4 3 3.8 6 3.8 9.2 0 3-1.8 5-3.8 6-2-1-3.8-3-3.8-6C8.2 9 10.6 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.5"/>
@@ -64,7 +64,7 @@
     </defs>
   </svg>
 
-  <!-- Floating Dark Pill Navigation (Sorrel Architecture) -->
+  <!-- Floating Dark Pill Navigation (Atelier Architecture) -->
   <div class="s-nav-shell">
     <header class="s-nav" id="site-nav">
       <button class="s-nav-icon s-mobile-toggle" id="btn-open-mobile-nav" type="button" aria-label="Open navigation menu" aria-expanded="false">
@@ -101,7 +101,7 @@
           <svg aria-hidden="true"><use href="#i-user"/></svg>
         </button>
 
-        <a class="s-admin-link" href="/admin" title="Open Corbel Operations Backend">
+        <a class="s-admin-link" href="/admin" title="Open Operations Backend">
           Admin ↗
         </a>
       </div>
@@ -127,7 +127,7 @@
     <a href="#about" data-mobile-link>About Our House</a>
     <button type="button" id="mobile-open-track">Track Dispatch Order</button>
     <button type="button" id="mobile-open-ritual">Scent Ritual Matcher</button>
-    <a href="/admin">Corbel Operations Admin ↗</a>
+    <a href="/admin">Operations Admin ↗</a>
   </aside>
 
   <main id="main">
@@ -205,7 +205,7 @@
 
         <div class="s-carousel-wrap">
           <div class="s-products-track" id="products-track" data-testid="products-track" role="list">
-            <!-- Dynamically rendered Sorrel fragrance cards with interactive size swatches -->
+            <!-- Dynamically rendered fragrance cards with interactive size swatches -->
           </div>
           <button class="s-carousel-arrow s-carousel-arrow--prev" id="btn-carousel-prev" type="button" aria-label="Previous fragrances">
             <svg aria-hidden="true"><use href="#i-left"/></svg>
@@ -466,7 +466,7 @@
           <span aria-hidden="true">·</span>
           <button type="button" id="promise-open-track">Track Dispatch</button>
           <span aria-hidden="true">·</span>
-          <a href="/admin">Corbel Operations Backend ↗</a>
+          <a href="/admin">Operations Backend ↗</a>
         </div>
       </div>
     </section>
@@ -503,7 +503,7 @@
               <li><a href="#about">Gulshan 2 Salon</a></li>
               <li><button type="button" id="footer-open-atelier">Custom Commission</button></li>
               <li><button type="button" id="footer-open-ritual">Scent Ritual Matcher</button></li>
-              <li><a href="/admin">Corbel Backend (/admin) ↗</a></li>
+              <li><a href="/admin">Operations Backend (/admin) ↗</a></li>
             </ul>
           </div>
 
@@ -539,7 +539,7 @@
       </button>
     </header>
     <div class="s-drawer__body" id="cart-drawer-body">
-      <!-- Rendered dynamically by sorrel.js -->
+      <!-- Rendered dynamically by editorial.js -->
     </div>
   </aside>
 
@@ -580,7 +580,7 @@
   </div>
 
   <!-- ======================================================================
-       ATELIER CUSTOM SERIES COMMISSION MODAL (SYNCS TO CORBEL /admin)
+       ATELIER CUSTOM SERIES COMMISSION MODAL (SYNCS TO /admin)
        ====================================================================== -->
   <div class="s-modal" id="modal-atelier" role="dialog" aria-modal="true" aria-labelledby="atelier-modal-title">
     <div class="s-modal__card s-modal__card--narrow">
@@ -696,6 +696,6 @@
 
   <div class="s-toast" id="s-toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./assets/sorrel.js"></script>
+  <script type="module" src="./assets/editorial.js"></script>
 </body>
 </html>

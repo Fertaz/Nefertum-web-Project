@@ -1,0 +1,465 @@
+import { FRAGRANCES } from './art.js';
+// NEFERTUM — Pure Commerce, Catalog & Olfactory Logic Module
+// Decoupled pure helpers shared by the storefront and node:test suite.
+
+export const PHOTO_ASSETS = {
+  hero: '/src/assets/images/nefertum_hero_sanctuary_1795070136056.jpg',
+  atelierWall: '/src/assets/images/nefertum_atelier_wall_1795070135504.jpg',
+  bestsellersTrio: '/src/assets/images/nefertum_trio_bestsellers_1795070135681.jpg',
+  customAtelier: '/src/assets/images/nefertum_custom_atelier_1795070135577.jpg',
+  flaconLotus: '/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg',
+  flaconOud: '/src/assets/images/nefertum_flacon_oud_1795070134997.jpg',
+  flaconRose: '/src/assets/images/nefertum_flacon_rose_1795070135027.jpg',
+  flaconNiche: '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg'
+};
+
+export const SWATCH_FORMATS = [
+  { key: 'bottle', short: '50ml', label: '50ml Flacon', swatch: '#17140f', ring: '#c59b27' },
+  { key: 'flacon30', short: '30ml', label: '30ml Flacon', swatch: '#1a365d', ring: '#1a365d' },
+  { key: 'decant', short: '10ml', label: '10ml Travel Decant', swatch: '#8b6a3e', ring: '#8b6a3e' },
+  { key: 'decant5', short: '5ml', label: '5ml Pocket Decant', swatch: '#b9aa94', ring: '#8d7d67' },
+  { key: 'sample', short: '2ml', label: '2ml Discovery Sample', swatch: '#e5ddd0', ring: '#9c907f' }
+];
+
+export const DHAKA_METRO_AREAS = [
+  'dhaka', 'gulshan', 'banani', 'baridhara', 'dhanmondi', 'uttara', 'mirpur',
+  'mohammadpur', 'motijheel', 'tejgaon', 'badda', 'bashundhara', 'rampura',
+  'khilgaon', 'shantinagar', 'malibagh', 'moghbazar', 'shahbagh', 'farmgate',
+  'mohakhali', 'cantonment', 'lalbagh', 'puran dhaka', 'old dhaka', 'jatrabari',
+  'wari', 'sutrapur', 'keraniganj', 'savar', 'dhamrai', 'ashulia', 'niketan',
+  'bhatara', 'kuril', 'azimpur', 'pallabi', 'kafrul', 'khilkhet', 'aftabnagar'
+];
+
+export const OUTSIDE_DHAKA_DISTRICTS = [
+  'chittagong', 'chattogram', 'sylhet', 'rajshahi', 'khulna', 'barisal', 'barishal',
+  'rangpur', 'mymensingh', 'comilla', 'cumilla', "cox's bazar", 'coxs bazar',
+  'bogra', 'bogura', 'jessore', 'jashore', 'dinajpur', 'kushtia', 'pabna',
+  'tangail', 'faridpur', 'gazipur', 'narayanganj', 'narsingdi', 'brahmanbaria',
+  'feni', 'noakhali', 'lakshmipur', 'chandpur', 'sunamganj', 'habiganj',
+  'moulvibazar', 'maulvibazar', 'netrokona', 'kishoreganj', 'sherpur', 'jamalpur',
+  'natore', 'naogaon', 'chapai', 'chapainawabganj', 'joypurhat', 'sirajganj',
+  'bagerhat', 'satkhira', 'chuadanga', 'meherpur', 'jhenaidah', 'magura',
+  'narail', 'patuakhali', 'bhola', 'pirojpur', 'barguna', 'jhalokati',
+  'panchagarh', 'thakurgaon', 'nilphamari', 'lalmonirhat', 'kurigram',
+  'gaibandha', 'munshiganj', 'manikganj', 'rajbari', 'gopalganj', 'madaripur',
+  'shariatpur', 'bandarban', 'rangamati', 'khagrachhari'
+];
+
+export function formatBdt(amount) {
+  const n = Math.round(Number(amount) || 0);
+  return '৳' + n.toLocaleString('en-IN');
+}
+
+export function predictDeliveryZone(cityInput) {
+  if (!cityInput || typeof cityInput !== 'string') return null;
+  const val = cityInput.toLowerCase().trim();
+  if (!val) return null;
+
+  for (const dist of OUTSIDE_DHAKA_DISTRICTS) {
+    if (val.includes(dist)) return 'outside_dhaka';
+  }
+  for (const dhaka of DHAKA_METRO_AREAS) {
+    if (val.includes(dhaka)) return 'inside_dhaka';
+  }
+  return null;
+}
+
+export function calculateDelivery(zone, subtotal) {
+  const cleanSub = Math.max(0, Number(subtotal) || 0);
+  if (cleanSub >= 5000) return 0;
+  return zone === 'outside_dhaka' ? 150 : 80;
+}
+
+export function isValidBangladeshPhone(phone) {
+  const clean = String(phone || '').replace(/[\s\-()]/g, '');
+  return /^(?:\+?880|0)?1[3-9]\d{8}$/.test(clean);
+}
+
+export function getPhotoForFragrance(frag) {
+  if (!frag) return PHOTO_ASSETS.flaconLotus;
+  const id = String(frag.id || '');
+  if (['A2', 'B4', 'C2', 'F2', 'V1', 'V2'].includes(id)) return PHOTO_ASSETS.flaconOud;
+  if (['A5', 'A3', 'B2', 'C3', 'F3', 'V7'].includes(id)) return PHOTO_ASSETS.flaconRose;
+  if (['A6', 'A7', 'A8', 'B3', 'D1', 'D2', 'F4', 'F5', 'F6', 'V3', 'V4', 'V5', 'V6', 'V8', 'V9', 'V10'].includes(id)) {
+    return PHOTO_ASSETS.flaconNiche;
+  }
+  if (frag.range === 'custom') return PHOTO_ASSETS.flaconRose;
+  if (frag.range === 'authentic') return PHOTO_ASSETS.flaconNiche;
+  if (frag.family === 'Woody' || frag.family === 'Amber') return PHOTO_ASSETS.flaconOud;
+  return PHOTO_ASSETS.flaconLotus;
+}
+
+export function getRangeBadgeText(frag) {
+  if (!frag) return 'Extrait';
+  if (frag.brandTier === 'arabian') return 'Arabian Vault';
+  if (frag.brandTier === 'designer') return 'Designer Vault';
+  if (frag.range === 'custom') return 'Atelier Custom';
+  if (frag.range === 'authentic') return 'Authentic Niche';
+  return 'Expressions · 30%';
+}
+
+export function getRangeCategory(frag) {
+  if (!frag) return 'expressions';
+  if (String(frag.id || '').startsWith('V')) return 'vault';
+  if (frag.range === 'custom') return 'atelier';
+  if (frag.range === 'authentic') return 'curated';
+  return 'expressions';
+}
+
+// Curated deduplicated catalog ordering for the storefront
+export const PRIMARY_STOREFRONT_IDS = [
+  'A1', 'A2', 'A5', 'A6', 'A7', 'A4', 'C2', 'B6',
+  'A3', 'A8', 'B2', 'B3', 'D1', 'D2', 'C1', 'C3',
+  'B4', 'B5', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8'
+];
+
+export function buildStorefrontCatalog(fragrancesMap) {
+  const seen = new Set();
+  const list = [];
+  for (const id of PRIMARY_STOREFRONT_IDS) {
+    if (fragrancesMap[id] && !seen.has(id)) {
+      seen.add(id);
+      list.push({
+        ...fragrancesMap[id],
+        photo: getPhotoForFragrance(fragrancesMap[id]),
+        badge: getRangeBadgeText(fragrancesMap[id]),
+        category: getRangeCategory(fragrancesMap[id])
+      });
+    }
+  }
+  return list;
+}
+
+export function filterCatalog(items, { range = 'all', family = 'all', query = '' } = {}) {
+  const q = String(query || '').trim().toLowerCase();
+  return items.filter(item => {
+    if (range && range !== 'all') {
+      if (range === 'vault') {
+        if (item.category !== 'vault') return false;
+      } else if (range === 'curated') {
+        if (item.category !== 'curated' && item.category !== 'vault') return false;
+      } else if (item.category !== range) {
+        return false;
+      }
+    }
+    if (family && family !== 'all' && item.family !== family) {
+      return false;
+    }
+    if (q) {
+      const haystack = [
+        item.name,
+        item.sub,
+        item.house,
+        item.family,
+        item.accord,
+        item.top,
+        item.heart,
+        item.base,
+        item.rangeLabel,
+        item.desc
+      ].join(' ').toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+export function calculateBagTotals(cartItems, { zone = 'inside_dhaka', appliedCoupon = null } = {}) {
+  const rawSubtotal = (cartItems || []).reduce((sum, item) => {
+    return sum + (Math.max(0, Number(item.price) || 0) * Math.max(1, Number(item.qty) || 1));
+  }, 0);
+
+  let couponDiscount = 0;
+  let couponValid = false;
+  if (appliedCoupon && rawSubtotal >= (Number(appliedCoupon.minOrder ?? appliedCoupon.minSubtotal) || 0)) {
+    couponValid = true;
+    if (appliedCoupon.type === 'percent') {
+      couponDiscount = Math.round(rawSubtotal * ((Number(appliedCoupon.value) || 0) / 100));
+    } else {
+      couponDiscount = Math.round(Number(appliedCoupon.value) || 0);
+    }
+    if (appliedCoupon.maxDiscount && Number(appliedCoupon.maxDiscount) > 0) {
+      couponDiscount = Math.min(couponDiscount, Math.round(Number(appliedCoupon.maxDiscount)));
+    }
+    couponDiscount = Math.min(couponDiscount, rawSubtotal);
+  }
+
+  const subtotal = Math.max(0, rawSubtotal - couponDiscount);
+  const deliveryCost = rawSubtotal > 0 ? calculateDelivery(zone, subtotal) : 0;
+  const freeShippingRemaining = Math.max(0, 5000 - subtotal);
+  const freeShippingPct = Math.min(100, Math.round((subtotal / 5000) * 100));
+  const finalTotal = subtotal + deliveryCost;
+  const itemCount = (cartItems || []).reduce((sum, item) => sum + Math.max(1, Number(item.qty) || 1), 0);
+
+  return {
+    itemCount,
+    rawSubtotal,
+    couponDiscount,
+    couponValid,
+    subtotal,
+    deliveryCost,
+    freeShippingRemaining,
+    freeShippingPct,
+    finalTotal
+  };
+}
+
+
+
+export const RANGE_DATA = {
+  expressions: [
+    { id: 'A1', name: 'Lotus Sacré', format: '50ml Flacon', price: 2450, note: 'Blue Lotus & White Amber', range: 'Expressions', family: 'Floral' },
+    { id: 'A2', name: 'Smoked Agarwood 1984', format: '50ml Flacon', price: 2850, note: 'Sylhet Oud & Damask Rose', range: 'Expressions', family: 'Woody' },
+    { id: 'A3', name: 'Nile Iris & Cashmere', format: '50ml Flacon', price: 2650, note: 'Florentine Orris & Cedar', range: 'Expressions', family: 'Floral' },
+    { id: 'A4', name: 'Papyrus & Cardamom', format: '50ml Flacon', price: 2550, note: 'Fresh Green Accord & Vetiver', range: 'Expressions', family: 'Fresh' },
+    { id: 'A5', name: 'Ambergris Imperial', format: '50ml Flacon', price: 3200, note: 'Celestial Ambergris & Resins', range: 'Expressions', family: 'Amber' },
+    { id: 'A6', name: 'Bengal Spiced Tobacco', format: '50ml Flacon', price: 2950, note: 'Honeyed Tobacco & Tonka', range: 'Expressions', family: 'Gourmand' }
+  ],
+  atelier: [
+    { id: 'B1', name: 'Sylhet Wild Agarwood Bespoke', format: '100ml Flacon', price: 18500, note: 'Pure Dehn Al Oud & Smoked Birch', range: 'Atelier', family: 'Woody' },
+    { id: 'B2', name: 'Sacred Taif Rose Absolute', format: '100ml Flacon', price: 16200, note: 'First Harvest Dew & Royal Amber', range: 'Atelier', family: 'Floral' },
+    { id: 'B3', name: 'Kyphi Temple Incense', format: '100ml Flacon', price: 14800, note: 'Frankincense & Myrrh Maceration', range: 'Atelier', family: 'Oriental' },
+    { id: 'B4', name: 'Monsoon Vetiver Distillate', format: '100ml Flacon', price: 12500, note: 'Rain Petrichor & Smoked Roots', range: 'Atelier', family: 'Fresh' },
+    { id: 'B5', name: 'Madagascan Vanilla Bourbon', format: '100ml Flacon', price: 13900, note: 'Dark Aged Cacao & Smoked Pods', range: 'Atelier', family: 'Gourmand' },
+    { id: 'B6', name: 'Golden Labdanum Resin', format: '100ml Flacon', price: 15400, note: 'Solar Amber & Frankincense Tears', range: 'Atelier', family: 'Amber' }
+  ],
+  curated: [
+    { id: 'C1', name: 'MFK Baccarat Rouge 540 Extrait', format: '70ml Flacon', price: 42000, note: 'Saffron & Jasmine Grandiflorum', range: 'Curated', family: 'Amber' },
+    { id: 'C2', name: 'Creed Aventus', format: '100ml Flacon', price: 38500, note: 'Bergamot & Smoked Birch Accord', range: 'Curated', family: 'Fresh' },
+    { id: 'C3', name: 'Amouage Interlude Man', format: '100ml Flacon', price: 32000, note: 'Oregano & Smoked Opoponax', range: 'Curated', family: 'Oriental' },
+    { id: 'C4', name: 'Nishane Hacivat', format: '100ml Flacon', price: 26500, note: 'Pineapple & Oakmoss Absolute', range: 'Curated', family: 'Fresh' },
+    { id: 'C5', name: 'Xerjoff Naxos', format: '100ml Flacon', price: 29000, note: 'Honey Tobacco & Calabrian Lemon', range: 'Curated', family: 'Gourmand' },
+    { id: 'C6', name: 'Roja Parfums Elysium Parfum', format: '100ml Flacon', price: 39500, note: 'Grapefruit & Musk Complex', range: 'Curated', family: 'Fresh' }
+  ]
+};
+
+export const RITUAL_VIBE_KEYWORDS = {
+  sovereign: ['oud', 'agarwood', 'amber', 'ambergris', 'resin', 'frankincense', 'smoke', 'woody', 'oriental', 'leather', 'sandalwood'],
+  radiant: ['citrus', 'bergamot', 'papyrus', 'fresh', 'neroli', 'mandarin', 'vetiver', 'aquatic', 'pink pepper', 'lemon', 'cedar'],
+  meditative: ['lotus', 'water lily', 'rose', 'jasmine', 'floral', 'orris', 'kyphi', 'incense', 'tea', 'lavender', 'sage'],
+  enigmatic: ['tobacco', 'vanilla', 'cacao', 'tonka', 'cardamom', 'gourmand', 'patchouli', 'spiced', 'saffron', 'cinnamon']
+};
+
+export function computeFragranceMetrics(frag = {}) {
+  const concStr = frag.concentration || '';
+  const match = concStr.match(/(\d+)%/);
+  let oilPercent = match ? parseInt(match[1], 10) : null;
+
+  if (!oilPercent) {
+    const lower = concStr.toLowerCase();
+    if (lower.includes('pure extrait') || lower.includes('attar') || lower.includes('elixir')) {
+      oilPercent = 35;
+    } else if (lower.includes('extrait') || lower.includes('reserve') || lower.includes('custom')) {
+      oilPercent = 30;
+    } else if (lower.includes('eau de parfum') || lower.includes('edp')) {
+      oilPercent = 22;
+    } else if (lower.includes('cologne') || lower.includes('toilette') || lower.includes('edt')) {
+      oilPercent = 18;
+    } else {
+      oilPercent = 25;
+    }
+  }
+
+  const longStr = frag.longevity || '';
+  const longMatch = longStr.match(/(\d+)/);
+  const hours = longMatch ? parseInt(longMatch[1], 10) : Math.round(oilPercent * 0.5);
+
+  let longevityScore = Math.min(98, Math.max(45, Math.round((hours / 24) * 60 + 38)));
+  if (hours >= 24) longevityScore = 98;
+  else if (hours >= 18) longevityScore = 92;
+  else if (hours >= 16) longevityScore = 88;
+  else if (hours >= 14) longevityScore = 82;
+  else if (hours >= 12) longevityScore = 74;
+  else if (hours >= 8) longevityScore = 60;
+
+  const sillageStr = (frag.sillage || '').toLowerCase();
+  let sillageScore = 75;
+  let sillageRadius = '4–6 ft';
+  let sillageRating = 'Pronounced';
+
+  if (sillageStr.includes('trailing') || sillageStr.includes('cloud') || sillageStr.includes('enormous') || sillageStr.includes('nuclear')) {
+    sillageScore = 98;
+    sillageRadius = '8–10+ ft';
+    sillageRating = 'Trailing Cloud';
+  } else if (sillageStr.includes('commanding') || sillageStr.includes('majestic')) {
+    sillageScore = 92;
+    sillageRadius = '6–8 ft';
+    sillageRating = 'Commanding';
+  } else if (sillageStr.includes('enveloping')) {
+    sillageScore = 88;
+    sillageRadius = '6–8 ft';
+    sillageRating = 'Enveloping';
+  } else if (sillageStr.includes('potent') || sillageStr.includes('radiant')) {
+    sillageScore = 86;
+    sillageRadius = '5–7 ft';
+    sillageRating = 'Potent';
+  } else if (sillageStr.includes('magnetic') || sillageStr.includes('opulent')) {
+    sillageScore = 80;
+    sillageRadius = '4–6 ft';
+    sillageRating = 'Magnetic';
+  } else if (sillageStr.includes('luminous') || sillageStr.includes('atmospheric') || sillageStr.includes('sparkling')) {
+    sillageScore = 74;
+    sillageRadius = '3–5 ft';
+    sillageRating = 'Luminous';
+  } else if (sillageStr.includes('subtle') || sillageStr.includes('intimate') || sillageStr.includes('translucent')) {
+    sillageScore = 70;
+    sillageRadius = '2–3 ft';
+    sillageRating = 'Intimate Aura';
+  } else {
+    if (oilPercent >= 32) {
+      sillageScore = 92;
+      sillageRadius = '6–8 ft';
+      sillageRating = 'Enveloping';
+    } else if (oilPercent >= 28) {
+      sillageScore = 85;
+      sillageRadius = '5–7 ft';
+      sillageRating = 'Pronounced';
+    } else if (oilPercent >= 22) {
+      sillageScore = 78;
+      sillageRadius = '4–6 ft';
+      sillageRating = 'Moderate-Pronounced';
+    } else {
+      sillageScore = 65;
+      sillageRadius = '2–4 ft';
+      sillageRating = 'Moderate';
+    }
+  }
+
+  let concBadge = 'Extrait';
+  const cLower = concStr.toLowerCase();
+  if (cLower.includes('pure extrait')) concBadge = 'Pure Extrait';
+  else if (cLower.includes('custom')) concBadge = 'Atelier Custom';
+  else if (cLower.includes('eau de parfum') || cLower.includes('edp')) concBadge = 'Eau de Parfum';
+  else if (cLower.includes('cologne') || cLower.includes('edt')) concBadge = 'Cologne';
+  else if (oilPercent >= 30) concBadge = 'Atelier Extrait';
+
+  return {
+    oilPercent,
+    concentration: concStr || `Extrait (${oilPercent}%)`,
+    concBadge,
+    sillage: {
+      score: sillageScore,
+      rating: sillageRating,
+      radius: sillageRadius,
+      display: `${sillageRating} · ${sillageScore}%`
+    },
+    longevity: {
+      score: longevityScore,
+      hours: `${hours}+ Hours`,
+      display: `${hours}+ Hours (${longevityScore}%)`
+    },
+    sillageScore,
+    sillageLabel: sillageRating,
+    longevityScore,
+    longevityLabel: `${hours}+ Hours`
+  };
+}
+
+export function matchFragrances(catalogOrAnswers, maybeAnswers) {
+  let catalog;
+  let answers;
+  if (Array.isArray(catalogOrAnswers)) {
+    catalog = catalogOrAnswers;
+    answers = maybeAnswers || {};
+  } else {
+    catalog = Object.values(FRAGRANCES);
+    answers = catalogOrAnswers || {};
+  }
+
+  const { vibe = 'sovereign', occasion = 'evening', format = 'bottle' } = answers;
+  const vibeKeywords = RITUAL_VIBE_KEYWORDS[vibe] || RITUAL_VIBE_KEYWORDS.sovereign;
+
+  const scored = catalog.map(f => {
+    let score = 0;
+    const textCorpus = [
+      f.name || '',
+      f.family || '',
+      f.accord || '',
+      f.top || '',
+      f.heart || '',
+      f.base || '',
+      f.desc || '',
+      f.season || ''
+    ].join(' ').toLowerCase();
+
+    for (const kw of vibeKeywords) {
+      if (textCorpus.includes(kw)) {
+        score += 3;
+      }
+    }
+
+    if (occasion === 'evening') {
+      if (/evening|night|festive|winter|autumn|16\+|commanding/.test(textCorpus)) score += 4;
+      if (f.family === 'Woody' || f.family === 'Oriental' || f.family === 'Amber') score += 3;
+    } else if (occasion === 'daily') {
+      if (/year-round|daily|signature|spring|summer|radiant|enveloping/.test(textCorpus)) score += 4;
+      if (f.family === 'Fresh' || f.family === 'Floral' || f.family === 'Gourmand') score += 3;
+    }
+
+    if (format === 'decant') {
+      if (f.prices && f.prices.decant) score += 1;
+    } else {
+      if (f.prices && f.prices.bottle) score += 1;
+    }
+
+    return { fragrance: f, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score || (b.fragrance.prices?.bottle || 0) - (a.fragrance.prices?.bottle || 0));
+
+  const topTwo = scored.slice(0, 2);
+  const selectedFormatKey = format === 'decant' ? 'decant' : 'bottle';
+
+  return topTwo.map(({ fragrance, score }) => {
+    let rationale = '';
+    if (vibe === 'sovereign') rationale = 'Resonant with Sylhet oud, noble resins & evening sillage';
+    else if (vibe === 'radiant') rationale = 'Harvested citrus bergamot, papyrus & uplifting daytime brightness';
+    else if (vibe === 'meditative') rationale = 'Sacred blue lotus, water lily dew & grounding incense tranquility';
+    else if (vibe === 'enigmatic') rationale = 'Dark spiced cacao, honeyed tobacco & alluring intimate depth';
+
+    const formatLabel = selectedFormatKey === 'decant' ? '10ml Travel Decant' : '50ml Flacon';
+    const price = fragrance.prices?.[selectedFormatKey] || (selectedFormatKey === 'decant' ? 450 : 2450);
+
+    return {
+      fragrance,
+      score: Math.max(1, score),
+      rationale,
+      formatKey: selectedFormatKey,
+      formatLabel,
+      price
+    };
+  });
+}
+
+export function createFragranceProfileHTML(fragranceId, fragrance) {
+  const f = fragrance || FRAGRANCES[fragranceId] || {};
+  const metrics = computeFragranceMetrics(f);
+  const name = f.name || 'Nefertum Fragrance';
+
+  return `
+    <div class="work__profile" data-fragrance-id="${fragranceId}" aria-label="${name} Olfactory Metrics">
+      <div class="work__profile-header">
+        <span class="work__profile-badge">${metrics.concBadge}</span>
+        <span class="work__profile-oil">${metrics.oilPercent}% Pure Extrait Oil</span>
+      </div>
+      <div class="work__metric-row">
+        <div class="work__metric-label">
+          <span>Sillage & Scent Cloud</span>
+          <strong>${metrics.sillage.rating} (${metrics.sillage.score}%)</strong>
+        </div>
+        <div class="work__meter-track">
+          <div class="work__meter-fill" style="width:${metrics.sillage.score}%;background:linear-gradient(90deg, #b08d57, #dfc18b)"></div>
+        </div>
+      </div>
+      <div class="work__metric-row">
+        <div class="work__metric-label">
+          <span>Longevity & Tenacity</span>
+          <strong>${metrics.longevity.hours}</strong>
+        </div>
+        <div class="work__meter-track">
+          <div class="work__meter-fill" style="width:${metrics.longevity.score}%;background:linear-gradient(90deg, #b08d57, #dfc18b)"></div>
+        </div>
+      </div>
+    </div>
+  `;
+}

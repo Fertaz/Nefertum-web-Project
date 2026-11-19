@@ -1,6 +1,6 @@
 # Walkthrough: Operations Distillation, Concierge Chat & Repository Audit Hardening
 
-We completed the operations distillation, live concierge chat suite, and repository audit remediations for the Nefertum luxury fragrance house platform across the customer storefront (`index.html`, `assets/nefertum.js`), operations dashboard (`admin.html`), Corbel message router (`assets/messages-CIp8YCJG.js`), backend storage and API (`db.js`, `server.js`), and test suites (`test.js`, `test-e2e.js`).
+We completed the operations distillation, live concierge chat suite, and repository audit remediations for the Nefertum luxury fragrance house platform across the customer storefront (`index.html`, `assets/nefertum.js`), operations dashboard (`admin.html`), Atelier message router (`assets/messages-CIp8YCJG.js`), backend storage and API (`db.js`, `server.js`), and test suites (`test.js`, `test-e2e.js`).
 
 ---
 
@@ -28,7 +28,7 @@ flowchart TD
 
 ### A. Operations Dashboard Distillation (`admin.html`)
 - **Small White Floating Widget Purge**: Completely removed the redundant bottom-right chat box (`#staff-chat-panel`), floating pill launcher (`#staff-chat-float-btn`), floating chat CSS (`.staff-chat-panel`, `.staff-chat-head`, `.staff-chat-msgs`, `.staff-chat-input-bar`), and legacy functions (`loadStaffChats`, `loadStaffChatMessages`, `initStaffChatUI`).
-- **Big Native Messages Workspace Activated**: The full-screen dark Corbel Messages view (`<section class="view" data-view="messages">` / `admin.html#/messages`) is now the official staff communications console.
+- **Big Native Messages Workspace Activated**: The full-screen dark Messages view (`<section class="view" data-view="messages">` / `admin.html#/messages`) is now the official staff communications console.
 - **Immediate Thread Ingestion**: Wired `loadDashboardThreads()` to load real customer conversations into `window.$.threads` and customer profiles into `window.$.customers`. Added retry resilience for `window.$` availability and instant triggering upon module initialization.
 
 ### B. Storefront Customer Concierge Chat (`index.html` & `assets/nefertum.js`)

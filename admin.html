@@ -14,9 +14,9 @@
     (function (d) {
       d.classList.add('js');
       try {
-        var t = JSON.parse(localStorage.getItem('corbel:theme') || '"light"');
+        var t = JSON.parse(localStorage.getItem('nefertum:theme') || '"light"');
         d.dataset.theme = t === 'dark' ? 'dark' : 'light';
-        var p = JSON.parse(localStorage.getItem('corbel:palette') || '"mono"');
+        var p = JSON.parse(localStorage.getItem('nefertum:palette') || '"mono"');
         d.dataset.palette = /^(mono|pastel|ocean|sage)$/.test(p) ? p : 'mono';
       } catch (e) {}
       setTimeout(function () { d.classList.add('failsafe'); }, 4000);
@@ -146,8 +146,8 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <style>
     /* ==========================================================================
-       NEFERTUM STOREFRONT PALETTE — APPLIED TO CORBEL OPERATIONS DASHBOARD
-       Exact tokens from /assets/sorrel.css:
+       NEFERTUM STOREFRONT PALETTE — APPLIED TO OPERATIONS DASHBOARD
+       Exact tokens from /assets/editorial.css:
          --bg: #f4f1ea (Papyrus Ivory)        --surface: #fbfaf6 (Alabaster Cream)
          --sand: #eae4d8 (Warm Sandstone)     --sand-deep: #dfd7c7 (Deep Sandstone)
          --ink: #17140f (Obsidian Ink)        --ink-soft: #3a342c (Soft Espresso)
@@ -291,7 +291,7 @@
       --sea-soft: rgba(124, 164, 217, 0.16);
     }
 
-    /* Obsidian dark tiles glow with Solar Crown Gold & Papyrus Ivory (matching Sorrel hero/footer) */
+    /* Obsidian dark tiles glow with Solar Crown Gold & Papyrus Ivory (matching storefront hero/footer) */
     .tile--ocean,
     :root:not([data-theme="dark"]) :is(.tile--sky, .statbar > :first-child) {
       --text: #f4f1ea;

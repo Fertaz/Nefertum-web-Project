@@ -1,6 +1,6 @@
 /**
- * NEFERTUM — Sorrel Motion & Choreography Engine
- * Implements the full signature Sorrel animation language:
+ * NEFERTUM — Motion & Choreography Engine
+ * Implements the full signature animation language:
  *  1. Split-letter Obsidian intro curtain with live 0→100 counter & hero reveal
  *  2. Hero pointer parallax & scroll-scrubbed depth
  *  3. Split-word display heading reveals & staggered card entrances
@@ -24,7 +24,7 @@ import {
   easeOutBack,
   computeScrollProgress,
   computeMarqueeStep
-} from './sorrel-motion-math.js';
+} from './editorial-motion-math.js';
 
 function prefersReducedMotion() {
   return Boolean(
@@ -79,10 +79,10 @@ function animateNumber(el, { from = 0, to = 30, duration = 1400, decimals = 0, e
 }
 
 // ============================================================================
-// 1. CINEMATIC SORREL INTRO CURTAIN + HERO ENTRANCE CHOREOGRAPHY
+// 1. CINEMATIC INTRO CURTAIN + HERO ENTRANCE CHOREOGRAPHY
 // ============================================================================
 function initIntroChoreography() {
-  const loader = document.getElementById('sorrel-loader');
+  const loader = document.getElementById('nefertum-loader');
   const heroMedia = document.querySelector('.s-hero__media');
   const heroImg = document.querySelector('.s-hero__media img');
   const nav = document.getElementById('site-nav');
@@ -546,7 +546,7 @@ function initPromiseScrollEngine() {
 }
 
 // ============================================================================
-// 7. VELOCITY-REACTIVE PATRON REVIEWS MARQUEE (EXACT SORREL PHYSICS)
+// 7. VELOCITY-REACTIVE PATRON REVIEWS MARQUEE (EXACT PHYSICS)
 // ============================================================================
 function initVelocityMarquee() {
   const wrap = document.querySelector('.s-marquee');
@@ -671,7 +671,7 @@ function initMagneticButtons() {
 // ============================================================================
 // MASTER BOOTSTRAP
 // ============================================================================
-export function initSorrelMotion() {
+export function initEditorialMotion() {
   initFooterWordmark();
   initIntroChoreography();
   initScrollReveals();

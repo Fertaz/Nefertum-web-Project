@@ -8,7 +8,7 @@ import{At as e,Dt as t,Et as n,O as r,Tt as i,W as a,_t as o,b as s,bt as c,d as
       ${V(e)}
       ${e.connected?`<button class="btn btn--sm" type="button" data-manage aria-haspopup="menu" aria-expanded="false" aria-label="Manage ${c(e.name)}">Manage${l(`chev-down`)}</button>`:`<button class="btn btn--sm btn--primary" type="button" data-connect aria-label="Connect ${c(e.name)}">Connect</button>`}
     </div>`}var U=e=>`<article class="card int-card${e.connected?` is-on`:``}" data-id="${e.id}" data-lift>${H(e)}</article>`;function W(){let e=P.value.trim().toLowerCase();return m.integrations.filter(t=>(F===`All`||t.cat===F)&&(!e||`${t.name} ${t.cat} ${t.desc}`.toLowerCase().includes(e)))}function G(){let e=W();M.innerHTML=e.length?e.map(U).join(``):`<div class="card int-empty">${y(`No apps match`,`Try another name or category.`,`plug`)}</div>`,S(M)}function K(t,r=0,i){let a=z();o(f(`[data-n]`,j),a,e=>String(Math.round(e)),{duration:t?1:.5,delay:r}),e.to(_(`.int-meter .meter__fill`,j),{scaleX:a/m.integrations.length,duration:E(t?1.3:.8),delay:E(r),ease:`expo.out`});let s=_(`.int-stack`,j),l=m.integrations.filter(e=>e.connected);s.innerHTML=l.map(e=>`<span class="int-stack__item" data-id="${e.id}" title="${c(e.name)}">${B(e,`int-logo int-logo--sm`)}</span>`).join(``),s.setAttribute(`aria-label`,`Connected: ${l.map(e=>e.name).join(`, `)||`none`}`),t&&n(h(`.int-stack__item`,s),{from:.4,delay:E(r+.2),stagger:E(.05)}),i&&n(f(`.int-stack__item[data-id="${i}"]`,s),{from:.2}),h(`.chip`,j).forEach(e=>{let t=e.dataset.cat,n=m.integrations.filter(e=>(t===`All`||e.cat===t)&&e.connected).length,r=m.integrations.filter(e=>t===`All`||e.cat===t).length;e.querySelector(`small`).textContent=`${n}/${r}`})}function q(r){let i=f(`.int-card[data-id="${r.id}"]`,M);if(!i)return;let a=()=>{i.innerHTML=H(r),i.classList.toggle(`is-on`,r.connected)};if(t()){a();return}e.timeline().to(i,{rotationY:90,scale:.97,duration:.24,ease:`power2.in`,transformPerspective:900}).add(a).fromTo(i,{rotationY:-90,scale:.97},{rotationY:0,scale:1,duration:.7,ease:`back.out(1.5)`,transformPerspective:900,clearProps:`transform`}).add(()=>n(f(`.pill`,i),{from:.5}),`-=0.45`)}function J(i){let o=!1,s=null,d=u({title:`Connect ${i.name}`,body:`<div class="int-cx">
-        <div class="int-cx__brand">${B(i,`int-logo int-logo--lg`)}<span class="int-cx__link" aria-hidden="true"><i></i><i></i><i></i></span><span class="int-logo int-logo--lg int-logo--corbel" aria-hidden="true"><svg class="ico"><use href="#i-logo"/></svg></span></div>
+        <div class="int-cx__brand">${B(i,`int-logo int-logo--lg`)}<span class="int-cx__link" aria-hidden="true"><i></i><i></i><i></i></span><span class="int-logo int-logo--lg int-logo--nefertum" aria-hidden="true"><svg class="ico"><use href="#i-logo"/></svg></span></div>
         <p class="int-cx__lead">${c(i.desc)}</p>
         <div class="int-cx__perms">
           <p class="label">${c(i.name)} will be able to</p>
@@ -27,7 +27,7 @@ import{At as e,Dt as t,Et as n,O as r,Tt as i,W as a,_t as o,b as s,bt as c,d as
       <section class="card int-head" aria-labelledby="int-count">
         <div class="int-head__txt">
           <h2 id="int-count"><b data-n>0</b> of ${m.integrations.length} apps connected</h2>
-          <p class="card__sub">Apps that sync orders, stock and customers with Corbel.</p>
+          <p class="card__sub">Apps that sync orders, stock and customers with Nefertum.</p>
         </div>
         <div class="int-head__meter">
           <div class="int-stack" role="img"></div>

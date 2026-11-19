@@ -11,7 +11,7 @@ import {
   calculateBagTotals,
   computeFragranceMetrics,
   matchFragrances
-} from './sorrel-logic.js';
+} from './editorial-logic.js';
 
 test('formatBdt formats Taka values cleanly with Indian/BD grouping', () => {
   assert.equal(formatBdt(2450), '৳2,450');

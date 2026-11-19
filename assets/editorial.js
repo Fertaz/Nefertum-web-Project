@@ -1,6 +1,6 @@
-// NEFERTUM — Sorrel Editorial Storefront Interactive Controller
+// NEFERTUM — Editorial Storefront Interactive Controller
 // Full live wiring to /api/* (Orders, Coupons, Reviews, Tracking, Auth, Concierge Chat)
-// and real-time BroadcastChannel('nefertum-sync') bridge to the Corbel Backend (/admin).
+// and real-time BroadcastChannel('nefertum-sync') bridge to the Operations Backend (/admin).
 
 import { FRAGRANCES, FORMAT_OPTIONS } from './art.js';
 import {
@@ -13,8 +13,8 @@ import {
   calculateBagTotals,
   computeFragranceMetrics,
   matchFragrances
-} from './sorrel-logic.js';
-import { initSorrelMotion } from './sorrel-motion.js';
+} from './editorial-logic.js';
+import { initEditorialMotion } from './editorial-motion.js';
 
 const CATALOG = buildStorefrontCatalog(FRAGRANCES);
 
@@ -162,7 +162,7 @@ function closeOverlays() {
 }
 
 // ============================================================================
-// SIGNATURE SORREL ANIMATION: "BOTTLES JUMP INTO THE BAG"
+// SIGNATURE ANIMATION: "BOTTLES JUMP INTO THE BAG"
 // ============================================================================
 function animateBottleToBag(sourceEl, imgSrc) {
   const bagBtn = document.getElementById('nav-bag-btn');
@@ -398,7 +398,7 @@ function renderCartDrawer() {
     body.innerHTML = `
       <div class="s-alert s-alert--ok">
         <strong>Order Confirmed — Preparing Dispatch</strong>
-        <p style="margin:6px 0 0">Your order has been logged with our Dhaka atelier and synced to the Corbel operations dashboard.</p>
+        <p style="margin:6px 0 0">Your order has been logged with our Dhaka atelier and synced to the operations dashboard.</p>
       </div>
       <div class="s-totals">
         <div class="s-totals__row"><span>Order Reference</span><strong class="s-mono">${escapeHtml(ord.orderId)}</strong></div>
@@ -732,7 +732,7 @@ function renderCartDrawer() {
       }
 
       const placedOrder = data.order;
-      // Sync to localStorage & BroadcastChannel for Corbel /admin live sync
+      // Sync to localStorage & BroadcastChannel for /admin live sync
       try {
         const stored = JSON.parse(localStorage.getItem('nefertum:orders') || '[]');
         stored.unshift(placedOrder);
@@ -1094,7 +1094,7 @@ async function renderAuthModal() {
       </form>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px">
         <button type="button" class="s-head-link" id="btn-demo-patron">Fill Demo Patron</button>
-        <a href="/admin" style="color:var(--lapis);font-weight:600;text-decoration:none">Staff / Admin Corbel Login ↗</a>
+        <a href="/admin" style="color:var(--lapis);font-weight:600;text-decoration:none">Staff / Admin Login ↗</a>
       </div>
     `;
 
@@ -1196,7 +1196,7 @@ async function renderAuthModal() {
       pane.innerHTML = '<p style="color:var(--danger);font-size:13px">Could not load order history.</p>';
     }
   } else {
-    // Live Concierge Chat wired to /api/chat (syncs with Corbel /admin Messages view)
+    // Live Concierge Chat wired to /api/chat (syncs with /admin Messages view)
     try {
       const res = await fetch('/api/chat');
       const data = await res.json();
@@ -1374,7 +1374,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCatalog();
   initReviewsMarquee();
   initHeaderSearch();
-  initSorrelMotion();
+  initEditorialMotion();
   try {
     if (localStorage.getItem('nefertum:has_session') === '1') {
       fetchCurrentUser();
@@ -1517,7 +1517,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('footer-open-ritual')?.addEventListener('click', openRitual);
   document.getElementById('mobile-open-ritual')?.addEventListener('click', () => { closeOverlays(); openRitual(); });
 
-  // Atelier Custom Series modal open + submit (syncs to Corbel /admin!)
+  // Atelier Custom Series modal open + submit (syncs to /admin!)
   const openAtelier = () => openOverlay(document.getElementById('modal-atelier'));
   document.getElementById('btn-open-atelier')?.addEventListener('click', openAtelier);
   document.getElementById('footer-open-atelier')?.addEventListener('click', openAtelier);

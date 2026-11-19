@@ -502,18 +502,14 @@ function requireRole(req, res, allowedRoles) {
 const server = http.createServer(async (req, res) => {
   let cleanUrl = req.url.split('?')[0].split('#')[0];
 
-  // Gracefully handle prefix mount points like /sorrel, /gesso, or /corbel
-  if (cleanUrl === '/sorrel' || cleanUrl === '/gesso' || cleanUrl === '/corbel') {
+  // Gracefully handle legacy prefix mount point /gesso
+  if (cleanUrl === '/gesso') {
     res.writeHead(301, { Location: cleanUrl + '/' });
     return res.end();
   }
 
-  if (cleanUrl.startsWith('/sorrel/')) {
-    cleanUrl = cleanUrl.slice(7) || '/';
-  } else if (cleanUrl.startsWith('/gesso/')) {
+  if (cleanUrl.startsWith('/gesso/')) {
     cleanUrl = cleanUrl.slice(6) || '/';
-  } else if (cleanUrl.startsWith('/corbel/')) {
-    cleanUrl = cleanUrl.slice(7) || '/';
   }
 
   // ==================== REST API ROUTES ====================

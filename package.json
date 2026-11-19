@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "build": "node -e \"console.log('Build successful')\"",
     "start": "node server.js",
-    "lint": "node --check server.js && node --check db.js && node --check assets/sorrel.js && node --check assets/sorrel-logic.js && node --check assets/sorrel-motion.js && node --check assets/sorrel-motion-math.js",
+    "lint": "node --check server.js && node --check db.js && node --check assets/editorial.js && node --check assets/editorial-logic.js && node --check assets/editorial-motion.js && node --check assets/editorial-motion-math.js",
     "test": "node test.js",
     "test:e2e": "node test-e2e.js"
   },
