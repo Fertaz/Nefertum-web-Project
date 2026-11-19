@@ -52,6 +52,7 @@ html {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -62,7 +63,7 @@ body {
   color: var(--ink);
   font-size: 16px;
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -493,8 +494,8 @@ button, a {
   height: 100%;
   object-fit: cover;
   object-position: center 45%;
-  transform: scale(1.02);
-  transition: transform 8s ease-out;
+  transform: scale(1.04);
+  will-change: transform;
 }
 
 .s-hero__scrim {
@@ -1192,6 +1193,7 @@ button, a {
    ========================================================================== */
 .s-values {
   padding: 0 0 clamp(64px, 7vw, 104px);
+  overflow-x: clip;
 }
 
 .s-values__grid {
@@ -1299,11 +1301,13 @@ button, a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: translate3d(0, var(--parallax-y, 0%), 0) scale(1.12);
   transition: transform 0.65s var(--ease);
+  will-change: transform;
 }
 
 .s-cat-card:hover img {
-  transform: scale(1.06);
+  transform: translate3d(0, var(--parallax-y, 0%), 0) scale(1.18);
 }
 
 .s-cat-card__scrim {
@@ -1444,6 +1448,7 @@ button, a {
    ========================================================================== */
 .s-gallery {
   padding: clamp(56px, 6vw, 96px) 0;
+  overflow-x: clip;
 }
 
 .s-gallery__controls {
@@ -2621,6 +2626,531 @@ button, a {
   }
 }
 
+/* ==========================================================================
+   14. SORREL CINEMATIC INTRO, CHOREOGRAPHY & SCROLL TRANSITIONS
+   ========================================================================== */
+
+/* Lock scroll while intro curtain is active */
+body.is-intro-locked {
+  overflow: hidden;
+}
+
+/* 14.1 Obsidian Fullscreen Preloader / Intro Curtain */
+.s-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: radial-gradient(circle at 50% 42%, #1d1912 0%, #110f0b 65%, #0a0907 100%);
+  color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.98s cubic-bezier(0.86, 0, 0.07, 1);
+  will-change: transform;
+}
+
+.s-loader.is-lifting {
+  transform: translate3d(0, -104%, 0);
+  pointer-events: none;
+}
+
+.s-loader__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+  max-width: 92vw;
+}
+
+.s-loader__lotus {
+  width: 34px;
+  height: 34px;
+  color: var(--gold-glow);
+  opacity: 0;
+  transform: translateY(14px) scale(0.86);
+  transition: opacity 0.65s var(--ease), transform 0.75s var(--ease);
+}
+
+.s-loader.is-letters-in .s-loader__lotus {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.s-loader.is-letters-out .s-loader__lotus {
+  opacity: 0;
+  transform: translateY(-16px) scale(0.92);
+  transition-duration: 0.42s;
+}
+
+.s-loader__word {
+  display: inline-flex;
+  align-items: baseline;
+  overflow: hidden;
+  padding: 4px 0;
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 7.6vw, 6.2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  color: var(--surface);
+}
+
+.s-loader__word span {
+  display: inline-block;
+  transform: translate3d(0, 115%, 0);
+  opacity: 0;
+  transition: transform 0.78s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.48s ease;
+  will-change: transform, opacity;
+}
+
+.s-loader.is-letters-in .s-loader__word span {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.s-loader.is-letters-out .s-loader__word span {
+  transform: translate3d(0, -118%, 0);
+  opacity: 0;
+  transition: transform 0.56s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.36s ease;
+}
+
+.s-loader__sub {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(16px, 1.5vw, 20px);
+  color: rgba(230, 197, 100, 0.88);
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s var(--ease) 0.2s, transform 0.6s var(--ease) 0.2s;
+}
+
+.s-loader.is-letters-in .s-loader__sub {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.s-loader.is-letters-out .s-loader__sub {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition-delay: 0s;
+  transition-duration: 0.35s;
+}
+
+.s-loader__meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(300px, 74vw);
+  margin-top: 8px;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease) 0.15s;
+}
+
+.s-loader.is-letters-in .s-loader__meter {
+  opacity: 1;
+}
+
+.s-loader.is-letters-out .s-loader__meter {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.s-loader__bar {
+  flex: 1;
+  height: 1.5px;
+  background: rgba(251, 250, 246, 0.16);
+  overflow: hidden;
+  border-radius: 99px;
+}
+
+.s-loader__bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--gold-glow) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.s-loader__count {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: rgba(251, 250, 246, 0.72);
+  min-width: 34px;
+  text-align: right;
+}
+
+.s-loader__skip {
+  position: fixed;
+  right: clamp(18px, 3vw, 36px);
+  bottom: clamp(18px, 3vw, 32px);
+  border: 1px solid rgba(251, 250, 246, 0.22);
+  background: rgba(251, 250, 246, 0.05);
+  color: rgba(251, 250, 246, 0.76);
+  padding: 7px 14px;
+  border-radius: var(--r-full);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.s-loader__skip:hover {
+  color: #ffffff;
+  border-color: var(--gold-glow);
+  background: rgba(197, 155, 39, 0.14);
+}
+
+/* 14.2 Synchronized Hero & Floating Nav Entrance Choreography */
+.s-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.s-line > span {
+  display: block;
+  will-change: transform;
+}
+
+body.is-hero-pending .s-nav {
+  transform: translate3d(0, -150%, 0);
+  opacity: 0;
+}
+
+body.is-hero-ready .s-nav {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.14s, opacity 0.65s ease 0.14s, background 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+body.is-hero-pending .s-hero__meta {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+}
+
+body.is-hero-ready .s-hero__meta {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.75s var(--ease) 0.1s, transform 0.85s var(--ease) 0.1s;
+}
+
+body.is-hero-pending .s-line > span {
+  transform: translate3d(0, 115%, 0);
+}
+
+body.is-hero-ready .s-line > span {
+  transform: translate3d(0, 0, 0);
+  transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.is-hero-ready .s-line:nth-child(1) > span { transition-delay: 0.12s; }
+body.is-hero-ready .s-line:nth-child(2) > span { transition-delay: 0.24s; }
+
+body.is-hero-pending .s-hero__sub {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+}
+
+body.is-hero-ready .s-hero__sub {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.85s var(--ease) 0.34s, transform 0.95s var(--ease) 0.34s;
+}
+
+body.is-hero-pending .s-hero__actions {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+}
+
+body.is-hero-ready .s-hero__actions {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.85s var(--ease) 0.44s, transform 0.95s var(--ease) 0.44s;
+}
+
+body.is-hero-pending .s-hero__stat {
+  opacity: 0;
+  transform: translate3d(44px, 0, 0) scale(0.96);
+}
+
+body.is-hero-ready .s-hero__stat {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: opacity 0.9s var(--ease) 0.36s, transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.36s;
+}
+
+body.is-hero-pending .s-hero__scroll {
+  opacity: 0;
+  transform: translate(-50%, 16px);
+}
+
+body.is-hero-ready .s-hero__scroll {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition: opacity 0.7s var(--ease) 0.65s, transform 0.7s var(--ease) 0.65s, border-color 0.2s var(--ease);
+}
+
+/* Swaying Lotus Emblem on Hero Stat Card (matching Sorrel swaying emblem) */
+.s-hero__stat-icon {
+  transform-origin: center 75%;
+  animation: lotusSway 4.8s ease-in-out infinite;
+}
+
+@keyframes lotusSway {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+
+/* 14.3 Split-Word Display Headings & Generic Section Reveals */
+.s-wmask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.s-wmask__in {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+body.has-scroll-reveals [data-split-reveal] .s-wmask__in {
+  opacity: 0;
+  transform: translate3d(0, 112%, 0) rotate(3.2deg);
+  transform-origin: left bottom;
+  transition: transform 0.88s cubic-bezier(0.16, 1, 0.3, 1) var(--w-delay, 0ms), opacity 0.55s ease var(--w-delay, 0ms);
+}
+
+body.has-scroll-reveals [data-split-reveal].is-revealed .s-wmask__in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+}
+
+body.has-scroll-reveals [data-split-reveal] .s-spark {
+  display: inline-block;
+  opacity: 0;
+  transform: scale(0.4) rotate(-35deg);
+  transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) var(--w-delay, 180ms), opacity 0.5s ease var(--w-delay, 180ms);
+}
+
+body.has-scroll-reveals [data-split-reveal].is-revealed .s-spark {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+body.has-scroll-reveals [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+  transition: opacity 0.85s var(--ease), transform 0.92s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.has-scroll-reveals [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 14.4 Staggered Product Card Entrances (Sorrel Carousel) */
+body.has-scroll-reveals .s-carousel-wrap:not(.is-revealed) .s-card {
+  opacity: 0;
+  transform: translate3d(0, 52px, 0) rotate(1.4deg);
+}
+
+body.has-scroll-reveals .s-carousel-wrap .s-card {
+  transition:
+    opacity 0.72s var(--ease) calc(var(--card-idx, 0) * 70ms),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--card-idx, 0) * 70ms),
+    box-shadow 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+
+body.has-scroll-reveals .s-carousel-wrap.is-revealed .s-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+}
+
+body.has-scroll-reveals .s-carousel-wrap.is-revealed .s-card:hover {
+  transition-delay: 0ms;
+  transform: translateY(-4px);
+}
+
+/* 14.5 Craft Manifesto Frame Expansion & Word Lighting */
+.s-craft__frame {
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.s-craft__frame img {
+  will-change: transform;
+}
+
+/* 14.6 Three Value Pillars Fan-In Convergence */
+body.has-scroll-reveals .s-values__grid:not(.is-revealed) .s-value-card:nth-child(1) {
+  opacity: 0;
+  transform: translate3d(-72px, 16px, 0);
+}
+
+body.has-scroll-reveals .s-values__grid:not(.is-revealed) .s-value-card:nth-child(2) {
+  opacity: 0;
+  transform: translate3d(0, 46px, 0) scale(0.95);
+}
+
+body.has-scroll-reveals .s-values__grid:not(.is-revealed) .s-value-card:nth-child(3) {
+  opacity: 0;
+  transform: translate3d(72px, 16px, 0);
+}
+
+body.has-scroll-reveals .s-values__grid .s-value-card {
+  transition: opacity 0.85s var(--ease), transform 0.98s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+body.has-scroll-reveals .s-values__grid .s-value-card:nth-child(2) {
+  transition-delay: 90ms;
+}
+
+body.has-scroll-reveals .s-values__grid .s-value-card:nth-child(3) {
+  transition-delay: 140ms;
+}
+
+body.has-scroll-reveals .s-values__grid.is-revealed .s-value-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (max-width: 920px) {
+  body.has-scroll-reveals .s-values__grid:not(.is-revealed) .s-value-card:nth-child(1),
+  body.has-scroll-reveals .s-values__grid:not(.is-revealed) .s-value-card:nth-child(2),
+  body.has-scroll-reveals .s-values__grid:not(.is-revealed) .s-value-card:nth-child(3) {
+    transform: translate3d(0, 32px, 0);
+  }
+}
+
+/* 14.7 Four Portrait Range Cards Staggered Rise */
+body.has-scroll-reveals .s-cats__grid:not(.is-revealed) .s-cat-card {
+  opacity: 0;
+  transform: translate3d(0, 58px, 0) scale(0.96);
+}
+
+body.has-scroll-reveals .s-cats__grid .s-cat-card {
+  transition: opacity 0.82s var(--ease), transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.has-scroll-reveals .s-cats__grid .s-cat-card:nth-child(1) { transition-delay: 0ms; }
+body.has-scroll-reveals .s-cats__grid .s-cat-card:nth-child(2) { transition-delay: 95ms; }
+body.has-scroll-reveals .s-cats__grid .s-cat-card:nth-child(3) { transition-delay: 190ms; }
+body.has-scroll-reveals .s-cats__grid .s-cat-card:nth-child(4) { transition-delay: 285ms; }
+
+body.has-scroll-reveals .s-cats__grid.is-revealed .s-cat-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* 14.8 Editorial Feature Warm Sandstone Curtain Wipe ([data-curtain]) */
+[data-curtain] {
+  position: relative;
+}
+
+[data-curtain] img {
+  will-change: transform;
+}
+
+body.has-scroll-reveals [data-curtain]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--sand);
+  transform-origin: top center;
+  transform: scaleY(1);
+  transition: transform 1.05s cubic-bezier(0.77, 0, 0.175, 1);
+  pointer-events: none;
+}
+
+body.has-scroll-reveals [data-curtain].is-revealed::after {
+  transform: scaleY(0);
+}
+
+/* 14.9 Staggered Editorial Gallery Tile Rise + Horizontal Drift */
+.s-gallery__track {
+  transform: translate3d(var(--gal-shift, 0px), 0, 0);
+  will-change: transform;
+}
+
+body.has-scroll-reveals .s-gallery__track:not(.is-revealed) .s-gallery__item {
+  opacity: 0;
+  transform: translate3d(0, 52px, 0) scale(0.95);
+}
+
+body.has-scroll-reveals .s-gallery__track .s-gallery__item {
+  transition: opacity 0.8s var(--ease), transform 0.92s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.has-scroll-reveals .s-gallery__track .s-gallery__item:nth-child(1) { transition-delay: 0ms; }
+body.has-scroll-reveals .s-gallery__track .s-gallery__item:nth-child(2) { transition-delay: 75ms; }
+body.has-scroll-reveals .s-gallery__track .s-gallery__item:nth-child(3) { transition-delay: 150ms; }
+body.has-scroll-reveals .s-gallery__track .s-gallery__item:nth-child(4) { transition-delay: 225ms; }
+body.has-scroll-reveals .s-gallery__track .s-gallery__item:nth-child(5) { transition-delay: 300ms; }
+body.has-scroll-reveals .s-gallery__track .s-gallery__item:nth-child(6) { transition-delay: 375ms; }
+
+body.has-scroll-reveals .s-gallery__track.is-revealed .s-gallery__item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* 14.10 Velocity-Reactive JS Marquee Override */
+.s-marquee__track.is-js-driven {
+  animation: none !important;
+  will-change: transform;
+}
+
+/* 14.11 Promise Statement Word Lighting & Springy Inline Photo Pop */
+.s-promise__word {
+  display: inline;
+  transition: opacity 0.16s linear;
+}
+
+.s-inline-pill {
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+/* 14.12 Monumental Footer Wordmark Letter-by-Letter Rise */
+.s-footer__wordmark {
+  overflow: hidden;
+  padding-top: 0.08em;
+}
+
+.s-footchar {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+body.has-scroll-reveals .s-footer__wordmark:not(.is-revealed) .s-footchar {
+  opacity: 0;
+  transform: translate3d(0, 108%, 0);
+}
+
+body.has-scroll-reveals .s-footer__wordmark .s-footchar {
+  transition: transform 0.96s cubic-bezier(0.16, 1, 0.3, 1) var(--char-delay, 0ms), opacity 0.6s ease var(--char-delay, 0ms);
+}
+
+body.has-scroll-reveals .s-footer__wordmark.is-revealed .s-footchar {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 14.13 Reduced Motion Safety */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -2628,7 +3158,24 @@ button, a {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .s-craft__word {
+  .s-loader {
+    display: none !important;
+  }
+  .s-craft__word,
+  .s-promise__word,
+  .s-inline-pill,
+  [data-reveal],
+  [data-split-reveal] .s-wmask__in,
+  [data-split-reveal] .s-spark,
+  .s-card,
+  .s-value-card,
+  .s-cat-card,
+  .s-gallery__item,
+  .s-footchar {
     opacity: 1 !important;
+    transform: none !important;
+  }
+  [data-curtain]::after {
+    transform: scaleY(0) !important;
   }
 }

@@ -1,0 +1,704 @@
+/**
+ * NEFERTUM — Sorrel Motion & Choreography Engine
+ * Implements the full signature Sorrel animation language:
+ *  1. Split-letter Obsidian intro curtain with live 0→100 counter & hero reveal
+ *  2. Hero pointer parallax & scroll-scrubbed depth
+ *  3. Split-word display heading reveals & staggered card entrances
+ *  4. Craft manifesto frame expansion, photo de-zoom & progressive word lighting
+ *  5. Three value pillars fan-in convergence
+ *  6. Four portrait range cards stagger & internal scroll parallax
+ *  7. Editorial feature curtain-wipe reveals (--cover: 1 → 0) & image parallax
+ *  8. Staggered gallery tile rise & horizontal scroll drift
+ *  9. Velocity-reactive bidirectional patron reviews marquee & 0.0→4.9 counter
+ * 10. Promise statement progressive word illumination & springy inline photo pop
+ * 11. Monumental footer NEFERTUM letter-by-letter rise
+ * 12. Magnetic pill buttons on desktop hover pointers
+ */
+
+import {
+  clamp,
+  lerp,
+  easeOutExpo,
+  easeInOutExpo,
+  easeOutPower3,
+  easeOutBack,
+  computeScrollProgress,
+  computeMarqueeStep
+} from './sorrel-motion-math.js';
+
+function prefersReducedMotion() {
+  return Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+function isAutostart() {
+  try {
+    return new URLSearchParams(window.location.search).get('autostart') === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
+function animateTween({ duration, ease = easeOutExpo, onUpdate, onComplete }) {
+  const start = performance.now();
+  let rafId = 0;
+  let stopped = false;
+
+  function step(now) {
+    if (stopped) return;
+    const raw = clamp((now - start) / Math.max(1, duration), 0, 1);
+    onUpdate(ease(raw), raw);
+    if (raw < 1) {
+      rafId = requestAnimationFrame(step);
+    } else if (onComplete) {
+      onComplete();
+    }
+  }
+  rafId = requestAnimationFrame(step);
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(rafId);
+  };
+}
+
+function waitMs(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function animateNumber(el, { from = 0, to = 30, duration = 1400, decimals = 0, ease = easeOutPower3 }) {
+  if (!el) return;
+  return animateTween({
+    duration,
+    ease,
+    onUpdate: v => {
+      const current = from + (to - from) * v;
+      el.textContent = decimals > 0 ? current.toFixed(decimals) : String(Math.round(current));
+    }
+  });
+}
+
+// ============================================================================
+// 1. CINEMATIC SORREL INTRO CURTAIN + HERO ENTRANCE CHOREOGRAPHY
+// ============================================================================
+function initIntroChoreography() {
+  const loader = document.getElementById('sorrel-loader');
+  const heroMedia = document.querySelector('.s-hero__media');
+  const heroImg = document.querySelector('.s-hero__media img');
+  const nav = document.getElementById('site-nav');
+  const statCounter = document.getElementById('hero-stat-counter');
+  const skipBtn = document.getElementById('btn-skip-intro');
+
+  const finishImmediately = () => {
+    document.body.classList.remove('is-intro-locked', 'is-hero-pending');
+    document.body.classList.add('is-hero-ready');
+    if (loader) loader.remove();
+    if (heroImg) {
+      heroImg.style.transform = 'scale(1.04)';
+    }
+    if (nav) {
+      nav.style.transform = '';
+      nav.style.opacity = '';
+    }
+    if (statCounter) statCounter.textContent = '30';
+  };
+
+  if (!loader || prefersReducedMotion() || isAutostart()) {
+    finishImmediately();
+    return;
+  }
+
+  let aborted = false;
+  const abortIntro = () => {
+    if (aborted) return;
+    aborted = true;
+    finishImmediately();
+  };
+
+  skipBtn?.addEventListener('click', abortIntro);
+  loader.addEventListener('click', e => {
+    if (e.target === loader) abortIntro();
+  });
+
+  document.body.classList.add('is-intro-locked', 'is-hero-pending');
+  if (heroImg) {
+    heroImg.style.transform = 'scale(1.32)';
+  }
+
+  const letters = Array.from(loader.querySelectorAll('.s-loader__word span'));
+  const countEl = loader.querySelector('[data-loader-count]');
+  const progressBar = loader.querySelector('.s-loader__bar-fill');
+  const heroDecode = heroImg && heroImg.decode
+    ? heroImg.decode().catch(() => {})
+    : Promise.resolve();
+
+  // Step 1: Reveal NEFERTUM split letters + count 0 → 100
+  requestAnimationFrame(() => {
+    if (aborted) return;
+    loader.classList.add('is-letters-in');
+    letters.forEach((span, i) => {
+      span.style.transitionDelay = `${i * 55}ms`;
+    });
+
+    animateTween({
+      duration: 1050,
+      ease: easeInOutExpo,
+      onUpdate: v => {
+        if (aborted) return;
+        const pct = Math.round(v * 100);
+        if (countEl) countEl.textContent = String(pct).padStart(2, '0');
+        if (progressBar) progressBar.style.transform = `scaleX(${v.toFixed(4)})`;
+      },
+      onComplete: async () => {
+        if (aborted) return;
+        await Promise.race([heroDecode, waitMs(500)]);
+        if (aborted) return;
+
+        // Step 2: Sweep letters upward out of mask
+        letters.forEach((span, i) => {
+          span.style.transitionDelay = `${i * 35}ms`;
+        });
+        loader.classList.add('is-letters-out');
+        await waitMs(460);
+        if (aborted) return;
+
+        // Step 3: Lift Obsidian curtain upward + trigger synchronized Hero reveal
+        loader.classList.add('is-lifting');
+        document.body.classList.remove('is-intro-locked');
+
+        // Start hero choreography slightly overlapping the curtain lift
+        await waitMs(180);
+        if (aborted) return;
+        document.body.classList.remove('is-hero-pending');
+        document.body.classList.add('is-hero-ready');
+
+        if (heroImg) {
+          animateTween({
+            duration: 1800,
+            ease: easeOutExpo,
+            onUpdate: v => {
+              const s = lerp(1.32, 1.04, v);
+              heroImg.dataset.baseScale = String(s);
+              if (heroMedia && !heroMedia.dataset.pointerActive) {
+                heroImg.style.transform = `scale(${s.toFixed(4)})`;
+              }
+            }
+          });
+        }
+
+        if (statCounter) {
+          statCounter.textContent = '0';
+          setTimeout(() => {
+            animateNumber(statCounter, { from: 0, to: 30, duration: 1450, ease: easeOutPower3 });
+          }, 220);
+        }
+
+        await waitMs(980);
+        if (!aborted && loader.parentNode) {
+          loader.remove();
+        }
+      }
+    });
+  });
+}
+
+// ============================================================================
+// 2. HERO POINTER PARALLAX + SCROLL SCRUB
+// ============================================================================
+function initHeroMotion() {
+  const hero = document.querySelector('.s-hero');
+  const heroMedia = document.querySelector('.s-hero__media');
+  const heroImg = document.querySelector('.s-hero__media img');
+  const heroCopy = document.querySelector('.s-hero__copy');
+  if (!hero || !heroMedia || !heroImg || prefersReducedMotion()) return;
+
+  const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let targetX = 0;
+  let targetY = 0;
+  let curX = 0;
+  let curY = 0;
+  let pointerRaf = 0;
+
+  const tickPointer = () => {
+    curX = lerp(curX, targetX, 0.08);
+    curY = lerp(curY, targetY, 0.08);
+    const baseScale = parseFloat(heroImg.dataset.baseScale || '1.04');
+    heroImg.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(${baseScale.toFixed(4)})`;
+    if (Math.abs(curX - targetX) > 0.05 || Math.abs(curY - targetY) > 0.05) {
+      pointerRaf = requestAnimationFrame(tickPointer);
+    } else {
+      pointerRaf = 0;
+      if (targetX === 0 && targetY === 0) {
+        delete heroMedia.dataset.pointerActive;
+      }
+    }
+  };
+
+  if (finePointer) {
+    hero.addEventListener('pointermove', e => {
+      const r = hero.getBoundingClientRect();
+      targetX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * -14;
+      targetY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * -9;
+      heroMedia.dataset.pointerActive = '1';
+      if (!pointerRaf) pointerRaf = requestAnimationFrame(tickPointer);
+    });
+    hero.addEventListener('pointerleave', () => {
+      targetX = 0;
+      targetY = 0;
+      if (!pointerRaf) pointerRaf = requestAnimationFrame(tickPointer);
+    });
+  }
+
+  return () => {
+    const rect = hero.getBoundingClientRect();
+    const h = Math.max(1, rect.height);
+    const p = clamp(-rect.top / h, 0, 1);
+    heroMedia.style.transform = `translate3d(0, ${(p * 16).toFixed(2)}%, 0)`;
+    if (heroCopy && document.body.classList.contains('is-hero-ready')) {
+      heroCopy.style.transform = `translate3d(0, ${(-p * 72).toFixed(1)}px, 0)`;
+      heroCopy.style.opacity = String(clamp(1 - p * 0.88, 0.12, 1).toFixed(3));
+    }
+  };
+}
+
+// ============================================================================
+// 3. SPLIT-WORD DISPLAY HEADINGS & INTERSECTION REVEALS
+// ============================================================================
+function splitHeadingWords(el) {
+  if (!el || el.dataset.splitDone) return;
+  el.dataset.splitDone = '1';
+  let idx = 0;
+
+  const walk = node => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const parts = node.textContent.split(/(\s+)/);
+      const frag = document.createDocumentFragment();
+      parts.forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          frag.appendChild(document.createTextNode(part));
+        } else {
+          const outer = document.createElement('span');
+          outer.className = 's-wmask';
+          const inner = document.createElement('span');
+          inner.className = 's-wmask__in';
+          inner.style.setProperty('--w-delay', `${Math.min(idx * 45, 420)}ms`);
+          inner.textContent = part;
+          idx++;
+          outer.appendChild(inner);
+          frag.appendChild(outer);
+        }
+      });
+      node.parentNode.replaceChild(frag, node);
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      if (node.tagName === 'BR') return;
+      if (node.classList.contains('s-spark')) {
+        node.style.setProperty('--w-delay', `${Math.min(idx * 45, 420)}ms`);
+        idx++;
+        return;
+      }
+      Array.from(node.childNodes).forEach(walk);
+    }
+  };
+  walk(el);
+}
+
+function initScrollReveals() {
+  const reduced = prefersReducedMotion();
+
+  const splitTargets = Array.from(document.querySelectorAll('[data-split-reveal]'));
+  splitTargets.forEach(el => {
+    splitHeadingWords(el);
+    if (reduced) el.classList.add('is-revealed');
+  });
+
+  const revealTargets = Array.from(
+    document.querySelectorAll(
+      '[data-split-reveal], [data-reveal], [data-curtain], .s-values__grid, .s-cats__grid, .s-gallery__track, .s-carousel-wrap, .s-footer__wordmark'
+    )
+  );
+
+  if (reduced || typeof IntersectionObserver === 'undefined') {
+    revealTargets.forEach(el => el.classList.add('is-revealed'));
+    return;
+  }
+
+  document.body.classList.add('has-scroll-reveals');
+
+  // Assign subtle stagger index to initial carousel product cards
+  document.querySelectorAll('.s-carousel-wrap .s-card').forEach((card, i) => {
+    card.style.setProperty('--card-idx', String(Math.min(i, 5)));
+  });
+
+  const io = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        io.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -4% 0px' }
+  );
+
+  revealTargets.forEach(el => io.observe(el));
+
+  // Reviews 0.0 → 4.9 score count-up on enter
+  const reviewsBox = document.querySelector('.s-reviews__box');
+  const scoreEl = document.getElementById('reviews-avg-score');
+  if (reviewsBox && scoreEl) {
+    const scoreTextNode = scoreEl.firstChild;
+    if (scoreTextNode && scoreTextNode.nodeType === Node.TEXT_NODE) {
+      const targetVal = parseFloat(scoreTextNode.textContent) || 4.9;
+      scoreTextNode.textContent = '0.0';
+      const rio = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            animateTween({
+              duration: 1600,
+              ease: easeOutPower3,
+              onUpdate: v => {
+                scoreTextNode.textContent = (targetVal * v).toFixed(1);
+              }
+            });
+            rio.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.25 }
+      );
+      rio.observe(reviewsBox);
+    }
+  }
+}
+
+// ============================================================================
+// 4. CRAFT MANIFESTO FRAME SCALE + PHOTO DE-ZOOM + PROGRESSIVE WORD LIGHTING
+// ============================================================================
+function initCraftScrollEngine() {
+  const section = document.querySelector('.s-craft');
+  const frame = document.querySelector('.s-craft__frame');
+  const img = document.querySelector('.s-craft__frame img');
+  const textEl = document.getElementById('craft-manifesto');
+  if (!section || !frame || !textEl) return null;
+
+  // Ensure words are wrapped (safe if called once)
+  if (!textEl.querySelector('.s-craft__word')) {
+    const wrapWords = node => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const frag = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            frag.appendChild(document.createTextNode(part));
+          } else {
+            const span = document.createElement('span');
+            span.className = 's-craft__word';
+            span.textContent = part;
+            frag.appendChild(span);
+          }
+        });
+        node.parentNode.replaceChild(frag, node);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        Array.from(node.childNodes).forEach(wrapWords);
+      }
+    };
+    wrapWords(textEl);
+  }
+
+  const words = Array.from(textEl.querySelectorAll('.s-craft__word'));
+  const reduced = prefersReducedMotion();
+
+  if (reduced) {
+    words.forEach(w => {
+      w.style.opacity = '1';
+      w.classList.add('is-lit');
+    });
+    return null;
+  }
+
+  return () => {
+    const rect = frame.getBoundingClientRect();
+    const vh = window.innerHeight || 900;
+    const enterP = computeScrollProgress(rect.top, rect.height * 0.4, vh, 1.02, 0.25);
+    const frameScale = lerp(0.9, 1, easeOutPower3(enterP));
+    const imgScale = lerp(1.24, 1.0, enterP);
+    frame.style.transform = `scale(${frameScale.toFixed(4)})`;
+    if (img) img.style.transform = `scale(${imgScale.toFixed(4)})`;
+
+    const wordP = clamp((vh * 0.85 - rect.top) / (vh * 0.68), 0.14, 1);
+    const litFloat = wordP * words.length;
+    words.forEach((w, idx) => {
+      const local = clamp(litFloat - idx, 0, 1);
+      w.style.opacity = (0.18 + 0.82 * local).toFixed(3);
+      w.classList.toggle('is-lit', local > 0.5);
+    });
+  };
+}
+
+// ============================================================================
+// 5. RANGE PORTRAITS + FEATURE PARALLAX + GALLERY DRIFT
+// ============================================================================
+function initSectionParallax() {
+  if (prefersReducedMotion()) return null;
+
+  const catCards = Array.from(document.querySelectorAll('.s-cat-card'));
+  const featureMedia = Array.from(document.querySelectorAll('.s-feature__media'));
+  const gallerySection = document.getElementById('gallery');
+  const galleryTrack = document.getElementById('gallery-track');
+
+  return () => {
+    const vh = window.innerHeight || 900;
+
+    catCards.forEach(card => {
+      const img = card.querySelector('img');
+      if (!img) return;
+      const r = card.getBoundingClientRect();
+      if (r.bottom < -60 || r.top > vh + 60) return;
+      const p = computeScrollProgress(r.top, r.height, vh, 1, 0);
+      const yPct = lerp(-6, 6, p);
+      img.style.setProperty('--parallax-y', `${yPct.toFixed(2)}%`);
+    });
+
+    featureMedia.forEach(box => {
+      const img = box.querySelector('img');
+      if (!img) return;
+      const r = box.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > vh + 80) return;
+      const p = computeScrollProgress(r.top, r.height, vh, 1, 0);
+      const yPct = lerp(-9, 3, p);
+      const sc = lerp(1.13, 1.02, p);
+      img.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
+    });
+
+    if (gallerySection && galleryTrack && window.innerWidth > 760) {
+      const r = gallerySection.getBoundingClientRect();
+      if (r.bottom >= -80 && r.top <= vh + 80) {
+        const p = computeScrollProgress(r.top, r.height, vh, 1, 0);
+        const shift = lerp(42, -42, p);
+        galleryTrack.style.setProperty('--gal-shift', `${shift.toFixed(1)}px`);
+      }
+    }
+  };
+}
+
+// ============================================================================
+// 6. PROMISE STATEMENT — PROGRESSIVE WORD LIGHTING + INLINE PHOTO POP
+// ============================================================================
+function initPromiseScrollEngine() {
+  const promiseEl = document.querySelector('.s-promise__text');
+  if (!promiseEl) return null;
+
+  const tokens = [];
+  const walk = node => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const frag = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          frag.appendChild(document.createTextNode(part));
+        } else {
+          const span = document.createElement('span');
+          span.className = 's-promise__word';
+          span.textContent = part;
+          tokens.push({ el: span, isPill: false });
+          frag.appendChild(span);
+        }
+      });
+      node.parentNode.replaceChild(frag, node);
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      if (node.classList.contains('s-inline-pill')) {
+        tokens.push({ el: node, isPill: true });
+        return;
+      }
+      Array.from(node.childNodes).forEach(walk);
+    }
+  };
+  walk(promiseEl);
+
+  if (prefersReducedMotion()) {
+    tokens.forEach(t => {
+      t.el.style.opacity = '1';
+      t.el.style.transform = 'none';
+    });
+    return null;
+  }
+
+  return () => {
+    const rect = promiseEl.getBoundingClientRect();
+    const vh = window.innerHeight || 900;
+    const p = clamp((vh * 0.88 - rect.top) / (vh * 0.56), 0, 1);
+    const total = Math.max(1, tokens.length);
+
+    tokens.forEach((tok, idx) => {
+      const start = (idx / total) * 0.78;
+      const local = clamp((p - start) / 0.24, 0, 1);
+      if (tok.isPill) {
+        const s = easeOutBack(local, 1.9);
+        const rot = lerp(-12, 0, easeOutExpo(local));
+        tok.el.style.transform = `scale(${Math.max(0, s).toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+        tok.el.style.opacity = local > 0.02 ? '1' : '0';
+      } else {
+        tok.el.style.opacity = (0.16 + 0.84 * local).toFixed(3);
+      }
+    });
+  };
+}
+
+// ============================================================================
+// 7. VELOCITY-REACTIVE PATRON REVIEWS MARQUEE (EXACT SORREL PHYSICS)
+// ============================================================================
+function initVelocityMarquee() {
+  const wrap = document.querySelector('.s-marquee');
+  const track = document.getElementById('reviews-marquee-track');
+  if (!wrap || !track || prefersReducedMotion()) return;
+
+  // Hand off transform animation from static CSS to rAF physics engine
+  track.classList.add('is-js-driven');
+
+  let x = 0;
+  let dir = -1;
+  let velocityBoost = 0;
+  let hoverTarget = 1;
+  let hoverScale = 1;
+  let lastScrollY = window.scrollY;
+  let lastTime = performance.now();
+
+  wrap.addEventListener('pointerenter', () => {
+    hoverTarget = 0.14;
+  });
+  wrap.addEventListener('pointerleave', () => {
+    hoverTarget = 1;
+  });
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      const delta = window.scrollY - lastScrollY;
+      lastScrollY = window.scrollY;
+      if (Math.abs(delta) > 0.5) {
+        dir = delta > 0 ? -1 : 1;
+        velocityBoost = Math.min(Math.abs(delta) * 0.32, 11);
+      }
+    },
+    { passive: true }
+  );
+
+  function frame(now) {
+    const dt = now - lastTime;
+    lastTime = now;
+    hoverScale = lerp(hoverScale, hoverTarget, 0.09);
+
+    const halfWidth = track.scrollWidth / 2;
+    if (halfWidth > 50) {
+      const next = computeMarqueeStep({
+        x,
+        halfWidth,
+        dir,
+        velocityBoost,
+        hoverScale,
+        dtMs: dt,
+        baseSpeed: 0.62
+      });
+      x = next.x;
+      velocityBoost = next.velocityBoost;
+      track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ============================================================================
+// 8. MONUMENTAL FOOTER WORDMARK LETTER RISE
+// ============================================================================
+function initFooterWordmark() {
+  const wordmark = document.querySelector('.s-footer__wordmark');
+  if (!wordmark || wordmark.dataset.lettersSplit) return;
+  wordmark.dataset.lettersSplit = '1';
+  const chars = (wordmark.textContent || 'NEFERTUM').trim().split('');
+  wordmark.textContent = '';
+  chars.forEach((ch, idx) => {
+    const span = document.createElement('span');
+    span.className = 's-footchar';
+    span.style.setProperty('--char-delay', `${idx * 55}ms`);
+    span.textContent = ch;
+    wordmark.appendChild(span);
+  });
+}
+
+// ============================================================================
+// 9. MAGNETIC PILL BUTTONS (DESKTOP HOVER POINTERS)
+// ============================================================================
+function initMagneticButtons() {
+  if (prefersReducedMotion()) return;
+  const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!finePointer) return;
+
+  document.querySelectorAll('[data-magnetic]').forEach(btn => {
+    let tx = 0;
+    let ty = 0;
+    let cx = 0;
+    let cy = 0;
+    let raf = 0;
+
+    const tick = () => {
+      cx = lerp(cx, tx, 0.16);
+      cy = lerp(cy, ty, 0.16);
+      btn.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0)`;
+      if (Math.abs(cx - tx) > 0.08 || Math.abs(cy - ty) > 0.08) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = 0;
+        if (tx === 0 && ty === 0) btn.style.transform = '';
+      }
+    };
+
+    btn.addEventListener('pointermove', e => {
+      const r = btn.getBoundingClientRect();
+      tx = clamp((e.clientX - r.left - r.width / 2) * 0.24, -14, 14);
+      ty = clamp((e.clientY - r.top - r.height / 2) * 0.32, -10, 10);
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+    btn.addEventListener('pointerleave', () => {
+      tx = 0;
+      ty = 0;
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+  });
+}
+
+// ============================================================================
+// MASTER BOOTSTRAP
+// ============================================================================
+export function initSorrelMotion() {
+  initFooterWordmark();
+  initIntroChoreography();
+  initScrollReveals();
+  initVelocityMarquee();
+  initMagneticButtons();
+
+  const scrollTasks = [
+    initHeroMotion(),
+    initCraftScrollEngine(),
+    initSectionParallax(),
+    initPromiseScrollEngine()
+  ].filter(Boolean);
+
+  if (scrollTasks.length) {
+    let scheduled = false;
+    const runAll = () => {
+      scheduled = false;
+      scrollTasks.forEach(fn => fn());
+    };
+    const schedule = () => {
+      if (!scheduled) {
+        scheduled = true;
+        requestAnimationFrame(runAll);
+      }
+    };
+    runAll();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+  }
+}

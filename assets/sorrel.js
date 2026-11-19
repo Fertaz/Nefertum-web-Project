@@ -14,6 +14,7 @@ import {
   computeFragranceMetrics,
   matchFragrances
 } from './sorrel-logic.js';
+import { initSorrelMotion } from './sorrel-motion.js';
 
 const CATALOG = buildStorefrontCatalog(FRAGRANCES);
 
@@ -1048,8 +1049,10 @@ async function fetchCurrentUser() {
     if (res.ok) {
       const data = await res.json();
       STATE.currentUser = data.user;
+      try { localStorage.setItem('nefertum:has_session', '1'); } catch (_) {}
     } else {
       STATE.currentUser = null;
+      try { localStorage.removeItem('nefertum:has_session'); } catch (_) {}
     }
   } catch (_) {
     STATE.currentUser = null;
@@ -1128,6 +1131,7 @@ async function renderAuthModal() {
           return;
         }
         STATE.currentUser = data.user;
+        try { localStorage.setItem('nefertum:has_session', '1'); } catch (_) {}
         showToast(`Welcome, ${STATE.currentUser.name}`);
         renderAuthModal();
       } catch (_) {
@@ -1368,11 +1372,14 @@ document.addEventListener('DOMContentLoaded', () => {
   loadCart();
   updateBagHeaderCount();
   renderCatalog();
-  initCraftManifestoScroll();
   initReviewsMarquee();
   initHeaderSearch();
-  animateHeroCounter();
-  fetchCurrentUser();
+  initSorrelMotion();
+  try {
+    if (localStorage.getItem('nefertum:has_session') === '1') {
+      fetchCurrentUser();
+    }
+  } catch (_) {}
 
   // Floating nav scroll contrast
   const siteNav = document.getElementById('site-nav');
