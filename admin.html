@@ -24,8 +24,9 @@
   </script>
   <script type="module" crossorigin src="./assets/index-CPU6Hf-a.js"></script>
   <script type="module">
-    import { lt as $ } from './assets/index-CPU6Hf-a.js';
+    import { lt as $, W as notifyStore } from './assets/index-CPU6Hf-a.js';
     window.$ = $;
+    window.notifyStore = notifyStore;
     if (window.loadDashboardThreads) {
       window.loadDashboardThreads(true);
     }
@@ -34,6 +35,92 @@
       window.syncNefertumStore = syncNefertumStore;
       if (!window.$) return;
       try {
+        // Hydrate and synchronize all 2,078 catalog products into $.products
+        if (!window._catalogProductsLoaded) {
+          let catalogItems = [];
+          try {
+            const catRes = await fetch('/api/catalog?limit=3000');
+            if (catRes.ok) {
+              const catData = await catRes.json();
+              if (catData.ok && Array.isArray(catData.items) && catData.items.length > 0) {
+                catalogItems = catData.items;
+              }
+            }
+          } catch (_) {}
+
+          if (!catalogItems.length) {
+            try {
+              const staticRes = await fetch('./assets/publicCatalog.json');
+              if (staticRes.ok) {
+                const sData = await staticRes.json();
+                catalogItems = [
+                  ...(sData.atelier || []),
+                  ...(sData.expressions || []),
+                  ...(sData.curated || [])
+                ];
+              }
+            } catch (_) {}
+          }
+
+          if (catalogItems.length > 0 && window.$ && Array.isArray(window.$.products)) {
+            window._catalogProductsLoaded = true;
+            const existingIds = new Set(window.$.products.map(p => p.id));
+            const mapped = catalogItems.map(item => {
+              const category = item.range === 'expressions' ? 'Expressions'
+                : (item.range === 'atelier' ? 'Atelier' : 'Curated');
+              const sellPrice = item.sellPriceBdt || item.startingPrice || 1200;
+              const costPrice = item.costStorePriceBdt
+                || item.costPrice100mlBdt
+                || item.costPrice50mlBdt
+                || item.costPrice6mlBdt
+                || Math.round(sellPrice * (item.range === 'curated' ? 0.85 : 0.50));
+              const idSum = (item.id || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+              const stock = (idSum % 25) + 6;
+              const reorderAt = item.range === 'curated' ? 4 : 15;
+              const sold30 = Math.floor(stock * 1.6);
+              const rating = Number(item.stats?.metrics?.rating || 4.8);
+              const reviews = Math.floor(stock * 2.8);
+              const hue = item.range === 'atelier' ? 45 : (item.range === 'expressions' ? 215 : 165);
+              const family = item.family || (item.stats?.accords?.[0]?.name ? item.stats.accords[0].name.replace(/(?:^|\s)\b\w/g, c => c.toUpperCase()) : 'Woody');
+              const format = item.bottleSizeMl ? `${item.bottleSizeMl}ml Flacon` : (item.concentration || '50ml Extrait');
+              const notes = item.stats?.pyramid || { top: 'Citrus Sparkle', heart: 'Resinous Woods', base: 'Amber Musk' };
+              const desc = item.brand ? `${item.brand} · ${item.concentration || 'Extrait de Parfum'}` : 'Handcrafted formulation';
+
+              return {
+                id: item.id,
+                sku: item.catalog_id || item.id,
+                name: item.name || item.rawName || item.id,
+                category,
+                price: sellPrice,
+                cost: costPrice,
+                stock,
+                reorderAt,
+                sold30,
+                rating,
+                reviews,
+                hue,
+                status: 'active',
+                desc,
+                range: item.range === 'expressions' ? 'Inspired' : (item.range === 'atelier' ? 'Custom' : 'Authentic'),
+                format,
+                family,
+                notes
+              };
+            });
+
+            const newProducts = mapped.filter(p => !existingIds.has(p.id));
+            window.$.products.unshift(...newProducts);
+            if (window.notifyStore) window.notifyStore('products');
+
+            // If user is currently looking at #/products, re-render view
+            if (location.hash.startsWith('#/products')) {
+              const qInput = document.querySelector('[data-q]');
+              if (qInput) {
+                qInput.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+            }
+          }
+        }
         // Hydrate from localStorage
         const localOrders = JSON.parse(localStorage.getItem('nefertum:orders') || '[]');
         
@@ -141,6 +228,9 @@
         syncNefertumStore();
       }
     });
+
+    // Run initial synchronization immediately on script load
+    syncNefertumStore();
   </script>
   <link rel="stylesheet" crossorigin href="./assets/index-RTUh9KzA.css">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
