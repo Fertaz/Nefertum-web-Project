@@ -718,6 +718,7 @@ button, a {
    ========================================================================== */
 .s-section {
   padding: clamp(64px, 7vw, 112px) 0;
+  scroll-margin-top: 88px;
 }
 
 .s-section-head {

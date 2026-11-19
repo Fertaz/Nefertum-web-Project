@@ -829,10 +829,40 @@ async function openProductModal(fragId) {
     if (res.ok) {
       const reviewData = await res.json();
       if (STATE.activeProductId === frag.id) {
-        renderProductModalBody(frag, reviewData);
+        updateProductModalReviews(reviewData);
       }
     }
   } catch (_) {}
+}
+
+function updateProductModalReviews(reviewData) {
+  const reviews = reviewData?.reviews || [];
+  const avg = reviewData?.averageRating || '4.9';
+  const totalReviews = reviewData?.totalReviews ?? reviews.length;
+
+  const headerSpan = document.querySelector('.s-pdp-reviews .s-mono');
+  if (headerSpan) {
+    headerSpan.innerHTML = `★ ${escapeHtml(avg)} / 5 (${totalReviews} review${totalReviews === 1 ? '' : 's'})`;
+  }
+
+  const listEl = document.querySelector('.s-pdp-reviews .s-review-list');
+  if (!listEl) return;
+
+  if (!reviews.length) {
+    listEl.innerHTML = '<p style="font-size:13.5px;color:var(--muted);margin:0">Be the first patron to record your scent impression for this flacon.</p>';
+    return;
+  }
+
+  listEl.innerHTML = reviews.slice(0, 6).map(r => `
+    <div class="s-review-row">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+        <strong>${escapeHtml(r.authorName || r.customerName || 'Atelier Patron')}</strong>
+        <span class="s-mono" style="color:var(--gold-text);font-size:12px">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))} ${r.rating}/5</span>
+      </div>
+      ${r.title ? `<div style="font-weight:600;margin-bottom:2px">${escapeHtml(r.title)}</div>` : ''}
+      <p style="margin:0;color:var(--ink-soft)">${escapeHtml(r.comment || r.body || '')}</p>
+    </div>
+  `).join('');
 }
 
 function renderProductModalBody(frag, reviewData) {
