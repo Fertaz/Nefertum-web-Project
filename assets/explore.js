@@ -6,6 +6,14 @@
 
 import { ACCORD_PALETTE } from './fragranceStats.js';
 
+let CATALOG_DATA = {
+  atelier: [],
+  expressions: [],
+  curated: [],
+  all: [],
+  byId: new Map()
+};
+
 // O(1) in-memory indices and caches for instant (<50ms) product navigation
 const CATALOG_BY_FAMILY = new Map();
 const REVIEWS_CACHE = new Map();
@@ -29,14 +37,6 @@ export function showFitloToast(msg) {
     toastEl.classList.remove('is-visible');
   }, 3200);
 }
-
-let CATALOG_DATA = {
-  atelier: [],
-  expressions: [],
-  curated: [],
-  all: [],
-  byId: new Map()
-};
 
 let EXPLORE_STATE = {
   range: 'all',
@@ -1150,7 +1150,8 @@ function renderPDPRelated(p) {
     const img = getFlaconImage(item);
     const price = item.startingPrice || item.sellPriceBdt;
     const topAccord = (item.stats?.accords || [])[0];
-    const brandLabel = item.range === 'expressions' ? `Inspired by ${item.inspiredBy}` : item.brand;
+    const brandRaw = item.range === 'expressions' ? `Inspired by ${item.inspiredBy}` : (item.brand || 'Nefertum Atelier');
+    const brandLabel = brandRaw.replace(/Nerfertum/gi, 'Nefertum');
     const isWished = EXPLORE_STATE.wishlist.has(item.id);
     return `
       <div class="fitlo-related-card" data-card-id="${escapeHtml(item.id)}">
