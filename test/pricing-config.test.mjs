@@ -20,9 +20,140 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-const atelierCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/atelierCatalog.json'), 'utf8'));
-const expressionsCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/expressionsCatalog.json'), 'utf8'));
-const curatedCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/curatedCatalog.json'), 'utf8'));
+function parseCSV(text) {
+  const lines = [];
+  let row = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    const next = text[i + 1];
+    if (c === '"') {
+      if (inQuotes && next === '"') { cur += '"'; i++; }
+      else { inQuotes = !inQuotes; }
+    } else if (c === ',' && !inQuotes) {
+      row.push(cur.trim());
+      cur = '';
+    } else if ((c === '\r' || c === '\n') && !inQuotes) {
+      if (c === '\r' && next === '\n') i++;
+      row.push(cur.trim());
+      if (row.length > 1 || row[0] !== '') lines.push(row);
+      row = [];
+      cur = '';
+    } else {
+      cur += c;
+    }
+  }
+  if (cur || row.length > 0) { row.push(cur.trim()); lines.push(row); }
+  return lines;
+}
+
+const csvRows = parseCSV(fs.readFileSync(path.join(ROOT, 'data/nerfertum_catalog_2026_unified.csv'), 'utf8'));
+const csvHeader = csvRows[0];
+const atelierCatalog = [];
+const expressionsCatalog = [];
+const curatedCatalog = [];
+
+function classifyOriginTier(brand, rawCategory = '') {
+  const b = (brand || '').toUpperCase();
+  const c = (rawCategory || '').toUpperCase();
+
+  if (c.includes('DESIGNER') || c.includes('HIGH-STREET') || c.includes('CELEBRITY')) return 'Original Designer';
+  if (c.includes('NICHE') || c.includes('ORIGINAL LUXURY')) return 'Original Niche & Luxury';
+  if (c.includes('DUPE') || c.includes('CLONE')) return 'Middle Eastern Dupe / Clone Houses';
+  if (c.includes('ARABIAN') || c.includes('SAUDI') || c.includes('UAE') || c.includes('KUWAIT')) return 'Arabian / UAE & Saudi Luxury';
+
+  const designerBrands = [
+    'DIOR', 'CHRISTIAN DIOR', 'CHANEL', 'GUCCI', 'VERSACE', 'YVES SAINT LAURENT', 'YSL', 'GIORGIO ARMANI',
+    'PRADA', 'AZZARO', 'BVLGARI', 'BURBERRY', 'CALVIN KLEIN', 'CAROLINA HERRERA', 'DAVIDOFF', 'DOLCE & GABBANA',
+    'HUGO BOSS', 'ISSEY MIYAKE', 'JEAN PAUL GAULTIER', 'PACO RABANNE', 'SALVATORE FERRAGAMO', 'VIKTOR & ROLF',
+    'HERMES', 'TOM FORD', 'CARTIER', 'COACH', 'RALPH LAUREN', 'LACOSTE', 'NARCISO RODRIGUEZ', 'MONTBLANC',
+    'GIVENCHY', 'CHOPARD', 'VALENTINO', 'KENZO', 'MOSCHINO', 'MUGLER', 'DUNHILL', 'FERRARI', 'ZARA'
+  ];
+  if (designerBrands.some(db => b.includes(db))) return 'Original Designer';
+
+  const nicheBrands = [
+    'AMOUAGE', 'CREED', 'GUERLAIN', 'KILIAN', 'BY KILIAN', 'LALIQUE', 'MAISON FRANCIS KURKDJIAN', 'MANCERA',
+    'MONTALE', 'NISHANE', 'ORTO PARISI', 'PARFUMS DE MARLY', 'ROJA', 'ROJA DOVE', 'ROJA PARFUMS', 'SERGE LUTENS',
+    'THEODOROS KALOTINIS', 'UNIQUE\'E LUXURY', 'VAN CLEEF & ARPELS', 'XERJOFF', 'BYREDO', 'DIPTYQUE',
+    'INITIO', 'PENHALIGON', 'SOSPIRO', 'NASOMATTO', 'FREDERIC MALLE', 'TIZIANA TERENZI', 'ESSENTIAL PARFUMS',
+    'BOTANICAE', 'ATTAR COLLECTION'
+  ];
+  if (nicheBrands.some(nb => b.includes(nb))) return 'Original Niche & Luxury';
+
+  const saudiOrArabian = [
+    'AHMED AL MAGHRIBI', 'AL HARAMAIN', 'AJMAL', 'ARABIAN OUD', 'IBRAHIM AL QURASHI', 'GISSAH',
+    'KHADLAJ', 'RASASI', 'RAYHAAN', 'SWISS ARABIAN', 'YUSUF BHAI', 'REEF PERFUMES', 'LAVERNE',
+    'GHAWALI', 'GULF ORCHID', 'RIIFFS', 'ALEZZ OUD', 'SAATTCO', 'SURATTI'
+  ];
+  if (saudiOrArabian.some(ab => b.includes(ab))) return 'Arabian / UAE & Saudi Luxury';
+
+  return 'Middle Eastern Dupe / Clone Houses';
+}
+
+for (let i = 1; i < csvRows.length; i++) {
+  const r = csvRows[i];
+  const obj = {};
+  csvHeader.forEach((k, idx) => obj[k] = r[idx]);
+
+  if (obj.range === 'atelier') {
+    atelierCatalog.push({
+      id: obj.catalog_id,
+      name: obj.product_name,
+      costs: {
+        '6ml': obj.cost_price_6ml ? Number(obj.cost_price_6ml) : null,
+        '30ml': obj.cost_price_30ml ? Number(obj.cost_price_30ml) : null,
+        '50ml': obj.cost_price_50ml ? Number(obj.cost_price_50ml) : null,
+        '100ml': obj.cost_price_100ml ? Number(obj.cost_price_100ml) : null,
+      },
+      sellPrices: {
+        '6ml': obj.sell_price_6ml ? Number(obj.sell_price_6ml) : null,
+        '30ml': obj.sell_price_30ml ? Number(obj.sell_price_30ml) : null,
+        '50ml': obj.sell_price_50ml ? Number(obj.sell_price_50ml) : null,
+        '100ml': obj.sell_price_100ml ? Number(obj.sell_price_100ml) : null,
+      }
+    });
+  } else if (obj.range === 'expressions') {
+    expressionsCatalog.push({
+      id: obj.catalog_id,
+      name: obj.product_name,
+      costs: {
+        '6ml': obj.cost_price_6ml ? Number(obj.cost_price_6ml) : null,
+        '30ml': obj.cost_price_30ml ? Number(obj.cost_price_30ml) : null,
+        '50ml': obj.cost_price_50ml ? Number(obj.cost_price_50ml) : null,
+        '100ml': obj.cost_price_100ml ? Number(obj.cost_price_100ml) : null,
+      },
+      sellPrices: {
+        '6ml': obj.sell_price_6ml ? Number(obj.sell_price_6ml) : null,
+        '30ml': obj.sell_price_30ml ? Number(obj.sell_price_30ml) : null,
+        '50ml': obj.sell_price_50ml ? Number(obj.sell_price_50ml) : null,
+        '100ml': obj.sell_price_100ml ? Number(obj.sell_price_100ml) : null,
+      }
+    });
+  } else if (obj.range === 'curated') {
+    const bottleSizeMl = parseInt(obj.size_ml, 10) || 100;
+    const isMiniature = bottleSizeMl <= 20;
+    const originTier = classifyOriginTier(obj.brand, obj.category_origin);
+    const tierKey = isMiniature ? 'Miniature / Travel (<=20ml)' : originTier;
+
+    curatedCatalog.push({
+      id: obj.catalog_id,
+      name: obj.product_name,
+      brand: obj.brand,
+      size: `${bottleSizeMl}ML`,
+      bottleSizeMl,
+      categoryOrigin: obj.category_origin,
+      originTier,
+      tierKey,
+      costPriceBdt: obj.cost_store_price_bdt ? Number(obj.cost_store_price_bdt) : null,
+      regularCostBdt: obj.cost_regular_price_bdt ? Number(obj.cost_regular_price_bdt) : null,
+      sellPriceBdt: obj.sell_price_bdt ? Number(obj.sell_price_bdt) : null,
+      regularPriceBdt: obj.regular_sell_price_bdt ? Number(obj.regular_sell_price_bdt) : null,
+      decantPrices: obj.decant_5ml_bdt ? { '5ml': Number(obj.decant_5ml_bdt), '10ml': Number(obj.decant_10ml_bdt) } : null
+    });
+  }
+}
+
 const publicCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/publicCatalog.json'), 'utf8'));
 const allFarhanItems = [...atelierCatalog, ...expressionsCatalog];
 

@@ -279,15 +279,7 @@ async function buildAllCatalogs() {
   console.log(`Extracted Curated SKUs: ${curatedRawList.length} (Expected: 1,439) across ${familyMap.size} families`);
   console.log(`Total SKUs Processed: ${atelierList.length + expressionsList.length + curatedRawList.length} (Expected: 2,078)`);
 
-  // Write Data Artifacts
   const dataDir = path.join(__dirname, '..', 'src', 'data');
-  fs.writeFileSync(path.join(dataDir, 'atelierCatalog.json'), JSON.stringify(atelierList, null, 2), 'utf8');
-  fs.writeFileSync(path.join(dataDir, 'expressionsCatalog.json'), JSON.stringify(expressionsList, null, 2), 'utf8');
-  fs.writeFileSync(path.join(dataDir, 'curatedCatalog.json'), JSON.stringify(curatedRawList, null, 2), 'utf8');
-
-  fs.writeFileSync(path.join(dataDir, 'atelierCatalog.ts'), `export const atelierCatalog = ${JSON.stringify(atelierList, null, 2)} as const;\n`, 'utf8');
-  fs.writeFileSync(path.join(dataDir, 'expressionsCatalog.ts'), `export const expressionsCatalog = ${JSON.stringify(expressionsList, null, 2)} as const;\n`, 'utf8');
-  fs.writeFileSync(path.join(dataDir, 'curatedCatalog.ts'), `export const curatedCatalog = ${JSON.stringify(curatedRawList, null, 2)} as const;\n`, 'utf8');
 
   // BUILD PUBLIC SANITIZED CATALOG (ZERO COST PRICES, ZERO SUPPLIER NAMES)
   function sanitizeItem(item) {

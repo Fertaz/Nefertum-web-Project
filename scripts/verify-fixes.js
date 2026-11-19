@@ -50,13 +50,13 @@ server.listen(0, '127.0.0.1', async () => {
     // 1. SECURITY & CONFIDENTIALITY CHECKS
     // ------------------------------------------------------------------------
     console.log('--- 1. Testing Confidential File HTTP Lockdown ---');
-    const r1 = await request('GET', '/src/data/curatedCatalog.json');
-    assert.strictEqual(r1.status, 403, 'Direct access to curatedCatalog.json must return 403 Forbidden');
-    console.log('✔ GET /src/data/curatedCatalog.json returned 403 Forbidden');
+    const r1 = await request('GET', '/data/nerfertum_catalog_2026_unified.csv');
+    assert.strictEqual(r1.status, 403, 'Direct access to nerfertum_catalog_2026_unified.csv must return 403 Forbidden');
+    console.log('✔ GET /data/nerfertum_catalog_2026_unified.csv returned 403 Forbidden');
 
-    const r2 = await request('GET', '/src/data/atelierCatalog.json');
-    assert.strictEqual(r2.status, 403, 'Direct access to atelierCatalog.json must return 403 Forbidden');
-    console.log('✔ GET /src/data/atelierCatalog.json returned 403 Forbidden');
+    const r2 = await request('GET', '/src/data/pricingConfig.js');
+    assert.strictEqual(r2.status, 403, 'Direct access to pricingConfig.js must return 403 Forbidden');
+    console.log('✔ GET /src/data/pricingConfig.js returned 403 Forbidden');
 
     const r3 = await request('GET', '/scripts/build-catalogs.js');
     assert.strictEqual(r3.status, 403, 'Direct access to build-catalogs.js must return 403 Forbidden');
@@ -173,7 +173,8 @@ server.listen(0, '127.0.0.1', async () => {
     // 4. CATALOG DATA INTEGRITY & VARIANT GROUPING
     // ------------------------------------------------------------------------
     console.log('\n--- 4. Testing Curated Catalog Data Quality & Variants ---');
-    const curatedJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'curatedCatalog.json'), 'utf8'));
+    const publicCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'publicCatalog.json'), 'utf8'));
+    const curatedJson = publicCatalog.curated || [];
     assert.strictEqual(curatedJson.length, 1439, 'Curated catalog must have exactly 1,439 items');
 
     const badSizes = curatedJson.filter(x => x.size && (x.size.includes('৳') || x.size.includes(',')));

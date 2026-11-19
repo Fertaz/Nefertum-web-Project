@@ -8,22 +8,99 @@ let CACHED_PUBLIC = null;
 let CACHED_ALL = [];
 let CACHED_BY_ID = new Map();
 
+function parseCSV(text) {
+  const lines = [];
+  let row = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    const next = text[i + 1];
+    if (c === '"') {
+      if (inQuotes && next === '"') { cur += '"'; i++; }
+      else { inQuotes = !inQuotes; }
+    } else if (c === ',' && !inQuotes) {
+      row.push(cur.trim());
+      cur = '';
+    } else if ((c === '\r' || c === '\n') && !inQuotes) {
+      if (c === '\r' && next === '\n') i++;
+      row.push(cur.trim());
+      if (row.length > 1 || row[0] !== '') lines.push(row);
+      row = [];
+      cur = '';
+    } else {
+      cur += c;
+    }
+  }
+  if (cur || row.length > 0) { row.push(cur.trim()); lines.push(row); }
+  return lines;
+}
+
 function loadCatalogs() {
   try {
     const publicPath = path.join(DATA_DIR, 'publicCatalog.json');
     if (fs.existsSync(publicPath)) {
       CACHED_PUBLIC = JSON.parse(fs.readFileSync(publicPath, 'utf8'));
     } else {
-      // Fallback build if not generated yet
-      const at = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'atelierCatalog.json'), 'utf8'));
-      const ex = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'expressionsCatalog.json'), 'utf8'));
-      const cu = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'curatedCatalog.json'), 'utf8'));
-      const sanitize = ({ costs, costPriceBdt, regularCostBdt, sl, ...rest }) => rest;
-      CACHED_PUBLIC = {
-        atelier: at.map(sanitize),
-        expressions: ex.map(sanitize),
-        curated: cu.map(sanitize)
-      };
+      // Fallback: parse directly from the master unified CSV
+      const csvPath = path.join(__dirname, '..', 'data', 'nerfertum_catalog_2026_unified.csv');
+      const rows = parseCSV(fs.readFileSync(csvPath, 'utf8'));
+      const header = rows[0];
+      const atelier = [];
+      const expressions = [];
+      const curated = [];
+
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const rowObj = {};
+        header.forEach((k, idx) => rowObj[k] = r[idx]);
+
+        const range = rowObj.range;
+        const item = {
+          id: rowObj.catalog_id,
+          name: rowObj.product_name,
+          brand: rowObj.brand,
+          range: rowObj.range,
+          rangeLabel: rowObj.range_label,
+          gender: rowObj.gender,
+          categoryOrigin: rowObj.category_origin,
+          concentration: rowObj.concentration,
+          size: `${rowObj.size_ml}ML`,
+          bottleSizeMl: parseInt(rowObj.size_ml, 10) || 100,
+          isTester: rowObj.is_tester === 'true',
+          inspiredBy: rowObj.inspired_by || '',
+          startingPrice: Number(rowObj.starting_price_bdt) || Number(rowObj.sell_price_bdt) || Number(rowObj.sell_price_6ml) || 0
+        };
+
+        if (range === 'curated') {
+          item.sellPriceBdt = Number(rowObj.sell_price_bdt) || 0;
+          if (rowObj.regular_sell_price_bdt) item.regularPriceBdt = Number(rowObj.regular_sell_price_bdt);
+          if (rowObj.decant_5ml_bdt) {
+            item.decantPrices = { '5ml': Number(rowObj.decant_5ml_bdt), '10ml': Number(rowObj.decant_10ml_bdt) };
+          }
+          curated.push(item);
+        } else if (range === 'expressions') {
+          item.sellPrices = {
+            '6ml': Number(rowObj.sell_price_6ml) || 0,
+            '30ml': Number(rowObj.sell_price_30ml) || 0,
+            '50ml': Number(rowObj.sell_price_50ml) || 0,
+            '100ml': Number(rowObj.sell_price_100ml) || 0
+          };
+          if (rowObj.wholesale_price_bdt) item.wholesalePriceBdt = Number(rowObj.wholesale_price_bdt);
+          expressions.push(item);
+        } else if (range === 'atelier') {
+          item.sellPrices = {
+            '6ml': Number(rowObj.sell_price_6ml) || 0,
+            '30ml': Number(rowObj.sell_price_30ml) || 0,
+            '50ml': Number(rowObj.sell_price_50ml) || 0,
+            '100ml': Number(rowObj.sell_price_100ml) || 0
+          };
+          if (rowObj.wholesale_price_bdt) item.wholesalePriceBdt = Number(rowObj.wholesale_price_bdt);
+          atelier.push(item);
+        }
+      }
+
+      CACHED_PUBLIC = { atelier, expressions, curated };
     }
 
     CACHED_ALL = [

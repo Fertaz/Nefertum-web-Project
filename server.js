@@ -929,6 +929,8 @@ const server = http.createServer(async (req, res) => {
   const lowerUrl = cleanUrl.toLowerCase();
   if (
     lowerUrl.includes('/src/data/') ||
+    lowerUrl.includes('/data/') ||
+    lowerUrl.includes('nerfertum_catalog') ||
     lowerUrl.includes('curatedcatalog') ||
     lowerUrl.includes('ateliercatalog') ||
     lowerUrl.includes('expressionscatalog') ||
