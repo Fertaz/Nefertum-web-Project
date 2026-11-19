@@ -25,6 +25,14 @@ let EXPLORE_STATE = {
   inspiredType: 'all',
   searchQuery: '',
   sort: 'featured',
+  pricingTier: 'starting', // 'starting' | '6ml' | '30ml' | '50ml' | '100ml' | 'bottle'
+  costMin: null,
+  costMax: null,
+  sellMin: null,
+  sellMax: 35000,
+  isCostFilterActive: false,
+  isSellFilterActive: false,
+  showCostAnalysis: false,
   minPrice: 0,
   maxPrice: 35000,
   page: 1,
@@ -45,9 +53,66 @@ let PDP_STATE = {
   activeImageIndex: 0
 };
 
+/**
+ * Strict Bangladeshi Taka (৳) Formatter
+ */
+export function formatBDT(value, { perMl = false, fallback = 'Price TBA' } = {}) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const num = Number(value);
+  if (!Number.isFinite(num) || isNaN(num) || num <= 0) return fallback;
+
+  if (perMl) {
+    return `৳${num.toFixed(2)}/ml`;
+  }
+  return `৳${Math.round(num).toLocaleString('en-IN')}`;
+}
+
 function formatBdt(n) {
-  if (n === null || n === undefined || isNaN(n)) return 'Price on Request';
-  return '৳ ' + Math.round(Number(n)).toLocaleString('en-IN');
+  return formatBDT(n, { fallback: 'Price on Request' });
+}
+
+function getItemEvaluatedCost(item, tier = 'starting') {
+  if (!item || item.costSource === 'missing') return null;
+  if (tier === '6ml') return item.costs?.['6ml'] ?? null;
+  if (tier === '30ml') return item.costs?.['30ml'] ?? null;
+  if (tier === '50ml') return item.costs?.['50ml'] ?? null;
+  if (tier === '100ml') return item.costs?.['100ml'] ?? null;
+  if (tier === 'bottle') {
+    if (item.range === 'curated') return item.costStorePriceBdt ?? item.costRegularPriceBdt ?? null;
+    return item.costs?.['100ml'] ?? item.costs?.['50ml'] ?? null;
+  }
+  // 'starting' / default: lowest available cost tier
+  return item.costs?.['6ml'] ?? item.costStorePriceBdt ?? item.costs?.['30ml'] ?? item.costs?.['50ml'] ?? null;
+}
+
+function getItemEvaluatedSell(item, tier = 'starting') {
+  if (!item) return null;
+  if (tier === '6ml') {
+    if (item.sellPrices?.['6ml']) return item.sellPrices['6ml'];
+    if (item.bottleSizeMl === 6) return item.sellPriceBdt ?? null;
+    return null;
+  }
+  if (tier === '30ml') {
+    if (item.sellPrices?.['30ml']) return item.sellPrices['30ml'];
+    if (item.bottleSizeMl === 30) return item.sellPriceBdt ?? null;
+    return null;
+  }
+  if (tier === '50ml') {
+    if (item.sellPrices?.['50ml']) return item.sellPrices['50ml'];
+    if (item.bottleSizeMl === 50) return item.sellPriceBdt ?? null;
+    return null;
+  }
+  if (tier === '100ml') {
+    if (item.sellPrices?.['100ml']) return item.sellPrices['100ml'];
+    if (item.bottleSizeMl === 100) return item.sellPriceBdt ?? null;
+    return null;
+  }
+  if (tier === 'bottle') {
+    if (item.range === 'curated') return item.sellPriceBdt ?? null;
+    return item.sellPrices?.['100ml'] ?? item.sellPrices?.['50ml'] ?? null;
+  }
+  // 'starting' / default
+  return item.startingPrice ?? item.sellPriceBdt ?? item.sellPrices?.['6ml'] ?? null;
 }
 
 function escapeHtml(s) {
@@ -317,11 +382,30 @@ function getFilteredProducts() {
     list = list.filter(i => (i.concentration || '').toLowerCase().includes(conc));
   }
 
-  // Price Range Slider
-  if (EXPLORE_STATE.maxPrice && EXPLORE_STATE.maxPrice < 35000) {
+  // Dual BDT Price Filters (Volume Tier, Cost Price & Sell Price)
+  const pTier = EXPLORE_STATE.pricingTier || 'starting';
+
+  // Filter 1: Cost Price Filter (AND logic)
+  if (EXPLORE_STATE.isCostFilterActive) {
     list = list.filter(i => {
-      const p = i.startingPrice || i.sellPriceBdt;
-      return p !== null && p !== undefined && p <= EXPLORE_STATE.maxPrice;
+      const c = getItemEvaluatedCost(i, pTier);
+      if (c === null || !Number.isFinite(c)) return false;
+      if (EXPLORE_STATE.costMin !== null && c < EXPLORE_STATE.costMin) return false;
+      if (EXPLORE_STATE.costMax !== null && c > EXPLORE_STATE.costMax) return false;
+      return true;
+    });
+  }
+
+  // Filter 2: Sell Price Filter (AND logic)
+  if (EXPLORE_STATE.isSellFilterActive || (EXPLORE_STATE.maxPrice && EXPLORE_STATE.maxPrice < 35000)) {
+    const sMin = EXPLORE_STATE.sellMin !== null ? EXPLORE_STATE.sellMin : (EXPLORE_STATE.minPrice || null);
+    const sMax = EXPLORE_STATE.sellMax !== null ? EXPLORE_STATE.sellMax : (EXPLORE_STATE.maxPrice || null);
+    list = list.filter(i => {
+      const s = getItemEvaluatedSell(i, pTier);
+      if (s === null || !Number.isFinite(s)) return false;
+      if (sMin !== null && s < sMin) return false;
+      if (sMax !== null && s > sMax) return false;
+      return true;
     });
   }
 
@@ -352,11 +436,11 @@ function getFilteredProducts() {
   // Sorting
   const sorted = [...list];
   if (EXPLORE_STATE.sort === 'price-asc') {
-    sorted.sort((a, b) => (a.startingPrice || 0) - (b.startingPrice || 0));
+    sorted.sort((a, b) => (getItemEvaluatedSell(a, pTier) || a.startingPrice || 0) - (getItemEvaluatedSell(b, pTier) || b.startingPrice || 0));
   } else if (EXPLORE_STATE.sort === 'price-desc') {
-    sorted.sort((a, b) => (b.startingPrice || 0) - (a.startingPrice || 0));
+    sorted.sort((a, b) => (getItemEvaluatedSell(b, pTier) || b.startingPrice || 0) - (getItemEvaluatedSell(a, pTier) || a.startingPrice || 0));
   } else if (EXPLORE_STATE.sort === 'name-asc') {
-    sorted.sort((a, b) => a.name.localeCompare(b.name));
+    sorted.sort((a, b) => (a.name || a.id || '').localeCompare(b.name || b.id || ''));
   } else if (EXPLORE_STATE.sort === 'rating') {
     sorted.sort((a, b) => (b.stats?.metrics?.rating || 4.5) - (a.stats?.metrics?.rating || 4.5));
   } else if (EXPLORE_STATE.sort === 'newest') {
@@ -434,6 +518,23 @@ function renderProductCard(item) {
     priceHtml = `<span class="fitlo-card__price-badge">${item.decantPrices ? 'From ' : ''}${formatBdt(startP)}</span> ${regP}`;
   }
 
+  let costBadgeHtml = '';
+  if (EXPLORE_STATE.showCostAnalysis) {
+    const tier = EXPLORE_STATE.pricingTier || 'starting';
+    const c = getItemEvaluatedCost(item, tier);
+    if (c) {
+      if (item.costSource === 'derived_per_ml') {
+        const perMlStr = item.costPerMlBdt ? `Est. ৳${item.costPerMlBdt.toFixed(2)}/ml` : 'Derived';
+        const extraNote = item.isMiniatureExtrapolation ? ' (Miniature)' : '';
+        costBadgeHtml = `<div class="fitlo-card__cost-tag derived" title="Derived: Base ৳${item.costStorePriceBdt || ''} ÷ ${item.sizeMl || item.bottleSizeMl}ml × ${tier}ml${extraNote}">Cost: ${formatBDT(c)} <span class="fitlo-cost-note">(${perMlStr})</span></div>`;
+      } else if (item.costSource === 'explicit') {
+        costBadgeHtml = `<div class="fitlo-card__cost-tag explicit" title="Explicit catalog tier cost">Cost: ${formatBDT(c)} <span class="fitlo-cost-note">(Explicit)</span></div>`;
+      } else if (item.costSource === 'full_unit_only') {
+        costBadgeHtml = `<div class="fitlo-card__cost-tag full-unit" title="Full presentation unit cost">Cost: ${formatBDT(c)} <span class="fitlo-cost-note">(Unit)</span></div>`;
+      }
+    }
+  }
+
   const isWished = EXPLORE_STATE.wishlist.has(item.id);
   let badgeText = 'Authentic';
   let brandSub = item.brand;
@@ -477,6 +578,7 @@ function renderProductCard(item) {
       <div class="fitlo-card__footer">
         <div class="fitlo-card__price-block">
           ${priceHtml}
+          ${costBadgeHtml}
         </div>
         <div class="fitlo-card__actions">
           <button class="fitlo-card__quick-add" type="button" title="Quick add to Scent Bag" onclick="event.stopPropagation();window.fitloQuickAdd('${escapeHtml(item.id)}', this)">+ Bag</button>
@@ -505,15 +607,54 @@ function renderActiveFilterTags() {
   if (EXPLORE_STATE.brand !== 'all') tags.push({ label: `Brand: ${EXPLORE_STATE.brand}`, clear: () => { EXPLORE_STATE.brand = 'all'; } });
   if (EXPLORE_STATE.originTier !== 'all') tags.push({ label: `Origin: ${EXPLORE_STATE.originTier}`, clear: () => { EXPLORE_STATE.originTier = 'all'; } });
   if (EXPLORE_STATE.gender !== 'all') tags.push({ label: `Gender: ${EXPLORE_STATE.gender}`, clear: () => { EXPLORE_STATE.gender = 'all'; } });
-  if (EXPLORE_STATE.maxPrice && EXPLORE_STATE.maxPrice < 35000) {
+  if (EXPLORE_STATE.pricingTier && EXPLORE_STATE.pricingTier !== 'starting') {
     tags.push({
-      label: `Max Price: ৳ ${EXPLORE_STATE.maxPrice.toLocaleString('en-IN')}`,
+      label: `Volume: ${EXPLORE_STATE.pricingTier}`,
       clear: () => {
+        EXPLORE_STATE.pricingTier = 'starting';
+        const tierSel = document.getElementById('fitlo-pricing-tier');
+        if (tierSel) tierSel.value = 'starting';
+        updatePricingTierBounds('starting');
+      }
+    });
+  }
+  if (EXPLORE_STATE.isCostFilterActive) {
+    const cLabel = (EXPLORE_STATE.costMin ? `৳${EXPLORE_STATE.costMin.toLocaleString('en-IN')} – ` : '≤ ') + `৳${(EXPLORE_STATE.costMax || 0).toLocaleString('en-IN')}`;
+    tags.push({
+      label: `Cost (${EXPLORE_STATE.pricingTier}): ${cLabel}`,
+      clear: () => {
+        EXPLORE_STATE.isCostFilterActive = false;
+        EXPLORE_STATE.costMin = null;
+        EXPLORE_STATE.costMax = null;
+        const cMinIn = document.getElementById('fitlo-cost-min-input');
+        const cMaxIn = document.getElementById('fitlo-cost-max-input');
+        const cSlider = document.getElementById('fitlo-cost-slider');
+        if (cMinIn) cMinIn.value = '';
+        if (cMaxIn) cMaxIn.value = '';
+        if (cSlider) cSlider.value = cSlider.max || 15000;
+        const cSliderVal = document.getElementById('fitlo-cost-slider-val');
+        if (cSliderVal) cSliderVal.textContent = formatBDT(cSlider ? cSlider.max : 15000);
+      }
+    });
+  }
+  if (EXPLORE_STATE.isSellFilterActive || (EXPLORE_STATE.maxPrice && EXPLORE_STATE.maxPrice < 35000)) {
+    const sMax = EXPLORE_STATE.sellMax !== null ? EXPLORE_STATE.sellMax : EXPLORE_STATE.maxPrice;
+    const sLabel = (EXPLORE_STATE.sellMin ? `৳${EXPLORE_STATE.sellMin.toLocaleString('en-IN')} – ` : '≤ ') + `৳${(sMax || 0).toLocaleString('en-IN')}`;
+    tags.push({
+      label: `Sell (${EXPLORE_STATE.pricingTier}): ${sLabel}`,
+      clear: () => {
+        EXPLORE_STATE.isSellFilterActive = false;
+        EXPLORE_STATE.sellMin = null;
+        EXPLORE_STATE.sellMax = 35000;
         EXPLORE_STATE.maxPrice = 35000;
-        const slider = document.getElementById('fitlo-price-slider');
-        if (slider) slider.value = 35000;
-        const sliderVal = document.getElementById('fitlo-price-slider-val');
-        if (sliderVal) sliderVal.textContent = '৳ 35,000';
+        const sMinIn = document.getElementById('fitlo-sell-min-input');
+        const sMaxIn = document.getElementById('fitlo-sell-max-input');
+        const sSlider = document.getElementById('fitlo-price-slider');
+        if (sMinIn) sMinIn.value = '';
+        if (sMaxIn) sMaxIn.value = '';
+        if (sSlider) sSlider.value = 35000;
+        const sSliderVal = document.getElementById('fitlo-price-slider-val');
+        if (sSliderVal) sSliderVal.textContent = '৳ 35,000';
       }
     });
   }
@@ -524,7 +665,7 @@ function renderActiveFilterTags() {
       ${escapeHtml(t.label)}
       <button type="button" onclick="window.clearFitloFilterTag(${idx})">×</button>
     </span>
-  `).join('');
+  `).join('') + (tags.length > 1 ? `<button type="button" class="fitlo-clear-all-tags" onclick="window.resetAllFitloFilters()" style="font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid rgba(197,155,39,0.4);background:transparent;color:var(--gold,#c59b27);cursor:pointer">Clear All</button>` : '');
 
   window._activeTags = tags;
 }
@@ -573,6 +714,13 @@ window.resetAllFitloFilters = function() {
   EXPLORE_STATE.inspiredType = 'all';
   EXPLORE_STATE.searchQuery = '';
   EXPLORE_STATE.sort = 'featured';
+  EXPLORE_STATE.pricingTier = 'starting';
+  EXPLORE_STATE.costMin = null;
+  EXPLORE_STATE.costMax = null;
+  EXPLORE_STATE.sellMin = null;
+  EXPLORE_STATE.sellMax = 35000;
+  EXPLORE_STATE.isCostFilterActive = false;
+  EXPLORE_STATE.isSellFilterActive = false;
   EXPLORE_STATE.minPrice = 0;
   EXPLORE_STATE.maxPrice = 35000;
   EXPLORE_STATE.onlyWishlist = false;
@@ -581,10 +729,28 @@ window.resetAllFitloFilters = function() {
   const input = document.getElementById('fitlo-search-input');
   if (input) input.value = '';
 
+  const tierSel = document.getElementById('fitlo-pricing-tier');
+  if (tierSel) tierSel.value = 'starting';
+
+  const costMinIn = document.getElementById('fitlo-cost-min-input');
+  if (costMinIn) costMinIn.value = '';
+  const costMaxIn = document.getElementById('fitlo-cost-max-input');
+  if (costMaxIn) costMaxIn.value = '';
+  const costSlider = document.getElementById('fitlo-cost-slider');
+  if (costSlider) {
+    costSlider.value = costSlider.max || 15000;
+    const cVal = document.getElementById('fitlo-cost-slider-val');
+    if (cVal) cVal.textContent = formatBDT(costSlider.value);
+  }
+
+  const sellMinIn = document.getElementById('fitlo-sell-min-input');
+  if (sellMinIn) sellMinIn.value = '';
+  const sellMaxIn = document.getElementById('fitlo-sell-max-input');
+  if (sellMaxIn) sellMaxIn.value = '';
   const slider = document.getElementById('fitlo-price-slider');
-  if (slider) slider.value = 35000;
+  if (slider) slider.value = slider.max || 35000;
   const sliderVal = document.getElementById('fitlo-price-slider-val');
-  if (sliderVal) sliderVal.textContent = '৳ 35,000';
+  if (sliderVal) sliderVal.textContent = formatBDT(slider ? slider.value : 35000);
 
   const rangeSel = document.getElementById('fitlo-filter-range');
   if (rangeSel) rangeSel.value = 'all';
@@ -849,6 +1015,34 @@ function updatePDPPriceDisplay() {
   if (ctaBtn) {
     ctaBtn.innerHTML = `Add to Scent Bag — ${priceFormatted}`;
     ctaBtn.onclick = handlePDPAddToBag;
+  }
+
+  // Cost Analysis Box for Internal Mode
+  let costBox = document.getElementById('fitlo-pdp-cost-box');
+  if (EXPLORE_STATE.showCostAnalysis && p) {
+    const size = PDP_STATE.size || '50ml';
+    const c = p.costs ? p.costs[size] : null;
+    if (c) {
+      if (!costBox && priceEl && priceEl.parentNode) {
+        costBox = document.createElement('div');
+        costBox.id = 'fitlo-pdp-cost-box';
+        costBox.className = 'fitlo-pdp-cost-box';
+        priceEl.parentNode.appendChild(costBox);
+      }
+      if (costBox) {
+        costBox.style.display = 'flex';
+        const perMlStr = p.costPerMlBdt ? `Est. ৳${p.costPerMlBdt.toFixed(2)}/ml` : 'Derived';
+        const formulaStr = p.costSource === 'derived_per_ml'
+          ? `Derived: ৳${p.costStorePriceBdt} ÷ ${p.sizeMl || p.bottleSizeMl}ml × ${size} = ৳${c}`
+          : `Explicit Supplier Cost (${size})`;
+        costBox.title = formulaStr;
+        costBox.innerHTML = `<span>Internal Cost (${size}): <strong class="cost-val">${formatBDT(c)}</strong></span> <span class="fitlo-cost-note">(${p.costSource === 'derived_per_ml' ? perMlStr : 'Explicit'})</span>`;
+      }
+    } else if (costBox) {
+      costBox.style.display = 'none';
+    }
+  } else if (costBox) {
+    costBox.style.display = 'none';
   }
 
   // Wire PDP wishlist button
@@ -1616,6 +1810,55 @@ document.addEventListener('DOMContentLoaded', async () => {
   const filterDrawer = document.getElementById('fitlo-filter-drawer');
   const filterBackdrop = document.getElementById('fitlo-filter-backdrop');
 
+  function debounce(fn, ms = 200) {
+    let timer;
+    return function(...args) {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(this, args), ms);
+    };
+  }
+
+  function updatePricingTierBounds(tier) {
+    let costMax = 0;
+    let sellMax = 0;
+    for (const item of CATALOG_DATA.all) {
+      const c = getItemEvaluatedCost(item, tier);
+      if (c !== null && Number.isFinite(c) && (!item.isMiniatureExtrapolation || tier === '6ml')) {
+        if (c > costMax) costMax = c;
+      }
+      const s = getItemEvaluatedSell(item, tier);
+      if (s !== null && Number.isFinite(s)) {
+        if (s > sellMax) sellMax = s;
+      }
+    }
+    costMax = Math.ceil(costMax / 500) * 500 || 15000;
+    sellMax = Math.ceil(sellMax / 500) * 500 || 35000;
+
+    const costSlider = document.getElementById('fitlo-cost-slider');
+    const costBound = document.getElementById('fitlo-cost-bound-label');
+    if (costSlider) {
+      costSlider.max = costMax;
+      if (!EXPLORE_STATE.isCostFilterActive || !EXPLORE_STATE.costMax || EXPLORE_STATE.costMax > costMax) {
+        costSlider.value = costMax;
+      }
+      if (costBound) costBound.textContent = `Max ${formatBDT(costMax)}`;
+      const costSliderVal = document.getElementById('fitlo-cost-slider-val');
+      if (costSliderVal) costSliderVal.textContent = formatBDT(costSlider.value);
+    }
+
+    const sellSlider = document.getElementById('fitlo-price-slider');
+    const sellBound = document.getElementById('fitlo-sell-bound-label');
+    if (sellSlider) {
+      sellSlider.max = sellMax;
+      if (!EXPLORE_STATE.isSellFilterActive || !EXPLORE_STATE.sellMax || EXPLORE_STATE.sellMax > sellMax) {
+        sellSlider.value = sellMax;
+      }
+      if (sellBound) sellBound.textContent = `Max ${formatBDT(sellMax)}`;
+      const sellSliderVal = document.getElementById('fitlo-price-slider-val');
+      if (sellSliderVal) sellSliderVal.textContent = formatBDT(sellSlider.value);
+    }
+  }
+
   function openFilterDrawer() {
     if (inspiredSelect) inspiredSelect.value = EXPLORE_STATE.inspiredType || 'all';
     document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(pill => {
@@ -1626,9 +1869,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (accordSelect) accordSelect.value = EXPLORE_STATE.accord || 'all';
     if (availSelect) availSelect.value = EXPLORE_STATE.availability || 'all';
     if (concSelect) concSelect.value = EXPLORE_STATE.concentration || 'all';
+    if (pricingTierSelect) pricingTierSelect.value = EXPLORE_STATE.pricingTier || 'starting';
+    if (costModeToggle) costModeToggle.checked = !!EXPLORE_STATE.showCostAnalysis;
+    if (costMinInput) costMinInput.value = EXPLORE_STATE.costMin !== null ? EXPLORE_STATE.costMin : '';
+    if (costMaxInput) costMaxInput.value = EXPLORE_STATE.costMax !== null ? EXPLORE_STATE.costMax : '';
+    if (sellMinInput) sellMinInput.value = EXPLORE_STATE.sellMin !== null ? EXPLORE_STATE.sellMin : '';
+    if (sellMaxInput) sellMaxInput.value = (EXPLORE_STATE.sellMax !== null && EXPLORE_STATE.sellMax < 35000) ? EXPLORE_STATE.sellMax : '';
+    if (costSlider) {
+      costSlider.value = EXPLORE_STATE.costMax || costSlider.max || 15000;
+      if (costSliderVal) costSliderVal.textContent = formatBDT(costSlider.value);
+    }
     if (priceSlider) {
-      priceSlider.value = EXPLORE_STATE.maxPrice || 35000;
-      if (priceSliderVal) priceSliderVal.textContent = formatBdt(priceSlider.value);
+      priceSlider.value = EXPLORE_STATE.sellMax || EXPLORE_STATE.maxPrice || 35000;
+      if (priceSliderVal) priceSliderVal.textContent = formatBDT(priceSlider.value);
     }
     if (filterDrawer) filterDrawer.classList.add('is-open');
     if (filterBackdrop) filterBackdrop.style.display = 'block';
@@ -1649,40 +1902,86 @@ document.addEventListener('DOMContentLoaded', async () => {
   const accordSelect = document.getElementById('fitlo-filter-accord');
   const availSelect = document.getElementById('fitlo-filter-avail');
   const concSelect = document.getElementById('fitlo-filter-conc');
+  const pricingTierSelect = document.getElementById('fitlo-pricing-tier');
+  const costModeToggle = document.getElementById('fitlo-cost-mode-toggle');
+  const costMinInput = document.getElementById('fitlo-cost-min-input');
+  const costMaxInput = document.getElementById('fitlo-cost-max-input');
+  const costSlider = document.getElementById('fitlo-cost-slider');
+  const costSliderVal = document.getElementById('fitlo-cost-slider-val');
+  const sellMinInput = document.getElementById('fitlo-sell-min-input');
+  const sellMaxInput = document.getElementById('fitlo-sell-max-input');
   const priceSlider = document.getElementById('fitlo-price-slider');
   const priceSliderVal = document.getElementById('fitlo-price-slider-val');
   const brandSearch = document.getElementById('fitlo-brand-search');
 
-  if (inspiredSelect) {
-    inspiredSelect.addEventListener('change', e => {
-      EXPLORE_STATE.inspiredType = e.target.value;
-      document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(pill => {
-        pill.classList.toggle('is-active', pill.getAttribute('data-inspired-type') === e.target.value);
-      });
+  if (pricingTierSelect) {
+    pricingTierSelect.addEventListener('change', e => {
+      EXPLORE_STATE.pricingTier = e.target.value;
+      updatePricingTierBounds(e.target.value);
     });
   }
 
-  document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(pill => {
-    pill.addEventListener('click', () => {
-      const val = pill.getAttribute('data-inspired-type');
-      EXPLORE_STATE.inspiredType = val;
-      if (inspiredSelect) inspiredSelect.value = val;
-      document.querySelectorAll('#fitlo-filter-inspired-pills .fitlo-filter-pill').forEach(p => {
-        p.classList.toggle('is-active', p === pill);
-      });
+  if (costModeToggle) {
+    costModeToggle.addEventListener('change', e => {
+      EXPLORE_STATE.showCostAnalysis = e.target.checked;
+      renderExploreView();
     });
-  });
+  }
 
-  if (rangeSelect) rangeSelect.addEventListener('change', e => { EXPLORE_STATE.range = e.target.value; });
-  if (originSelect) originSelect.addEventListener('change', e => { EXPLORE_STATE.originTier = e.target.value; });
-  if (accordSelect) accordSelect.addEventListener('change', e => { EXPLORE_STATE.accord = e.target.value; });
-  if (availSelect) availSelect.addEventListener('change', e => { EXPLORE_STATE.availability = e.target.value; });
-  if (concSelect) concSelect.addEventListener('change', e => { EXPLORE_STATE.concentration = e.target.value; });
+  if (costMinInput) {
+    costMinInput.addEventListener('input', debounce(e => {
+      EXPLORE_STATE.costMin = e.target.value !== '' ? Number(e.target.value) : null;
+      EXPLORE_STATE.isCostFilterActive = EXPLORE_STATE.costMin !== null || EXPLORE_STATE.costMax !== null;
+    }));
+  }
+
+  if (costMaxInput) {
+    costMaxInput.addEventListener('input', debounce(e => {
+      EXPLORE_STATE.costMax = e.target.value !== '' ? Number(e.target.value) : null;
+      if (costSlider && EXPLORE_STATE.costMax !== null) {
+        costSlider.value = EXPLORE_STATE.costMax;
+        if (costSliderVal) costSliderVal.textContent = formatBDT(EXPLORE_STATE.costMax);
+      }
+      EXPLORE_STATE.isCostFilterActive = EXPLORE_STATE.costMin !== null || EXPLORE_STATE.costMax !== null;
+    }));
+  }
+
+  if (costSlider) {
+    costSlider.addEventListener('input', e => {
+      EXPLORE_STATE.costMax = Number(e.target.value);
+      if (costMaxInput) costMaxInput.value = e.target.value;
+      if (costSliderVal) costSliderVal.textContent = formatBDT(e.target.value);
+      EXPLORE_STATE.isCostFilterActive = true;
+    });
+  }
+
+  if (sellMinInput) {
+    sellMinInput.addEventListener('input', debounce(e => {
+      EXPLORE_STATE.sellMin = e.target.value !== '' ? Number(e.target.value) : null;
+      EXPLORE_STATE.minPrice = EXPLORE_STATE.sellMin || 0;
+      EXPLORE_STATE.isSellFilterActive = EXPLORE_STATE.sellMin !== null || (EXPLORE_STATE.sellMax !== null && EXPLORE_STATE.sellMax < 35000);
+    }));
+  }
+
+  if (sellMaxInput) {
+    sellMaxInput.addEventListener('input', debounce(e => {
+      EXPLORE_STATE.sellMax = e.target.value !== '' ? Number(e.target.value) : null;
+      EXPLORE_STATE.maxPrice = EXPLORE_STATE.sellMax || 35000;
+      if (priceSlider && EXPLORE_STATE.sellMax !== null) {
+        priceSlider.value = EXPLORE_STATE.sellMax;
+        if (priceSliderVal) priceSliderVal.textContent = formatBDT(EXPLORE_STATE.sellMax);
+      }
+      EXPLORE_STATE.isSellFilterActive = EXPLORE_STATE.sellMin !== null || (EXPLORE_STATE.sellMax !== null && EXPLORE_STATE.sellMax < 35000);
+    }));
+  }
 
   if (priceSlider) {
     priceSlider.addEventListener('input', e => {
+      EXPLORE_STATE.sellMax = Number(e.target.value);
       EXPLORE_STATE.maxPrice = Number(e.target.value);
-      if (priceSliderVal) priceSliderVal.textContent = formatBdt(e.target.value);
+      if (sellMaxInput) sellMaxInput.value = e.target.value;
+      if (priceSliderVal) priceSliderVal.textContent = formatBDT(e.target.value);
+      EXPLORE_STATE.isSellFilterActive = true;
     });
   }
 

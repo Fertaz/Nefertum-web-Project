@@ -131,6 +131,29 @@ export function roundToNearest50(amount: number | null | undefined): number | nu
   return Math.round(amount / 50) * 50;
 }
 
+export interface FormatBDTOptions {
+  perMl?: boolean;
+  fallback?: string;
+}
+
+/**
+ * Strict Bangladeshi Taka (৳) Formatter
+ */
+export function formatBDT(
+  value: number | string | null | undefined,
+  options: FormatBDTOptions = {}
+): string {
+  const { perMl = false, fallback = 'Price TBA' } = options;
+  if (value === null || value === undefined || value === '') return fallback;
+  const num = Number(value);
+  if (!Number.isFinite(num) || isNaN(num) || num <= 0) return fallback;
+
+  if (perMl) {
+    return `৳${num.toFixed(2)}/ml`;
+  }
+  return `৳${Math.round(num).toLocaleString('en-IN')}`;
+}
+
 /**
  * Generic rounding helper ensuring step >= 50 for Farhan & Curated items
  */

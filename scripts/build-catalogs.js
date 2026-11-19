@@ -71,11 +71,11 @@ async function buildAllCatalogs() {
     const range = r.range;
 
     if (range === 'atelier') {
-      const cost6ml = r.price_6ml ? Number(r.price_6ml) : null;
-      const cost30ml = r.price_30ml ? Number(r.price_30ml) : null;
-      const cost50ml = r.price_50ml ? Number(r.price_50ml) : null;
-      const cost100ml = r.price_100ml ? Number(r.price_100ml) : null;
-      const costKg = r.price_kg ? Number(r.price_kg) : null;
+      const cost6ml = (r.cost_price_6ml || r.price_6ml) ? Number(r.cost_price_6ml || r.price_6ml) : null;
+      const cost30ml = (r.cost_price_30ml || r.price_30ml) ? Number(r.cost_price_30ml || r.price_30ml) : null;
+      const cost50ml = (r.cost_price_50ml || r.price_50ml) ? Number(r.cost_price_50ml || r.price_50ml) : null;
+      const cost100ml = (r.cost_price_100ml || r.price_100ml) ? Number(r.cost_price_100ml || r.price_100ml) : null;
+      const costKg = (r.cost_price_kg || r.price_kg) ? Number(r.cost_price_kg || r.price_kg) : null;
 
       const wholesalePriceBdt = costKg ? roundToNearest(costKg * (1 + pricingConfig.expressions.wholesaleMarkup), 50) : null;
       const sellPrices = {
@@ -120,11 +120,11 @@ async function buildAllCatalogs() {
         description: `Handcrafted in our Gulshan salon in Dhaka. Pure artisanal oil formulation featuring raw ${r.product_name} essence cold-macerated for exceptional longevity.`
       });
     } else if (range === 'expressions') {
-      const cost6ml = r.price_6ml ? Number(r.price_6ml) : null;
-      const cost30ml = r.price_30ml ? Number(r.price_30ml) : null;
-      const cost50ml = r.price_50ml ? Number(r.price_50ml) : null;
-      const cost100ml = r.price_100ml ? Number(r.price_100ml) : null;
-      const costKg = r.price_kg ? Number(r.price_kg) : null;
+      const cost6ml = (r.cost_price_6ml || r.price_6ml) ? Number(r.cost_price_6ml || r.price_6ml) : null;
+      const cost30ml = (r.cost_price_30ml || r.price_30ml) ? Number(r.cost_price_30ml || r.price_30ml) : null;
+      const cost50ml = (r.cost_price_50ml || r.price_50ml) ? Number(r.cost_price_50ml || r.price_50ml) : null;
+      const cost100ml = (r.cost_price_100ml || r.price_100ml) ? Number(r.cost_price_100ml || r.price_100ml) : null;
+      const costKg = (r.cost_price_kg || r.price_kg) ? Number(r.cost_price_kg || r.price_kg) : null;
 
       const wholesalePriceBdt = costKg ? roundToNearest(costKg * (1 + pricingConfig.expressions.wholesaleMarkup), 50) : null;
       const sellPrices = {
@@ -171,9 +171,11 @@ async function buildAllCatalogs() {
         description: `Nefertum Expressions high-fidelity artisanal interpretation inspired by ${r.brand}'s classic ${r.product_name}. Compounded with 30% pure perfume oil in Dhaka.`
       });
     } else if (range === 'curated') {
-      const storeCost = r.store_price_bdt ? parseInt(r.store_price_bdt, 10) : null;
-      const regCost = r.regular_price_bdt ? parseInt(r.regular_price_bdt, 10) : null;
-      const bottleSizeMl = r.size_ml ? parseInt(r.size_ml, 10) : 100;
+      const storeCost = (r.cost_store_price_bdt || r.store_price_bdt) ? parseInt(r.cost_store_price_bdt || r.store_price_bdt, 10) : null;
+      const regCost = (r.cost_regular_price_bdt || r.regular_price_bdt) ? parseInt(r.cost_regular_price_bdt || r.regular_price_bdt, 10) : null;
+      const sizeMlNum = Number(r.size_ml);
+      const isNumericSize = Number.isFinite(sizeMlNum) && sizeMlNum > 0;
+      const bottleSizeMl = isNumericSize ? Math.round(sizeMlNum) : 100;
       const size = `${bottleSizeMl}ML`;
       const isTester = r.is_tester === 'true';
       const isMiniature = bottleSizeMl <= 20;

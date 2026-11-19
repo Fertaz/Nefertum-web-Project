@@ -194,18 +194,32 @@ function updateCSV() {
     } else if (range === 'curated') {
       const cStore = costStore ? parseInt(costStore, 10) : null;
       const cReg = costReg ? parseInt(costReg, 10) : null;
-      const bottleSizeMl = rowObj.size_ml ? parseInt(rowObj.size_ml, 10) : 100;
+      const sizeMlNum = Number(rowObj.size_ml);
+      const isNumericSize = Number.isFinite(sizeMlNum) && sizeMlNum > 0;
+      const bottleSizeMl = isNumericSize ? Math.round(sizeMlNum) : 100;
       const size = `${bottleSizeMl}ML`;
       const isMiniature = bottleSizeMl <= 20;
 
       const originTier = classifyOriginTier(rowObj.brand, rowObj.category_origin);
       const tierKey = isMiniature ? 'Miniature / Travel (<=20ml)' : originTier;
 
+      // Base unit cost selection
+      const baseCost = (cStore && cStore > 0) ? cStore : ((cReg && cReg > 0) ? cReg : null);
+
+      // Per-mL cost derivation for Curated volume tiers
+      if (isNumericSize && baseCost && baseCost > 0) {
+        const costPerMl = baseCost / sizeMlNum;
+        if (!cost6) cost6 = Math.round(costPerMl * 6);
+        if (!cost30) cost30 = Math.round(costPerMl * 30);
+        if (!cost50) cost50 = Math.round(costPerMl * 50);
+        if (!cost100) cost100 = Math.round(costPerMl * 100);
+      }
+
       const pSell = calculateCuratedSellPrice(cStore, { tier: tierKey, size, bottleSizeMl });
       sellBdt = pSell || '';
       regSellBdt = (cReg && cReg > cStore) ? (calculateCuratedRegularPrice(cReg, { tier: tierKey, size, bottleSizeMl }) || '') : '';
 
-      if (pSell && bottleSizeMl >= 50 && bottleSizeMl <= 200) {
+      if (pSell && isNumericSize && bottleSizeMl >= 50 && bottleSizeMl <= 200) {
         const decants = calculateDecantPrices(pSell, bottleSizeMl);
         if (decants) {
           decant5 = decants['5ml'] || '';

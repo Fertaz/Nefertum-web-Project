@@ -943,12 +943,63 @@
         </div>
 
         <div class="fitlo-filter-group">
-          <label class="fitlo-filter-label" for="fitlo-price-slider">Price Range Slider</label>
-          <div class="fitlo-slider-row" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
-            <span>Up to: <strong id="fitlo-price-slider-val" style="color:var(--gold,#c59b27)">৳ 35,000</strong></span>
-            <span style="opacity:0.6">Max ৳ 35,000</span>
+          <label class="fitlo-filter-label" for="fitlo-pricing-tier">Pricing Volume Tier</label>
+          <select id="fitlo-pricing-tier" class="fitlo-filter-select">
+            <option value="starting" selected>All / Starting Price</option>
+            <option value="6ml">6ml (Travel / Pure Oil)</option>
+            <option value="30ml">30ml (Salon Flacon)</option>
+            <option value="50ml">50ml (Grand Extrait)</option>
+            <option value="100ml">100ml (Full Flacon)</option>
+            <option value="bottle">Full Bottle Presentation</option>
+          </select>
+        </div>
+
+        <!-- Filter 1: Cost Price (BDT ৳) -->
+        <div class="fitlo-filter-group fitlo-cost-filter-group" id="fitlo-cost-filter-container">
+          <div class="fitlo-filter-header-row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <label class="fitlo-filter-label" style="margin:0" for="fitlo-cost-slider">Cost Price (BDT ৳)</label>
+            <label class="fitlo-cost-toggle-label" style="font-size:11px;opacity:0.8;display:flex;align-items:center;gap:4px;cursor:pointer">
+              <input type="checkbox" id="fitlo-cost-mode-toggle" style="accent-color:var(--gold,#c59b27);cursor:pointer" />
+              <span>Cost Analysis Mode</span>
+            </label>
           </div>
-          <input type="range" id="fitlo-price-slider" class="fitlo-range-slider" min="500" max="35000" step="500" value="35000" style="width:100%;cursor:pointer" />
+          <div class="fitlo-price-inputs-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <div style="flex:1;position:relative">
+              <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
+              <input type="number" id="fitlo-cost-min-input" placeholder="Min" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
+            </div>
+            <span style="opacity:0.5;font-size:12px">to</span>
+            <div style="flex:1;position:relative">
+              <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
+              <input type="number" id="fitlo-cost-max-input" placeholder="Max" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
+            </div>
+          </div>
+          <div class="fitlo-slider-row" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+            <span>Cost Max: <strong id="fitlo-cost-slider-val" style="color:var(--gold,#c59b27)">৳ 15,000</strong></span>
+            <span id="fitlo-cost-bound-label" style="opacity:0.6">Max ৳ 15,000</span>
+          </div>
+          <input type="range" id="fitlo-cost-slider" class="fitlo-range-slider" min="0" max="15000" step="50" value="15000" style="width:100%;cursor:pointer" />
+        </div>
+
+        <!-- Filter 2: Sell Price (BDT ৳) -->
+        <div class="fitlo-filter-group">
+          <label class="fitlo-filter-label" for="fitlo-price-slider">Sell Price (BDT ৳)</label>
+          <div class="fitlo-price-inputs-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <div style="flex:1;position:relative">
+              <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
+              <input type="number" id="fitlo-sell-min-input" placeholder="Min" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
+            </div>
+            <span style="opacity:0.5;font-size:12px">to</span>
+            <div style="flex:1;position:relative">
+              <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
+              <input type="number" id="fitlo-sell-max-input" placeholder="Max" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
+            </div>
+          </div>
+          <div class="fitlo-slider-row" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+            <span>Sell Max: <strong id="fitlo-price-slider-val" style="color:var(--gold,#c59b27)">৳ 35,000</strong></span>
+            <span id="fitlo-sell-bound-label" style="opacity:0.6">Max ৳ 35,000</span>
+          </div>
+          <input type="range" id="fitlo-price-slider" class="fitlo-range-slider" min="200" max="35000" step="100" value="35000" style="width:100%;cursor:pointer" />
         </div>
 
         <div class="fitlo-filter-group">

@@ -532,7 +532,16 @@ const server = http.createServer(async (req, res) => {
         if (!product) {
           return sendJson(res, 404, { ok: false, error: 'Product not found' });
         }
-        return sendJson(res, 200, { ok: true, product });
+        const session = getAuthSession(req);
+        const isAdmin = session && (session.role === 'admin' || session.role === 'worker');
+        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const wantInternal = isAdmin || urlObj.searchParams.get('internal') === 'true';
+
+        if (wantInternal) {
+          return sendJson(res, 200, { ok: true, product });
+        }
+        const { costs, costStorePriceBdt, costRegularPriceBdt, ...safeProduct } = product;
+        return sendJson(res, 200, { ok: true, product: safeProduct });
       }
 
       // 0c. Fragrance Stats & Main Accords API

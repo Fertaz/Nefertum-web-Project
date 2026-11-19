@@ -2228,3 +2228,74 @@
   background: var(--gold, #d4af37);
   color: #17140f;
 }
+
+/* Dual Price Filters & Cost Analysis Mode */
+.fitlo-cost-filter-group {
+  padding: 10px;
+  background: rgba(197, 155, 39, 0.04);
+  border: 1px dashed rgba(197, 155, 39, 0.25);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.fitlo-price-inputs-row input[type="number"]::-webkit-inner-spin-button,
+.fitlo-price-inputs-row input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.fitlo-price-inputs-row input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.fitlo-card__cost-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono, monospace);
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+.fitlo-card__cost-tag.derived {
+  background: rgba(197, 155, 39, 0.12);
+  color: #937118;
+  border: 1px solid rgba(197, 155, 39, 0.3);
+}
+
+.fitlo-card__cost-tag.explicit {
+  background: rgba(49, 151, 149, 0.12);
+  color: #234e4d;
+  border: 1px solid rgba(49, 151, 149, 0.3);
+}
+
+.fitlo-card__cost-tag.full-unit {
+  background: rgba(113, 128, 150, 0.12);
+  color: #4a5568;
+  border: 1px solid rgba(113, 128, 150, 0.3);
+}
+
+.fitlo-cost-note {
+  font-size: 9.5px;
+  opacity: 0.85;
+}
+
+.fitlo-pdp-cost-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  background: rgba(197, 155, 39, 0.08);
+  border: 1px solid rgba(197, 155, 39, 0.25);
+  border-radius: 6px;
+  font-size: 12px;
+  color: #937118;
+}
+
+.fitlo-pdp-cost-box .cost-val {
+  font-weight: 700;
+  font-family: var(--mono, monospace);
+}

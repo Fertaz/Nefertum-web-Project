@@ -76,6 +76,25 @@ export function roundToNearest50(amount) {
 }
 
 /**
+ * Strict Bangladeshi Taka (৳) Formatter
+ * @param {number|string|null} value - Numeric amount in BDT
+ * @param {Object} [options]
+ * @param {boolean} [options.perMl=false] - If true, formats as "৳XX.XX/ml"
+ * @param {string} [options.fallback="Price TBA"] - Fallback string for null/NaN/unpriced items
+ * @returns {string} Formatted BDT string
+ */
+export function formatBDT(value, { perMl = false, fallback = 'Price TBA' } = {}) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const num = Number(value);
+  if (!Number.isFinite(num) || isNaN(num) || num <= 0) return fallback;
+
+  if (perMl) {
+    return `৳${num.toFixed(2)}/ml`;
+  }
+  return `৳${Math.round(num).toLocaleString('en-IN')}`;
+}
+
+/**
  * Generic rounding helper ensuring step >= 50 for Farhan & Curated items
  */
 export function roundToNearest(val, step = 50) {
@@ -240,6 +259,7 @@ if (typeof module !== 'undefined' && module.exports) {
     pricingConfig,
     roundToNearest50,
     roundToNearest,
+    formatBDT,
     calculateFarhanSellPrice,
     calculateExpressionSellPrice,
     calculateAtelierSellPrice,

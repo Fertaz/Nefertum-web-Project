@@ -8,6 +8,7 @@ import {
   pricingConfig,
   roundToNearest50,
   roundToNearest,
+  formatBDT,
   calculateFarhanSellPrice,
   calculateExpressionSellPrice,
   calculateAtelierSellPrice,
@@ -16,6 +17,9 @@ import {
   calculateCuratedRegularPrice,
   calculateDecantPrices
 } from '../src/data/pricingConfig.js';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const catalogService = require('../src/catalogService.js');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -500,4 +504,124 @@ test('Confidentiality: raw costPriceBdt and supplier names are NEVER exposed in 
     assert.strictEqual(json.includes('Fragrantica Bangladesh'), false, `Item ${item.id} must not contain supplier name`);
     assert.notStrictEqual(item.brand, 'FARHAN', `Item ${item.id} must not expose Farhan as brand`);
   }
+});
+
+// ============================================================================
+// BDT CURRENCY STANDARDIZATION & PER-ML COST DERIVATION TESTS
+// ============================================================================
+
+test('formatBDT: standardizes Bangladeshi Taka formatting, per-mL rates and fallbacks', () => {
+  assert.strictEqual(formatBDT(1250), '৳1,250');
+  assert.strictEqual(formatBDT(125000), '৳1,25,000');
+  assert.strictEqual(formatBDT(46, { perMl: true }), '৳46.00/ml');
+  assert.strictEqual(formatBDT(25.5555, { perMl: true }), '৳25.56/ml');
+  assert.strictEqual(formatBDT(null), 'Price TBA');
+  assert.strictEqual(formatBDT(undefined), 'Price TBA');
+  assert.strictEqual(formatBDT(NaN), 'Price TBA');
+  assert.strictEqual(formatBDT(''), 'Price TBA');
+  assert.strictEqual(formatBDT(null, { fallback: 'Price on Request' }), 'Price on Request');
+});
+
+test('Expressions row: explicit cost values are preserved verbatim (NEX-001)', () => {
+  const nex1 = catalogService.getProductById('NEX-001');
+  assert(nex1, 'NEX-001 must exist');
+  assert.strictEqual(nex1.costs['6ml'], 150);
+  assert.strictEqual(nex1.costs['30ml'], 400);
+  assert.strictEqual(nex1.costs['50ml'], 600);
+  assert.strictEqual(nex1.costs['100ml'], 1040);
+  assert.strictEqual(nex1.costSource, 'explicit');
+  assert.strictEqual(nex1.isMiniatureExtrapolation, false);
+});
+
+test('Standard 100ml Curated row: per-mL cost derivation is exact (NCU-0001)', () => {
+  const ncu1 = catalogService.getProductById('NCU-0001');
+  assert(ncu1, 'NCU-0001 must exist');
+  assert.strictEqual(ncu1.costStorePriceBdt, 4600);
+  assert.strictEqual(ncu1.bottleSizeMl, 100);
+  assert.strictEqual(ncu1.costPerMlBdt, 46.00);
+  assert.strictEqual(ncu1.costs['6ml'], 276);    // 46 * 6
+  assert.strictEqual(ncu1.costs['30ml'], 1380);  // 46 * 30
+  assert.strictEqual(ncu1.costs['50ml'], 2300);  // 46 * 50
+  assert.strictEqual(ncu1.costs['100ml'], 4600); // 46 * 100
+  assert.strictEqual(ncu1.costs['5ml'], 230);    // 46 * 5
+  assert.strictEqual(ncu1.costs['10ml'], 460);   // 46 * 10
+  assert.strictEqual(ncu1.costSource, 'derived_per_ml');
+  assert.strictEqual(ncu1.isMiniatureExtrapolation, false);
+});
+
+test('Non-100ml Curated row: 90ml flacon cost derivation (NCU-0024)', () => {
+  const ncu24 = catalogService.getProductById('NCU-0024');
+  assert(ncu24, 'NCU-0024 must exist');
+  assert.strictEqual(ncu24.costStorePriceBdt, 2300);
+  assert.strictEqual(ncu24.bottleSizeMl, 90);
+  assert.strictEqual(ncu24.costPerMlBdt, 25.56);
+  assert.strictEqual(ncu24.costs['6ml'], 153);   // round(2300/90 * 6)
+  assert.strictEqual(ncu24.costs['30ml'], 767);  // round(2300/90 * 30)
+  assert.strictEqual(ncu24.costs['50ml'], 1278); // round(2300/90 * 50)
+  assert.strictEqual(ncu24.costs['100ml'], 2556);// round(2300/90 * 100)
+  assert.strictEqual(ncu24.costSource, 'derived_per_ml');
+});
+
+test('Non-numeric size row: "Set Box" handled gracefully without NaN (NCU-0028)', () => {
+  const ncu28 = catalogService.getProductById('NCU-0028');
+  assert(ncu28, 'NCU-0028 must exist');
+  assert.strictEqual(ncu28.costStorePriceBdt, 8500);
+  assert.strictEqual(ncu28.bottleSizeMl, null);
+  assert.strictEqual(ncu28.costPerMlBdt, null);
+  assert.strictEqual(ncu28.costs['50ml'], null);
+  assert.strictEqual(ncu28.costSource, 'full_unit_only');
+  assert.strictEqual(Number.isNaN(ncu28.costPerMlBdt), false);
+});
+
+test('Completely unpriced rows: costSource="missing" and fallback label (NCU-0386)', () => {
+  const ncu386 = catalogService.getProductById('NCU-0386');
+  assert(ncu386, 'NCU-0386 must exist');
+  assert.strictEqual(ncu386.costSource, 'missing');
+  assert.strictEqual(ncu386.costStorePriceBdt, null);
+  assert.strictEqual(ncu386.startingPrice, null);
+  assert.strictEqual(ncu386.sellPriceBdt, null);
+  assert.strictEqual(formatBDT(ncu386.startingPrice), 'Price TBA');
+});
+
+test('Missing product name row: safe fallback avoids runtime crashes (NCU-0669)', () => {
+  const ncu669 = catalogService.getProductById('NCU-0669');
+  assert(ncu669, 'NCU-0669 must exist');
+  assert.strictEqual(ncu669.name, 'NCU-0669');
+  // Verify alphabetical query sorting does not throw
+  const queryRes = catalogService.queryCatalog({ sort: 'alpha', limit: 10 });
+  assert(queryRes.items.length > 0);
+});
+
+test('Miniature extrapolation flag: 2ml mini sets flagged (NCU-0988)', () => {
+  const ncu988 = catalogService.getProductById('NCU-0988');
+  assert(ncu988, 'NCU-0988 must exist');
+  assert.strictEqual(ncu988.bottleSizeMl, 2);
+  assert.strictEqual(ncu988.costStorePriceBdt, 2500);
+  assert.strictEqual(ncu988.costPerMlBdt, 1250.00);
+  assert.strictEqual(ncu988.costs['100ml'], 125000);
+  assert.strictEqual(ncu988.isMiniatureExtrapolation, true);
+});
+
+test('Dual Cost & Sell Price Filtering: simultaneous AND filtering across volume tiers', () => {
+  // Query 50ml tier with both Cost Price and Sell Price bounds
+  const dualResult = catalogService.queryCatalog({
+    pricingTier: '50ml',
+    costMin: 500,
+    costMax: 1500,
+    sellMin: 900,
+    sellMax: 2500,
+    limit: 100
+  });
+
+  assert(dualResult.total > 0, 'Should find products matching dual filter');
+  for (const item of dualResult.items) {
+    const cost50 = item.costs?.['50ml'];
+    const sell50 = item.sellPrices?.['50ml'] || (item.bottleSizeMl === 50 ? item.sellPriceBdt : null);
+    assert(cost50 !== null && cost50 >= 500 && cost50 <= 1500, `Cost ${cost50} must be in [500, 1500]`);
+    assert(sell50 !== null && sell50 >= 900 && sell50 <= 2500, `Sell ${sell50} must be in [900, 2500]`);
+  }
+
+  // Reset filter returns full catalog
+  const fullResult = catalogService.queryCatalog({ limit: 10 });
+  assert.strictEqual(fullResult.total, 2078, 'Unfiltered catalog must return all 2,078 items');
 });
