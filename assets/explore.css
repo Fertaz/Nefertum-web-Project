@@ -2024,3 +2024,207 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* Fitlo Signature Cart Pill Avatar Stack */
+.fitlo-cartpill__pics {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.fitlo-cartpill__pic {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  border: 1.5px solid var(--surface, #fbfaf6);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  margin-left: -7px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.fitlo-cartpill__pic:first-child {
+  margin-left: 0;
+}
+
+[data-theme="dark"] .fitlo-cartpill__pic {
+  border-color: #171512;
+}
+
+/* Fitlo Wishlist Spark Particles & Bounce */
+.fitlo-spark-dot {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold, #d4af37);
+  box-shadow: 0 0 6px rgba(212, 175, 55, 0.8);
+  pointer-events: none;
+  z-index: 100000;
+  transform: translate(-50%, -50%);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease-out;
+}
+
+.fitlo-wish-bump {
+  animation: fitlo-wish-bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+}
+
+@keyframes fitlo-wish-bounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* Fitlo Quick-Size Popover (.qsize) */
+.fitlo-qsize-pop {
+  position: fixed;
+  z-index: 100000;
+  background: var(--surface, #fbfaf6);
+  border: 1px solid var(--line-strong, #c9c1b0);
+  box-shadow: 0 12px 32px rgba(16, 13, 10, 0.25);
+  border-radius: 12px;
+  padding: 8px;
+  min-width: 190px;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  animation: fitlo-pop-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="dark"] .fitlo-qsize-pop {
+  background: #1e1b17;
+  border-color: #38332c;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+@keyframes fitlo-pop-enter {
+  0% { opacity: 0; transform: translateY(6px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.fitlo-qsize-pop__title {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted, #665f54);
+  padding: 2px 4px 5px;
+  border-bottom: 1px solid var(--line, #e2dccf);
+}
+
+[data-theme="dark"] .fitlo-qsize-pop__title {
+  border-color: #2b2824;
+  color: #9e9587;
+}
+
+.fitlo-qsize-pop__options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.fitlo-qsize-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink, #17140f);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+
+[data-theme="dark"] .fitlo-qsize-btn {
+  color: #fbfaf6;
+}
+
+.fitlo-qsize-btn:hover {
+  background: var(--gold, #d4af37);
+  color: #17140f;
+  border-color: var(--gold, #d4af37);
+}
+
+.fitlo-qsize-btn b {
+  font-family: var(--mono, monospace);
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-left: 10px;
+  color: inherit;
+}
+
+/* Actionable Related Card Styles */
+.fitlo-related-card {
+  position: relative;
+}
+
+.fitlo-related-card__media {
+  position: relative;
+}
+
+.fitlo-related-card__wish {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(251, 250, 246, 0.9);
+  border: 1px solid var(--line, #e2dccf);
+  color: var(--muted, #665f54);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+[data-theme="dark"] .fitlo-related-card__wish {
+  background: rgba(23, 21, 18, 0.9);
+  border-color: #2b2824;
+}
+
+.fitlo-related-card__wish:hover,
+.fitlo-related-card__wish.is-wished {
+  color: #c94a29;
+  border-color: #c94a29;
+  background: #fff;
+}
+
+.fitlo-related-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fitlo-related-card__quick-add {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--gold, #d4af37);
+  background: transparent;
+  color: var(--gold, #d4af37);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.fitlo-related-card__quick-add:hover {
+  background: var(--gold, #d4af37);
+  color: #17140f;
+}

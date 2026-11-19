@@ -7,10 +7,11 @@
     "dev": "node server.js",
     "build": "node -e \"console.log('Build successful')\"",
     "start": "node server.js",
-    "lint": "node --check server.js && node --check db.js && node --check assets/editorial.js && node --check assets/editorial-logic.js && node --check assets/editorial-motion.js && node --check assets/editorial-motion-math.js",
-    "test": "node test.js",
+    "lint": "node --check server.js && node --check db.js && node --check assets/editorial.js && node --check assets/editorial-logic.js && node --check assets/editorial-motion.js && node --check assets/editorial-motion-math.js && node --check assets/explore.js",
+    "test": "node test.js && node test/fitlo-interactions.test.js",
     "test:pricing": "node test/pricing-config.test.mjs",
-    "test:all": "node test/pricing-config.test.mjs && node test.js",
+    "test:interactions": "node test/fitlo-interactions.test.js",
+    "test:all": "node test/pricing-config.test.mjs && node test.js && node test/fitlo-interactions.test.js",
     "test:e2e": "node test-e2e.js"
   },
   "keywords": [

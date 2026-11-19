@@ -134,13 +134,51 @@ function updateWishlistCount() {
   if (el) el.textContent = `(${EXPLORE_STATE.wishlist.size})`;
 }
 
-function toggleWishlist(id) {
-  if (EXPLORE_STATE.wishlist.has(id)) {
+function triggerWishSpark(btn) {
+  if (!btn) return;
+  btn.classList.remove('fitlo-wish-bump');
+  void btn.offsetWidth;
+  btn.classList.add('fitlo-wish-bump');
+  setTimeout(() => btn.classList.remove('fitlo-wish-bump'), 400);
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) return;
+
+  const rect = btn.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const numDots = 6;
+  const distance = 22;
+
+  for (let i = 0; i < numDots; i++) {
+    const dot = document.createElement('i');
+    dot.className = 'fitlo-spark-dot';
+    dot.style.left = `${centerX}px`;
+    dot.style.top = `${centerY}px`;
+    document.body.appendChild(dot);
+
+    const angle = (i / numDots) * Math.PI * 2 - Math.PI / 2;
+    const destX = Math.cos(angle) * distance;
+    const destY = Math.sin(angle) * distance;
+
+    dot.getBoundingClientRect();
+    dot.style.transform = `translate(calc(-50% + ${destX}px), calc(-50% + ${destY}px)) scale(0.2)`;
+    dot.style.opacity = '0';
+    setTimeout(() => dot.remove(), 550);
+  }
+}
+
+function toggleWishlist(id, btn) {
+  const isSaved = EXPLORE_STATE.wishlist.has(id);
+  if (isSaved) {
     EXPLORE_STATE.wishlist.delete(id);
     if (window.NefertumStore?.showToast) window.NefertumStore.showToast('Removed from saved wishlist');
   } else {
     EXPLORE_STATE.wishlist.add(id);
     if (window.NefertumStore?.showToast) window.NefertumStore.showToast('Saved to your olfactory wishlist ♡');
+  }
+  if (btn) {
+    triggerWishSpark(btn);
   }
   try {
     localStorage.setItem('nefertum:wishlist', JSON.stringify(Array.from(EXPLORE_STATE.wishlist)));
@@ -155,6 +193,7 @@ function updateWishlistButtons() {
     const isWished = EXPLORE_STATE.wishlist.has(id);
     btn.classList.toggle('is-wished', isWished);
     btn.innerHTML = isWished ? '♥' : '♡';
+    btn.setAttribute('aria-pressed', isWished ? 'true' : 'false');
   });
 
   const pdpWishBtn = document.getElementById('fitlo-pdp-wish-btn');
@@ -162,6 +201,7 @@ function updateWishlistButtons() {
     const isWished = EXPLORE_STATE.wishlist.has(PDP_STATE.product.id);
     pdpWishBtn.classList.toggle('is-wished', isWished);
     pdpWishBtn.innerHTML = isWished ? '♥' : '♡';
+    pdpWishBtn.setAttribute('aria-pressed', isWished ? 'true' : 'false');
   }
 }
 
@@ -391,7 +431,7 @@ function renderProductCard(item) {
     <article class="fitlo-card" data-card-id="${escapeHtml(item.id)}" onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'">
       <div class="fitlo-card__visual">
         <span class="fitlo-card__badge">${escapeHtml(badgeText)}</span>
-        <button class="fitlo-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist" onclick="event.stopPropagation();window.toggleFitloWish('${escapeHtml(item.id)}')">
+        <button class="fitlo-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist" onclick="event.stopPropagation();window.toggleFitloWish('${escapeHtml(item.id)}', this)">
           ${isWished ? '♥' : '♡'}
         </button>
         <img class="fitlo-card__img" src="${flaconImg}" alt="${escapeHtml(item.name)}" loading="lazy" />
@@ -685,17 +725,26 @@ function renderPDPRelated(p) {
     const price = item.startingPrice || item.sellPriceBdt;
     const topAccord = (item.stats?.accords || [])[0];
     const brandLabel = item.range === 'expressions' ? `Inspired by ${item.inspiredBy}` : item.brand;
+    const isWished = EXPLORE_STATE.wishlist.has(item.id);
     return `
-      <div class="fitlo-related-card" onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'">
-        <div class="fitlo-related-card__media">
+      <div class="fitlo-related-card" data-card-id="${escapeHtml(item.id)}">
+        <div class="fitlo-related-card__media" onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'">
           <img src="${img}" alt="${escapeHtml(item.name)}" loading="lazy" />
+          <button class="fitlo-related-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist" onclick="event.stopPropagation();window.toggleFitloWish('${escapeHtml(item.id)}', this)">
+            ${isWished ? '♥' : '♡'}
+          </button>
         </div>
         <div class="fitlo-related-card__info">
-          <span class="fitlo-related-card__brand">${escapeHtml(brandLabel)}</span>
-          <h4 class="fitlo-related-card__name">${escapeHtml(item.name)}</h4>
+          <div onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'" style="cursor:pointer">
+            <span class="fitlo-related-card__brand">${escapeHtml(brandLabel)}</span>
+            <h4 class="fitlo-related-card__name">${escapeHtml(item.name)}</h4>
+          </div>
           <div class="fitlo-related-card__bottom">
             <span class="fitlo-related-card__price">From ${formatBdt(price)}</span>
-            ${topAccord ? `<span class="fitlo-related-card__accord" style="background:${topAccord.color};color:${topAccord.textColor}">${escapeHtml(topAccord.name)}</span>` : ''}
+            <div class="fitlo-related-card__actions">
+              ${topAccord ? `<span class="fitlo-related-card__accord" style="background:${topAccord.color};color:${topAccord.textColor}">${escapeHtml(topAccord.name)}</span>` : ''}
+              <button class="fitlo-related-card__quick-add" type="button" title="Quick add to Scent Bag" onclick="event.stopPropagation();window.fitloQuickAdd('${escapeHtml(item.id)}', this)">+ Bag</button>
+            </div>
           </div>
         </div>
       </div>
@@ -994,8 +1043,11 @@ window.closeWholesaleModal = function() {
 export function updateFitloBagBadge() {
   const countEl = document.getElementById('fitlo-bag-count');
   const pdpCountEl = document.getElementById('fitlo-pdp-bag-count');
+  const bagPicsEl = document.getElementById('fitlo-bag-pics');
+  const pdpBagPicsEl = document.getElementById('fitlo-pdp-bag-pics');
   const cart = window.NefertumStore?.STATE?.cart || [];
   const totalQty = cart.reduce((sum, item) => sum + (item.qty || 1), 0);
+
   if (countEl) {
     countEl.textContent = String(totalQty);
     countEl.style.display = totalQty > 0 ? 'inline-flex' : 'none';
@@ -1004,6 +1056,36 @@ export function updateFitloBagBadge() {
     pdpCountEl.textContent = String(totalQty);
     pdpCountEl.style.display = totalQty > 0 ? 'inline-flex' : 'none';
   }
+
+  // Render Fitlo-style avatar thumbnail stack (.cartpill__pics)
+  const renderPics = (container) => {
+    if (!container) return;
+    if (totalQty === 0) {
+      container.innerHTML = '';
+      container.style.display = 'none';
+      return;
+    }
+    const uniquePics = [];
+    for (const it of cart) {
+      const pic = it.photo || it.image;
+      if (pic && !uniquePics.includes(pic)) {
+        uniquePics.push(pic);
+        if (uniquePics.length >= 3) break;
+      }
+    }
+    if (uniquePics.length > 0) {
+      container.innerHTML = uniquePics
+        .map(p => `<span class="fitlo-cartpill__pic" style="background-image:url('${p}')" aria-hidden="true"></span>`)
+        .join('');
+      container.style.display = 'inline-flex';
+    } else {
+      container.innerHTML = '';
+      container.style.display = 'none';
+    }
+  };
+
+  renderPics(bagPicsEl);
+  renderPics(pdpBagPicsEl);
 }
 window.updateFitloBagBadge = updateFitloBagBadge;
 
@@ -1068,32 +1150,166 @@ function flyToBag(sourceEl, imgSrc) {
   }, 650);
 }
 
-window.fitloQuickAdd = function(id, btn) {
-  const item = CATALOG_DATA.byId.get(id);
-  if (!item) return;
+// Fitlo Quick Size Resolver & Micro-Popover
+function getProductQuickOptions(item) {
+  const options = [];
+  if (item.range === 'curated') {
+    if (item.decantPrices && typeof item.decantPrices === 'object') {
+      if (item.decantPrices['5ml']) {
+        options.push({
+          label: '5ml Decant',
+          formatKey: 'decant',
+          format: 'Decant Atomizer (5ml)',
+          sizeMl: 5,
+          price: item.decantPrices['5ml']
+        });
+      }
+      if (item.decantPrices['10ml']) {
+        options.push({
+          label: '10ml Travel',
+          formatKey: 'decant',
+          format: 'Decant Atomizer (10ml)',
+          sizeMl: 10,
+          price: item.decantPrices['10ml']
+        });
+      }
+    }
+    const bottleSize = item.bottleSizeMl || 100;
+    options.push({
+      label: `${bottleSize}ml Flacon`,
+      formatKey: 'bottle',
+      format: `Flacon (${bottleSize}ml)`,
+      sizeMl: bottleSize,
+      price: item.sellPriceBdt || item.startingPrice
+    });
+  } else {
+    // expressions or atelier
+    if (item.sellPrices && typeof item.sellPrices === 'object') {
+      const sizes = ['6ml', '30ml', '50ml', '100ml'];
+      for (const sz of sizes) {
+        if (item.sellPrices[sz]) {
+          const isPocket = sz === '6ml';
+          options.push({
+            label: isPocket ? '6ml Attar' : `${sz} Flacon`,
+            formatKey: isPocket ? 'pocket' : 'bottle',
+            format: isPocket ? 'Pocket Attar (6ml)' : `Flacon (${sz})`,
+            sizeMl: parseInt(sz, 10),
+            price: item.sellPrices[sz]
+          });
+        }
+      }
+    }
+    if (options.length === 0) {
+      options.push({
+        label: `${item.bottleSizeMl || 50}ml Flacon`,
+        formatKey: 'bottle',
+        format: `Flacon (${item.bottleSizeMl || 50}ml)`,
+        sizeMl: item.bottleSizeMl || 50,
+        price: item.sellPrices?.['50ml'] || item.startingPrice || item.sellPriceBdt
+      });
+    }
+  }
+  return options;
+}
 
-  const card = btn.closest('.fitlo-card');
-  const imgEl = card?.querySelector('.fitlo-card__img');
+let activeQsizePop = null;
+function closeQsizePop() {
+  if (activeQsizePop) {
+    activeQsizePop.remove();
+    activeQsizePop = null;
+  }
+}
+
+function executeFitloAdd(item, opt, sourceBtn) {
+  closeQsizePop();
+  const card = sourceBtn?.closest('.fitlo-card, .fitlo-related-card');
+  const imgEl = card?.querySelector('.fitlo-card__img, .fitlo-related-card__media img');
   const imgSrc = getFlaconImage(item);
-  const startP = item.startingPrice || item.sellPriceBdt;
 
   const itemToAdd = {
     id: item.id,
     name: item.name,
     range: item.range || 'curated',
-    formatKey: 'bottle',
-    format: `${item.bottleSizeMl || 50}ml Flacon`,
-    sizeMl: item.bottleSizeMl || 50,
-    price: startP,
+    formatKey: opt.formatKey,
+    format: opt.format,
+    sizeMl: opt.sizeMl,
+    price: opt.price,
     image: imgSrc
   };
 
   if (window.NefertumStore?.addToBag) {
     window.NefertumStore.addToBag(itemToAdd);
-    flyToBag(imgEl || btn, imgSrc);
+    flyToBag(imgEl || sourceBtn, imgSrc);
     updateFitloBagBadge();
+  } else {
+    alert(`Added ${itemToAdd.name} (${itemToAdd.format}) to your bag — ${formatBdt(itemToAdd.price)}`);
   }
+}
+
+window.fitloQuickAdd = function(id, btn) {
+  const item = CATALOG_DATA.byId.get(id);
+  if (!item) return;
+
+  const options = getProductQuickOptions(item);
+  if (options.length <= 1) {
+    executeFitloAdd(item, options[0], btn);
+    return;
+  }
+
+  // If already open for this button, toggle off
+  if (activeQsizePop && activeQsizePop._sourceBtn === btn) {
+    closeQsizePop();
+    return;
+  }
+  closeQsizePop();
+
+  const pop = document.createElement('div');
+  pop.className = 'fitlo-qsize-pop';
+  pop._sourceBtn = btn;
+  pop.innerHTML = `
+    <small class="fitlo-qsize-pop__title">Select Size</small>
+    <div class="fitlo-qsize-pop__options">
+      ${options.map((opt, i) => `
+        <button type="button" class="fitlo-qsize-btn" data-opt-idx="${i}">
+          <span>${escapeHtml(opt.label)}</span>
+          <b>${formatBdt(opt.price)}</b>
+        </button>
+      `).join('')}
+    </div>
+  `;
+
+  document.body.appendChild(pop);
+  activeQsizePop = pop;
+
+  // Position popover relative to button
+  const rect = btn.getBoundingClientRect();
+  const popRect = pop.getBoundingClientRect();
+  let top = rect.bottom + 6;
+  let left = rect.right - popRect.width;
+  if (left < 10) left = 10;
+  if (left + popRect.width > window.innerWidth - 10) left = window.innerWidth - popRect.width - 10;
+  if (top + popRect.height > window.innerHeight - 10) top = rect.top - popRect.height - 6;
+
+  pop.style.top = `${Math.max(10, top)}px`;
+  pop.style.left = `${Math.max(10, left)}px`;
+
+  pop.querySelectorAll('.fitlo-qsize-btn').forEach(optBtn => {
+    optBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = parseInt(optBtn.dataset.optIdx, 10);
+      const selectedOpt = options[idx];
+      if (selectedOpt) {
+        executeFitloAdd(item, selectedOpt, btn);
+      }
+    });
+  });
 };
+
+window.addEventListener('click', (e) => {
+  if (activeQsizePop && !activeQsizePop.contains(e.target) && !e.target.closest('.fitlo-card__quick-add, .fitlo-related-card__quick-add')) {
+    closeQsizePop();
+  }
+});
 
 function handlePDPAddToBag() {
   const p = PDP_STATE.product;
@@ -1455,20 +1671,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
 
     if (e.key === 'Escape') {
+      if (activeQsizePop) {
+        closeQsizePop();
+        return;
+      }
+      const cartDrawer = document.getElementById('cart-drawer');
+      if (cartDrawer && cartDrawer.classList.contains('is-open')) {
+        const closeBtn = cartDrawer.querySelector('[data-close-overlay]');
+        if (closeBtn) closeBtn.click();
+        else cartDrawer.classList.remove('is-open');
+        return;
+      }
       const wsModal = document.getElementById('fitlo-wholesale-modal');
       if (wsModal && wsModal.style.display !== 'none') {
         window.closeWholesaleModal();
-        return;
-      }
-      const pdpOverlay = document.getElementById('fitlo-pdp-overlay');
-      if (pdpOverlay && pdpOverlay.classList.contains('is-active')) {
-        window.location.hash = '#/explore';
         return;
       }
       const filterDrawer = document.getElementById('fitlo-filter-drawer');
       if (filterDrawer && filterDrawer.classList.contains('is-open')) {
         const closeBtn = document.getElementById('fitlo-filter-close');
         if (closeBtn) closeBtn.click();
+        return;
+      }
+      const pdpOverlay = document.getElementById('fitlo-pdp-overlay');
+      if (pdpOverlay && pdpOverlay.classList.contains('is-active')) {
+        window.location.hash = '#/explore';
         return;
       }
     }

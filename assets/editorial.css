@@ -1887,7 +1887,7 @@ button, a {
 .s-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 400;
+  z-index: 2000;
   background: rgba(16, 13, 10, 0.62);
   backdrop-filter: blur(6px);
   opacity: 0;
@@ -1905,7 +1905,7 @@ button, a {
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: 450;
+  z-index: 2050;
   width: min(500px, 100vw);
   background: var(--surface);
   color: var(--ink);
@@ -2197,7 +2197,7 @@ button, a {
 .s-modal {
   position: fixed;
   inset: 0;
-  z-index: 500;
+  z-index: 2100;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2460,7 +2460,7 @@ button, a {
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%) translateY(20px);
-  z-index: 600;
+  z-index: 2200;
   padding: 12px 20px;
   border-radius: var(--r-full);
   background: var(--ink);
@@ -2485,7 +2485,7 @@ button, a {
   top: 0;
   left: 0;
   bottom: 0;
-  z-index: 460;
+  z-index: 2060;
   width: min(320px, 86vw);
   background: var(--ink);
   color: var(--surface);
