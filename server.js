@@ -9,10 +9,14 @@ const ROOT = __dirname;
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.json': 'application/json; charset=utf-8',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff'
@@ -498,13 +502,15 @@ function requireRole(req, res, allowedRoles) {
 const server = http.createServer(async (req, res) => {
   let cleanUrl = req.url.split('?')[0].split('#')[0];
 
-  // Gracefully handle prefix mount points like /gesso or /corbel
-  if (cleanUrl === '/gesso' || cleanUrl === '/corbel') {
+  // Gracefully handle prefix mount points like /sorrel, /gesso, or /corbel
+  if (cleanUrl === '/sorrel' || cleanUrl === '/gesso' || cleanUrl === '/corbel') {
     res.writeHead(301, { Location: cleanUrl + '/' });
     return res.end();
   }
 
-  if (cleanUrl.startsWith('/gesso/')) {
+  if (cleanUrl.startsWith('/sorrel/')) {
+    cleanUrl = cleanUrl.slice(7) || '/';
+  } else if (cleanUrl.startsWith('/gesso/')) {
     cleanUrl = cleanUrl.slice(6) || '/';
   } else if (cleanUrl.startsWith('/corbel/')) {
     cleanUrl = cleanUrl.slice(7) || '/';

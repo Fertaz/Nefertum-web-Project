@@ -126,7 +126,8 @@
       }
     }
 
-    syncNefertumStore();
+    // Expose for post-authentication sync (called by applyRolePermissions)
+    window.syncNefertumStore = syncNefertumStore;
 
     if (typeof BroadcastChannel !== 'undefined') {
       const channel = new BroadcastChannel('nefertum-sync');
@@ -409,17 +410,27 @@
       background: #B08D57;
       color: #0D1B2A;
     }
+    .top {
+      gap: 12px !important;
+    }
+    .top__tools {
+      gap: 8px !important;
+    }
+    .team {
+      display: none !important;
+    }
     .role-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 12px;
+      gap: 5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .role-badge--admin {
       background: #1B3157;
@@ -835,6 +846,23 @@
         }[m]));
       }
 
+      function showAdminToast(message, isError = false) {
+        const host = document.getElementById('toasts');
+        if (!host) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.style.cssText = isError
+          ? 'background:#7f2315;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 10px 28px rgba(0,0,0,0.2)'
+          : 'background:#1B3157;color:#F4EBDD;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 10px 28px rgba(0,0,0,0.2)';
+        el.textContent = message;
+        host.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
       function promptLogin(msg) {
         const overlay = document.getElementById('admin-auth-overlay');
         const desc = document.getElementById('admin-auth-desc');
@@ -851,10 +879,10 @@
         const statusBar = document.getElementById('auth-status-bar');
         if (statusBar) {
           const roleClass = user.role === 'admin' ? 'role-badge--admin' : (user.role === 'worker' ? 'role-badge--worker' : 'role-badge--cust');
-          const roleLabel = user.role === 'admin' ? 'Administrator' : (user.role === 'worker' ? 'Worker (Restricted)' : 'Customer');
+          const roleLabel = user.role === 'admin' ? 'Admin' : (user.role === 'worker' ? 'Worker' : 'Patron');
           statusBar.innerHTML = `
-            <span class="role-badge ${roleClass}">${roleLabel}: ${escapeHtml(user.name)}</span>
-            <button id="admin-signout-btn" style="background:transparent;border:1px solid rgba(27,49,87,0.3);padding:4px 8px;border-radius:8px;font-size:12px;cursor:pointer;color:inherit">Sign Out</button>
+            <span class="role-badge ${roleClass}" title="${escapeHtml(user.name)}">${roleLabel}</span>
+            <button id="admin-signout-btn" style="background:transparent;border:1px solid rgba(27,49,87,0.28);padding:4px 8px;border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;color:inherit;white-space:nowrap">Sign Out</button>
           `;
           document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
             await fetch('/api/auth/logout', { method: 'POST' });
@@ -893,7 +921,7 @@
           window.addEventListener('hashchange', () => {
             const h = location.hash.replace(/^#\/?/, '').split('/')[0];
             if (restrictedRoutes.includes(h)) {
-              alert('Worker Access Restricted: You are authorized to access Orders, Stock, and Messages only.');
+              showAdminToast('Worker Access Restricted: Authorized for Orders, Stock, and Messages only.', true);
               location.hash = '#/orders';
             }
           });
@@ -1026,8 +1054,15 @@
           try {
             const bc = new BroadcastChannel('nefertum-sync');
             bc.onmessage = (evt) => {
-              if (evt.data && evt.data.type === 'NEW_CHAT_MESSAGE') {
+              if (!evt.data) return;
+              if (evt.data.type === 'NEW_CHAT_MESSAGE') {
                 loadDashboardThreads(true);
+              } else if (evt.data.type === 'NEW_ORDER') {
+                loadLiveOrdersLedger();
+                if (window.syncNefertumStore) window.syncNefertumStore();
+                showAdminToast(`New storefront order received: ${evt.data.orderId || ''}`.trim());
+              } else if (evt.data.type === 'NEW_REVIEW') {
+                loadAdminReviews(currentUser);
               }
             };
           } catch (e) {}
@@ -1108,15 +1143,15 @@
                   body: JSON.stringify({ role: newRole })
                 });
                 if (r.ok) {
-                  alert(`Role updated successfully to ${newRole.toUpperCase()}`);
+                  showAdminToast(`Role updated to ${newRole.toUpperCase()}`);
                   loadAdminUsers();
                 } else {
                   const errData = await r.json();
-                  alert(`Error: ${errData.error || 'Failed to update role'}`);
+                  showAdminToast(`Error: ${errData.error || 'Failed to update role'}`, true);
                   loadAdminUsers();
                 }
               } catch (err) {
-                alert('Network error updating role');
+                showAdminToast('Network error updating role', true);
               }
             });
           });
@@ -1171,14 +1206,15 @@
               });
               const data = await res.json();
               if (!res.ok) {
-                alert(data.error || 'Failed to save coupon');
+                showAdminToast(data.error || 'Failed to save coupon', true);
                 return;
               }
               document.getElementById('admin-coupon-form').reset();
               document.getElementById('coupon-form-min').value = '3499';
+              showAdminToast(`Coupon ${code} saved.`);
               loadAdminCoupons();
             } catch (err) {
-              alert('Network error saving coupon');
+              showAdminToast('Network error saving coupon', true);
             }
           });
         }
@@ -1202,7 +1238,7 @@
             listEl.innerHTML = '<p style="margin:0;color:#6f685e;font-size:13px">No storefront orders recorded yet. New patron orders appear here immediately with printable invoices.</p>';
             return;
           }
-          let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Order Ref</th><th>Patron &amp; Dispatch</th><th>Payment &amp; TrxID</th><th>Promotions &amp; Gift</th><th class="num">Total (৳)</th><th>Invoice</th></tr></thead><tbody>';
+          let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Order Ref</th><th>Patron &amp; Dispatch</th><th>Payment &amp; TrxID</th><th>Promotions &amp; Gift</th><th>Status</th><th class="num">Total (৳)</th><th>Invoice</th></tr></thead><tbody>';
           orders.slice(0, 25).forEach(ord => {
             const pd = ord.paymentDetails || {};
             const payBadge = ord.paymentMethod === 'cod'
@@ -1216,12 +1252,21 @@
               ? `<div style="margin-top:4px;font-size:11px;color:#785904;font-weight:600">Gift Wrap (৳0)${ord.giftNote ? ': “' + escapeHtml(ord.giftNote) + '”' : ''}</div>`
               : '';
             const invoiceUrl = `/api/orders/${encodeURIComponent(ord.orderId)}/invoice`;
+            const statusVal = ord.status || 'pending';
             html += `
               <tr data-order-row="${escapeHtml(ord.orderId)}">
-                <td><strong class="tabular">${escapeHtml(ord.orderId)}</strong><div style="font-size:11px;color:#6f685e">${escapeHtml((ord.status || 'pending').toUpperCase())}</div></td>
+                <td><strong class="tabular">${escapeHtml(ord.orderId)}</strong><div style="font-size:11px;color:#6f685e">${escapeHtml(statusVal.toUpperCase())}</div></td>
                 <td><strong>${escapeHtml(ord.customerName)}</strong><div style="font-size:12px;color:#6f685e">${escapeHtml(ord.phone)} · ${escapeHtml(ord.city)}</div></td>
                 <td>${payBadge}${pd.senderPhone ? `<div style="font-size:11px;color:#6f685e;margin-top:2px">Sender: ${escapeHtml(pd.senderPhone)}</div>` : ''}</td>
                 <td>${promoHtml}${giftHtml}</td>
+                <td>
+                  <select class="ops-status-select" data-order-id="${escapeHtml(ord.orderId)}" aria-label="Order status for ${escapeHtml(ord.orderId)}" style="padding:5px 8px;border-radius:8px;border:1px solid #d4cab9;font-size:12px;background:#faf8f3;font-weight:600;color:#1b3157">
+                    <option value="pending" ${statusVal === 'pending' ? 'selected' : ''}>Pending</option>
+                    <option value="paid" ${statusVal === 'paid' ? 'selected' : ''}>Paid</option>
+                    <option value="packed" ${statusVal === 'packed' ? 'selected' : ''}>Packed</option>
+                    <option value="shipped" ${statusVal === 'shipped' ? 'selected' : ''}>Shipped</option>
+                  </select>
+                </td>
                 <td class="num"><strong>৳${Number(ord.finalTotal || 0).toLocaleString()}</strong></td>
                 <td><a class="ops-invoice-link" href="${invoiceUrl}" target="_blank" rel="noopener">Invoice ↗</a></td>
               </tr>
@@ -1229,6 +1274,30 @@
           });
           html += '</tbody></table></div>';
           listEl.innerHTML = html;
+
+          listEl.querySelectorAll('.ops-status-select').forEach(sel => {
+            sel.addEventListener('change', async (e) => {
+              const oid = e.target.dataset.orderId;
+              const nextStatus = e.target.value;
+              try {
+                const resp = await fetch(`/api/orders/${encodeURIComponent(oid)}/status`, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ status: nextStatus })
+                });
+                const out = await resp.json().catch(() => ({}));
+                if (resp.ok) {
+                  showAdminToast(`Order ${oid} marked ${nextStatus.toUpperCase()}.`);
+                  loadLiveOrdersLedger();
+                } else {
+                  showAdminToast(out.error || 'Failed to update status', true);
+                  loadLiveOrdersLedger();
+                }
+              } catch (err) {
+                showAdminToast('Network error updating order status', true);
+              }
+            });
+          });
         } catch (err) {
           listEl.innerHTML = `<span style="color:#b1412a">Error loading storefront orders: ${escapeHtml(err.message)}</span>`;
         }

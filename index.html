@@ -1,1927 +1,679 @@
 <!doctype html>
-<!-- Nefertum — The god of fragrance, reborn · Dhaka, Bangladesh -->
-<!-- Nefertum Luxury Fragrance House & In-House Atelier -->
+<!-- NEFERTUM (N-E-F-E-R-T-U-M) — The god of fragrance, reborn · Dhaka, Bangladesh -->
+<!-- Sorrel Editorial Storefront connected to Corbel Operations Backend (/admin) -->
 <html lang="en">
-<!-- impeccable-disable cream-palette -- Egyptian papyrus ivory #f4f1ea is defined as core brand canvas in DESIGN.md -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEFERTUM — The god of fragrance, reborn · Luxury Perfume House & Atelier</title>
-  <meta name="description" content="Nefertum is a Dhaka-based luxury perfume house reviving the sacred ancient alchemy of fragrance. Inspired Expressions, In-House Custom Atelier Series, and Curated Authentic Niche perfumes." />
+  <title>NEFERTUM — The god of fragrance, reborn</title>
+  <meta name="description" content="Dhaka, Bangladesh · Luxury extraits, in-house custom atelier formulations, and curated authentic flacons." />
   <meta name="theme-color" content="#f4f1ea" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="NEFERTUM — The god of fragrance, reborn" />
   <meta property="og:description" content="Dhaka, Bangladesh · Luxury extraits, in-house custom atelier formulations, and curated authentic flacons." />
-  <meta name="robots" content="noindex, nofollow" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://api.fontshare.com/v2/css?f[]=sentient@300,400,500,700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./assets/nefertum.css" />
+  <link rel="stylesheet" href="./assets/sorrel.css" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
-
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Global SVG Glyphs & Symbols -->
+  <!-- Global NEFERTUM SVG Symbols (Royal Blue Lotus Logo & Functional Icons) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <!-- Royal Lotus & Sun God Emblem -->
-    <symbol id="i-mark" viewBox="0 0 24 24">
-      <path d="M12 3c1.4 3 3.8 6 3.8 9.2 0 3-1.8 5-3.8 6-2-1-3.8-3-3.8-6C8.2 9 10.6 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/>
-      <path d="M12 18.2c3-.9 5.8-3.8 6.4-7.6.4 2.8-.4 5.7-3 7.6-1.4 1-3.4 1-3.4 1z" fill="none" stroke="currentColor" stroke-width="1.4"/>
-      <path d="M12 18.2c-3-.9-5.8-3.8-6.4-7.6-.4 2.8.4 5.7 3 7.6 1.4 1 3.4 1 3.4 1z" fill="none" stroke="currentColor" stroke-width="1.4"/>
-      <circle cx="12" cy="19.2" r="1.2" fill="currentColor"/>
-    </symbol>
-    <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" stroke-linecap="round"/></g></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5M12 3.5C9.5 6.1 8.4 8.9 8.4 12s1.1 5.9 3.6 8.5"/></g></symbol>
-    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1.5 12H4.5L6 8zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
-    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" fill="currentColor"/></symbol>
-    <symbol id="i-heart-outline" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></g></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></symbol>
-    <symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3.5 12V4.5H11l9.5 9.5-7.5 7.5L3.5 12z"/><circle cx="8" cy="8" r="1.2"/></g></symbol>
-    <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2 0-3.5-1.2-3.5-2.7S10 4 11.2 4.8 12 9 12 9zm0 0c2 0 3.5-1.2 3.5-2.7S14 4 12.8 4.8 12 9 12 9z"/></g></symbol>
-    <symbol id="i-truck" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3.2v2.8h-7z"/><circle cx="6.5" cy="17" r="2"/><circle cx="17.5" cy="17" r="2"/></g></symbol>
-    <symbol id="i-printer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4M6 17H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 9h16a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 20 17h-2"/><rect x="7" y="14" width="10" height="6"/></g></symbol>
-    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.8-4.2 4.1 1 5.8L12 16.8l-5.3 2.7 1-5.8-4.2-4.1 5.9-.8z" fill="currentColor"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M5.5 15.5h-1a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-houses" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M5 20V9l7-5 7 5v11M9 20v-6h6v6"/></g></symbol>
-    <!-- Olfactory Craft Icons -->
-    <symbol id="i-flacon" viewBox="0 0 24 24"><path d="M9 3h6v3H9zM10 6v2h4V6M6 8h12v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
-    <symbol id="i-dropper" viewBox="0 0 24 24"><path d="m14 4 6 6-2 2-6-6zM8 10l6 6-4 4-4-1-1-4zM5 19l-2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3zM12 15.5a3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1 3-3zM2.5 12a3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3zM15.5 12a3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
-    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M6 8l-3 6h6zM18 8l-3 6h6zM4 8h16" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3s8 3 8 9c0 6-8 9-8 9s-8-3-8-9c0-6 8-9 8-9z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
-    <symbol id="i-atomizer" viewBox="0 0 24 24"><rect x="7" y="10" width="10" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 10V6h4v4M14 4h4a2 2 0 1 1 0 4h-4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
-    <!-- Egyptian Geometry Emblems -->
-    <symbol id="g-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
-    <symbol id="g-lotus" viewBox="0 0 24 24"><path d="M12 3c1 3 3 6 3 9s-1.5 5-3 6c-1.5-1-3-3-3-6s2-6 3-9z" fill="currentColor"/></symbol>
-    <symbol id="g-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2,3"/></symbol>
-    <symbol id="g-ankh" viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 0-4 4c0 3 4 5 4 5s4-2 4-5a4 4 0 0 0-4-4zM6 13h12M12 12v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="g-pyramid" viewBox="0 0 24 24"><path d="M12 3 2 19h20zM12 3v16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-    <symbol id="g-star" viewBox="0 0 24 24"><path d="M12 3c.9 5.1 3.9 8.1 9 9-5.1.9-8.1 3.9-9 9-.9-5.1-3.9-8.1-9-9 5.1-.9 8.1-3.9 9-9z" fill="currentColor"/></symbol>
+    <defs>
+      <symbol id="i-mark" viewBox="0 0 24 24">
+        <path d="M12 3c1.4 3 3.8 6 3.8 9.2 0 3-1.8 5-3.8 6-2-1-3.8-3-3.8-6C8.2 9 10.6 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12 18.2c3-.9 5.8-3.8 6.4-7.6.4 2.8-.4 5.7-3 7.6-1.4 1-3.4 1-3.4 1z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M12 18.2c-3-.9-5.8-3.8-6.4-7.6-.4 2.8.4 5.7 3 7.6 1.4 1 3.4 1 3.4 1z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="12" cy="19.2" r="1.2" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1.4 12H4.6L6 8zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" stroke-linecap="round"/></g></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-dropper" viewBox="0 0 24 24"><path d="m14 4 6 6-2 2-6-6zM8 10l6 6-4 4-4-1-1-4zM5 19l-2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3s8 3 8 9c0 6-8 9-8 9s-8-3-8-9c0-6 8-9 8-9z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
   </svg>
 
-  <!-- Atelier Courtesy Announcement Ribbon -->
-  <div class="promo-ribbon" id="promo-ribbon" role="region" aria-label="Atelier Promotional Courtesy">
-    <div class="promo-ribbon__inner">
-      <span class="promo-ribbon__text">ATELIER DECANT COURTESY · FLAT 8% OFF ORDERS OVER ৳3,499</span>
-      <button type="button" class="promo-ribbon__code" id="btn-copy-promo" data-promo-code="DECANT8" aria-label="Copy promotional code DECANT8">
-        <span>CODE: DECANT8</span>
-        <svg aria-hidden="true"><use href="#i-copy"/></svg>
+  <!-- Floating Dark Pill Navigation (Sorrel Architecture) -->
+  <div class="s-nav-shell">
+    <header class="s-nav" id="site-nav">
+      <button class="s-nav-icon s-mobile-toggle" id="btn-open-mobile-nav" type="button" aria-label="Open navigation menu" aria-expanded="false">
+        <svg aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
-    </div>
-    <button type="button" class="promo-ribbon__close" id="btn-dismiss-promo" aria-label="Dismiss promotional announcement">
-      <svg aria-hidden="true"><use href="#i-x"/></svg>
-    </button>
+
+      <nav class="s-nav__links" aria-label="Primary">
+        <a href="#shop">Shop</a>
+        <a href="#best">Bestsellers</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#about">About</a>
+      </nav>
+
+      <a class="s-brand" href="#top" aria-label="NEFERTUM home">
+        <svg class="s-brand__mark" aria-hidden="true"><use href="#i-mark"/></svg>
+        <span class="s-brand__name">NEFERTUM</span>
+      </a>
+
+      <div class="s-nav__right">
+        <div class="s-search-wrap">
+          <label class="s-search-box" for="header-search-input">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="header-search-input" type="search" placeholder="Search fragrances…" autocomplete="off" aria-label="Search fragrances, houses, or scent notes" />
+          </label>
+          <div class="s-search-results" id="header-search-results" role="listbox" aria-label="Fragrance search results"></div>
+        </div>
+
+        <button class="s-nav-icon" id="nav-bag-btn" type="button" aria-label="Open shopping bag, 0 items">
+          <svg aria-hidden="true"><use href="#i-bag"/></svg>
+          <span class="s-bag-count" id="nav-bag-count">0</span>
+        </button>
+
+        <button class="s-nav-icon" id="nav-auth-btn" type="button" aria-label="Patron account and sign in">
+          <svg aria-hidden="true"><use href="#i-user"/></svg>
+        </button>
+
+        <a class="s-admin-link" href="/admin" title="Open Corbel Operations Backend">
+          Admin ↗
+        </a>
+      </div>
+    </header>
   </div>
 
-  <!-- Navigation Header -->
-  <header class="nav">
-    <a class="brand" href="#top" aria-label="NEFERTUM, back to top">
-      <svg class="brand__mark" aria-hidden="true"><use href="#i-mark"/></svg>
-      <span>NEFERTUM</span>
-      <span class="brand__tag">Dhaka</span>
-    </a>
-
-    <nav class="nav__links" aria-label="Primary Navigation">
-      <a href="#expressions">Expressions</a>
-      <a href="#atelier" class="nav__dot">Atelier Custom Series</a>
-      <a href="#curated">Curated Niche</a>
-      <a href="#notes">Scent Notes</a>
-      <a href="#studio">Dhaka Studio</a>
-      <a href="#collection">Collection</a>
-      <a href="#membership">The Scent Sizes</a>
-    </nav>
-
-    <div class="nav__icons">
-      <div class="nav__city" title="Nefertum Operating City & Primary Currency">
-        <span class="nav__city-dot"></span>
-        <span>Dhaka · ৳ BDT</span>
-      </div>
-      <button class="nav__util-btn" id="nav-search-btn" type="button" data-open-search aria-label="Search fragrances, houses and notes (Ctrl+K)" title="Search fragrances, houses &amp; notes (Ctrl+K)">
-        <svg aria-hidden="true"><use href="#i-search"/></svg>
-        <span class="nav__util-label">Search</span>
-        <kbd class="nav__kbd">Ctrl K</kbd>
-      </button>
-      <button class="nav__util-btn" id="nav-track-btn" type="button" data-open-track aria-label="Track your order" title="Track Atelier Dispatch">
-        <svg aria-hidden="true"><use href="#i-truck"/></svg>
-        <span class="nav__util-label">Track</span>
-      </button>
-      <button class="nav__wardrobe-btn" id="nav-wardrobe-btn" type="button" data-open-wardrobe aria-label="Open Scent Wardrobe" title="Saved Scent Wardrobe">
-        <svg aria-hidden="true"><use href="#i-heart-outline"/></svg>
-        <span class="nav__wardrobe-count" id="nav-wardrobe-count">0</span>
-      </button>
-      <a href="/admin" class="nav__admin-btn" title="Operations & Sales Dashboard">
-        <span>Dashboard</span> ↗
-      </a>
-      <button class="nav__auth-btn" id="nav-auth-btn" type="button" aria-label="Sign In or Customer Account">
-        <svg style="width:16px;height:16px" aria-hidden="true"><use href="#i-user"/></svg>
-        <span id="nav-auth-label">Sign In</span>
-      </button>
-      <button class="nav__cart-btn" type="button" data-open-cart aria-label="Open Shopping Bag">
-        <svg style="width:16px;height:16px" aria-hidden="true"><use href="#i-bag"/></svg>
-        <span class="nav__cart-total">৳0</span>
-        <span class="nav__cart-count">0</span>
-      </button>
-      <button class="icon-btn nav__menu-btn" type="button" aria-label="Open Navigation Menu" aria-expanded="false" data-toggle-nav>
-        <svg style="width:20px;height:20px" aria-hidden="true"><use href="#i-menu"/></svg>
-      </button>
-    </div>
-  </header>
-
   <!-- Mobile Navigation Drawer -->
-  <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" aria-hidden="true"></div>
-  <aside class="mobile-nav" id="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Site Navigation">
-    <div class="mobile-nav__head">
-      <div class="brand">
-        <svg class="brand__mark" aria-hidden="true"><use href="#i-mark"/></svg>
-        <span>NEFERTUM</span>
-        <span class="brand__tag">Dhaka</span>
+  <div class="s-backdrop" id="global-backdrop" aria-hidden="true"></div>
+  <aside class="s-mobile-drawer" id="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="s-brand">
+        <svg class="s-brand__mark" aria-hidden="true"><use href="#i-mark"/></svg>
+        <span class="s-brand__name">NEFERTUM</span>
       </div>
-      <button class="icon-btn mobile-nav__close" type="button" data-close-nav aria-label="Close navigation">
+      <button class="s-nav-icon" id="btn-close-mobile-nav" type="button" aria-label="Close navigation menu">
         <svg aria-hidden="true"><use href="#i-x"/></svg>
       </button>
     </div>
-
-    <div class="mobile-nav__quick" aria-label="Quick Atelier Actions">
-      <button type="button" class="pill" data-open-search><svg aria-hidden="true"><use href="#i-search"/></svg><span>Search</span></button>
-      <button type="button" class="pill" data-open-brands><svg aria-hidden="true"><use href="#i-houses"/></svg><span>A–Z Houses</span></button>
-      <button type="button" class="pill" data-open-track><svg aria-hidden="true"><use href="#i-truck"/></svg><span>Track Order</span></button>
-      <button type="button" class="pill" data-open-wardrobe><svg aria-hidden="true"><use href="#i-heart-outline"/></svg><span>Wardrobe</span></button>
-    </div>
-
-    <nav class="mobile-nav__links" aria-label="Mobile Navigation Links">
-      <a href="#expressions" class="mobile-nav__link">
-        <span class="mobile-nav__title">Expressions</span>
-        <span class="mobile-nav__sub">Inspired Perfumes · 25–30% Extrait</span>
-      </a>
-      <a href="#atelier" class="mobile-nav__link">
-        <span class="mobile-nav__title">Atelier Custom Series</span>
-        <span class="mobile-nav__sub">In-House Dhaka Compounding</span>
-      </a>
-      <a href="#curated" class="mobile-nav__link">
-        <span class="mobile-nav__title">Curated Niche</span>
-        <span class="mobile-nav__sub">Authentic Collector Bottles</span>
-      </a>
-      <a href="#notes" class="mobile-nav__link">
-        <span class="mobile-nav__title">Scent Architecture &amp; Decant Vault</span>
-        <span class="mobile-nav__sub">2ml–50ml Ladder, Niche, Designer &amp; Arabian</span>
-      </a>
-      <a href="#studio" class="mobile-nav__link">
-        <span class="mobile-nav__title">Dhaka Salon &amp; Studio</span>
-        <span class="mobile-nav__sub">Private Gulshan Fragrance Sessions</span>
-      </a>
-      <a href="#collection" class="mobile-nav__link">
-        <span class="mobile-nav__title">Full Collection</span>
-        <span class="mobile-nav__sub">Explore All Flacons &amp; Decants</span>
-      </a>
-      <a href="#membership" class="mobile-nav__link">
-        <span class="mobile-nav__title">The Scent Sizes</span>
-        <span class="mobile-nav__sub">2ml–10ml Decants, 15ml, 30ml Popular, 50ml Master</span>
-      </a>
-    </nav>
-
-    <div class="mobile-nav__footer">
-      <a href="/admin" class="btn btn--ink mobile-nav__admin-link" style="width:100%;justify-content:center;gap:8px">
-        <span>Operations Dashboard</span> ↗
-      </a>
-      <div class="mobile-nav__meta">
-        <p><strong>Dhaka Atelier Salon</strong> · Gulshan Avenue, Dhaka</p>
-        <p>Concierge: concierge@nefertum.bd</p>
-      </div>
-    </div>
+    <a href="#shop" data-mobile-link>Shop Fragrances</a>
+    <a href="#best" data-mobile-link>Bestsellers</a>
+    <a href="#atelier-feature" data-mobile-link>Atelier Custom Series</a>
+    <a href="#gallery" data-mobile-link>Gallery</a>
+    <a href="#about" data-mobile-link>About Our House</a>
+    <button type="button" id="mobile-open-track">Track Dispatch Order</button>
+    <button type="button" id="mobile-open-ritual">Scent Ritual Matcher</button>
+    <a href="/admin">Corbel Operations Admin ↗</a>
   </aside>
 
   <main id="main">
-
-    <!-- 1 · HERO (The Fan Wall) -->
-    <section class="hero" id="top">
-      <div class="hero__eyebrow">
-        <span>N-E-F-E-R-T-U-M</span>
-        <span style="color:var(--gold)">·</span>
-        <span>Ancient Sacred Ritual</span>
-        <span style="color:var(--gold)">·</span>
-        <span>Dhaka Haute Parfumerie</span>
-      </div>
-      <h1 class="hero__title split">The god of fragrance,<br /> reborn.</h1>
-
-      <div class="fan">
-        <span class="chip chip--gold fan__chip fan__chip--a">@expressions.lotus</span>
-        <span class="chip chip--cobalt fan__chip fan__chip--b">@atelier.dhaka</span>
-
-        <figure class="fan__card" style="--x:-3;--y:20;--r:-11" title="Lotus Sacré No. 1 (30% Extrait)">
-          <div class="fan__tilt frame"><img src="assets/art/A1.svg" data-art="A1" alt="Lotus Sacré Flacon" loading="lazy" /></div>
-        </figure>
-        <figure class="fan__card" style="--x:-2;--y:8;--r:-7" title="Smoked Agarwood 1984">
-          <div class="fan__tilt frame"><img src="assets/art/A2.svg" data-art="A2" alt="Smoked Agarwood 1984 Flacon" loading="lazy" /></div>
-        </figure>
-        <figure class="fan__card" style="--x:-1;--y:2;--r:-3" title="Nile Iris & Cashmere">
-          <div class="fan__tilt frame"><img src="assets/art/A3.svg" data-art="A3" alt="Nile Iris & Cashmere Flacon" loading="lazy" /></div>
-        </figure>
-        <figure class="fan__card" style="--x:0;--y:0;--r:0" title="Nefertum Sovereign Signature">
-          <div class="fan__tilt frame"><img src="assets/art/A4.svg" data-art="A4" alt="Nefertum Sovereign Flacon" loading="lazy" /></div>
-        </figure>
-        <figure class="fan__card" style="--x:1;--y:2;--r:3" title="Rose of Thebes Atelier Custom Series">
-          <div class="fan__tilt frame"><img src="assets/art/A5.svg" data-art="A5" alt="Rose of Thebes Flacon" loading="lazy" /></div>
-        </figure>
-        <figure class="fan__card" style="--x:2;--y:8;--r:7" title="Hacivat Sovereign Extrait (Curated)">
-          <div class="fan__tilt frame"><img src="assets/art/A6.svg" data-art="A6" alt="Hacivat Extrait Flacon" loading="lazy" /></div>
-        </figure>
-        <figure class="fan__card" style="--x:3;--y:20;--r:11" title="Baccarat Rouge 540 Extrait (Curated)">
-          <div class="fan__tilt frame"><img src="assets/art/A7.svg" data-art="A7" alt="Baccarat Rouge 540 Extrait Flacon" loading="lazy" /></div>
-        </figure>
+    <!-- 1. FULL-BLEED EDITORIAL HERO -->
+    <section class="s-hero" id="top" aria-label="Nefertum Hero">
+      <div class="s-hero__media">
+        <img
+          src="/src/assets/images/nefertum_hero_sanctuary_1795070136056.jpg"
+          alt="Amber and deep lapis glass NEFERTUM perfume flacons resting on honed travertine stone beside a sacred blue water lily lotus bloom in golden hour sunlight"
+          referrerpolicy="no-referrer"
+        />
+        <div class="s-hero__scrim" aria-hidden="true"></div>
       </div>
 
-      <p class="hero__sub">
-        Nefertum revives the ancient Egyptian alchemy of ritual and scent in Dhaka. Three distinct ranges: Inspired Expressions, In-House Custom Atelier Series, and Curated Authentic Niche masterpieces.
-      </p>
-
-      <div class="cta-row hero__cta">
-        <a class="btn btn--gold" href="#collection">Explore Collection — From ৳1,450</a>
-        <button class="btn btn--ghost" type="button" data-open-atelier>Explore Atelier Custom Series</button>
-      </div>
-    </section>
-
-    <!-- 2 · MARKETPLACE / THREE DISTINCT RANGES (The Cascade) -->
-    <section class="market wrap" id="expressions">
-      <div class="market__copy">
-        <p class="section-label">Three Distinct Ranges</p>
-        <h2 class="title split">Expressions, Atelier,<br /><span class="accent-gold">&amp; Curated Niche</span><br />under one house.</h2>
-        <p class="body reveal">
-          From transparently formulated extraits honoring timeless accords, to proprietary custom formulations compounded in-house in our Dhaka atelier, to factory-sealed authentic flacons imported directly from iconic European fragrance houses.
-        </p>
-
-        <div class="ranges-list reveal">
-          <div class="range-item">
-            <div class="range-item__title">
-              <span>1. Nefertum Expressions — Inspired Perfumes</span>
-              <span class="range-item__badge">25–30% Extrait</span>
-            </div>
-            <p class="range-item__desc">Transparently presented Nefertum-branded fragrances inspired by timeless accords. Deep projection for Bangladesh's climate.</p>
-          </div>
-          <div class="range-item" id="atelier">
-            <div class="range-item__title">
-              <span>2. Nefertum Atelier — Custom Perfumes</span>
-              <span class="range-item__badge">In-House Dhaka</span>
-            </div>
-            <p class="range-item__desc">Proprietary small-batch artisanal formulations compounded in-house in Nefertum's Dhaka atelier with rare resins and noble botanicals.</p>
-          </div>
-          <div class="range-item" id="curated">
-            <div class="range-item__title">
-              <span>3. Nefertum Curated — Authentic Perfumes</span>
-              <span class="range-item__badge">Original Houses</span>
-            </div>
-            <p class="range-item__desc">Genuine third-party designer and niche collector flacons (Creed, MFK, Amouage, Nishane, Xerjoff) with verified batch codes.</p>
-          </div>
-        </div>
-
-        <div class="cta-row reveal" style="margin-top:28px">
-          <a class="btn btn--ink" href="#notes">Inspect Scent Architecture</a>
-          <button class="btn btn--ghost" type="button" data-open-atelier>Inquire Custom Series</button>
-        </div>
-      </div>
-
-      <div class="cascade">
-        <span class="chip chip--ember cascade__chip cascade__chip--a">@expressions</span>
-        <span class="chip chip--ink cascade__chip cascade__chip--b">@atelier.dhaka</span>
-
-        <figure class="cascade__card frame" style="--n:0" title="Expressions: Blue Lotus Discovery">
-          <img src="assets/art/B1.svg" data-art="B1" alt="Nefertum Expressions" loading="lazy" />
-        </figure>
-        <figure class="cascade__card frame" style="--n:1" title="Atelier: In-House Custom Formulations">
-          <img src="assets/art/B2.svg" data-art="B2" alt="Nefertum Atelier Custom" loading="lazy" />
-        </figure>
-        <figure class="cascade__card frame" style="--n:2" title="Curated: Authentic Niche Collection">
-          <img src="assets/art/B3.svg" data-art="B3" alt="Nefertum Curated Niche" loading="lazy" />
-        </figure>
-        <figure class="cascade__card frame" style="--n:3" title="Sylhet Agarwood Noir">
-          <img src="assets/art/B4.svg" data-art="B4" alt="Sylhet Agarwood Noir" loading="lazy" />
-        </figure>
-        <figure class="cascade__card frame" style="--n:4" title="Royal Blue Lotus Extrait">
-          <img src="assets/art/B5.svg" data-art="B5" alt="Royal Blue Lotus Extrait" loading="lazy" />
-        </figure>
-        <figure class="cascade__card frame" style="--n:5" title="Dhaka Rain & Bourbon Vetiver">
-          <img src="assets/art/B6.svg" data-art="B6" alt="Dhaka Rain & Vetiver" loading="lazy" />
-        </figure>
-      </div>
-    </section>
-
-    <!-- 3 · STUDIO / ATELIER SESSIONS (Film / Visual Frame) -->
-    <section class="studio wrap" id="studio">
-      <div class="studio__head">
-        <div>
-          <p class="section-label">Atelier Sessions: Gulshan Studio, Dhaka</p>
-          <h2 class="title split">Inside the sacred<br />formulation room.</h2>
-        </div>
-        <span class="chip chip--ink studio__chip">@master.perfumer</span>
-      </div>
-
-      <div class="studio__screen frame">
-        <!-- Living visual simulation canvas of sacred blue lotus maceration and golden resin infusion -->
-        <canvas class="studio__canvas" aria-hidden="true"></canvas>
-        <div class="studio__overlay">
-          <div class="studio__formula-badge">
-            BATCH #DH-2026 / 30% EXTRAIT DE PARFUM / COLD MACERATION
-          </div>
-          <div class="studio__caption">
-            <h3>Sacred Blue Lotus & Wild Sylhet Agarwood</h3>
-            <p>Every Nefertum flacon undergoes 6 weeks of dark cold maceration in Dhaka before hand-crimping with silver atomizers and individual batch wax sealing.</p>
-          </div>
-        </div>
-        <button class="pill studio__toggle" type="button" aria-pressed="false">
-          <svg aria-hidden="true"><use href="#i-pause"/></svg>
-          <span>Pause Atelier</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- 4 · TRUST / CURATED HOUSES MARQUEE -->
-    <section class="trust wrap" aria-labelledby="trust-title">
-      <h2 class="trust__title" id="trust-title">Curated with integrity. <span class="muted">Honoring fragrance heritage.</span></h2>
-      <p class="trust__sub">Factory-sealed collector flacons imported directly to Dhaka with verified batch codes and full fragrance-house identity.</p>
-
-      <div class="marquee">
-        <ul class="marquee__track">
-          <li class="logo logo--a"><svg aria-hidden="true"><use href="#g-sun"/></svg>MAISON FRANCIS KURKDJIAN</li>
-          <li class="logo logo--b"><svg aria-hidden="true"><use href="#g-lotus"/></svg>CREED 1760</li>
-          <li class="logo logo--c">AMOUAGE OMAN</li>
-          <li class="logo logo--d"><svg aria-hidden="true"><use href="#g-pyramid"/></svg>NISHANE ISTANBUL</li>
-          <li class="logo logo--e"><svg aria-hidden="true"><use href="#g-ring"/></svg>XERJOFF MILANO</li>
-          <li class="logo logo--b"><svg aria-hidden="true"><use href="#g-ankh"/></svg>EDITIONS DE PARFUMS FREDERIC MALLE</li>
-          <li class="logo logo--c">TOM FORD PRIVATE BLEND</li>
-          <li class="logo logo--a"><svg aria-hidden="true"><use href="#g-star"/></svg>ROJA PARFUMS</li>
-        </ul>
-        <ul class="marquee__track" aria-hidden="true">
-          <li class="logo logo--a"><svg><use href="#g-sun"/></svg>MAISON FRANCIS KURKDJIAN</li>
-          <li class="logo logo--b"><svg><use href="#g-lotus"/></svg>CREED 1760</li>
-          <li class="logo logo--c">AMOUAGE OMAN</li>
-          <li class="logo logo--d"><svg><use href="#g-pyramid"/></svg>NISHANE ISTANBUL</li>
-          <li class="logo logo--e"><svg><use href="#g-ring"/></svg>XERJOFF MILANO</li>
-          <li class="logo logo--b"><svg><use href="#g-ankh"/></svg>EDITIONS DE PARFUMS FREDERIC MALLE</li>
-          <li class="logo logo--c">TOM FORD PRIVATE BLEND</li>
-          <li class="logo logo--a"><svg><use href="#g-star"/></svg>ROJA PARFUMS</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 5+6 · JOURNEY: STATEMENT & SCENT ARCHITECTURE PANEL -->
-    <section class="journey" id="notes">
-      <div class="journey__stage wrap">
-        <div class="statement">
-          <span class="chip chip--ink statement__chip statement__chip--a">@ritual</span>
-          <span class="chip chip--gold statement__chip statement__chip--b">@awakening</span>
-          <p class="statement__text split">
-            Whether you seek an everyday signature / or commission an <span class="accent-gold">in-house custom</span> formulation, Nefertum <span class="inline-icon"><svg aria-hidden="true"><use href="#g-lotus"/></svg></span> guides you through sacred ritual <span class="inline-icon inline-icon--gold"><svg aria-hidden="true"><use href="#g-sun"/></svg></span> &amp; emotional renewal.
+      <div class="s-hero__inner">
+        <div class="s-hero__copy">
+          <p class="s-hero__meta">NEFERTUM · Dhaka, Bangladesh · ৳ BDT</p>
+          <h1 class="s-hero__title">
+            The god of <em>fragrance,</em> reborn
+          </h1>
+          <p class="s-hero__sub">
+            Noble 30% Extrait de Parfum, in-house Dhaka custom atelier blends, and authentic curated niche flacons—compounded in small batches to bloom through subtropical warmth.
           </p>
-          <div class="statement__icons" aria-hidden="true">
-            <svg><use href="#i-flower"/></svg>
-            <svg><use href="#i-dropper"/></svg>
-            <svg><use href="#i-flacon"/></svg>
-            <svg><use href="#i-scale"/></svg>
+          <div class="s-hero__actions">
+            <a class="s-btn s-btn--cream" href="#shop">Shop now →</a>
+            <button class="s-btn s-btn--ghost-light" type="button" id="hero-open-ritual">Find your scent</button>
           </div>
         </div>
 
-        <div class="vision">
-          <div class="vision__copy">
-            <svg class="vision__eye" aria-hidden="true"><use href="#i-eye"/></svg>
-            <h2 class="title vision__title">Our olfactory architecture:<br />from accords to noble extrait.</h2>
-            <p class="body">
-              Every creation is built with uncompromising raw ingredients: high-purity blue lotus absolute, wild Sylhet agarwood, Taif rose dew, and aged ambergris. Available in Noble Extrait de Parfum (30% concentration) and Eau de Parfum (EDP 20% concentration) across three formats: Full Flacon Bottle (50ml/100ml), Travel Decant (10ml), and Discovery Sample (2ml).
-            </p>
+        <aside class="s-hero__stat" aria-label="30 percent Extrait de Parfum concentration">
+          <div class="s-hero__stat-top">
+            <p class="s-hero__stat-text">Extrait de Parfum.<br/>Cold Macerated.<br/>Dhaka Atelier.</p>
+            <svg class="s-hero__stat-icon" aria-hidden="true"><use href="#i-mark"/></svg>
+          </div>
+          <p class="s-hero__stat-num"><span id="hero-stat-counter">30</span>%</p>
+        </aside>
+      </div>
 
-            <div class="scent-pyramid-summary" style="margin-top:20px;display:flex;flex-direction:column;gap:8px">
-              <div style="font-size:var(--fs-xs);font-family:var(--font-mono)"><strong style="color:var(--gold-text)">Top Notes (0–15m):</strong> Initial Awakening with sacred blue water lily, bergamot &amp; pink pepper.</div>
-              <div style="font-size:var(--fs-xs);font-family:var(--font-mono)"><strong style="color:var(--moss)">Heart Notes (15m–4h):</strong> Sacred Ritual Core of Egyptian jasmine, Taif rose &amp; Sylhet wild oud.</div>
-              <div style="font-size:var(--fs-xs);font-family:var(--font-mono)"><strong style="color:var(--cobalt)">Base Notes (4–24h+):</strong> Noble Longevity rooted in aged ambergris, papyrus reed &amp; Mysore sandalwood.</div>
-            </div>
+      <a class="s-hero__scroll" href="#shop" aria-label="Scroll to bestselling fragrances"></a>
+    </section>
 
-            <a class="link" href="#collection">Browse all flacons <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <!-- 2. BESTSELLING FRAGRANCES CAROUSEL (WHERE BOTTLES JUMP INTO THE BAG) -->
+    <section class="s-section" id="shop" aria-labelledby="shop-heading">
+      <div class="s-wrap">
+        <div class="s-section-head">
+          <h2 class="s-h2" id="shop-heading">
+            Sacred extracts,<br/>bestselling <span class="s-spark" aria-hidden="true">✧</span> <em>Fragrances</em>
+          </h2>
+          <button class="s-head-link" type="button" id="btn-toggle-catalog-view">View all flacons →</button>
+        </div>
 
-            <div class="vision__tools" aria-hidden="true">
-              <span class="tool" style="--tx:14%;--ty:0%" title="Atomizer"><svg><use href="#i-atomizer"/></svg></span>
-              <span class="tool" style="--tx:0%;--ty:30%" title="Sacred Flower"><svg><use href="#i-flower"/></svg></span>
-              <span class="tool" style="--tx:22%;--ty:28%" title="Precision Scale"><svg><use href="#i-scale"/></svg></span>
-              <span class="tool" style="--tx:44%;--ty:40%" title="Ankh of Life"><svg><use href="#g-ankh"/></svg></span>
-              <span class="tool" style="--tx:62%;--ty:22%" title="Dropper"><svg><use href="#i-dropper"/></svg></span>
-              <span class="tool" style="--tx:6%;--ty:62%" title="Pyramid Accord"><svg><use href="#g-pyramid"/></svg></span>
-              <span class="tool" style="--tx:28%;--ty:64%" title="Noble Flacon"><svg><use href="#i-flacon"/></svg></span>
-              <span class="tool" style="--tx:52%;--ty:72%" title="Authenticity Shield"><svg><use href="#i-shield"/></svg></span>
-              <span class="tool" style="--tx:72%;--ty:58%" title="Sacred Sun"><svg><use href="#g-sun"/></svg></span>
-            </div>
+        <div class="s-toolbar" aria-label="Filter fragrance catalog">
+          <div class="s-tabs" role="tablist" aria-label="Fragrance range filter">
+            <button class="s-tab is-active" type="button" role="tab" aria-selected="true" data-range-filter="all">All Ranges</button>
+            <button class="s-tab" type="button" role="tab" aria-selected="false" data-range-filter="expressions">Expressions (Inspired)</button>
+            <button class="s-tab" type="button" role="tab" aria-selected="false" data-range-filter="atelier">Atelier (Custom)</button>
+            <button class="s-tab" type="button" role="tab" aria-selected="false" data-range-filter="curated">Curated (Authentic)</button>
+            <button class="s-tab" type="button" role="tab" aria-selected="false" data-range-filter="vault">Decant Vault</button>
           </div>
 
-          <div class="vision__panel">
-            <div class="panel__bg"></div>
-            <div class="panel__chrome">
-              <div class="tabs" role="tablist" aria-label="Select Fragrance Range">
-                <button class="tab" type="button" role="tab" id="tab-expressions" aria-selected="true" aria-controls="panel-grid">Expressions (Inspired)</button>
-                <button class="tab" type="button" role="tab" id="tab-atelier" aria-selected="false" aria-controls="panel-grid" tabindex="-1">Atelier (Custom Series)</button>
-                <button class="tab" type="button" role="tab" id="tab-curated" aria-selected="false" aria-controls="panel-grid" tabindex="-1">Curated (Authentic)</button>
-                <button class="tab" type="button" role="tab" id="tab-vault" aria-selected="false" aria-controls="panel-grid" tabindex="-1">Decant Vault &amp; Houses</button>
-              </div>
-              <div class="panel__chrome-actions">
-                <button class="pill pill--houses" id="btn-open-brands" type="button" data-open-brands title="Browse all fragrance houses A–Z">
-                  <svg aria-hidden="true" style="width:13px;height:13px"><use href="#i-houses"/></svg>
-                  <span>A–Z Houses</span>
-                </button>
-                <button class="pill pill--ritual" type="button" data-open-ritual title="Take the 3-question fragrance matcher ritual">
-                  <svg aria-hidden="true" style="width:13px;height:13px"><use href="#i-dropper"/></svg>
-                  <span>Olfactory Ritual</span>
-                </button>
-                <button class="pill pill--gold" type="button" data-open-atelier>
-                  <svg aria-hidden="true"><use href="#i-plus"/></svg>
-                  <span>Atelier Series</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Olfactory Family Filters from Storefront Experience -->
-            <div class="panel__family-pills" id="vision-family-filters" role="group" aria-label="Filter by Olfactory Family">
-              <button class="family-pill is-active" type="button" data-family="all">All Families</button>
-              <button class="family-pill" type="button" data-family="Woody">Woody</button>
-              <button class="family-pill" type="button" data-family="Oriental">Oriental</button>
-              <button class="family-pill" type="button" data-family="Floral">Floral</button>
-              <button class="family-pill" type="button" data-family="Fresh">Fresh</button>
-              <button class="family-pill" type="button" data-family="Amber">Amber</button>
-              <button class="family-pill" type="button" data-family="Gourmand">Gourmand</button>
-            </div>
-
-            <!-- Gender, Season, House & Sort Discovery Bar -->
-            <div class="panel__discovery-bar" aria-label="Refine by Gender, Season and Price">
-              <div class="discovery-pill-group" id="vision-gender-filters" role="group" aria-label="Filter by Gender">
-                <button class="discovery-pill is-active" type="button" data-gender="all">All</button>
-                <button class="discovery-pill" type="button" data-gender="For Him">For Him</button>
-                <button class="discovery-pill" type="button" data-gender="For Her">For Her</button>
-                <button class="discovery-pill" type="button" data-gender="Unisex">Unisex</button>
-              </div>
-              <div class="discovery-pill-group" id="vision-season-filters" role="group" aria-label="Filter by Bangladesh Season">
-                <button class="discovery-pill is-active" type="button" data-season="all">All Seasons</button>
-                <button class="discovery-pill" type="button" data-season="Summer">Summer</button>
-                <button class="discovery-pill" type="button" data-season="Monsoon">Monsoon</button>
-                <button class="discovery-pill" type="button" data-season="Autumn">Autumn</button>
-                <button class="discovery-pill" type="button" data-season="Winter">Winter</button>
-              </div>
-              <div class="discovery-sort-wrap">
-                <button type="button" id="active-house-chip" class="active-house-chip" style="display:none" aria-label="Clear active house filter">
-                  <span id="active-house-label">House</span>
-                  <svg aria-hidden="true"><use href="#i-x"/></svg>
-                </button>
-                <label for="vision-sort-select" class="sr-only">Sort fragrances</label>
-                <select id="vision-sort-select" class="discovery-sort-select" aria-label="Sort fragrances">
-                  <option value="featured">Featured Curation</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="on-sale">Atelier Courtesy (On Sale)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Olfactory Note Search & Quick Accord Presets (Zero-Dependency Inverted Matcher) -->
-            <div class="olfactory-search-wrapper" aria-label="Olfactory Note Explorer">
-              <div class="olfactory-search-box">
-                <svg aria-hidden="true" style="position:absolute;left:14px;width:15px;height:15px;color:var(--gold);pointer-events:none"><use href="#i-search"/></svg>
-                <input type="search" id="olfactory-search-input" placeholder="Search by note or accord (e.g. oud, rose, bergamot, amber, vanilla)..." aria-label="Search fragrance notes and accords" autocomplete="off" />
-                <button type="button" id="btn-clear-note-search" style="display:none;position:absolute;right:14px;background:none;border:none;cursor:pointer;color:var(--muted);font-size:14px;padding:4px" aria-label="Clear note search">✕</button>
-              </div>
-              <div class="quick-accord-chips" role="group" aria-label="Quick Accord Presets">
-                <button type="button" class="accord-chip" data-accord="Blue Lotus">Blue Lotus</button>
-                <button type="button" class="accord-chip" data-accord="Oud">Sylhet Oud</button>
-                <button type="button" class="accord-chip" data-accord="Rose">Taif Rose</button>
-                <button type="button" class="accord-chip" data-accord="Ambergris">Ambergris</button>
-                <button type="button" class="accord-chip" data-accord="Bergamot">Bergamot</button>
-                <button type="button" class="accord-chip" data-accord="Vanilla">Bourbon Vanilla</button>
-                <button type="button" class="accord-chip" data-accord="Vetiver">Vetiver</button>
-              </div>
-              <div id="olfactory-search-status" class="sr-only" aria-live="polite"></div>
-            </div>
-
-            <div class="panel__grid" id="panel-grid" role="tabpanel" aria-labelledby="tab-expressions">
-              <!-- Dynamically populated with interactive fragrance cards by nefertum.js -->
-            </div>
+          <div class="s-toolbar__right">
+            <label for="family-filter-select" class="sr-only">Filter by olfactory family</label>
+            <select class="s-select" id="family-filter-select" aria-label="Filter by olfactory family">
+              <option value="all">All Scent Families</option>
+              <option value="Floral">Floral</option>
+              <option value="Woody">Woody</option>
+              <option value="Oriental">Oriental</option>
+              <option value="Fresh">Fresh</option>
+              <option value="Amber">Amber</option>
+              <option value="Gourmand">Gourmand</option>
+            </select>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- 7 · PEOPLE / PATRONS BAND -->
-    <section class="people" id="patrons">
-      <div class="people__band people__band--top" aria-hidden="true">
-        <span class="avatar frame" style="--s:84;--o:6;--sp:1.2">DH</span>
-        <span class="avatar frame" style="--s:64;--o:40;--sp:.6">NF</span>
-        <span class="avatar frame" style="--s:92;--o:0;--sp:1.6">GL</span>
-        <span class="avatar frame" style="--s:70;--o:50;--sp:.8">SY</span>
-        <span class="avatar frame" style="--s:88;--o:14;--sp:1.3">CT</span>
-        <span class="avatar frame" style="--s:66;--o:44;--sp:.7">BD</span>
-        <span class="avatar frame" style="--s:90;--o:4;--sp:1.5">AT</span>
-        <span class="avatar frame" style="--s:72;--o:36;--sp:.9">EX</span>
-      </div>
-
-      <div class="people__copy wrap">
-        <svg class="people__mark" aria-hidden="true"><use href="#i-mark"/></svg>
-        <h2 class="title split">A sanctuary for<br />fragrance disciples.</h2>
-        <p class="body reveal">
-          Over 4,200 perfume connoisseurs across Dhaka, Chittagong, Sylhet, and abroad find their daily signatures and in-house custom series flacons with Nefertum.
-        </p>
-      </div>
-
-      <div class="people__band people__band--bottom" aria-hidden="true">
-        <span class="avatar frame" style="--s:74;--o:30;--sp:.9">MK</span>
-        <span class="avatar frame" style="--s:90;--o:0;--sp:1.4">CR</span>
-        <span class="avatar frame" style="--s:66;--o:46;--sp:.7">AM</span>
-        <span class="avatar frame" style="--s:86;--o:10;--sp:1.2">NS</span>
-        <span class="avatar frame" style="--s:70;--o:40;--sp:.8">XJ</span>
-        <span class="avatar frame" style="--s:92;--o:6;--sp:1.6">TF</span>
-        <span class="avatar frame" style="--s:64;--o:36;--sp:.6">RJ</span>
-        <span class="avatar frame" style="--s:84;--o:16;--sp:1.3">FM</span>
-      </div>
-    </section>
-
-    <!-- 8 · STORIES: BENTO GRID -->
-    <section class="stories wrap" id="stories">
-      <p class="eyebrow eyebrow--center">The Pillars of Nefertum</p>
-      <h2 class="title title--center split">Every flacon<br />carries a ritual.</h2>
-
-      <div class="bento">
-        <div class="bento__col bento__col--a">
-          <article class="story reveal">
-            <div class="story__media frame frame--clear">
-              <img src="assets/art/A1.svg" data-art="A1" alt="The Legend of Nefertum" loading="lazy" />
-            </div>
-            <span class="chip chip--gold story__chip">@heritage</span>
-            <h3 class="story__title">The Legend of Nefertum</h3>
-            <p class="story__text">
-              In ancient Egyptian cosmology, Nefertum rose from the primordial blue water lily to bestow sweet fragrance and emotional renewal upon the gods. We carry this sacred lineage into modern Dhaka perfumery.
-            </p>
-            <a class="link" href="#expressions">Explore Expressions <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </article>
-
-          <article class="story reveal">
-            <div class="story__media frame">
-              <img src="assets/art/A5.svg" data-art="A5" alt="Atelier Custom Series Formulation" loading="lazy" />
-            </div>
-            <h3 class="story__title">In-House Atelier Custom Series</h3>
-            <p class="story__text">
-              Proprietary small-batch artisanal formulations compounded in-house in Nefertum's Dhaka atelier. Rare resins, noble botanicals, and dedicated batch maceration matured in aged French glass.
-            </p>
-            <button class="link" type="button" data-open-atelier>Inquire Custom Series <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          </article>
-        </div>
-
-        <div class="bento__col bento__col--b">
-          <article class="story reveal">
-            <div class="story__media frame">
-              <img src="assets/art/A2.svg" data-art="A2" alt="Transparent High Concentration" loading="lazy" />
-            </div>
-            <h3 class="story__title">25–30% Noble Extrait de Parfum</h3>
-            <p class="story__text">
-              Engineered specifically for Bangladesh’s tropical heat and festive evenings. Transparently formulated with no harsh synthetic fixatives, ensuring 14+ hours of opulent sillage.
-            </p>
-            <a class="link" href="#collection">Inspect Ingredients <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </article>
-
-          <!-- Interactive Mobile Phone Device Mockup -->
-          <article class="story story--phone reveal">
-            <button class="icon-btn story__fab" type="button" data-open-cart aria-label="Open Cart">
-              <svg aria-hidden="true"><use href="#i-bag"/></svg>
-            </button>
-            <div class="phone">
-              <p class="phone__eyebrow">Dhaka Concierge</p>
-              <p class="phone__title">bKash / Nagad / COD</p>
-              <p class="phone__meta">Inside Dhaka ৳80 · Outside Dhaka ৳150</p>
-              <span class="phone__bar"></span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 9 · COLLECTION: CAROUSEL RAIL -->
-    <section class="collection wrap" id="collection">
-      <div class="collection__copy">
-        <p class="eyebrow">The Repertoire</p>
-        <h2 class="title split">Flacons of<br />distinction.</h2>
-        <p class="body reveal">
-          Handcrafted extraits and curated collector bottles. Select your format: Full Bottle (50ml/100ml), Travel Decant (10ml), or Discovery Vial (2ml).
-        </p>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px">
-          <button class="btn btn--gold reveal" type="button" data-open-cart>Open Scent Bag</button>
-          <button id="btn-open-ritual" class="btn-ritual-trigger" type="button" data-open-ritual aria-haspopup="dialog" aria-controls="modal-ritual">
-            <svg class="icon icon-sm" aria-hidden="true" style="width:15px;height:15px"><use href="#i-dropper"/></svg>
-            <span>Unsure where to start? <em>Take the 3-Question Olfactory Ritual</em></span>
-            <svg class="icon icon-xs" aria-hidden="true" style="width:12px;height:12px"><use href="#i-arrow"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="collection__rail">
-        <ul class="rail" tabindex="0" aria-label="Featured Fragrance Collection">
-          <li class="work">
-            <div class="work__frame frame"><img src="assets/art/F1.svg" data-art="F1" alt="Lotus Sacré No. 1" loading="lazy" /></div>
-            <p class="work__name">Lotus Sacré No. 1</p>
-            <p class="work__meta">Nefertum Expressions · <span class="work__price">৳2,450</span></p>
-
-            <!-- Dynamic Olfactory Metrics: Sillage Projection & Longevity Profile -->
-            <div class="work__profile" data-fragrance-id="F1" aria-label="Lotus Sacré No. 1 Olfactory Metrics">
-              <div class="work__profile-header">
-                <span class="work__profile-conc">Extrait de Parfum (30%)</span>
-                <span class="work__profile-badge">Atelier Extrait</span>
-              </div>
-              <div class="work__meters">
-                <div class="work__meter" data-metric="sillage" title="Sillage Projection: Enveloping (6–8 ft radius aura)">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-atomizer"/></svg>
-                      Sillage
-                    </span>
-                    <span class="work__meter-value">Enveloping · 88%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100" aria-label="Sillage Projection: Enveloping 88%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:88%; width:88%;" data-percent="88"></div>
-                  </div>
-                </div>
-                <div class="work__meter" data-metric="longevity" title="Longevity Profile: 14+ Hours wear on skin">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-scale"/></svg>
-                      Longevity
-                    </span>
-                    <span class="work__meter-value">14+ Hours · 82%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100" aria-label="Longevity Profile: 14+ Hours 82%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:82%; width:82%;" data-percent="82"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="work__actions">
-              <button class="pill pill--light btn-work-add" data-id="F1">Add ৳2,450</button>
-            </div>
-          </li>
-          <li class="work">
-            <div class="work__frame frame"><img src="assets/art/F2.svg" data-art="F2" alt="Smoked Agarwood 1984" loading="lazy" /></div>
-            <p class="work__name">Smoked Agarwood 1984</p>
-            <p class="work__meta">Nefertum Expressions · <span class="work__price">৳2,850</span></p>
-
-            <!-- Dynamic Olfactory Metrics: Sillage Projection & Longevity Profile -->
-            <div class="work__profile" data-fragrance-id="F2" aria-label="Smoked Agarwood 1984 Olfactory Metrics">
-              <div class="work__profile-header">
-                <span class="work__profile-conc">Extrait de Parfum (30%)</span>
-                <span class="work__profile-badge">Atelier Extrait</span>
-              </div>
-              <div class="work__meters">
-                <div class="work__meter" data-metric="sillage" title="Sillage Projection: Commanding (6–8 ft radius aura)">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-atomizer"/></svg>
-                      Sillage
-                    </span>
-                    <span class="work__meter-value">Commanding · 92%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100" aria-label="Sillage Projection: Commanding 92%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:92%; width:92%;" data-percent="92"></div>
-                  </div>
-                </div>
-                <div class="work__meter" data-metric="longevity" title="Longevity Profile: 16+ Hours wear on skin">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-scale"/></svg>
-                      Longevity
-                    </span>
-                    <span class="work__meter-value">16+ Hours · 88%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100" aria-label="Longevity Profile: 16+ Hours 88%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:88%; width:88%;" data-percent="88"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="work__actions">
-              <button class="pill pill--light btn-work-add" data-id="F2">Add ৳2,850</button>
-            </div>
-          </li>
-          <li class="work">
-            <div class="work__frame frame"><img src="assets/art/F3.svg" data-art="F3" alt="Rose of Thebes Custom Extrait" loading="lazy" /></div>
-            <p class="work__name">Rose of Thebes Custom Extrait</p>
-            <p class="work__meta">Nefertum Atelier · <span class="work__price">৳4,500</span></p>
-
-            <!-- Dynamic Olfactory Metrics: Sillage Projection & Longevity Profile -->
-            <div class="work__profile" data-fragrance-id="F3" aria-label="Rose of Thebes Custom Extrait Olfactory Metrics">
-              <div class="work__profile-header">
-                <span class="work__profile-conc">Custom Extrait (30%)</span>
-                <span class="work__profile-badge">Atelier Custom</span>
-              </div>
-              <div class="work__meters">
-                <div class="work__meter" data-metric="sillage" title="Sillage Projection: Intimate Aura (3–5 ft radius aura)">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-atomizer"/></svg>
-                      Sillage
-                    </span>
-                    <span class="work__meter-value">Intimate Aura · 70%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" aria-label="Sillage Projection: Intimate Aura 70%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:70%; width:70%;" data-percent="70"></div>
-                  </div>
-                </div>
-                <div class="work__meter" data-metric="longevity" title="Longevity Profile: 14+ Hours wear on skin">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-scale"/></svg>
-                      Longevity
-                    </span>
-                    <span class="work__meter-value">14+ Hours · 82%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100" aria-label="Longevity Profile: 14+ Hours 82%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:82%; width:82%;" data-percent="82"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="work__actions">
-              <button class="pill pill--light btn-work-add" data-id="F3">Add ৳4,500</button>
-            </div>
-          </li>
-          <li class="work">
-            <div class="work__frame frame"><img src="assets/art/F4.svg" data-art="F4" alt="Baccarat Rouge 540 Extrait" loading="lazy" /></div>
-            <p class="work__name">MFK Baccarat Rouge 540</p>
-            <p class="work__meta">Curated Authentic · <span class="work__price">৳38,500</span></p>
-
-            <!-- Dynamic Olfactory Metrics: Sillage Projection & Longevity Profile -->
-            <div class="work__profile" data-fragrance-id="F4" aria-label="MFK Baccarat Rouge 540 Olfactory Metrics">
-              <div class="work__profile-header">
-                <span class="work__profile-conc">Pure Extrait Original (35%)</span>
-                <span class="work__profile-badge">Pure Extrait</span>
-              </div>
-              <div class="work__meters">
-                <div class="work__meter" data-metric="sillage" title="Sillage Projection: Trailing Cloud (8–10+ ft radius aura)">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-atomizer"/></svg>
-                      Sillage
-                    </span>
-                    <span class="work__meter-value">Trailing Cloud · 98%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="98" aria-valuemin="0" aria-valuemax="100" aria-label="Sillage Projection: Trailing Cloud 98%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:98%; width:98%;" data-percent="98"></div>
-                  </div>
-                </div>
-                <div class="work__meter" data-metric="longevity" title="Longevity Profile: 24+ Hours wear on skin">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-scale"/></svg>
-                      Longevity
-                    </span>
-                    <span class="work__meter-value">24+ Hours · 98%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="98" aria-valuemin="0" aria-valuemax="100" aria-label="Longevity Profile: 24+ Hours 98%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:98%; width:98%;" data-percent="98"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="work__actions">
-              <button class="pill pill--light btn-work-add" data-id="F4">Add ৳38,500</button>
-            </div>
-          </li>
-          <li class="work">
-            <div class="work__frame frame"><img src="assets/art/F5.svg" data-art="F5" alt="Aventus Sovereign Batch" loading="lazy" /></div>
-            <p class="work__name">Creed Aventus Sovereign</p>
-            <p class="work__meta">Curated Authentic · <span class="work__price">৳34,000</span></p>
-
-            <!-- Dynamic Olfactory Metrics: Sillage Projection & Longevity Profile -->
-            <div class="work__profile" data-fragrance-id="F5" aria-label="Creed Aventus Sovereign Olfactory Metrics">
-              <div class="work__profile-header">
-                <span class="work__profile-conc">Eau de Parfum (22%)</span>
-                <span class="work__profile-badge">Eau de Parfum</span>
-              </div>
-              <div class="work__meters">
-                <div class="work__meter" data-metric="sillage" title="Sillage Projection: Magnetic (4–6 ft radius aura)">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-atomizer"/></svg>
-                      Sillage
-                    </span>
-                    <span class="work__meter-value">Magnetic · 80%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-label="Sillage Projection: Magnetic 80%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:80%; width:80%;" data-percent="80"></div>
-                  </div>
-                </div>
-                <div class="work__meter" data-metric="longevity" title="Longevity Profile: 14+ Hours wear on skin">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-scale"/></svg>
-                      Longevity
-                    </span>
-                    <span class="work__meter-value">14+ Hours · 82%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100" aria-label="Longevity Profile: 14+ Hours 82%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:82%; width:82%;" data-percent="82"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="work__actions">
-              <button class="pill pill--light btn-work-add" data-id="F5">Add ৳34,000</button>
-            </div>
-          </li>
-          <li class="work">
-            <div class="work__frame frame"><img src="assets/art/F6.svg" data-art="F6" alt="Hacivat Extrait" loading="lazy" /></div>
-            <p class="work__name">Nishane Hacivat Extrait</p>
-            <p class="work__meta">Curated Authentic · <span class="work__price">৳18,200</span></p>
-
-            <!-- Dynamic Olfactory Metrics: Sillage Projection & Longevity Profile -->
-            <div class="work__profile" data-fragrance-id="F6" aria-label="Nishane Hacivat Extrait Olfactory Metrics">
-              <div class="work__profile-header">
-                <span class="work__profile-conc">Extrait de Parfum (30%)</span>
-                <span class="work__profile-badge">Atelier Extrait</span>
-              </div>
-              <div class="work__meters">
-                <div class="work__meter" data-metric="sillage" title="Sillage Projection: Potent (5–7 ft radius aura)">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-atomizer"/></svg>
-                      Sillage
-                    </span>
-                    <span class="work__meter-value">Potent · 86%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="86" aria-valuemin="0" aria-valuemax="100" aria-label="Sillage Projection: Potent 86%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:86%; width:86%;" data-percent="86"></div>
-                  </div>
-                </div>
-                <div class="work__meter" data-metric="longevity" title="Longevity Profile: 16+ Hours wear on skin">
-                  <div class="work__meter-top">
-                    <span class="work__meter-label">
-                      <svg class="work__meter-icon" aria-hidden="true"><use href="#i-scale"/></svg>
-                      Longevity
-                    </span>
-                    <span class="work__meter-value">16+ Hours · 88%</span>
-                  </div>
-                  <div class="work__meter-track" role="progressbar" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100" aria-label="Longevity Profile: 16+ Hours 88%">
-                    <div class="work__meter-fill is-animated" style="--meter-fill-width:88%; width:88%;" data-percent="88"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="work__actions">
-              <button class="pill pill--light btn-work-add" data-id="F6">Add ৳18,200</button>
-            </div>
-          </li>
-        </ul>
-
-        <div class="rail__controls">
-          <button class="round-btn" type="button" data-rail="-1" aria-label="Previous works">
+        <div class="s-carousel-wrap">
+          <div class="s-products-track" id="products-track" data-testid="products-track" role="list">
+            <!-- Dynamically rendered Sorrel fragrance cards with interactive size swatches -->
+          </div>
+          <button class="s-carousel-arrow s-carousel-arrow--prev" id="btn-carousel-prev" type="button" aria-label="Previous fragrances">
             <svg aria-hidden="true"><use href="#i-left"/></svg>
           </button>
-          <button class="round-btn" type="button" data-rail="1" aria-label="Next works">
+          <button class="s-carousel-arrow s-carousel-arrow--next" id="btn-carousel-next" type="button" aria-label="Next fragrances">
             <svg aria-hidden="true"><use href="#i-right"/></svg>
           </button>
-          <span class="rail__bar" aria-hidden="true"><span class="rail__fill"></span></span>
         </div>
 
-        <!-- The Collector's Duet & Discovery Coffret Exploration · Atelier Pairings -->
-        <div class="combo-offer-strip" style="margin-top:24px;padding:20px 24px;background:var(--card);border:1px solid var(--gold);border-radius:var(--r-card);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
-          <div>
-            <span class="pill pill--gold" style="font-size:12px;padding:4px 12px">Atelier Curation · The Collector's Duet</span>
-            <h3 style="font-size:var(--fs-h3);margin-top:4px;font-weight:700">The Collector's Duet &amp; Discovery Coffret</h3>
-            <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:2px">
-              Pair two signature 50ml flacons to craft a personal layering signature with Atelier Duet Courtesy (-৳400), accompanied by complimentary handcrafted coffret and wax seal.
-            </p>
+        <div class="s-carousel-foot">
+          <div class="s-progress-track" aria-hidden="true">
+            <div class="s-progress-bar" id="carousel-progress-bar"></div>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button type="button" class="btn btn--gold btn-open-combo" data-combo-type="duo" id="btn-curate-duo">Build Duo Flacons (Save ৳400)</button>
-            <button type="button" class="btn btn-open-combo" data-combo-type="trio" id="btn-curate-trio" style="border:1px solid var(--gold);background:var(--paper);color:var(--ink)">Curate Discovery Triptych (৳1,250)</button>
-          </div>
+          <span class="s-mono" id="catalog-count-label" style="font-size:12px;color:var(--muted)">26 creations</span>
         </div>
       </div>
     </section>
 
-    <!-- 10 · GALLERY WALL: MASTERPIECE CENTERPIECE -->
-    <section class="gallery" id="gallery" aria-labelledby="gallery-title">
-      <h2 class="sr-only" id="gallery-title">Masterpiece Fragrance Gallery</h2>
-      <div class="wall wrap">
-        <div class="dock" aria-hidden="true">
-          <span><svg><use href="#i-flower"/></svg></span>
-          <span class="dock--red"><svg><use href="#i-dropper"/></svg></span>
-          <span><svg><use href="#i-atomizer"/></svg></span>
-          <span class="dock__mark"><svg><use href="#i-mark"/></svg></span>
-          <span><svg><use href="#i-flacon"/></svg></span>
-          <span class="dock--red"><svg><use href="#i-shield"/></svg></span>
-          <span><svg><use href="#i-scale"/></svg></span>
+    <!-- 3. SCROLL-ILLUMINATED CRAFT MANIFESTO -->
+    <section class="s-craft" id="about" aria-label="Our Dhaka perfumery philosophy">
+      <div class="s-wrap">
+        <div class="s-craft__frame">
+          <img
+            src="/src/assets/images/nefertum_atelier_wall_1795070135504.jpg"
+            alt="Backlit walnut apothecary wall in NEFERTUM Dhaka salon displaying amber and cobalt maceration flacons behind a fluted limestone counter with brass balance scales"
+            referrerpolicy="no-referrer"
+          />
+          <div class="s-craft__scrim" aria-hidden="true"></div>
+          <p class="s-craft__text" id="craft-manifesto">
+            We compound <em>fragrance</em> you can trust for years to come, through humid mornings and <em>Dhaka evenings</em>. Every flacon is macerated in small batches in our Gulshan atelier, from <em>rare botanicals</em> and honest provenance.
+          </p>
         </div>
+      </div>
+    </section>
 
-        <div class="wall__grid">
-          <figure class="wall__tile frame" style="--c:1;--r:1"><img src="assets/art/A1.svg" data-art="A1" alt="Fragrance Tile 1" loading="lazy" /></figure>
-          <figure class="wall__tile frame" style="--c:2;--r:1"><img src="assets/art/A2.svg" data-art="A2" alt="Fragrance Tile 2" loading="lazy" /></figure>
-          <figure class="wall__tile frame" style="--c:4;--r:1"><img src="assets/art/A3.svg" data-art="A3" alt="Fragrance Tile 3" loading="lazy" /></figure>
-          <figure class="wall__tile frame" style="--c:5;--r:1"><img src="assets/art/A4.svg" data-art="A4" alt="Fragrance Tile 4" loading="lazy" /></figure>
+    <!-- 4. THREE SACRED PILL-SHAPED VALUE CARDS -->
+    <section class="s-values" aria-label="What Nefertum stands for">
+      <div class="s-wrap">
+        <ul class="s-values__grid">
+          <li class="s-value-card">
+            <span class="s-value-card__ico" aria-hidden="true"><svg><use href="#i-dropper"/></svg></span>
+            <p class="s-value-card__copy">
+              <em>Cold Macerated</em>
+              <span>25–32% Extrait de Parfum</span>
+              <span class="s-value-card__sub">14–24h longevity in Dhaka climate</span>
+            </p>
+          </li>
+          <li class="s-value-card s-value-card--pill">
+            <span class="s-value-card__ico" aria-hidden="true"><svg><use href="#i-mark"/></svg></span>
+            <p class="s-value-card__copy">
+              <em>Five Sacred Pillars</em>
+              <span>Ritual · Awakening · Craft</span>
+              <span class="s-value-card__sub">Heritage &amp; Emotional Renewal</span>
+            </p>
+          </li>
+          <li class="s-value-card">
+            <span class="s-value-card__ico" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+            <p class="s-value-card__copy">
+              <em>Verified Provenance</em>
+              <span>Transparent Three Ranges</span>
+              <span class="s-value-card__sub">Inspired, Custom Atelier &amp; Authentic</span>
+            </p>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-          <figure class="wall__tile frame" style="--c:1;--r:2"><img src="assets/art/B4.svg" data-art="B4" alt="Fragrance Tile 5" loading="lazy" /></figure>
-          <figure class="wall__tile frame" style="--c:2;--r:2"><img src="assets/art/B5.svg" data-art="B5" alt="Fragrance Tile 6" loading="lazy" /></figure>
+    <!-- 5. FOUR-COLUMN PORTRAIT RANGES SHOWCASE -->
+    <section class="s-cats" aria-labelledby="ranges-heading">
+      <div class="s-wrap">
+        <h2 class="s-h2" id="ranges-heading">
+          Explore our sacred and<br/>climate-crafted <span class="s-spark" aria-hidden="true">✧</span> <em>Ranges</em>
+        </h2>
 
-          <!-- Centerpiece Feature -->
-          <div class="wall__slot">
-            <div class="feature">
-              <div class="feature__media frame" data-art="A1" style="cursor:pointer" title="Inspect Nefertum No. 1 Sovereign Masterpiece">
-                <img src="assets/art/A1.svg" data-art="A1" alt="Nefertum No. 1 Sovereign Masterpiece" loading="lazy" />
-                <button class="pill pill--light feature__like" type="button" aria-label="Save to Scent Wardrobe">
-                  <svg aria-hidden="true"><use href="#i-heart"/></svg>
-                  <span>Save</span>
-                </button>
-                <span class="chip chip--gold feature__chip">@masterpiece</span>
-                <div class="feature__name">
-                  <span class="feature__face">NF</span>
-                  <span>Nefertum No. 1<small>Blue Lotus &amp; Smoked Oud · 30% Extrait</small></span>
-                </div>
-              </div>
+        <ul class="s-cats__grid">
+          <li class="s-cat-card">
+            <img src="/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg" alt="Nefertum Expressions Inspired Perfumes crystal extrait flacon" referrerpolicy="no-referrer" />
+            <div class="s-cat-card__scrim" aria-hidden="true"></div>
+            <div class="s-cat-card__content">
+              <p class="s-cat-card__title">Explore <em>Expressions</em></p>
+              <p class="s-cat-card__meta">Inspired Perfumes · 30% Extrait</p>
+              <button class="s-cat-card__btn" type="button" data-jump-range="expressions">Shop →</button>
+            </div>
+          </li>
+
+          <li class="s-cat-card">
+            <img src="/src/assets/images/nefertum_flacon_rose_1795070135027.jpg" alt="Nefertum Atelier Custom Perfumes rose crystal flacon" referrerpolicy="no-referrer" />
+            <div class="s-cat-card__scrim" aria-hidden="true"></div>
+            <div class="s-cat-card__content">
+              <p class="s-cat-card__title">Explore <em>Atelier</em></p>
+              <p class="s-cat-card__meta">In-House Dhaka Custom Series</p>
+              <button class="s-cat-card__btn" type="button" data-jump-range="atelier">Shop →</button>
+            </div>
+          </li>
+
+          <li class="s-cat-card">
+            <img src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Nefertum Curated Authentic Perfumes cobalt crystal flacon" referrerpolicy="no-referrer" />
+            <div class="s-cat-card__scrim" aria-hidden="true"></div>
+            <div class="s-cat-card__content">
+              <p class="s-cat-card__title">Explore <em>Curated</em></p>
+              <p class="s-cat-card__meta">Authentic Sealed Niche Houses</p>
+              <button class="s-cat-card__btn" type="button" data-jump-range="curated">Shop →</button>
+            </div>
+          </li>
+
+          <li class="s-cat-card">
+            <img src="/src/assets/images/nefertum_flacon_oud_1795070134997.jpg" alt="Nefertum Decant Vault smoked amber oud flacon" referrerpolicy="no-referrer" />
+            <div class="s-cat-card__scrim" aria-hidden="true"></div>
+            <div class="s-cat-card__content">
+              <p class="s-cat-card__title">Explore <em>Decants</em></p>
+              <p class="s-cat-card__meta">2ml–10ml Fresh Glass Atomizers</p>
+              <button class="s-cat-card__btn" type="button" data-jump-range="vault">Shop →</button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. BEST SELLERS EDITORIAL SPLIT -->
+    <section class="s-feature" id="best" aria-labelledby="best-heading">
+      <div class="s-wrap">
+        <div class="s-feature__grid">
+          <div class="s-feature__copy">
+            <p class="s-feature__eyebrow">Signature House Trio · Dhaka</p>
+            <h2 class="s-feature__title" id="best-heading">Best <em>sellers</em></h2>
+            <p class="s-feature__desc">
+              Our three most-collected flacons—Lotus Sacré, Smoked Agarwood 1984, and Rose of Thebes—poured into heavy tinted glass with brushed antique brass caps that shield every botanical oil from light and humidity.
+            </p>
+            <div class="s-feature__actions">
+              <a class="s-btn s-btn--ink" href="#shop">Shop bestsellers →</a>
+              <button class="s-btn s-btn--ghost" type="button" id="btn-open-ritual">Scent Ritual Matcher</button>
             </div>
           </div>
 
-          <figure class="wall__tile frame" style="--c:4;--r:2"><img src="assets/art/A5.svg" data-art="A5" alt="Fragrance Tile 7" loading="lazy" /></figure>
-          <figure class="wall__tile frame" style="--c:5;--r:2"><img src="assets/art/A6.svg" data-art="A6" alt="Fragrance Tile 8" loading="lazy" /></figure>
-
-          <figure class="wall__tile frame" style="--c:1;--r:3"><img src="assets/art/A7.svg" data-art="A7" alt="Fragrance Tile 9" loading="lazy" /></figure>
-          <figure class="wall__tile frame" style="--c:2;--r:3"><img src="assets/art/A8.svg" data-art="A8" alt="Fragrance Tile 10" loading="lazy" /></figure>
-          <figure class="wall__tile frame" style="--c:4;--r:3"><img src="assets/art/B6.svg" data-art="B6" alt="Fragrance Tile 11" loading="lazy" /></figure>
-          <figure class="wall__tile frame" style="--c:5;--r:3"><img src="assets/art/B2.svg" data-art="B2" alt="Fragrance Tile 12" loading="lazy" /></figure>
+          <div class="s-feature__media">
+            <img
+              src="/src/assets/images/nefertum_trio_bestsellers_1795070135681.jpg"
+              alt="Three matching NEFERTUM heavy glass perfume flacons in deep lapis, smoked amber, and obsidian with brushed brass caps on travertine stone"
+              referrerpolicy="no-referrer"
+            />
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 11 · SCENT SIZES / FLACON VOLUMES -->
-    <section class="membership wrap" id="membership">
-      <div class="membership__copy">
-        <svg class="membership__mark" aria-hidden="true"><use href="#g-sun"/></svg>
-        <h2 class="title split">The Scent Sizes</h2>
-        <p class="body reveal">
-          Compounded at 25–32% pure Extrait concentration in our Dhaka atelier. Select your preferred flacon format, from pocket travel discovery to our grand extrait masterwork.
+    <!-- 7. IN-HOUSE ATELIER CUSTOM SERIES (FLIPPED EDITORIAL SPLIT) -->
+    <section class="s-feature s-feature--flip" id="atelier-feature" aria-labelledby="atelier-heading">
+      <div class="s-wrap">
+        <div class="s-feature__grid">
+          <div class="s-feature__media">
+            <img
+              src="/src/assets/images/nefertum_custom_atelier_1795070135577.jpg"
+              alt="Artisanal NEFERTUM Atelier amber crystal extrait bottle beside raw Sylhet agarwood chips, golden frankincense resin, dried Taif rose petals, and a glass pipette"
+              referrerpolicy="no-referrer"
+            />
+          </div>
+
+          <div class="s-feature__copy">
+            <p class="s-feature__eyebrow">Nefertum Atelier — Custom Perfumes</p>
+            <h2 class="s-feature__title" id="atelier-heading">Atelier <em>Custom Series</em></h2>
+            <p class="s-feature__desc">
+              Small-batch formulations compounded in-house at our Road 45, Gulshan 2 salon. Select your dominant accord—Sylhet wild agarwood, blue lotus absolute, or Taif rose—aged six weeks and sealed with a custom brass nameplate.
+            </p>
+            <div class="s-feature__actions">
+              <button class="s-btn s-btn--ink" type="button" id="btn-open-atelier">Commission Custom Series →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. STAGGERED EDITORIAL GALLERY CAROUSEL -->
+    <section class="s-gallery" id="gallery" aria-labelledby="gallery-heading">
+      <div class="s-wrap">
+        <div class="s-section-head">
+          <h2 class="s-h2" id="gallery-heading">
+            Thoughtful, scent-first rituals<br/>and heritage <span class="s-spark" aria-hidden="true">✧</span> <em>Gallery</em>
+          </h2>
+          <div class="s-gallery__controls">
+            <button class="s-circle-btn" id="btn-gallery-prev" type="button" aria-label="Scroll gallery back">
+              <svg aria-hidden="true"><use href="#i-left"/></svg>
+            </button>
+            <button class="s-circle-btn" id="btn-gallery-next" type="button" aria-label="Scroll gallery forward">
+              <svg aria-hidden="true"><use href="#i-right"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ul class="s-gallery__track" id="gallery-track">
+        <li class="s-gallery__item s-gallery__item--wide">
+          <img src="/src/assets/images/nefertum_hero_sanctuary_1795070136056.jpg" alt="Sacred blue water lily lotus beside amber and lapis flacons" referrerpolicy="no-referrer" />
+          <p class="s-gallery__caption"><em>Lotus</em> Awakening</p>
+        </li>
+        <li class="s-gallery__item s-gallery__item--tall">
+          <img src="/src/assets/images/nefertum_flacon_oud_1795070134997.jpg" alt="Sylhet wild agarwood oud flacon on sandstone" referrerpolicy="no-referrer" />
+          <p class="s-gallery__caption"><em>Sylhet</em> Agarwood</p>
+        </li>
+        <li class="s-gallery__item s-gallery__item--wide">
+          <img src="/src/assets/images/nefertum_atelier_wall_1795070135504.jpg" alt="Six-week cold maceration apothecary shelves in Dhaka" referrerpolicy="no-referrer" />
+          <p class="s-gallery__caption"><em>Cold</em> Maceration</p>
+        </li>
+        <li class="s-gallery__item s-gallery__item--tall">
+          <img src="/src/assets/images/nefertum_flacon_rose_1795070135027.jpg" alt="Rose of Thebes flacon with Taif rose petals" referrerpolicy="no-referrer" />
+          <p class="s-gallery__caption"><em>Taif</em> Rose Harvest</p>
+        </li>
+        <li class="s-gallery__item s-gallery__item--wide">
+          <img src="/src/assets/images/nefertum_custom_atelier_1795070135577.jpg" alt="In-house brass collar flacon with raw frankincense and agarwood" referrerpolicy="no-referrer" />
+          <p class="s-gallery__caption"><em>Small</em> Batch Alchemy</p>
+        </li>
+        <li class="s-gallery__item s-gallery__item--tall">
+          <img src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Authentic curated niche crystal flacon with brass travel atomizer" referrerpolicy="no-referrer" />
+          <p class="s-gallery__caption"><em>Curated</em> Niche Vault</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 9. PATRON REVIEWS MARQUEE STRIP -->
+    <section class="s-reviews" aria-label="Verified Patron Reviews">
+      <div class="s-wrap">
+        <div class="s-reviews__box">
+          <div>
+            <p class="s-reviews__score" id="reviews-avg-score">4.9<span>/5</span></p>
+            <p class="s-reviews__meta">
+              Verified patron impressions across Dhaka, Chattogram, and Sylhet for our 30% Extrait &amp; Decant Vault.
+            </p>
+            <button class="s-head-link" type="button" id="btn-open-track">Track an order →</button>
+          </div>
+
+          <div class="s-marquee" aria-label="Patron testimonials">
+            <ul class="s-marquee__track" id="reviews-marquee-track">
+              <!-- Populated from verified Dhaka patron reviews -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. EDITORIAL COMMITMENT WITH INLINE PHOTO PILLS -->
+    <section class="s-promise" aria-label="Our commitment">
+      <div class="s-wrap">
+        <p class="s-promise__text">
+          Discover our commitment to
+          <span class="s-inline-pill"><img src="/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg" alt="" referrerpolicy="no-referrer" /></span>
+          <em>honest provenance</em>, high-oil extraits and
+          <span class="s-inline-pill"><img src="/src/assets/images/nefertum_custom_atelier_1795070135577.jpg" alt="" referrerpolicy="no-referrer" /></span>
+          <em>Dhaka craftsmanship</em>, all compounded to honor sacred heritage and <em>emotional renewal</em>.
         </p>
-      </div>
 
-      <div class="plans" role="region" aria-label="Available Flacon Sizes">
-        <div class="plan btn-select-size" style="--t:-5deg" data-size="15ml" tabindex="0" role="button" aria-label="Explore 15ml Flacon">
-          <p class="plan__name">15ml Flacon</p>
-          <p class="plan__price"><sup>৳</sup>750<span>from</span></p>
-          <p class="plan__note">Portable artisanal pocket flacon engineered for seamless re-application and intimate discovery on the move.</p>
-        </div>
-
-        <div class="plan plan--popular btn-select-size" style="--t:3deg" data-size="30ml" tabindex="0" role="button" aria-label="Explore 30ml Signature Flacon">
-          <p class="plan__name"><span>30ml Flacon</span> <span class="plan__badge">Popular</span></p>
-          <p class="plan__price"><sup>৳</sup>1,450<span>from</span></p>
-          <p class="plan__note">The house signature volume. The ideal balance of presence, sillage longevity, and everyday ritual devotion.</p>
-        </div>
-
-        <div class="plan btn-select-size" style="--t:6deg" data-size="50ml" tabindex="0" role="button" aria-label="Explore 50ml Grand Extrait Flacon">
-          <p class="plan__name">50ml Flacon</p>
-          <p class="plan__price"><sup>৳</sup>2,350<span>from</span></p>
-          <p class="plan__note">Heavy glass master flacon with brass collar ring, black wax seal stamp, and enduring cold-macerated sillage.</p>
+        <div class="s-promise__utils">
+          <span>Inside Dhaka ৳80 (24–48h)</span>
+          <span aria-hidden="true">·</span>
+          <span>Outside Dhaka ৳150 (48–72h)</span>
+          <span aria-hidden="true">·</span>
+          <span>Free shipping ৳5,000+</span>
+          <span aria-hidden="true">·</span>
+          <span>COD · bKash · Nagad</span>
+          <span aria-hidden="true">·</span>
+          <button type="button" id="promise-open-track">Track Dispatch</button>
+          <span aria-hidden="true">·</span>
+          <a href="/admin">Corbel Operations Backend ↗</a>
         </div>
       </div>
-    </section>
-
-    <!-- 12 · BAND: MARQUEE RIBBON & FALLING TOKENS -->
-    <section class="band wrap" aria-label="The god of fragrance reborn in Dhaka">
-      <div class="band__panel">
-        <div class="band__marquee" aria-hidden="true">
-          <div class="band__track">
-            <span>The god of fragrance, reborn</span><span class="band__thumb frame"><img src="assets/art/A1.svg" data-art="A1" alt="" loading="lazy" /></span>
-            <span>25–30% Noble Extrait</span><span class="band__thumb frame"><img src="assets/art/A4.svg" data-art="A4" alt="" loading="lazy" /></span>
-            <span>Dhaka Atelier Craft</span><span class="band__thumb frame"><img src="assets/art/A2.svg" data-art="A2" alt="" loading="lazy" /></span>
-          </div>
-          <div class="band__track" aria-hidden="true">
-            <span>The god of fragrance, reborn</span><span class="band__thumb frame"><img src="assets/art/A1.svg" data-art="A1" alt="" loading="lazy" /></span>
-            <span>25–30% Noble Extrait</span><span class="band__thumb frame"><img src="assets/art/A4.svg" data-art="A4" alt="" loading="lazy" /></span>
-            <span>Dhaka Atelier Craft</span><span class="band__thumb frame"><img src="assets/art/A2.svg" data-art="A2" alt="" loading="lazy" /></span>
-          </div>
-        </div>
-
-        <span class="band__ghost" aria-hidden="true">NEFERTUM</span>
-
-        <div class="band__tray" aria-hidden="true">
-          <span class="token" style="--l:4%;--b:0;--r:-12deg"><svg><use href="#g-lotus"/></svg></span>
-          <span class="token" style="--l:12%;--b:44px;--r:20deg"><svg><use href="#i-flacon"/></svg></span>
-          <span class="token" style="--l:18%;--b:0;--r:8deg"><svg><use href="#i-dropper"/></svg></span>
-          <span class="token" style="--l:28%;--b:0;--r:-24deg"><svg><use href="#g-ankh"/></svg></span>
-          <span class="token" style="--l:36%;--b:38px;--r:14deg"><svg><use href="#i-scale"/></svg></span>
-          <span class="token" style="--l:54%;--b:0;--r:30deg"><svg><use href="#g-sun"/></svg></span>
-          <span class="token" style="--l:68%;--b:0;--r:-18deg"><svg><use href="#i-shield"/></svg></span>
-          <span class="token" style="--l:82%;--b:46px;--r:10deg"><svg><use href="#i-atomizer"/></svg></span>
-          <span class="token" style="--l:92%;--b:0;--r:4deg"><svg><use href="#g-pyramid"/></svg></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 13 · CLOSING SPLIT EDITORIAL CARDS -->
-    <section class="closing wrap" aria-labelledby="closing-title">
-      <h2 class="sr-only" id="closing-title">Atelier Commission &amp; Nationwide Delivery</h2>
-      <article class="close-card close-card--atelier reveal">
-        <div class="close-card__media frame"><img src="assets/art/A5.svg" data-art="A5" alt="Atelier Custom Formulation" loading="lazy" /></div>
-        <div class="close-card__body">
-          <svg aria-hidden="true"><use href="#i-flacon"/></svg>
-          <h3>In-house custom atelier series</h3>
-          <p>Proprietary small-batch artisanal formulations compounded in-house in Nefertum's Dhaka atelier with rare resins and noble botanicals.</p>
-          <button class="btn btn--gold" type="button" data-open-atelier>Inquire Custom Formulation</button>
-        </div>
-      </article>
-
-      <article class="close-card close-card--operations reveal">
-        <div class="close-card__media frame"><img src="assets/art/A1.svg" data-art="A1" alt="Bangladesh Delivery" loading="lazy" /></div>
-        <div class="close-card__body">
-          <svg aria-hidden="true"><use href="#i-shield"/></svg>
-          <h3>Nationwide Bangladesh delivery</h3>
-          <p>Inside Dhaka ৳80 (24–48 hours) · Outside Dhaka ৳150 (48–72 hours). Cash on Delivery, bKash &amp; Nagad verified. Free delivery on orders ৳5,000+.</p>
-          <button class="btn btn--ink" type="button" data-open-cart>Order Discovery Set</button>
-        </div>
-      </article>
     </section>
   </main>
 
-  <!-- 14 · FOOTER -->
-  <footer class="footer wrap">
-    <div class="footer__brand">
-      <p class="footer__title">NEFERTUM <span style="font-size:12px;letter-spacing:0.18em;font-weight:400;opacity:0.75">(N-E-F-E-R-T-U-M)</span></p>
-      <p class="footer__text">
-        "The god of fragrance, reborn."<br />
-        Operating Hub: Dhaka, Bangladesh · Asia/Dhaka Timezone.<br />
-        Dedicated to the ancient sacred pillars: <em>Ritual, Awakening, Craft, Heritage, and Emotional Renewal</em>.
-      </p>
+  <!-- 11. MONUMENTAL OBSIDIAN MIDNIGHT FOOTER -->
+  <footer class="s-footer" aria-label="Site Footer">
+    <div class="s-wrap">
+      <div class="s-footer__top">
+        <div>
+          <h2 class="s-footer__lead">Atelier notes,<br/><em>once a month</em></h2>
+          <form class="s-newsletter" id="newsletter-form" novalidate>
+            <label for="newsletter-email" class="sr-only">Email address</label>
+            <input id="newsletter-email" type="email" placeholder="patron@nefertum.com.bd" required />
+            <button class="s-btn s-btn--cream" type="submit">Subscribe</button>
+            <p class="s-newsletter__msg" id="newsletter-msg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
 
-      <div class="footer__pills">
-        <span class="footer__pill">Expressions (Inspired)</span>
-        <span class="footer__pill">Atelier (Custom Series)</span>
-        <span class="footer__pill">Curated (Authentic)</span>
-        <span class="footer__pill">৳ BDT Currency</span>
+        <nav class="s-footer__cols" aria-label="Footer navigation">
+          <div class="s-footer__col">
+            <p class="s-footer__col-title">Collections</p>
+            <ul>
+              <li><button type="button" data-jump-range="expressions">Expressions (Inspired)</button></li>
+              <li><button type="button" data-jump-range="atelier">Atelier (Custom)</button></li>
+              <li><button type="button" data-jump-range="curated">Curated (Authentic)</button></li>
+              <li><button type="button" data-jump-range="vault">Decant Vault (2ml–10ml)</button></li>
+            </ul>
+          </div>
+
+          <div class="s-footer__col">
+            <p class="s-footer__col-title">House</p>
+            <ul>
+              <li><a href="#about">Gulshan 2 Salon</a></li>
+              <li><button type="button" id="footer-open-atelier">Custom Commission</button></li>
+              <li><button type="button" id="footer-open-ritual">Scent Ritual Matcher</button></li>
+              <li><a href="/admin">Corbel Backend (/admin) ↗</a></li>
+            </ul>
+          </div>
+
+          <div class="s-footer__col">
+            <p class="s-footer__col-title">Concierge</p>
+            <ul>
+              <li><button type="button" id="footer-open-track">Track Dispatch Order</button></li>
+              <li><button type="button" id="footer-open-auth">Patron Account &amp; Chat</button></li>
+              <li><a href="#shop">Promo Code: DECANT8</a></li>
+              <li><a href="mailto:concierge@nefertum.com.bd">concierge@nefertum.com.bd</a></li>
+            </ul>
+          </div>
+        </nav>
       </div>
 
-      <div class="footer__social">
-        <a class="icon-btn" href="#top" aria-label="Nefertum Instagram"><svg aria-hidden="true"><use href="#g-lotus"/></svg></a>
-        <a class="icon-btn" href="#top" aria-label="Nefertum Atelier WhatsApp"><svg aria-hidden="true"><use href="#g-sun"/></svg></a>
-        <a class="icon-btn" href="#top" aria-label="Nefertum Dispatch Hub"><svg aria-hidden="true"><use href="#i-globe"/></svg></a>
+      <p class="s-footer__wordmark" aria-hidden="true">NEFERTUM</p>
+
+      <div class="s-footer__bottom">
+        <p style="margin:0">© 2026 NEFERTUM (N-E-F-E-R-T-U-M) · Road 45, Gulshan 2, Dhaka 1212, Bangladesh · Asia/Dhaka</p>
+        <a href="#top">Back to top ↑</a>
       </div>
     </div>
-
-    <nav class="footer__cols" aria-label="Footer Navigation">
-      <ul>
-        <li><strong>Three Ranges</strong></li>
-        <li><a href="#expressions">Nefertum Expressions</a></li>
-        <li><a href="#atelier">Nefertum Atelier (Custom Series) <span class="tag tag--new">Dhaka</span></a></li>
-        <li><a href="#curated">Nefertum Curated (Authentic)</a></li>
-        <li><a href="#collection">Shop Full Collection</a></li>
-      </ul>
-      <ul>
-        <li><strong>Olfactory Ritual</strong></li>
-        <li><a href="#notes">Scent Architecture (Pyramid)</a></li>
-        <li><a href="#studio">Gulshan Studio Sessions</a></li>
-        <li><a href="#membership">The Scent Sizes</a></li>
-        <li><a href="#stories">The Legend of Nefertum</a></li>
-      </ul>
-      <ul>
-        <li><strong>Bangladesh Operations</strong></li>
-        <li><span>Inside Dhaka: ৳80</span></li>
-        <li><span>Outside Dhaka: ৳150</span></li>
-        <li><span>Payments: COD, bKash, Nagad</span></li>
-        <li><a href="#notes" data-open-track>Track Your Order</a></li>
-        <li><a href="#notes" data-open-brands>Fragrance Houses (A–Z)</a></li>
-        <li><span>Contact: concierge@nefertum.bd</span></li>
-      </ul>
-    </nav>
-
-    <p class="footer__legal">
-      © 2026 NEFERTUM Fragrance House. All rights reserved. Dhaka, Bangladesh.
-    </p>
   </footer>
 
-  <!-- 15 · SLIDE-OUT CART & BANGLADESH CHECKOUT DRAWER -->
-  <div class="drawer-backdrop" aria-hidden="true"></div>
-  <aside class="drawer" aria-label="Your Scent Bag & Checkout" role="dialog">
-    <div class="drawer__head">
-      <h3 class="drawer__title">Your Scent Bag</h3>
-      <button class="icon-btn" type="button" data-close-cart aria-label="Close Bag">
+  <!-- ======================================================================
+       SLIDE-OVER SHOPPING BAG & BANGLADESH CHECKOUT DRAWER
+       ====================================================================== -->
+  <aside class="s-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+    <header class="s-drawer__head">
+      <h2 class="s-drawer__title" id="cart-drawer-title">Scent Bag</h2>
+      <button class="s-close-btn" type="button" data-close-overlay aria-label="Close shopping bag">
         <svg aria-hidden="true"><use href="#i-x"/></svg>
       </button>
-    </div>
-
-    <div class="drawer__items">
-      <!-- Populated dynamically by nefertum.js -->
-    </div>
-
-    <div class="drawer__checkout">
-      <div>
-        <label style="font-size:var(--fs-xs);font-weight:600;display:block;margin-bottom:6px">Delivery Destination (Bangladesh):</label>
-        <div class="delivery-options">
-          <label class="radio-choice">
-            <div>
-              <input type="radio" name="delivery_zone" value="inside_dhaka" checked />
-              <strong style="margin-left:6px">Inside Dhaka (৳80)</strong>
-              <div style="color:var(--muted);font-size:12px;margin-left:22px">24–48 Hours Express Delivery</div>
-            </div>
-            <span style="font-family:var(--font-mono);font-weight:600">৳80</span>
-          </label>
-          <label class="radio-choice">
-            <div>
-              <input type="radio" name="delivery_zone" value="outside_dhaka" />
-              <strong style="margin-left:6px">Outside Dhaka (৳150)</strong>
-              <div style="color:var(--muted);font-size:12px;margin-left:22px">48–72 Hours (Chittagong, Sylhet, etc.)</div>
-            </div>
-            <span style="font-family:var(--font-mono);font-weight:600">৳150</span>
-          </label>
-        </div>
-      </div>
-
-      <div style="margin-top:6px">
-        <label style="font-size:var(--fs-xs);font-weight:600;display:block;margin-bottom:6px">Payment Method:</label>
-        <div class="payment-options">
-          <label class="radio-choice">
-            <div>
-              <input type="radio" name="payment_method" value="cod" checked />
-              <strong style="margin-left:6px">Cash on Delivery (COD)</strong>
-            </div>
-            <span style="font-size:12px;color:var(--muted)">Pay upon arrival</span>
-          </label>
-          <label class="radio-choice">
-            <div>
-              <input type="radio" name="payment_method" value="bkash" />
-              <strong style="margin-left:6px">bKash Payment</strong>
-            </div>
-            <span class="merchant-badge merchant-badge--bkash">Merchant</span>
-          </label>
-          <label class="radio-choice">
-            <div>
-              <input type="radio" name="payment_method" value="nagad" />
-              <strong style="margin-left:6px">Nagad Payment</strong>
-            </div>
-            <span class="merchant-badge merchant-badge--nagad">Merchant</span>
-          </label>
-        </div>
-        <div id="payment-guide" style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4">
-          <strong>Cash on Delivery:</strong> Pay safely in cash to our courier upon doorstep delivery in Dhaka or across Bangladesh.
-        </div>
-        <div id="wallet-trx-fields" class="wallet-trx-box" style="display:none">
-          <p class="wallet-trx-box__hint">Merchant Settlement: Send payment to <strong class="mono">01711-000001</strong> and enter your sender wallet number &amp; TrxID below.</p>
-          <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <div>
-              <label for="payment-sender-phone" class="sr-only">Wallet Sender Number</label>
-              <input type="tel" id="payment-sender-phone" placeholder="Sender Wallet (017...)" autocomplete="tel" />
-            </div>
-            <div>
-              <label for="payment-trx-id" class="sr-only">Wallet Transaction ID (TrxID)</label>
-              <input type="text" id="payment-trx-id" placeholder="TrxID (e.g. BKS94827X)" maxlength="24" class="mono" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Customer Checkout Details Form -->
-      <form id="checkout-form" style="margin-top:8px" novalidate>
-        <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-          <div><label for="cust-name" class="sr-only">Full Name</label><input type="text" id="cust-name" placeholder="Full Name" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
-          <div><label for="cust-phone" class="sr-only">Phone (017...)</label><input type="tel" id="cust-phone" placeholder="Phone (017...)" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
-        </div>
-        <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-          <div>
-            <label for="cust-city" class="sr-only">City / Area (e.g. Gulshan, Dhaka)</label>
-            <input type="text" id="cust-city" placeholder="City / Area (e.g. Gulshan, Dhaka)" required list="bd-cities-list" style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
-            <datalist id="bd-cities-list">
-              <option value="Gulshan, Dhaka">Inside Dhaka (৳80)</option>
-              <option value="Banani, Dhaka">Inside Dhaka (৳80)</option>
-              <option value="Dhanmondi, Dhaka">Inside Dhaka (৳80)</option>
-              <option value="Uttara, Dhaka">Inside Dhaka (৳80)</option>
-              <option value="Mirpur, Dhaka">Inside Dhaka (৳80)</option>
-              <option value="Mohammadpur, Dhaka">Inside Dhaka (৳80)</option>
-              <option value="Bashundhara R/A, Dhaka">Inside Dhaka (৳80)</option>
-              <option value="Baridhara, Dhaka">Inside Dhaka (৳80)</option>
-              <option value="Motijheel, Dhaka">Inside Dhaka (৳80)</option>
-              <option value="Old Dhaka, Dhaka">Inside Dhaka (৳80)</option>
-              <option value="Chittagong">Outside Dhaka (৳150)</option>
-              <option value="Sylhet">Outside Dhaka (৳150)</option>
-              <option value="Rajshahi">Outside Dhaka (৳150)</option>
-              <option value="Khulna">Outside Dhaka (৳150)</option>
-              <option value="Barishal">Outside Dhaka (৳150)</option>
-              <option value="Rangpur">Outside Dhaka (৳150)</option>
-              <option value="Mymensingh">Outside Dhaka (৳150)</option>
-              <option value="Comilla">Outside Dhaka (৳150)</option>
-              <option value="Cox's Bazar">Outside Dhaka (৳150)</option>
-              <option value="Gazipur">Outside Dhaka (৳150)</option>
-              <option value="Narayanganj">Outside Dhaka (৳150)</option>
-            </datalist>
-          </div>
-          <div><label for="cust-address" class="sr-only">Road, House, Flat Address</label><input type="text" id="cust-address" placeholder="Road, House, Flat Address" required style="padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" /></div>
-        </div>
-        <div>
-          <label for="cust-notes" class="sr-only">Optional Order Notes</label><textarea id="cust-notes" placeholder="Optional order notes (e.g. gift wax seal preference, engraving note, delivery instructions)" rows="2" style="width:100%;margin-top:2px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);box-sizing:border-box"></textarea>
-        </div>
-
-        <!-- Promo Coupon & Complimentary Atelier Gift Wrap -->
-        <div class="checkout-coupon-box">
-          <div class="checkout-coupon-row">
-            <label for="coupon-code-input" class="sr-only">Promotional Code</label>
-            <input type="text" id="coupon-code-input" placeholder="Promo code (e.g. DECANT8)" maxlength="24" autocomplete="off" />
-            <button type="button" id="btn-apply-coupon" class="btn-coupon-apply">Apply</button>
-          </div>
-          <div id="coupon-applied-chip" class="coupon-applied-chip" style="display:none">
-            <span><svg aria-hidden="true"><use href="#i-tag"/></svg> <strong id="coupon-chip-code">DECANT8</strong> applied</span>
-            <button type="button" id="btn-remove-coupon" aria-label="Remove promotional code">Remove</button>
-          </div>
-          <div id="coupon-feedback" class="coupon-feedback" aria-live="polite"></div>
-        </div>
-
-        <div class="checkout-gift-box">
-          <label class="checkout-gift-toggle" for="cust-gift-wrap">
-            <input type="checkbox" id="cust-gift-wrap" />
-            <svg aria-hidden="true"><use href="#i-gift"/></svg>
-            <span>Atelier Wax-Sealed Gift Wrap — <strong>Complimentary (৳0)</strong></span>
-          </label>
-          <div id="gift-note-wrap" style="display:none;margin-top:6px">
-            <label for="cust-gift-note" class="sr-only">Handwritten Gift Card Note</label>
-            <input type="text" id="cust-gift-note" maxlength="240" placeholder="Optional handwritten linen gift card note (max 240 chars)" />
-          </div>
-        </div>
-
-        <div style="margin-block:12px;border-top:1px solid var(--line);padding-top:10px">
-          <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
-            <span class="muted">Subtotal:</span>
-            <span id="cart-subtotal" style="font-family:var(--font-mono)">৳0</span>
-          </div>
-          <div id="cart-discount-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
-            <span class="muted" style="color:var(--moss)">Atelier Duet Courtesy:</span>
-            <span id="cart-discounts" style="color:var(--moss);font-family:var(--font-mono);font-weight:700">-৳0</span>
-          </div>
-          <div id="cart-coupon-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
-            <span class="muted" style="color:var(--gold-text)">Promo Courtesy (<span id="cart-coupon-code">DECANT8</span>):</span>
-            <span id="cart-coupon-discount" style="color:var(--gold-text);font-family:var(--font-mono);font-weight:700">-৳0</span>
-          </div>
-          <div id="cart-gift-row" style="display:none;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:4px">
-            <span class="muted">Wax-Sealed Gift Wrap:</span>
-            <span style="color:var(--gold-text);font-family:var(--font-mono)">৳0</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);margin-bottom:8px">
-            <span class="muted">Delivery Fee:</span>
-            <span id="cart-delivery" style="font-family:var(--font-mono)">৳80</span>
-          </div>
-          <div class="drawer__total-row">
-            <span>Total:</span>
-            <span class="total-amount" id="cart-total">৳0</span>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn--gold" style="width:100%;justify-content:center;margin-top:8px">
-          Place Order &amp; Dispatch Flacon
-        </button>
-      </form>
-    </div>
-  </aside>
-
-  <!-- 16 · SCENT NOTES ARCHITECTURE MODAL -->
-  <div class="modal-overlay" id="notes-modal" role="dialog" aria-modal="true" aria-label="Scent Notes Details">
-    <div class="modal-card">
-      <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-      <div id="notes-modal-content">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:12px">
-          <span id="modal-stock-status" style="color:var(--moss);font-weight:600;display:inline-flex;align-items:center;gap:6px">
-            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--status-up)"></span> In Stock · Dhaka Atelier Reserve
-          </span>
-          <span style="color:var(--gold-text);font-weight:600">★ 4.9/5 (48 verified patron reviews)</span>
-        </div>
-        <div class="pyramid">
-          <div class="pyramid-tier pyramid-tier--top">
-            <div class="pyramid-tier__title"><span>Top Notes (0 — 15 mins)</span><span style="color:var(--gold-text)">Initial Awakening</span></div>
-            <div class="pyramid-tier__notes">Sacred Blue Water Lily, Calabrian Bergamot, Pink Peppercorn</div>
-          </div>
-          <div class="pyramid-tier pyramid-tier--heart">
-            <div class="pyramid-tier__title"><span>Heart Notes (15 mins — 4 hours)</span><span style="color:var(--moss)">Sacred Ritual Core</span></div>
-            <div class="pyramid-tier__notes">Egyptian Jasmine Sambac, Orris Butter, White Frankincense</div>
-          </div>
-          <div class="pyramid-tier pyramid-tier--base">
-            <div class="pyramid-tier__title"><span>Base Notes (4 — 24+ hours)</span><span style="color:var(--cobalt)">Noble Longevity</span></div>
-            <div class="pyramid-tier__notes">Rare Ambergris, Mysore Sandalwood, Papyrus Reed, Warm Musks</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 17 · IN-HOUSE ATELIER CUSTOM SERIES MODAL -->
-  <div class="modal-overlay" id="atelier-modal" role="dialog" aria-modal="true" aria-label="In-House Atelier Custom Series Formulation">
-    <div class="modal-card">
-      <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-      <span class="pill pill--gold" style="font-size:12px;padding:4px 12px">Nefertum Atelier · In-House Custom Series</span>
-      <h3 style="font-size:var(--fs-h3);margin-top:8px;font-weight:600">Reserve an In-House Custom Formulation.</h3>
-      <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px">
-        Proprietary small-batch artisanal formulations compounded in-house in Nefertum's Dhaka atelier. Tailored maceration and dedicated batch compounding.
-      </p>
-
-      <form id="atelier-form" style="margin-top:20px;display:flex;flex-direction:column;gap:12px">
-        <div>
-          <label for="atelier-name" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Your Full Name:</label>
-          <input type="text" id="atelier-name" required placeholder="e.g. Navid Chowdhury" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
-        </div>
-        <div>
-          <label for="atelier-phone" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Phone Number (Bangladesh):</label>
-          <input type="tel" id="atelier-phone" required placeholder="+880 17... (WhatsApp enabled)" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
-        </div>
-        <div>
-          <label for="atelier-email" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Email Address (for Batch Details &amp; Confirmation):</label>
-          <input type="email" id="atelier-email" placeholder="name@domain.com" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
-        </div>
-        <div>
-          <label for="atelier-occasion" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Custom Series Intention &amp; Occasion:</label>
-          <select id="atelier-occasion" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)">
-            <option value="Signature Daily">Signature House Compounding</option>
-            <option value="Bridal / Wedding">Bridal &amp; Celebration Artisanal Batch</option>
-            <option value="Evening Black Tie">Evening Black Tie / High Sillage Batch</option>
-            <option value="Seasonal Exclusive">Seasonal Dhaka Studio Reserve</option>
-          </select>
-        </div>
-        <div>
-          <label for="atelier-family" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">In-House Accord Profile:</label>
-          <select id="atelier-family" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)">
-            <option value="woody_oud">Sacred Resins &amp; Sylhet Wild Agarwood</option>
-            <option value="blue_lotus">Egyptian Blue Water Lily &amp; White Ambergris</option>
-            <option value="amber_rose">Taif Rose, Smoked Incense &amp; Bourbon Vanilla</option>
-            <option value="monsoon_vetiver">Monsoon Petrichor &amp; Haitian Vetiver Roots</option>
-            <option value="royal_citrus">Calabrian Bergamot &amp; Saffron Strands</option>
-          </select>
-        </div>
-        <div>
-          <label for="atelier-notes-pref" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Custom Formulations Notes &amp; Olfactive Direction:</label>
-          <input type="text" id="atelier-notes-pref" placeholder="e.g. Adore: Cambodian oud, iris, bergamot. Direction: warm resinous base." style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
-        </div>
-        <div>
-          <label for="atelier-inscription" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">In-House Flacon Inscription (Max 18 chars):</label>
-          <input type="text" id="atelier-inscription" maxlength="18" placeholder="e.g. N. CHOWDHURY 2026" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper);font-family:var(--font-mono)" />
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">In-House Compounding Format:</label>
-          <div style="display:flex;gap:10px">
-            <label class="radio-choice" style="flex:1">
-              <input type="radio" name="consult_loc" value="gulshan" checked />
-              <span style="margin-left:6px">Dhaka In-House Studio Batch</span>
-            </label>
-            <label class="radio-choice" style="flex:1">
-              <input type="radio" name="consult_loc" value="virtual" />
-              <span style="margin-left:6px">Private Formulation &amp; Discovery Kit</span>
-            </label>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn--gold" style="justify-content:center;margin-top:12px">
-          Submit In-House Formulation Request
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 18 · STOREFRONT AUTHENTICATION MODAL (SIGN IN / REGISTER) -->
-  <div class="modal-overlay" id="auth-modal" role="dialog" aria-modal="true" aria-label="Sign In or Register">
-    <div class="modal-card" style="max-width:440px">
-      <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-      <div style="text-align:center;margin-bottom:16px">
-        <span class="pill pill--gold" style="font-size:12px;padding:4px 12px">Nefertum Patron Circle</span>
-        <h3 id="auth-modal-title" style="font-size:var(--fs-h3);margin-top:8px;font-weight:600">Enter the Sanctuary</h3>
-        <p id="auth-modal-sub" style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px">
-          Sign in to complete your checkout and track your olfactory orders.
-        </p>
-      </div>
-
-      <!-- Auth Tabs: Sign In vs Register -->
-      <div style="display:flex;border-bottom:1px solid var(--line);margin-bottom:16px">
-        <button type="button" id="tab-auth-login" class="tab is-active" style="flex:1;padding:8px;text-align:center;font-weight:600;font-size:13px;border-bottom:2px solid var(--gold);color:var(--ink)">
-          Sign In
-        </button>
-        <button type="button" id="tab-auth-register" class="tab" style="flex:1;padding:8px;text-align:center;font-weight:600;font-size:13px;color:var(--muted)">
-          Create Account
-        </button>
-      </div>
-
-      <div id="auth-alert" style="display:none;padding:8px 12px;border-radius:8px;font-size:12px;margin-bottom:12px"></div>
-
-      <!-- Sign In Form -->
-      <form id="store-login-form">
-        <div style="margin-bottom:10px">
-          <label for="store-login-email" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Email Address:</label>
-          <input type="email" id="store-login-email" required placeholder="customer@nefertum.com.bd" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
-        </div>
-        <div style="margin-bottom:14px">
-          <label for="store-login-pass" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Password:</label>
-          <input type="password" id="store-login-pass" required placeholder="••••••••" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
-        </div>
-        <button type="submit" class="btn btn--gold" style="width:100%;justify-content:center">
-          Sign In &amp; Continue
-        </button>
-        <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
-          <span>Test account:</span>
-          <button type="button" id="quick-fill-customer" style="text-decoration:underline;color:var(--ink)">Quick Fill Customer</button>
-        </div>
-      </form>
-
-      <!-- Register Form -->
-      <form id="store-register-form" style="display:none">
-        <div style="margin-bottom:10px">
-          <label for="store-reg-name" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Full Name:</label>
-          <input type="text" id="store-reg-name" required placeholder="e.g. Navid Chowdhury" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
-        </div>
-        <div style="margin-bottom:10px">
-          <label for="store-reg-email" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Email Address:</label>
-          <input type="email" id="store-reg-email" required placeholder="name@domain.com" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
-        </div>
-        <div style="margin-bottom:10px">
-          <label for="store-reg-phone" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Phone Number (Bangladesh):</label>
-          <input type="tel" id="store-reg-phone" required placeholder="01712-345678" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
-        </div>
-        <div style="margin-bottom:14px">
-          <label for="store-reg-pass" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Create Password:</label>
-          <input type="password" id="store-reg-pass" required minlength="6" placeholder="••••••••" style="width:100%;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;font-size:13px;background:var(--paper)" />
-        </div>
-        <button type="submit" class="btn btn--gold" style="width:100%;justify-content:center">
-          Create Customer Account &amp; Continue
-        </button>
-        <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px">
-          Public registration strictly creates personal Customer accounts with order tracking.
-        </p>
-      </form>
-    </div>
-  </div>
-
-  <!-- 19 · CUSTOMER PERSONAL ACCOUNT PORTAL -->
-  <div class="modal-overlay" id="account-portal-modal" role="dialog" aria-modal="true" aria-label="Customer Account Portal">
-    <div class="modal-card" style="max-width:680px">
-      <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)">
-        <div>
-          <span class="pill pill--gold" style="font-size:12px;padding:4px 12px">Nefertum Patron Account</span>
-          <h3 id="portal-user-name" style="font-size:var(--fs-h3);margin-top:4px;font-weight:700">Customer Sanctuary</h3>
-          <p id="portal-user-email" style="font-size:var(--fs-xs);color:var(--muted)"></p>
-        </div>
-        <button type="button" id="btn-portal-signout" class="pill" style="font-size:12px;cursor:pointer">
-          Sign Out
-        </button>
-      </div>
-
-      <!-- Portal Tabs: Orders / Addresses / Profile -->
-      <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:8px">
-        <button type="button" id="portal-tab-orders" class="pill pill--gold portal-nav-btn" data-target="portal-view-orders">Order History</button>
-        <button type="button" id="portal-tab-addresses" class="pill portal-nav-btn" data-target="portal-view-addresses">Delivery Addresses</button>
-        <button type="button" id="portal-tab-profile" class="pill portal-nav-btn" data-target="portal-view-profile">Profile Settings</button>
-      </div>
-
-      <!-- View 1: Order History -->
-      <div id="portal-view-orders" class="portal-view">
-        <div id="portal-orders-list" style="display:flex;flex-direction:column;gap:12px;max-height:420px;overflow-y:auto;padding-right:4px">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <!-- View 2: Saved Delivery Addresses -->
-      <div id="portal-view-addresses" class="portal-view" style="display:none">
-        <p style="font-size:var(--fs-xs);color:var(--muted);margin-bottom:14px">
-          Manage your saved addresses for Inside Dhaka express (৳80) and Outside Dhaka nationwide delivery (৳150).
-        </p>
-        <form id="portal-addresses-form" style="display:flex;flex-direction:column;gap:12px">
-          <div style="background:var(--paper-warm);padding:14px;border-radius:12px;border:1px solid var(--line)">
-            <h4 style="font-size:12px;font-weight:700;margin-bottom:6px">Inside Dhaka Address (Express 24–48h)</h4>
-            <label for="addr-inside-city" class="sr-only">Inside Dhaka City</label><input type="text" id="addr-inside-city" placeholder="City / Area (e.g. Gulshan 2, Dhaka)" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);margin-bottom:6px" />
-            <label for="addr-inside-detail" class="sr-only">Inside Dhaka Road / House Details</label><input type="text" id="addr-inside-detail" placeholder="Road, House, Apartment Details" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
-          </div>
-          <div style="background:var(--paper-warm);padding:14px;border-radius:12px;border:1px solid var(--line)">
-            <h4 style="font-size:12px;font-weight:700;margin-bottom:6px">Outside Dhaka Address (Nationwide 48–72h)</h4>
-            <label for="addr-outside-city" class="sr-only">Outside Dhaka District / City</label><input type="text" id="addr-outside-city" placeholder="District / City (e.g. Chittagong, Sylhet)" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper);margin-bottom:6px" />
-            <label for="addr-outside-detail" class="sr-only">Outside Dhaka Road / Thana Details</label><input type="text" id="addr-outside-detail" placeholder="Road, House, Thana Details" style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
-          </div>
-          <button type="submit" class="btn btn--gold" style="justify-content:center;margin-top:6px">Save Delivery Addresses</button>
-        </form>
-      </div>
-
-      <!-- View 3: Profile Settings -->
-      <div id="portal-view-profile" class="portal-view" style="display:none">
-        <form id="portal-profile-form" style="display:flex;flex-direction:column;gap:12px">
-          <div>
-            <label for="portal-prof-name" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Full Name:</label>
-            <input type="text" id="portal-prof-name" required style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
-          </div>
-          <div>
-            <label for="portal-prof-phone" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Phone Number:</label>
-            <input type="tel" id="portal-prof-phone" required style="width:100%;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
-          </div>
-          <button type="submit" class="btn btn--gold" style="justify-content:center;margin-top:6px">Update Profile</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- 20 · ORDER-LINKED CUSTOMER & STAFF CHAT MODAL -->
-  <div class="modal-overlay" id="order-chat-modal" role="dialog" aria-modal="true" aria-label="Order Concierge Chat">
-    <div class="modal-card" style="max-width:540px;height:580px;display:flex;flex-direction:column">
-      <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-      <div style="padding-bottom:10px;border-bottom:1px solid var(--line)">
-        <span class="pill pill--gold" style="font-size:12px;padding:3px 10px">Order Concierge</span>
-        <h3 id="chat-order-title" style="font-size:16px;font-weight:700;margin-top:4px">Order Conversation</h3>
-        <p id="chat-order-subtitle" style="font-size:12px;color:var(--muted)">Direct private channel with authorized Nefertum atelier staff.</p>
-      </div>
-
-      <div id="order-chat-messages" style="flex:1;overflow-y:auto;padding:12px 0;display:flex;flex-direction:column;gap:10px">
-        <!-- Messages rendered dynamically -->
-      </div>
-
-      <form id="order-chat-form" style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line)">
-        <label for="order-chat-input" class="sr-only">Order chat message</label><input type="text" id="order-chat-input" aria-label="Type your message about this order..." required placeholder="Type your message about this order..." style="flex:1;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)" />
-        <button type="submit" class="btn btn--gold" style="font-size:12px;padding:0 16px">Send</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 21 · THE COLLECTOR'S DUET BUILDER MODAL -->
-  <div class="modal-overlay" id="combo-modal" role="dialog" aria-modal="true" aria-label="Curate Fragrance Combo">
-    <div class="modal-card" style="max-width:580px">
-      <button class="icon-btn modal-card__close" type="button" aria-label="Close modal">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-      <div style="text-align:center;margin-bottom:14px">
-        <span class="pill pill--gold" style="font-size:12px;padding:4px 12px">The Art of Olfactory Diptych</span>
-        <h3 id="combo-modal-title" style="font-size:var(--fs-h3);margin-top:6px;font-weight:700">The Collector's Duet</h3>
-        <p id="combo-modal-desc" style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px">
-          Harmonize two signature flacons into an evocative olfactory layering diptych, accompanied by Atelier Duet Courtesy (-৳400) and presentation coffret.
-        </p>
-      </div>
-
-      <!-- Live Dual-Flacon Visual Preview Frame -->
-      <div class="combo-visual-preview" id="combo-visual-preview" aria-hidden="true">
-        <div class="combo-preview-flacon">
-          <div class="frame"><img id="combo-preview-img-1" src="assets/art/A1.svg" alt="Flacon I" /></div>
-          <span id="combo-preview-name-1">Lotus Sacré</span>
-        </div>
-        <div style="color:var(--gold);font-size:20px;font-weight:300">+</div>
-        <div class="combo-preview-flacon">
-          <div class="frame"><img id="combo-preview-img-2" src="assets/art/A2.svg" alt="Flacon II" /></div>
-          <span id="combo-preview-name-2">Smoked Agarwood 1984</span>
-        </div>
-      </div>
-      <div id="combo-harmony-text" style="text-align:center;font-size:12px;font-style:italic;color:var(--muted);margin-bottom:10px">
-        Harmonious Layering Diptych: Aquatic Lotus &amp; Resinous Oud
-      </div>
-
-      <div id="combo-builder-body" style="display:flex;flex-direction:column;gap:14px">
-        <div>
-          <label for="combo-frag-1" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Select First Fragrance:</label>
-          <select id="combo-frag-1" style="width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)"></select>
-        </div>
-        <div>
-          <label for="combo-frag-2" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Select Second Fragrance:</label>
-          <select id="combo-frag-2" style="width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)"></select>
-        </div>
-        <div id="combo-frag-3-wrap" style="display:none">
-          <label for="combo-frag-3" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Select Third Fragrance:</label>
-          <select id="combo-frag-3" style="width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;background:var(--paper)"></select>
-        </div>
-
-        <div style="background:var(--paper-warm);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:6px">
-          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-            <span class="muted">Individual Flacons:</span>
-            <span id="combo-standard-price" style="font-family:var(--font-mono);text-decoration:line-through;color:var(--muted)">৳0</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-            <span style="color:var(--moss);font-weight:600">Atelier Duet Courtesy:</span>
-            <span id="combo-savings-text" style="color:var(--moss);font-family:var(--font-mono);font-weight:700">-৳0</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;border-top:1px solid var(--line);padding-top:8px;margin-top:4px">
-            <span>Curated Duet Assemblage:</span>
-            <span id="combo-final-price" style="color:var(--gold);font-family:var(--font-mono)">৳0</span>
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
-          <button type="button" id="btn-add-combo-bag" class="btn" style="border:1px solid var(--gold);background:var(--paper);color:var(--ink);justify-content:center">
-            Acquire Duet for Scent Bag
-          </button>
-          <button type="button" id="btn-buy-now-combo" class="btn btn--gold" style="justify-content:center">
-            Buy Now
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 23 · THE 3-QUESTION OLFACTORY RITUAL MODAL -->
-  <div class="modal-overlay" id="modal-ritual" role="dialog" aria-modal="true" aria-labelledby="ritual-title">
-    <div class="modal-card modal-card--ritual" style="max-width:620px;padding:30px 24px">
-      <button class="icon-btn modal-card__close" type="button" id="btn-close-ritual" aria-label="Close Olfactory Ritual">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-
-      <!-- Ritual Brand Header -->
-      <div class="ritual-header">
-        <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:6px">
-          <svg style="width:18px;height:18px;color:var(--gold)" aria-hidden="true"><use href="#i-mark"/></svg>
-          <span style="font-size:11px;font-family:var(--font-mono);letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-text);font-weight:600">The Sacred Consultation</span>
-        </div>
-        <h3 id="ritual-title" style="font-family:var(--font-serif);font-size:clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);font-weight:600;margin:0 0 4px">The Olfactory Ritual</h3>
-        <p style="font-size:var(--fs-xs);color:var(--muted);margin:0">Discover your signature extrait in 3 intuitive steps</p>
-      </div>
-
-      <!-- Step Counter / Progress -->
-      <div class="ritual-progress" id="ritual-progress-bar" aria-hidden="true">
-        <span class="ritual-step is-active" data-step-indicator="1">1. Vibe</span>
-        <span class="ritual-step-divider">›</span>
-        <span class="ritual-step" data-step-indicator="2">2. Occasion</span>
-        <span class="ritual-step-divider">›</span>
-        <span class="ritual-step" data-step-indicator="3">3. Format</span>
-      </div>
-
-      <!-- Step Panes Container -->
-      <div class="ritual-panes">
-        <!-- Step 1: Vibe / Mood -->
-        <div class="ritual-pane is-active" id="ritual-pane-1">
-          <p class="ritual-prompt">Which sensory atmosphere resonates with your skin?</p>
-          <div class="ritual-grid">
-            <button type="button" class="ritual-card" data-vibe="sovereign">
-              <span class="ritual-card__glyph">I</span>
-              <div class="ritual-card__content">
-                <span class="ritual-card__title">Sovereign Oud &amp; Resins</span>
-                <span class="ritual-card__desc">Warm Sylhet agarwood, rare amber, sacred frankincense &amp; spice</span>
-              </div>
-            </button>
-            <button type="button" class="ritual-card" data-vibe="radiant">
-              <span class="ritual-card__glyph">II</span>
-              <div class="ritual-card__content">
-                <span class="ritual-card__title">Radiant Citrus &amp; Papyrus</span>
-                <span class="ritual-card__desc">Calabrian bergamot, solar florals &amp; crisp Nile reeds</span>
-              </div>
-            </button>
-            <button type="button" class="ritual-card" data-vibe="meditative">
-              <span class="ritual-card__glyph">III</span>
-              <div class="ritual-card__content">
-                <span class="ritual-card__title">Meditative Lotus &amp; Flora</span>
-                <span class="ritual-card__desc">Sacred blue water lily, Taif rose dew &amp; creamy orris butter</span>
-              </div>
-            </button>
-            <button type="button" class="ritual-card" data-vibe="enigmatic">
-              <span class="ritual-card__glyph">IV</span>
-              <div class="ritual-card__content">
-                <span class="ritual-card__title">Enigmatic Leather &amp; Gourmand</span>
-                <span class="ritual-card__desc">Smoked leather, dark bourbon vanilla, benzoin &amp; vetiver</span>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Step 2: Occasion / Setting -->
-        <div class="ritual-pane" id="ritual-pane-2" style="display:none">
-          <p class="ritual-prompt">When will you summon this fragrance?</p>
-          <div class="ritual-grid">
-            <button type="button" class="ritual-card" data-occasion="evening">
-              <span class="ritual-card__glyph">A</span>
-              <div class="ritual-card__content">
-                <span class="ritual-card__title">Grand Evening Assembly</span>
-                <span class="ritual-card__desc">Commanding projection, festive weddings &amp; nocturnal sillage</span>
-              </div>
-            </button>
-            <button type="button" class="ritual-card" data-occasion="daily">
-              <span class="ritual-card__glyph">B</span>
-              <div class="ritual-card__content">
-                <span class="ritual-card__title">Daily Signature Aura</span>
-                <span class="ritual-card__desc">Refined intimate skin scent, versatile for daytime assemblies</span>
-              </div>
-            </button>
-          </div>
-          <div class="ritual-actions">
-            <button type="button" class="btn-ritual-back" data-ritual-back="1">‹ Back to Vibe</button>
-          </div>
-        </div>
-
-        <!-- Step 3: Format & Concentration -->
-        <div class="ritual-pane" id="ritual-pane-3" style="display:none">
-          <p class="ritual-prompt">Which flacon format do you desire?</p>
-          <div class="ritual-grid">
-            <button type="button" class="ritual-card" data-format="bottle">
-              <span class="ritual-card__glyph">Flacon</span>
-              <div class="ritual-card__content">
-                <span class="ritual-card__title">Noble Extrait Flacon (50ml Masterpiece)</span>
-                <span class="ritual-card__desc">Full extrait flacon with custom wax seal and presentation box</span>
-              </div>
-            </button>
-            <button type="button" class="ritual-card" data-format="decant">
-              <span class="ritual-card__glyph">Decant</span>
-              <div class="ritual-card__content">
-                <span class="ritual-card__title">Discovery Travel Decant (10ml)</span>
-                <span class="ritual-card__desc">Portable flacon for intimate skin-testing and travel elegance</span>
-              </div>
-            </button>
-          </div>
-          <div class="ritual-actions">
-            <button type="button" class="btn-ritual-back" data-ritual-back="2">‹ Back to Occasion</button>
-          </div>
-        </div>
-
-        <!-- Step 4: Immediate Results Stage -->
-        <div class="ritual-pane" id="ritual-pane-results" style="display:none">
-          <div style="text-align:center;margin-bottom:18px">
-            <span class="badge badge--gold" style="display:inline-block;padding:3px 10px;font-size:11px;font-weight:600">Harmonized Olfactory Matches</span>
-            <h4 style="font-family:var(--font-serif);font-size:var(--fs-sm);margin:8px 0 4px;font-weight:700">Your Two Resonant Flacons</h4>
-            <p id="ritual-results-summary" style="font-size:12px;color:var(--muted);margin:0"></p>
-          </div>
-
-          <div id="ritual-results-grid" class="ritual-results-grid">
-            <!-- Dynamically populated with top 2 flacons -->
-          </div>
-
-          <div class="ritual-results-actions" style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);padding-top:14px">
-            <button type="button" id="btn-restart-ritual" class="btn" style="border:1px solid var(--line-strong);background:var(--paper);font-size:12px">
-              Recalibrate Ritual
-            </button>
-            <button type="button" id="btn-ritual-browse" class="btn btn--gold" style="font-size:12px">
-              Explore Complete Collection
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 22 · STOREFRONT CUSTOMER ATELIER CONCIERGE CHAT -->
-  <button id="customer-concierge-launcher" type="button" aria-label="Open Atelier Concierge Chat" style="display:none;position:fixed;bottom:24px;right:24px;background:#1B3157;color:#F4EBDD;border:1px solid #B08D57;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:0.04em;align-items:center;gap:10px;box-shadow:0 14px 34px rgba(13,27,42,0.3);cursor:pointer;z-index:1020;font-family:'Urbanist',sans-serif;transition:transform 0.2s ease,box-shadow 0.2s ease">
-    <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-    </svg>
-    <span>Atelier Concierge</span>
-    <span id="customer-concierge-badge" style="background:#B08D57;color:#0D1B2A;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;font-family:'IBM Plex Mono',monospace;display:none">0</span>
-  </button>
-
-  <aside id="customer-concierge-panel" role="dialog" aria-modal="true" aria-label="Nefertum Olfactory Concierge" style="display:none;position:fixed;bottom:84px;right:24px;width:min(380px,calc(100vw - 32px));height:min(540px,calc(100vh - 120px));background:var(--card,#fbfaf6);border:1px solid var(--line-strong,#c9c1b0);border-radius:18px;box-shadow:0 22px 55px rgba(13,27,42,0.32);z-index:1030;flex-direction:column;overflow:hidden;font-family:'Urbanist',sans-serif">
-    <!-- Concierge Header -->
-    <header style="background:#1B3157;color:#F4EBDD;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #B08D57">
-      <div style="display:flex;align-items:center;gap:10px">
-        <div style="width:32px;height:32px;border-radius:50%;background:#0D1B2A;border:1px solid #B08D57;display:flex;align-items:center;justify-content:center;color:#B08D57">
-          <svg style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L9 9l-7 1 5 5-1 7 6-3 6 3-1-7 5-5-7-1z"/></svg>
-        </div>
-        <div>
-          <div style="font-size:13px;font-weight:700;letter-spacing:0.04em">Nefertum Olfactory Concierge</div>
-          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#d8cfc0">
-            <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#2b9e4a;box-shadow:0 0 6px #2b9e4a"></span>
-            <span>Dhaka Atelier Live</span>
-          </div>
-        </div>
-      </div>
-      <button type="button" id="customer-concierge-close" style="background:transparent;border:none;color:#F4EBDD;cursor:pointer;font-size:18px;padding:4px" aria-label="Close concierge chat">✕</button>
     </header>
-
-    <!-- Quick Inquiry Chips -->
-    <div style="padding:8px 12px;background:#F4EBDD;border-bottom:1px solid rgba(27,49,87,0.12);display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch" id="customer-concierge-chips">
-      <button type="button" class="concierge-chip" data-chip="Track My Order" style="background:#ffffff;border:1px solid #B08D57;color:#1B3157;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer">Track My Order</button>
-      <button type="button" class="concierge-chip" data-chip="Custom Atelier Formulation" style="background:#ffffff;border:1px solid #B08D57;color:#1B3157;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer">Custom Formulation</button>
-      <button type="button" class="concierge-chip" data-chip="Wax Seal Details" style="background:#ffffff;border:1px solid #B08D57;color:#1B3157;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer">Wax Seal Details</button>
-    </div>
-
-    <!-- Messages Container -->
-    <div id="customer-concierge-msgs" style="flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:var(--paper,#f4f1ea)">
-      <div style="text-align:center;color:var(--muted,#6f685e);font-size:12px;padding:24px 12px;line-height:1.5">
-        Welcome to the Nefertum Atelier Concierge. Our master perfumers and specialists in Gulshan, Dhaka are here to assist with custom compounding, fragrance consultations, and order inquiries.
-      </div>
-    </div>
-
-    <!-- Message Composer -->
-    <form id="customer-concierge-form" style="padding:10px 14px;border-top:1px solid var(--line-strong,#c9c1b0);background:var(--card,#fbfaf6);display:flex;gap:8px">
-      <label for="customer-concierge-input" class="sr-only">Type your inquiry</label>
-      <input type="text" id="customer-concierge-input" placeholder="Inquire with Dhaka Atelier..." required style="flex:1;padding:8px 12px;border:1px solid var(--line-strong,#c9c1b0);border-radius:8px;font-size:12px;background:var(--paper,#f4f1ea);color:var(--ink,#17140f)" />
-      <button type="submit" id="customer-concierge-send" class="btn btn--gold" style="font-size:12px;padding:0 14px;font-weight:600">Send</button>
-    </form>
-  </aside>
-
-  <!-- 24 · INSTANT OLFACTORY SEARCH MODAL (CTRL+K / CMD+K) -->
-  <div class="modal-overlay" id="modal-search" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
-    <div class="modal-card modal-card--wide">
-      <button class="icon-btn modal-card__close" type="button" aria-label="Close search">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-      <h3 id="search-modal-title" class="dialog-title">Search Flacons, Houses &amp; Notes</h3>
-      <p class="dialog-sub">Find any extrait, niche house, designer classic, Arabian blend, or decant format from 2ml to 50ml.</p>
-
-      <div class="global-search-input-wrap">
-        <svg aria-hidden="true"><use href="#i-search"/></svg>
-        <label for="global-search-input" class="sr-only">Search catalog</label>
-        <input type="search" id="global-search-input" placeholder="Search e.g. Lotus Sacré, Lattafa Khamrah, Dior, Creed, Summer, Oud..." autocomplete="off" />
-      </div>
-
-      <div class="global-search-chips" role="group" aria-label="Popular Search Queries">
-        <button type="button" class="discovery-pill" data-quick-search="Lotus">Blue Lotus</button>
-        <button type="button" class="discovery-pill" data-quick-search="Lattafa">Lattafa</button>
-        <button type="button" class="discovery-pill" data-quick-search="Dior">Dior</button>
-        <button type="button" class="discovery-pill" data-quick-search="Baccarat">Baccarat Rouge</button>
-        <button type="button" class="discovery-pill" data-quick-search="Summer">Summer Heat</button>
-        <button type="button" class="discovery-pill" data-quick-search="Atomizer">Brass Atomizer</button>
-      </div>
-
-      <div id="global-search-results" class="global-search-results" aria-live="polite"></div>
-    </div>
-  </div>
-
-  <!-- 25 · A–Z FRAGRANCE HOUSES & MAISONS DIRECTORY MODAL -->
-  <div class="modal-overlay" id="modal-brands" role="dialog" aria-modal="true" aria-labelledby="brands-modal-title">
-    <div class="modal-card modal-card--wide">
-      <button class="icon-btn modal-card__close" type="button" aria-label="Close houses directory">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-      <h3 id="brands-modal-title" class="dialog-title">Fragrance Houses &amp; Maisons (A–Z)</h3>
-      <p class="dialog-sub">Select any house across our Dhaka Atelier, Niche Maisons, Designer Classics, or UAE Perfumeries to inspect available flacons and fresh glass decants.</p>
-
-      <div class="brand-dir-controls">
-        <div class="discovery-pill-group" id="brand-tier-tabs" role="group" aria-label="Filter by House Tier">
-          <button type="button" class="discovery-pill is-active" data-brand-tier="all">All Houses</button>
-          <button type="button" class="discovery-pill" data-brand-tier="atelier">Nefertum House</button>
-          <button type="button" class="discovery-pill" data-brand-tier="niche">Niche Maisons</button>
-          <button type="button" class="discovery-pill" data-brand-tier="designer">Designer Classics</button>
-          <button type="button" class="discovery-pill" data-brand-tier="arabian">UAE &amp; Arabian</button>
-        </div>
-        <div class="brand-dir-search-wrap">
-          <label for="brand-dir-search" class="sr-only">Filter house name</label>
-          <input type="search" id="brand-dir-search" placeholder="Filter house A–Z..." autocomplete="off" />
-        </div>
-      </div>
-
-      <div id="brand-directory-grid" class="brand-directory-grid"></div>
-    </div>
-  </div>
-
-  <!-- 26 · PERSISTENT SCENT WARDROBE SLIDE-OUT DRAWER -->
-  <div class="wardrobe-backdrop" id="wardrobe-backdrop" aria-hidden="true"></div>
-  <aside class="wardrobe-drawer" id="wardrobe-drawer" role="dialog" aria-modal="true" aria-labelledby="wardrobe-drawer-title">
-    <div class="drawer__head">
-      <h3 class="drawer__title" id="wardrobe-drawer-title">Your Scent Wardrobe</h3>
-      <button class="icon-btn" type="button" data-close-wardrobe aria-label="Close Scent Wardrobe">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-    </div>
-    <div class="wardrobe-drawer__items" id="wardrobe-items"></div>
-    <div class="wardrobe-drawer__foot" id="wardrobe-footer">
-      <button type="button" class="btn btn--gold" id="btn-wardrobe-move-all" style="width:100%;justify-content:center">
-        Move Saved Flacons to Scent Bag
-      </button>
+    <div class="s-drawer__body" id="cart-drawer-body">
+      <!-- Rendered dynamically by sorrel.js -->
     </div>
   </aside>
 
-  <!-- 27 · PUBLIC GUEST & PATRON ORDER TRACKER MODAL -->
-  <div class="modal-overlay" id="modal-order-track" role="dialog" aria-modal="true" aria-labelledby="track-modal-title">
-    <div class="modal-card" style="max-width:560px">
-      <button class="icon-btn modal-card__close" type="button" aria-label="Close order tracker">
-        <svg aria-hidden="true"><use href="#i-x"/></svg>
-      </button>
-      <h3 id="track-modal-title" class="dialog-title">Track Your Atelier Dispatch</h3>
-      <p class="dialog-sub">Enter your Order ID and recipient Bangladesh phone number to inspect live compounding status and print your official invoice.</p>
-
-      <form id="order-track-form" class="order-track-form">
-        <div class="checkout-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div>
-            <label for="track-order-id" class="field-label">Order ID</label>
-            <input type="text" id="track-order-id" required placeholder="NF-DHAKA-123456" class="mono" />
-          </div>
-          <div>
-            <label for="track-order-phone" class="field-label">Recipient Phone</label>
-            <input type="tel" id="track-order-phone" required placeholder="01712-345678" class="mono" />
-          </div>
+  <!-- ======================================================================
+       FRAGRANCE DETAIL, SCENT PYRAMID & LIVE REVIEWS MODAL
+       ====================================================================== -->
+  <div class="s-modal" id="modal-product" role="dialog" aria-modal="true" aria-labelledby="pdp-title">
+    <div class="s-modal__card">
+      <div class="s-modal__head">
+        <div>
+          <p class="s-modal__eyebrow" id="pdp-range-eyebrow">Nefertum Expressions — Inspired Perfumes</p>
+          <h2 class="s-modal__title" id="pdp-title">Lotus Sacré</h2>
         </div>
-        <button type="submit" class="btn btn--gold" style="width:100%;justify-content:center;margin-top:10px">
-          Verify &amp; Track Dispatch
+        <button class="s-close-btn" type="button" data-close-overlay aria-label="Close fragrance details">
+          <svg aria-hidden="true"><use href="#i-x"/></svg>
         </button>
-      </form>
-
-      <div id="track-order-alert" class="track-order-alert" style="display:none" role="alert"></div>
-      <div id="track-order-result" class="track-order-result" style="display:none"></div>
+      </div>
+      <div id="pdp-content"></div>
     </div>
   </div>
 
-  <!-- Toast Shelf -->
-  <div class="toast-shelf" aria-live="polite"></div>
+  <!-- ======================================================================
+       3-QUESTION OLFACTORY SCENT RITUAL MATCHER MODAL
+       ====================================================================== -->
+  <div class="s-modal" id="modal-ritual" role="dialog" aria-modal="true" aria-labelledby="ritual-modal-title">
+    <div class="s-modal__card s-modal__card--narrow">
+      <div class="s-modal__head">
+        <div>
+          <p class="s-modal__eyebrow">Olfactory Consultation · 3 Questions</p>
+          <h2 class="s-modal__title" id="ritual-modal-title">Scent Ritual Matcher</h2>
+        </div>
+        <button class="s-close-btn" type="button" data-close-overlay aria-label="Close scent matcher">
+          <svg aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div id="ritual-body"></div>
+    </div>
+  </div>
 
-  <!-- Application Engine Module -->
-  <script type="module" src="./assets/nefertum.js"></script>
+  <!-- ======================================================================
+       ATELIER CUSTOM SERIES COMMISSION MODAL (SYNCS TO CORBEL /admin)
+       ====================================================================== -->
+  <div class="s-modal" id="modal-atelier" role="dialog" aria-modal="true" aria-labelledby="atelier-modal-title">
+    <div class="s-modal__card s-modal__card--narrow">
+      <div class="s-modal__head">
+        <div>
+          <p class="s-modal__eyebrow">Nefertum Atelier — Custom Perfumes · Dhaka</p>
+          <h2 class="s-modal__title" id="atelier-modal-title">Commission Custom Series</h2>
+        </div>
+        <button class="s-close-btn" type="button" data-close-overlay aria-label="Close custom series form">
+          <svg aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <form id="atelier-commission-form" style="display:flex;flex-direction:column;gap:14px" novalidate>
+        <div class="s-grid-2">
+          <div class="s-form-group">
+            <label for="atelier-name">Patron Name</label>
+            <input class="s-input" id="atelier-name" type="text" placeholder="Navid Chowdhury" required />
+          </div>
+          <div class="s-form-group">
+            <label for="atelier-phone">Bangladesh Mobile</label>
+            <input class="s-input" id="atelier-phone" type="tel" placeholder="01712345678" required />
+          </div>
+        </div>
+        <div class="s-grid-2">
+          <div class="s-form-group">
+            <label for="atelier-email">Email</label>
+            <input class="s-input" id="atelier-email" type="email" placeholder="patron@nefertum.com.bd" />
+          </div>
+          <div class="s-form-group">
+            <label for="atelier-family">Dominant Accord Family</label>
+            <select class="s-input" id="atelier-family">
+              <option value="Woody · Sylhet Wild Agarwood">Woody · Sylhet Wild Agarwood</option>
+              <option value="Floral · Egyptian Blue Lotus">Floral · Egyptian Blue Lotus</option>
+              <option value="Oriental · Taif Rose &amp; Frankincense">Oriental · Taif Rose &amp; Frankincense</option>
+              <option value="Amber · Royal Saffron &amp; Ambergris">Amber · Royal Saffron &amp; Ambergris</option>
+              <option value="Fresh · Dhaka Monsoon Petrichor">Fresh · Dhaka Monsoon Petrichor</option>
+            </select>
+          </div>
+        </div>
+        <div class="s-grid-2">
+          <div class="s-form-group">
+            <label for="atelier-occasion">Occasion</label>
+            <select class="s-input" id="atelier-occasion">
+              <option value="Personal Signature">Personal Signature</option>
+              <option value="Wedding / Celebration">Wedding / Celebration</option>
+              <option value="Evening Sillage">Evening Sillage</option>
+              <option value="Collector Gift">Collector Gift</option>
+            </select>
+          </div>
+          <div class="s-form-group">
+            <label for="atelier-inscription">Brass Nameplate Inscription (max 18 chars)</label>
+            <input class="s-input" id="atelier-inscription" type="text" maxlength="18" placeholder="N. CHOWDHURY 2026" />
+          </div>
+        </div>
+        <div class="s-form-group">
+          <label for="atelier-notes">Olfactive Direction &amp; Notes Preference</label>
+          <textarea class="s-textarea" id="atelier-notes" placeholder="Smoky agarwood base with crisp bergamot opening and subtle frankincense…"></textarea>
+        </div>
+        <div id="atelier-form-feedback" aria-live="polite"></div>
+        <button class="s-btn s-btn--ink" type="submit" style="width:100%">Submit Custom Formulation Brief</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       PUBLIC ORDER TRACKER MODAL (/api/orders/track)
+       ====================================================================== -->
+  <div class="s-modal" id="modal-track" role="dialog" aria-modal="true" aria-labelledby="track-modal-title">
+    <div class="s-modal__card s-modal__card--narrow">
+      <div class="s-modal__head">
+        <div>
+          <p class="s-modal__eyebrow">Dhaka Express &amp; Nationwide Courier</p>
+          <h2 class="s-modal__title" id="track-modal-title">Track Atelier Dispatch</h2>
+        </div>
+        <button class="s-close-btn" type="button" data-close-overlay aria-label="Close order tracker">
+          <svg aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <form id="track-order-form" style="display:flex;flex-direction:column;gap:12px" novalidate>
+        <div class="s-grid-2">
+          <div class="s-form-group">
+            <label for="track-order-id">Order Reference ID</label>
+            <input class="s-input s-mono" id="track-order-id" type="text" placeholder="NF-DHAKA-123456" required />
+          </div>
+          <div class="s-form-group">
+            <label for="track-order-phone">Recipient Phone</label>
+            <input class="s-input s-mono" id="track-order-phone" type="tel" placeholder="01712345678" required />
+          </div>
+        </div>
+        <button class="s-btn s-btn--ink" type="submit" style="width:100%">Locate Dispatch</button>
+      </form>
+      <div id="track-order-result" style="margin-top:16px" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       PATRON AUTH, ACCOUNT PORTAL & LIVE CONCIERGE CHAT MODAL
+       ====================================================================== -->
+  <div class="s-modal" id="modal-auth" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="s-modal__card s-modal__card--narrow">
+      <div class="s-modal__head">
+        <div>
+          <p class="s-modal__eyebrow">NEFERTUM Patron Sanctuary</p>
+          <h2 class="s-modal__title" id="auth-modal-title">Patron Account</h2>
+        </div>
+        <button class="s-close-btn" type="button" data-close-overlay aria-label="Close account modal">
+          <svg aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div id="auth-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="s-toast" id="s-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./assets/sorrel.js"></script>
 </body>
 </html>
