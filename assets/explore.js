@@ -1084,6 +1084,23 @@ function renderPDP() {
   // Universal Olfactory Accord Cards
   renderUniversalAccordCards(p);
 
+  // 3-Tier Scent Pyramid Timeline
+  const pyramidEl = document.getElementById('fitlo-pyramid-timeline');
+  const topEl = document.getElementById('fitlo-pyramid-top');
+  const heartEl = document.getElementById('fitlo-pyramid-heart');
+  const baseEl = document.getElementById('fitlo-pyramid-base');
+  const pyr = p.stats?.pyramid || p.pyramid;
+  if (pyramidEl) {
+    if (pyr && (pyr.top || pyr.heart || pyr.base)) {
+      pyramidEl.style.display = 'grid';
+      if (topEl) topEl.textContent = pyr.top || 'Fresh awakening & initial notes';
+      if (heartEl) heartEl.textContent = pyr.heart || 'Distilled heart florals & noble spices';
+      if (baseEl) baseEl.textContent = pyr.base || 'Enduring musks, ambergris & sacred woods';
+    } else {
+      pyramidEl.style.display = 'none';
+    }
+  }
+
   // Performance Metrics (Sillage & Longevity)
   renderPerformanceMetrics(p);
 
@@ -1276,9 +1293,11 @@ function renderPDPSelectors() {
     for (const v of variants) {
       const isSelected = PDP_STATE.format !== 'decant' && (PDP_STATE.activeVariant?.id === v.id || (!PDP_STATE.activeVariant && v.id === p.id));
       const sizeLabel = v.size || '100ML';
+      const subLabel = p.concentration || 'EDP';
       cardsHtml += `
         <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloVariant('${v.id}')">
           <span class="fitlo-vessel-card__size">${escapeHtml(sizeLabel)}</span>
+          <span class="fitlo-vessel-card__sub">${escapeHtml(subLabel)}</span>
           <span class="fitlo-vessel-card__price s-mono">${formatBdt(v.price)}</span>
         </button>
       `;
@@ -1290,6 +1309,7 @@ function renderPDPSelectors() {
         cardsHtml += `
           <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloDecant('10ml', ${p.decantPrices['10ml']})">
             <span class="fitlo-vessel-card__size">10ml</span>
+            <span class="fitlo-vessel-card__sub">Decant</span>
             <span class="fitlo-vessel-card__price s-mono">${formatBdt(p.decantPrices['10ml'])}</span>
           </button>
         `;
@@ -1299,6 +1319,7 @@ function renderPDPSelectors() {
         cardsHtml += `
           <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloDecant('5ml', ${p.decantPrices['5ml']})">
             <span class="fitlo-vessel-card__size">5ml</span>
+            <span class="fitlo-vessel-card__sub">Decant</span>
             <span class="fitlo-vessel-card__price s-mono">${formatBdt(p.decantPrices['5ml'])}</span>
           </button>
         `;
@@ -1307,14 +1328,15 @@ function renderPDPSelectors() {
 
     container.innerHTML = cardsHtml;
   } else if (p.range === 'expressions') {
-    // Expressions: 100ml, 50ml, 30ml, 6ml in natural descending order + Wholesale Inquiry
-    const sizes = ['100ml', '50ml', '30ml', '6ml'];
+    // Expressions: 50ml, 30ml, 6ml, 100ml matching flagship priority + Wholesale Inquiry
+    const sizes = ['50ml', '30ml', '6ml', '100ml'];
     cardsHtml = sizes.map(s => {
       const pr = p.sellPrices?.[s] || (s === '50ml' ? p.startingPrice : Math.round((p.startingPrice || 600) * (s === '100ml' ? 1.8 : s === '30ml' ? 0.75 : 0.35)));
       const isSelected = PDP_STATE.size === s;
       return `
         <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">
           <span class="fitlo-vessel-card__size">${s}</span>
+          <span class="fitlo-vessel-card__sub">Extrait</span>
           <span class="fitlo-vessel-card__price s-mono">${formatBdt(pr)}</span>
         </button>
       `;
@@ -1329,14 +1351,15 @@ function renderPDPSelectors() {
       </div>
     `;
   } else if (p.range === 'atelier') {
-    // Atelier: 100ml, 50ml, 30ml, 6ml in natural descending order + Bespoke Blend Feature
-    const sizes = ['100ml', '50ml', '30ml', '6ml'];
+    // Atelier: 50ml, 30ml, 6ml, 100ml matching flagship priority + Bespoke Blend Feature
+    const sizes = ['50ml', '30ml', '6ml', '100ml'];
     cardsHtml = sizes.map(s => {
       const pr = p.sellPrices?.[s] || (s === '50ml' ? p.startingPrice : Math.round((p.startingPrice || 750) * (s === '100ml' ? 1.73 : s === '30ml' ? 0.73 : 0.27)));
       const isSelected = PDP_STATE.size === s;
       return `
         <button class="fitlo-vessel-card ${isSelected ? 'is-active' : ''}" type="button" onclick="window.selectFitloSize('${s}', ${pr})">
           <span class="fitlo-vessel-card__size">${s}</span>
+          <span class="fitlo-vessel-card__sub">Pure Attar</span>
           <span class="fitlo-vessel-card__price s-mono">${formatBdt(pr)}</span>
         </button>
       `;
@@ -1351,14 +1374,17 @@ function renderPDPSelectors() {
 
     container.innerHTML = `
       ${cardsHtml}
-      <div class="fitlo-blend-box" style="grid-column: 1 / -1; margin-top: 10px">
-        <h4 class="fitlo-blend-title">Bespoke Custom Formulation</h4>
-        <p style="font-size:12px;margin:0;opacity:0.85">Combine this note with 1–2 other signature Atelier extracts for a personalized Dhaka-blended flacon (+৳ 250 laboratory fee):</p>
-        <div class="fitlo-blend-notes">${blendNotesHtml}</div>
-        <div id="fitlo-blend-status" style="font-size:12px;font-weight:600">
+      <details class="fitlo-blend-box" style="grid-column: 1 / -1; margin-top: 10px">
+        <summary class="fitlo-blend-title" style="cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center">
+          <span>Desire a Bespoke Formulation? (+৳ 250)</span>
+          <span style="font-size:12px;color:var(--gold-text, #785904);font-weight:600">Select Notes ▾</span>
+        </summary>
+        <p style="font-size:12px;margin:8px 0 0;opacity:0.85">Combine this note with 1–2 other signature Atelier extracts for a personalized Dhaka-blended flacon:</p>
+        <div class="fitlo-blend-notes" style="margin-top:8px">${blendNotesHtml}</div>
+        <div id="fitlo-blend-status" style="font-size:12px;font-weight:600;margin-top:6px">
           ${EXPLORE_STATE.activeBlendOils.length > 0 ? `Selected Custom Blend: ${p.name} + ${EXPLORE_STATE.activeBlendOils.map(o => o.name).join(' + ')}` : 'Single Note Selected. Click 1–2 notes above to craft a custom blend.'}
         </div>
-      </div>
+      </details>
     `;
   }
 }
@@ -1804,7 +1830,16 @@ function renderUniversalAccordCards(product) {
     const displayName = rawName.replace(/(?:^|\s|-)\b\w/g, c => c.toUpperCase());
     const pal = ACCORD_PALETTE[rawName] || { bg: a.color || '#8c6239', text: a.textColor || '#ffffff' };
     const bg = pal.bg || a.color || '#8c6239';
-    const text = pal.text || a.textColor || '#ffffff';
+    let text = pal.text || a.textColor || '#ffffff';
+
+    // Enforce WCAG AA 4.5:1 text contrast on bright backgrounds
+    if (bg && bg.startsWith('#') && bg.length === 7) {
+      const r = parseInt(bg.substr(1, 2), 16);
+      const g = parseInt(bg.substr(3, 2), 16);
+      const b = parseInt(bg.substr(5, 2), 16);
+      const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+      if (yiq >= 155) text = '#17140f';
+    }
     const weight = Math.round(a.weight || Math.max(25, 100 - idx * 15));
 
     return `

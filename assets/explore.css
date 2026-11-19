@@ -1312,9 +1312,6 @@
   border-color: var(--danger, #b1412a);
   color: var(--danger, #b1412a);
 }
-  color: #ffffff;
-  border-color: var(--danger, #b1412a);
-}
 
 /* Trust Strip */
 .fitlo-trust-strip {
@@ -2339,10 +2336,19 @@
   align-items: start;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .fitlo-pdp-split {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+  .fitlo-gallery {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .fitlo-trust-strip {
+    max-width: 520px;
+    margin: 0 auto;
+    width: 100%;
   }
 }
 
@@ -2435,7 +2441,6 @@
   opacity: 0.92;
   white-space: nowrap;
 }
-}
 
 .fitlo-accord-card__arrow {
   font-size: 12px;
@@ -2445,6 +2450,62 @@
 
 .fitlo-accord-card:hover .fitlo-accord-card__arrow {
   transform: translate(2px, -2px);
+}
+
+/* 3-Tier Scent Pyramid Horizontal Timeline */
+.fitlo-pyramid-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 680px) {
+  .fitlo-pyramid-timeline {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+.fitlo-pyramid-phase {
+  padding: 12px 14px;
+  border-radius: var(--r-sm, 14px);
+  background: var(--surface, #fbfaf6);
+  border: 1px solid var(--line, #e2dccf);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fitlo-pyramid-phase__time {
+  font-family: var(--mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold-text, #785904);
+}
+
+.fitlo-pyramid-phase__label {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink, #17140f);
+}
+
+.fitlo-pyramid-phase__notes {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft, #3a342c);
+  margin: 0;
+}
+
+/* Instant tactile response */
+.fitlo-card:active,
+.fitlo-vessel-card:active,
+.fitlo-related-card:active,
+.s-card:active {
+  transform: scale(0.985) !important;
 }
 
 /* Sillage & Longevity Dual Progress Bars */
@@ -2459,6 +2520,13 @@
   margin-top: 4px;
 }
 
+@media (max-width: 560px) {
+  .fitlo-perf-dual-wrap {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
 .fitlo-perf-dual-col {
   display: flex;
   flex-direction: column;
@@ -2469,6 +2537,8 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .fitlo-perf-dual-label {
@@ -2578,7 +2648,37 @@
 }
 
 .fitlo-vessel-card__sub {
-  display: none;
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted, #665f54);
+  line-height: 1;
+  text-transform: capitalize;
+}
+
+.fitlo-vessel-card.is-active .fitlo-vessel-card__sub {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.fitlo-b2b-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink, #17140f);
+  background: var(--surface, #fbfaf6);
+  border: 1px solid var(--line, #e2dccf);
+  border-radius: var(--r-sm, 10px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fitlo-b2b-btn:hover {
+  border-color: var(--gold, #c59b27);
+  background: #f4efe4;
+  transform: translateY(-1px);
 }
 
 .fitlo-vessel-card__price {
@@ -2611,6 +2711,25 @@
 
 [data-theme="dark"] .fitlo-vessel-card.is-active .fitlo-vessel-card__price {
   color: #171512;
+}
+
+[data-theme="dark"] .fitlo-vessel-card__sub {
+  color: #a8a095;
+}
+
+[data-theme="dark"] .fitlo-vessel-card.is-active .fitlo-vessel-card__sub {
+  color: rgba(23, 21, 18, 0.75);
+}
+
+[data-theme="dark"] .fitlo-b2b-btn {
+  background: #23201c;
+  color: #f4f1ea;
+  border-color: #38332c;
+}
+
+[data-theme="dark"] .fitlo-b2b-btn:hover {
+  border-color: var(--gold, #c59b27);
+  background: #2c2823;
 }
 
 /* Checkout Bar & CTA */
@@ -2901,12 +3020,4 @@
   font-size: 13px;
   color: var(--muted, #665f54);
   margin: 0;
-}
-
-/* Instant tactile response */
-.fitlo-card:active,
-.fitlo-vessel-card:active,
-.fitlo-related-card:active,
-.s-card:active {
-  transform: scale(0.985) !important;
 }
