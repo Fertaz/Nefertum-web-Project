@@ -384,7 +384,7 @@ function queryCatalog(params = {}) {
   // 11. Pagination
   const total = items.length;
   const page = Math.max(1, parseInt(params.page) || 1);
-  const limit = Math.max(1, Math.min(100, parseInt(params.limit) || 36));
+  const limit = Math.max(1, Math.min(3000, parseInt(params.limit) || 36));
   const offset = (page - 1) * limit;
   const pageItems = items.slice(offset, offset + limit);
 

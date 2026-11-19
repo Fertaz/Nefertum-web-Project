@@ -132,14 +132,31 @@ async function initCatalogData() {
     const res = await fetch('/api/catalog?limit=2500');
     if (res.ok) {
       const data = await res.json();
-      if (data.ok && Array.isArray(data.items)) {
+      if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
         populateCatalogs(data.items);
         return;
       }
     }
   } catch (_) {}
 
-  // Fallback to static publicCatalog.json
+  // Fallback 1: Try relative path to static publicCatalog.json
+  try {
+    const res = await fetch('./assets/publicCatalog.json');
+    if (res.ok) {
+      const data = await res.json();
+      const all = [
+        ...(data.atelier || []),
+        ...(data.expressions || []),
+        ...(data.curated || [])
+      ];
+      if (all.length > 0) {
+        populateCatalogs(all);
+        return;
+      }
+    }
+  } catch (_) {}
+
+  // Fallback 2: Try root-relative path to static publicCatalog.json
   try {
     const res = await fetch('/assets/publicCatalog.json');
     if (res.ok) {
@@ -149,10 +166,44 @@ async function initCatalogData() {
         ...(data.expressions || []),
         ...(data.curated || [])
       ];
-      populateCatalogs(all);
+      if (all.length > 0) {
+        populateCatalogs(all);
+        return;
+      }
+    }
+  } catch (_) {}
+
+  // Fallback 3: Fallback to showcase catalog from art.js (ensures never empty even on file://)
+  try {
+    const { FRAGRANCES } = await import('./art.js');
+    if (FRAGRANCES && Object.keys(FRAGRANCES).length > 0) {
+      const items = Object.values(FRAGRANCES).map(f => ({
+        id: f.id,
+        name: f.name,
+        rawName: f.name,
+        brand: f.house || 'Nefertum House',
+        range: f.range === 'inspired' ? 'expressions' : (f.brandTier === 'curated' ? 'curated' : 'atelier'),
+        rangeLabel: f.rangeLabel || f.sub,
+        gender: f.gender || 'Unisex',
+        concentration: f.concentration || 'Extrait de Parfum (30%)',
+        startingPrice: f.prices?.sample || f.prices?.decant5 || f.prices?.bottle || 200,
+        sellPrices: {
+          '6ml': f.prices?.sample || 250,
+          '30ml': f.prices?.flacon30 || 600,
+          '50ml': f.prices?.bottle || f.prices?.flacon50 || 900,
+          '100ml': Math.round((f.prices?.bottle || 900) * 1.8)
+        },
+        decants: f.prices?.decant ? { '5ml': f.prices.decant5 || 400, '10ml': f.prices.decant || 750 } : null,
+        stats: {
+          accords: f.accord ? f.accord.split('&').map((a, i) => ({ name: a.trim().toLowerCase(), weight: 100 - i * 20, color: f.color || '#8c6239', textColor: '#ffffff' })) : [],
+          pyramid: { top: f.top, heart: f.heart, base: f.base },
+          metrics: { longevity: { rating: f.longevity || '14+ Hours', score: 88 }, sillage: { rating: f.sillage || 'Enveloping', score: 85 }, season: f.season || 'All Season', dayNight: 'Day & Night', rating: 4.8 }
+        }
+      }));
+      populateCatalogs(items);
     }
   } catch (e) {
-    console.error('Failed to load catalog data:', e);
+    console.error('All catalog fallbacks failed:', e);
   }
 }
 
@@ -1687,8 +1738,8 @@ function renderPDPAccordions(product) {
 document.addEventListener('DOMContentLoaded', async () => {
   loadWishlist();
   window.addEventListener('hashchange', handleRoute);
-  handleRoute();
   await initCatalogData();
+  handleRoute();
 
   // Search input listeners
   const searchInput = document.getElementById('fitlo-search-input');
