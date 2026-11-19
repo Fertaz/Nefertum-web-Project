@@ -10,7 +10,7 @@ const {
   roundToNearest
 } = require('../src/data/pricingConfig.js');
 const { deriveStatsFromMetadata } = require('../src/data/fragranceStats.js');
-const { parseCSV, mergeCatalogs } = require('./merge-catalogs-csv.js');
+const { parseCSV } = require('../src/catalogService.js');
 
 const UNIFIED_CSV_PATH = path.join(__dirname, '..', 'data', 'nerfertum_catalog_2026_unified.csv');
 
@@ -54,12 +54,11 @@ async function buildAllCatalogs() {
   console.log('--- INGESTING SINGLE UNIFIED 2026 CATALOG CSV ---');
 
   if (!fs.existsSync(UNIFIED_CSV_PATH)) {
-    console.log('Unified CSV not found, building from source datasets...');
-    mergeCatalogs();
+    throw new Error(`Master catalog CSV not found at: ${UNIFIED_CSV_PATH}`);
   }
 
   const csvContent = fs.readFileSync(UNIFIED_CSV_PATH, 'utf8');
-  const allRows = parseCSV(csvContent);
+  const allRows = parseCSV(csvContent, { asObjects: true });
   console.log(`Loaded ${allRows.length} rows from unified CSV`);
 
   const atelierList = [];
@@ -295,10 +294,9 @@ async function buildAllCatalogs() {
     curated: curatedRawList.map(sanitizeItem)
   };
 
-  fs.writeFileSync(path.join(dataDir, 'publicCatalog.json'), JSON.stringify(publicCatalog), 'utf8');
   fs.writeFileSync(path.join(__dirname, '..', 'assets', 'publicCatalog.json'), JSON.stringify(publicCatalog), 'utf8');
 
-  console.log('✔ All catalog data files and public sanitized catalog written successfully');
+  console.log('✔ Public sanitized catalog written successfully');
 }
 
 if (require.main === module) {

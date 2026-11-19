@@ -8,7 +8,7 @@ let CACHED_PUBLIC = null;
 let CACHED_ALL = [];
 let CACHED_BY_ID = new Map();
 
-function parseCSV(text) {
+function parseCSV(text, { asObjects = false } = {}) {
   const lines = [];
   let row = [];
   let cur = '';
@@ -33,6 +33,18 @@ function parseCSV(text) {
     }
   }
   if (cur || row.length > 0) { row.push(cur.trim()); lines.push(row); }
+  if (asObjects && lines.length > 0) {
+    const header = lines[0];
+    const objs = [];
+    for (let i = 1; i < lines.length; i++) {
+      const obj = {};
+      header.forEach((k, idx) => {
+        obj[k] = lines[i][idx] !== undefined ? lines[i][idx] : '';
+      });
+      objs.push(obj);
+    }
+    return objs;
+  }
   return lines;
 }
 
@@ -430,6 +442,7 @@ function getAllAccords() {
 }
 
 module.exports = {
+  parseCSV,
   loadCatalogs,
   queryCatalog,
   getProductById,

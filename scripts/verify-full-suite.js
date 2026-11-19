@@ -84,7 +84,7 @@ console.log('✔ All CSS selectors (.fitlo-blend-pill, .fitlo-wholesale-box, .fi
 
 // 6. Verification of Confidentiality
 console.log('\n--- 6. Testing Data Confidentiality ---');
-const publicCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'publicCatalog.json'), 'utf8'));
+const publicCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'publicCatalog.json'), 'utf8'));
 const allItems = [...publicCatalog.atelier, ...publicCatalog.expressions, ...publicCatalog.curated];
 for (const item of allItems) {
   assert.strictEqual(item.costPriceBdt, undefined, `SKU ${item.id} must not contain costPriceBdt`);

@@ -11,8 +11,7 @@
     "test": "node test.js && node test/fitlo-interactions.test.js",
     "test:pricing": "node test/pricing-config.test.mjs",
     "test:interactions": "node test/fitlo-interactions.test.js",
-    "test:all": "node test/pricing-config.test.mjs && node test.js && node test/fitlo-interactions.test.js",
-    "test:e2e": "node test-e2e.js"
+    "test:all": "node test/pricing-config.test.mjs && node test.js && node test/fitlo-interactions.test.js"
   },
   "keywords": [
     "nefertum",

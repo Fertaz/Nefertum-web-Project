@@ -20,37 +20,10 @@ import {
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const catalogService = require('../src/catalogService.js');
+const { parseCSV } = catalogService;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-
-function parseCSV(text) {
-  const lines = [];
-  let row = [];
-  let cur = '';
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    const next = text[i + 1];
-    if (c === '"') {
-      if (inQuotes && next === '"') { cur += '"'; i++; }
-      else { inQuotes = !inQuotes; }
-    } else if (c === ',' && !inQuotes) {
-      row.push(cur.trim());
-      cur = '';
-    } else if ((c === '\r' || c === '\n') && !inQuotes) {
-      if (c === '\r' && next === '\n') i++;
-      row.push(cur.trim());
-      if (row.length > 1 || row[0] !== '') lines.push(row);
-      row = [];
-      cur = '';
-    } else {
-      cur += c;
-    }
-  }
-  if (cur || row.length > 0) { row.push(cur.trim()); lines.push(row); }
-  return lines;
-}
 
 const csvRows = parseCSV(fs.readFileSync(path.join(ROOT, 'data/nerfertum_catalog_2026_unified.csv'), 'utf8'));
 const csvHeader = csvRows[0];
@@ -158,7 +131,7 @@ for (let i = 1; i < csvRows.length; i++) {
   }
 }
 
-const publicCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/publicCatalog.json'), 'utf8'));
+const publicCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/publicCatalog.json'), 'utf8'));
 const allFarhanItems = [...atelierCatalog, ...expressionsCatalog];
 
 test('roundToNearest50 helper produces exact multiples of ৳ 50 and handles null/undefined', () => {

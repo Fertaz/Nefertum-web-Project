@@ -173,7 +173,7 @@ server.listen(0, '127.0.0.1', async () => {
     // 4. CATALOG DATA INTEGRITY & VARIANT GROUPING
     // ------------------------------------------------------------------------
     console.log('\n--- 4. Testing Curated Catalog Data Quality & Variants ---');
-    const publicCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'publicCatalog.json'), 'utf8'));
+    const publicCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'publicCatalog.json'), 'utf8'));
     const curatedJson = publicCatalog.curated || [];
     assert.strictEqual(curatedJson.length, 1439, 'Curated catalog must have exactly 1,439 items');
 

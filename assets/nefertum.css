@@ -1,7 +1,0 @@
-/* Backward-compatibility bridge pointing to canonical active stylesheet */
-@import url("./editorial.css");
-
-/* Legacy inspection selectors */
-.work__profile { margin-top: 10px; }
-.work__meter-track { width: 100%; }
-.work__meter-fill { background: linear-gradient(90deg, #b08d57, #dfc18b); }

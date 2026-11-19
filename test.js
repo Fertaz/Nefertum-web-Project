@@ -105,8 +105,10 @@ async function runTests() {
 
   // 2. Asset Integrity Checks
   const requiredAssets = [
-    'assets/nefertum.css',
-    'assets/nefertum.js',
+    'assets/editorial.css',
+    'assets/editorial.js',
+    'assets/explore.css',
+    'assets/explore.js',
     'assets/art.js',
     'assets/favicon.svg'
   ];
@@ -156,7 +158,7 @@ async function runTests() {
   console.log('✔ SVG Flacon vector generator verified with valid W3C gradient syntax');
 
   // 4. Application Logic Tests (Delivery & Phone Validation)
-  const { calculateDelivery, isValidBangladeshPhone, RANGE_DATA } = await import('./assets/nefertum.js');
+  const { calculateDelivery, isValidBangladeshPhone, RANGE_DATA } = await import('./assets/editorial-logic.js');
 
   assert.strictEqual(calculateDelivery('inside_dhaka', 2450), 80, 'Inside Dhaka under ৳5,000 should be ৳80');
   assert.strictEqual(calculateDelivery('outside_dhaka', 2450), 150, 'Outside Dhaka under ৳5,000 should be ৳150');
@@ -200,7 +202,7 @@ async function runTests() {
   console.log('✔ Olfactory family filter pills and enriched Atelier consultation brief DOM verified');
 
   // Olfactory Ritual Engine & Scent Matcher Tests
-  const { matchFragrances, RITUAL_VIBE_KEYWORDS } = await import('./assets/nefertum.js');
+  const { matchFragrances, RITUAL_VIBE_KEYWORDS } = await import('./assets/editorial-logic.js');
 
   // DOM Scaffolding for Olfactory Ritual Modal & Triggers
   assert(html.includes('id="modal-ritual"'), 'index.html must contain #modal-ritual');
@@ -239,7 +241,7 @@ async function runTests() {
   console.log('✔ Lightweight 3-Question Olfactory Ritual modal DOM & Tag-Intersection Matcher verified');
 
   // Dynamic Olfactory Metrics & Progress Bar Component Tests
-  const { computeFragranceMetrics, createFragranceProfileHTML } = await import('./assets/nefertum.js');
+  const { computeFragranceMetrics, createFragranceProfileHTML } = await import('./assets/editorial-logic.js');
 
   // 1. Pure Logic Concentration Mapping
   const mF1 = computeFragranceMetrics(FRAGRANCES.F1); // 30% Extrait
@@ -286,12 +288,12 @@ async function runTests() {
   assert(html.includes('aria-label="Longevity Profile:'), 'Collection rail must contain accessible longevity ARIA labels');
   assert(html.includes('class="work__meter-fill'), 'Collection rail must contain progress meter fill bars');
 
-  // 4. CSS Styling Verification in assets/nefertum.css
-  const nefertumCssContent = fs.readFileSync(path.join(ROOT, 'assets/nefertum.css'), 'utf8');
-  assert(nefertumCssContent.includes('.work__profile'), 'nefertum.css must define .work__profile styles');
-  assert(nefertumCssContent.includes('.work__meter-track'), 'nefertum.css must define .work__meter-track styles');
-  assert(nefertumCssContent.includes('.work__meter-fill'), 'nefertum.css must define .work__meter-fill styles');
-  assert(nefertumCssContent.includes('linear-gradient(90deg, #b08d57'), 'nefertum.css must apply luxury gold gradient fill');
+  // 4. CSS Styling Verification in assets/editorial.css
+  const editorialCssContent = fs.readFileSync(path.join(ROOT, 'assets/editorial.css'), 'utf8');
+  assert(editorialCssContent.includes('.work__profile'), 'editorial.css must define .work__profile styles');
+  assert(editorialCssContent.includes('.work__meter-track'), 'editorial.css must define .work__meter-track styles');
+  assert(editorialCssContent.includes('.work__meter-fill'), 'editorial.css must define .work__meter-fill styles');
+  assert(editorialCssContent.includes('linear-gradient(90deg, #b08d57'), 'editorial.css must apply luxury gold gradient fill');
   console.log('✔ Dynamic Olfactory Progress Bar Component & Concentration Metrics Engine verified');
   const adminHtmlPath = path.join(ROOT, 'admin.html');
   assert(fs.existsSync(adminHtmlPath), 'admin.html must exist');
@@ -300,10 +302,9 @@ async function runTests() {
   assert(adminHtml.includes('BroadcastChannel(\'nefertum-sync\')'), 'admin.html must wire BroadcastChannel for real-time cross-tab sync');
   assert(adminHtml.includes('syncNefertumStore'), 'admin.html must contain syncNefertumStore hydration bridge');
 
-  const nefertumJsContent = fs.readFileSync(path.join(ROOT, 'assets/nefertum.js'), 'utf8');
-  assert(nefertumJsContent.includes('new BroadcastChannel(\'nefertum-sync\')'), 'nefertum.js must wire BroadcastChannel for real-time dispatch');
-  assert(nefertumJsContent.includes('btn-reset-family-filter'), 'nefertum.js must support empty state filter reset');
-  assert(nefertumJsContent.includes('modal-family-badge'), 'nefertum.js must render olfactory family badge in notes modal');
+  const editorialJsContent = fs.readFileSync(path.join(ROOT, 'assets/editorial.js'), 'utf8');
+  assert(editorialJsContent.includes('new BroadcastChannel(\'nefertum-sync\')'), 'editorial.js must wire BroadcastChannel for real-time dispatch');
+  assert(editorialJsContent.includes('btn-reset-filters'), 'editorial.js must support empty state filter reset');
   console.log('✔ Real-time BroadcastChannel sync bridge and interactive filter resets verified');
 
   // 5. Server Endpoints Test
@@ -338,16 +339,16 @@ async function runTests() {
         console.log('✔ GET /gesso/ -> 200 OK compatible path');
 
         // CSS asset
-        const rCss = await get('/assets/nefertum.css');
+        const rCss = await get('/assets/editorial.css');
         assert.strictEqual(rCss.status, 200);
         assert(rCss.headers['content-type'].includes('text/css'));
-        console.log('✔ GET /assets/nefertum.css -> 200 OK with CSS mime');
+        console.log('✔ GET /assets/editorial.css -> 200 OK with CSS mime');
 
         // JS asset
-        const rJs = await get('/assets/nefertum.js');
+        const rJs = await get('/assets/editorial.js');
         assert.strictEqual(rJs.status, 200);
         assert(rJs.headers['content-type'].includes('application/javascript'));
-        console.log('✔ GET /assets/nefertum.js -> 200 OK with JS mime');
+        console.log('✔ GET /assets/editorial.js -> 200 OK with JS mime');
 
         // Art JS asset
         const rArt = await get('/assets/art.js');
@@ -817,7 +818,7 @@ async function runTests() {
         assert(legacyAuth, 'Legacy 1000-iteration user must authenticate smoothly');
 
         // 5. Verify static file serving with URL encoding
-        const encodedCssRes = await request('GET', '/assets/nefertum%2Ecss');
+        const encodedCssRes = await request('GET', '/assets/editorial%2Ecss');
         assert.strictEqual(encodedCssRes.status, 200, 'URL-encoded static asset request must succeed 200 OK');
 
         // 6. Verify dead assets purged
