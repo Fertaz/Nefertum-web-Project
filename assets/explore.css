@@ -125,24 +125,25 @@
 
 .nf-search-clear {
   position: absolute;
-  right: 10px;
-  width: 22px;
-  height: 22px;
+  right: 0;
+  width: 44px;
+  height: 44px;
   border: none;
   background: transparent;
   color: var(--muted, #665f54);
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
   display: none;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
 }
 
 .nf-search-clear.is-visible {
   display: flex;
 }
 
-/* Gender Pills in Top Bar */
+/* Gender Pills in Top Bar & Mobile Sidebar */
 .nf-gender-pills {
   display: flex;
   align-items: center;
@@ -154,7 +155,8 @@
 }
 
 .nf-gender-pill {
-  padding: 4px 12px;
+  padding: 6px 12px;
+  min-height: 32px;
   border-radius: var(--r-full, 999px);
   border: none;
   background: transparent;
@@ -168,6 +170,27 @@
 .nf-gender-pill.is-active {
   background: var(--ink, #17140f);
   color: #ffffff;
+}
+
+.nf-sidebar__gender-section {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nf-gender-pills--sidebar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--r-sm, 14px);
+}
+
+.nf-gender-pills--sidebar .nf-gender-pill {
+  min-height: 44px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .nf-topbar__right {
@@ -383,62 +406,107 @@
   gap: 16px;
 }
 
-.nf-bento-card {
+.nf-bento-card,
+.nf-bento__item {
   position: relative;
   border-radius: var(--r-lg, 28px);
   padding: 24px 28px;
   border: 1px solid var(--line, #e2dccf);
   background: var(--surface, #fbfaf6);
+  color: var(--ink, #17140f);
+  text-decoration: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 10px;
   overflow: hidden;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s var(--ease, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.nf-bento-card:hover {
+.nf-bento-card:hover,
+.nf-bento__item:hover {
+  transform: translateY(-2px);
   box-shadow: var(--shadow-hover, 0 14px 36px -14px rgba(23, 20, 15, 0.15));
+  border-color: var(--gold, #c59b27);
 }
 
-.nf-bento-card--primary {
+.nf-bento__item:focus-visible {
+  outline: 2px solid var(--gold, #c59b27);
+  outline-offset: 2px;
+}
+
+.nf-bento-card--primary,
+.nf-bento__item--hero {
   grid-column: span 1;
   background: linear-gradient(135deg, #17140f 0%, #2b251e 100%);
-  color: #ffffff;
+  border-color: rgba(197, 155, 39, 0.3);
+  color: #f4f1ea;
 }
 
-.nf-bento-card--atelier {
+.nf-bento-card--atelier,
+.nf-bento__item--atelier {
   background: linear-gradient(135deg, #f7f3eb 0%, #eae4d8 100%);
   border-color: #d6ccbb;
+  color: var(--ink, #17140f);
 }
 
-.nf-bento-card--bestseller {
+.nf-bento-card--bestseller,
+.nf-bento__item--expressions {
   background: var(--surface, #fbfaf6);
+  color: var(--ink, #17140f);
   cursor: pointer;
 }
 
-.nf-bento-card__eyebrow {
-  font-family: var(--mono, monospace);
+.nf-bento-card__eyebrow,
+.nf-bento__badge {
+  font-family: var(--mono, 'IBM Plex Mono', ui-monospace, monospace);
   font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  opacity: 0.8;
-  margin: 0 0 6px 0;
+  color: var(--gold-text, #785904);
+  margin: 0;
 }
 
-.nf-bento-card__title {
-  font-family: var(--serif, serif);
+.nf-bento__item--hero .nf-bento__badge {
+  color: var(--gold-glow, #e6c564);
+}
+
+.nf-bento-card__title,
+.nf-bento__title {
+  font-family: var(--serif, 'Cormorant Garamond', Georgia, serif);
   font-size: 24px;
   font-weight: 600;
   line-height: 1.2;
-  margin: 0 0 10px 0;
+  margin: 0;
+  color: inherit;
 }
 
-.nf-bento-card__desc {
-  font-size: 13px;
+.nf-bento-card__desc,
+.nf-bento__desc {
+  font-size: 13.5px;
   line-height: 1.5;
-  opacity: 0.85;
-  margin: 0 0 16px 0;
+  color: var(--ink-soft, #3a342c);
+  margin: 0;
   max-width: 420px;
+}
+
+.nf-bento__item--hero .nf-bento__desc {
+  color: rgba(244, 241, 234, 0.86);
+}
+
+.nf-bento__link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink, #17140f);
+}
+
+.nf-bento__item--hero .nf-bento__link {
+  color: var(--gold-glow, #e6c564);
 }
 
 .nf-bento-btn {
@@ -645,20 +713,21 @@
 .nf-card__wish-btn,
 .nf-card__wish {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 32px;
-  height: 32px;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--ink, #17140f);
+  font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: transform 0.15s, background 0.15s, color 0.15s;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
   z-index: 2;
 }
 
@@ -847,12 +916,17 @@
 .nf-drawer-close {
   background: transparent;
   border: none;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 26px;
   line-height: 1;
   color: var(--muted, #665f54);
   cursor: pointer;
-  padding: 4px 8px;
-  border-radius: var(--r-sm, 12px);
+  padding: 0;
+  border-radius: var(--r-sm, 14px);
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
@@ -1673,8 +1747,8 @@
 }
 
 .nf-sidebar-close {
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--line, #e2dccf);
   background: var(--surface, #fbfaf6);
@@ -1682,7 +1756,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -1727,8 +1801,24 @@
    9. RESPONSIVE BREAKPOINTS & DARK MODE
    ========================================================================== */
 @media (max-width: 1024px) {
+  .nf-topbar {
+    gap: 10px;
+    padding: 0 16px;
+  }
+  .nf-topbar__left {
+    gap: 10px;
+  }
+  .nf-topbar__brand span {
+    display: none;
+  }
+  .nf-search-wrap {
+    min-width: 170px;
+  }
   .nf-bento {
     grid-template-columns: 1fr 1fr;
+  }
+  .nf-bento__item--hero {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1757,16 +1847,22 @@
   .nf-sidebar__mobile-header {
     display: flex;
   }
+  .nf-sidebar__gender-section {
+    display: flex;
+  }
   .nf-main {
     padding: 20px 16px 60px;
   }
   .nf-bento {
     grid-template-columns: 1fr;
   }
+  .nf-bento__item--hero {
+    grid-column: auto;
+  }
   .nf-topbar {
     padding: 0 16px;
   }
-  .nf-gender-pills {
+  .nf-topbar .nf-gender-pills {
     display: none;
   }
   .nf-grid {
@@ -1799,6 +1895,7 @@
 [data-theme="dark"] .nf-sidebar,
 [data-theme="dark"] .nf-card,
 [data-theme="dark"] .nf-bento-card,
+[data-theme="dark"] .nf-bento__item,
 [data-theme="dark"] .nf-filter-drawer,
 [data-theme="dark"] .nf-drawer-head,
 [data-theme="dark"] .nf-drawer-body,
@@ -1809,6 +1906,22 @@
   background: #171512;
   color: #f4f1ea;
   border-color: #2b2824;
+}
+
+[data-theme="dark"] .nf-bento__item--atelier {
+  background: linear-gradient(135deg, #211d17 0%, #191612 100%);
+}
+
+[data-theme="dark"] .nf-bento__desc {
+  color: #c5bdb0;
+}
+
+[data-theme="dark"] .nf-bento__link {
+  color: var(--gold-glow, #e6c564);
+}
+
+[data-theme="dark"] .nf-bento__badge {
+  color: var(--gold-glow, #e6c564);
 }
 
 [data-theme="dark"] .nf-drawer-head h3 {
@@ -1920,7 +2033,7 @@
   font-weight: 700;
   line-height: 1;
   margin-left: 6px;
-  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .nf-btn-bag {
@@ -1929,7 +2042,7 @@
 }
 
 .nf-btn-bag--bump {
-  animation: nf-bump 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: nf-bump 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes nf-bump {
@@ -1987,11 +2100,29 @@
 .nf-pdp-breadcrumb a {
   color: inherit;
   text-decoration: none;
-  transition: color 0.15s;
+  transition: color 0.15s ease;
 }
 
-.nf-pdp-breadcrumb a:hover {
+.nf-pdp-breadcrumb a:hover,
+.nf-pdp-breadcrumb a:focus-visible {
+  color: var(--gold-text, #785904);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
+.nf-crumb--current {
   color: var(--ink, #17140f);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .nf-pdp-breadcrumb a:hover,
+[data-theme="dark"] .nf-pdp-breadcrumb a:focus-visible {
+  color: var(--gold-glow, #e6c564);
+}
+
+[data-theme="dark"] .nf-crumb--current {
+  color: #f4f1ea;
 }
 
 .nf-card__actions {
@@ -2227,7 +2358,7 @@
 }
 
 .nf-wish-bump {
-  animation: nf-wish-bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+  animation: nf-wish-bounce 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes nf-wish-bounce {
@@ -2333,15 +2464,15 @@
 
 .nf-related-card__wish {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 28px;
-  height: 28px;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: rgba(251, 250, 246, 0.9);
+  background: rgba(251, 250, 246, 0.92);
   border: 1px solid var(--line, #e2dccf);
   color: var(--muted, #665f54);
-  font-size: 13px;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2419,7 +2550,7 @@
 
 .nf-card__cost-tag.derived {
   background: rgba(197, 155, 39, 0.12);
-  color: #937118;
+  color: var(--gold-text, #785904);
   border: 1px solid rgba(197, 155, 39, 0.3);
 }
 
@@ -2450,7 +2581,7 @@
   border: 1px solid rgba(197, 155, 39, 0.25);
   border-radius: 6px;
   font-size: 12px;
-  color: #937118;
+  color: var(--gold-text, #785904);
 }
 
 .nf-pdp-cost-box .cost-val {
@@ -2748,7 +2879,7 @@
   gap: 12px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 850px) {
   .nf-vessel-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -3155,7 +3286,8 @@
 
 .nf-review-empty-icon {
   font-size: 28px;
-  opacity: 0.4;
+  color: var(--muted, #665f54);
+  opacity: 1;
 }
 
 .nf-review-empty-text {
@@ -3165,7 +3297,7 @@
 }
 
 /* Tabular figures & strikethrough glitch defense */
-.nf-price-bdt, .nf-pdp-price, .nf-regular-bdt, .nf-pdp-regular-price, .nf-cost-pill, .nf-card__cost-tag, .nf-vessel-card__price, .nf-qsize-btn__price {
+.nf-price-bdt, .nf-pdp-price, .nf-regular-bdt, .nf-pdp-regular-price, .nf-cost-pill, .nf-card__cost-tag, .nf-vessel-card__price, .nf-qsize-btn__price, .nf-card__price-badge, .nf-related-card__price, .nf-accord-count, .nf-results-count {
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum" 1, "lnum" 1, "zero" 0, "frac" 0;
 }

@@ -430,8 +430,8 @@ function initCraftScrollEngine() {
     const litFloat = wordP * words.length;
     words.forEach((w, idx) => {
       const local = clamp(litFloat - idx, 0, 1);
-      w.style.opacity = (0.18 + 0.82 * local).toFixed(3);
-      w.classList.toggle('is-lit', local > 0.5);
+      w.style.opacity = (0.76 + 0.24 * local).toFixed(3);
+      w.classList.toggle('is-lit', local > 0.45);
     });
   };
 }
@@ -534,12 +534,13 @@ function initPromiseScrollEngine() {
       const start = (idx / total) * 0.78;
       const local = clamp((p - start) / 0.24, 0, 1);
       if (tok.isPill) {
-        const s = easeOutBack(local, 1.9);
-        const rot = lerp(-12, 0, easeOutExpo(local));
-        tok.el.style.transform = `scale(${Math.max(0, s).toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
-        tok.el.style.opacity = local > 0.02 ? '1' : '0';
+        const s = easeOutPower3(local);
+        const rot = lerp(-6, 0, easeOutExpo(local));
+        tok.el.style.transform = `scale(${Math.max(0.85, s).toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+        tok.el.style.opacity = local > 0.02 ? '1' : '0.85';
       } else {
-        tok.el.style.opacity = (0.42 + 0.58 * local).toFixed(3);
+        tok.el.classList.toggle('is-lit', local > 0.35);
+        tok.el.style.opacity = '1';
       }
     });
   };
@@ -675,7 +676,6 @@ export function initEditorialMotion() {
   initFooterWordmark();
   initIntroChoreography();
   initScrollReveals();
-  initVelocityMarquee();
   initMagneticButtons();
 
   const scrollTasks = [

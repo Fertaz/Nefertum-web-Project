@@ -96,7 +96,23 @@ function loadCatalogs() {
   try {
     const csvPath = path.join(__dirname, '..', 'data', 'nerfertum_catalog_2026_unified.csv');
     if (!fs.existsSync(csvPath)) {
-      console.error('[CatalogService] Master catalog CSV not found at:', csvPath);
+      const jsonPath = path.join(__dirname, '..', 'assets', 'publicCatalog.json');
+      if (fs.existsSync(jsonPath)) {
+        const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+        const atelier = Array.isArray(parsed.atelier) ? parsed.atelier : [];
+        const expressions = Array.isArray(parsed.expressions) ? parsed.expressions : [];
+        const curated = Array.isArray(parsed.curated) ? parsed.curated : [];
+        CACHED_PUBLIC = { atelier, expressions, curated };
+        CACHED_ALL = [...atelier, ...expressions, ...curated];
+        CACHED_BY_ID.clear();
+        for (const item of CACHED_ALL) {
+          CACHED_BY_ID.set(item.id, item);
+          if (item.sl) CACHED_BY_ID.set(String(item.sl), item);
+        }
+        console.log(`[CatalogService] Loaded ${CACHED_ALL.length} total SKUs from publicCatalog.json fallback (${curated.length} Curated, ${expressions.length} Expressions, ${atelier.length} Atelier)`);
+        return;
+      }
+      console.error('[CatalogService] Master catalog CSV and publicCatalog.json fallback not found at:', csvPath);
       return;
     }
 

@@ -147,13 +147,12 @@
 
       <div class="s-hero__inner">
         <div class="s-hero__copy">
-          <p class="s-hero__meta">NEFERTUM · Dhaka, Bangladesh · ৳ BDT</p>
           <h1 class="s-hero__title">
             <span class="s-line"><span>The god of</span></span>
             <span class="s-line"><span><em>fragrance,</em> reborn</span></span>
           </h1>
           <p class="s-hero__sub">
-            Noble 30% Extrait de Parfum, in-house Dhaka custom atelier blends, and authentic curated niche flacons—compounded in small batches to bloom through subtropical warmth.
+            Noble 30% Extrait de Parfum, in-house Dhaka, Bangladesh custom atelier blends, and authentic curated niche flacons—compounded in small batches and priced in ৳ BDT to bloom through subtropical warmth.
           </p>
           <div class="s-hero__actions">
             <a class="s-btn s-btn--cream" href="#shop" data-magnetic>Shop now →</a>
@@ -332,7 +331,6 @@
       <div class="s-wrap">
         <div class="s-feature__grid">
           <div class="s-feature__copy" data-reveal>
-            <p class="s-feature__eyebrow">Signature House Trio · Dhaka</p>
             <h2 class="s-feature__title" id="best-heading" data-split-reveal>Best <em>sellers</em></h2>
             <p class="s-feature__desc">
               Our three most-collected flacons—Lotus Sacré, Smoked Agarwood 1984, and Rose of Thebes—poured into heavy tinted glass with brushed antique brass caps that shield every botanical oil from light and humidity.
@@ -367,7 +365,6 @@
           </div>
 
           <div class="s-feature__copy" data-reveal>
-            <p class="s-feature__eyebrow">Nefertum Atelier — Custom Perfumes</p>
             <h2 class="s-feature__title" id="atelier-heading" data-split-reveal>Atelier <em>Custom Series</em></h2>
             <p class="s-feature__desc">
               Small-batch formulations compounded in-house at our Road 45, Gulshan 2 salon. Select your dominant accord—Sylhet wild agarwood, blue lotus absolute, or Taif rose—aged six weeks and sealed with a custom brass nameplate.
@@ -435,10 +432,20 @@
             <p class="s-reviews__meta">
               Verified patron impressions across Dhaka, Chattogram, and Sylhet for our 30% Extrait &amp; Decant Vault.
             </p>
-            <button class="s-head-link" type="button" id="btn-open-track">Track an order →</button>
+            <div class="s-reviews__actions">
+              <button class="s-head-link" type="button" id="btn-open-track">Track an order →</button>
+              <div class="s-reviews__controls" aria-label="Scroll patron reviews">
+                <button class="s-circle-btn" id="btn-reviews-prev" type="button" aria-label="Previous patron reviews">
+                  <svg aria-hidden="true"><use href="#i-left"/></svg>
+                </button>
+                <button class="s-circle-btn" id="btn-reviews-next" type="button" aria-label="Next patron reviews">
+                  <svg aria-hidden="true"><use href="#i-right"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div class="s-marquee" aria-label="Patron testimonials">
+          <div class="s-marquee" id="reviews-carousel" aria-label="Patron testimonials">
             <ul class="s-marquee__track" id="reviews-marquee-track">
               <!-- Populated from verified Dhaka patron reviews -->
             </ul>
@@ -707,10 +714,10 @@
         </div>
 
         <div class="nf-gender-pills" role="radiogroup" aria-label="Gender filter">
-          <button type="button" class="nf-gender-pill is-active" data-gender="all">All</button>
-          <button type="button" class="nf-gender-pill" data-gender="men">Men</button>
-          <button type="button" class="nf-gender-pill" data-gender="women">Women</button>
-          <button type="button" class="nf-gender-pill" data-gender="unisex">Unisex</button>
+          <button type="button" class="nf-gender-pill is-active" role="radio" aria-checked="true" data-gender="all">All</button>
+          <button type="button" class="nf-gender-pill" role="radio" aria-checked="false" data-gender="men">Men</button>
+          <button type="button" class="nf-gender-pill" role="radio" aria-checked="false" data-gender="women">Women</button>
+          <button type="button" class="nf-gender-pill" role="radio" aria-checked="false" data-gender="unisex">Unisex</button>
         </div>
       </div>
 
@@ -738,6 +745,16 @@
         <div class="nf-sidebar__mobile-header">
           <span class="nf-sidebar__subtitle" style="margin:0">Navigation</span>
           <button type="button" class="nf-sidebar-close" id="nf-sidebar-close" aria-label="Close menu">✕</button>
+        </div>
+
+        <div class="nf-sidebar__gender-section">
+          <div class="nf-sidebar__subtitle">Filter By Gender</div>
+          <div class="nf-gender-pills nf-gender-pills--sidebar" role="radiogroup" aria-label="Gender filter">
+            <button type="button" class="nf-gender-pill is-active" role="radio" aria-checked="true" data-gender="all">All</button>
+            <button type="button" class="nf-gender-pill" role="radio" aria-checked="false" data-gender="men">Men</button>
+            <button type="button" class="nf-gender-pill" role="radio" aria-checked="false" data-gender="women">Women</button>
+            <button type="button" class="nf-gender-pill" role="radio" aria-checked="false" data-gender="unisex">Unisex</button>
+          </div>
         </div>
 
         <div class="nf-sidebar__subtitle">Explore Collections</div>
@@ -775,16 +792,16 @@
         </div>
         <div class="nf-accord-cloud" id="nf-sidebar-accords">
           <!-- Populated dynamically by explore.js with all 53 catalog accords -->
-          <span class="nf-accord-tag" style="background:#5C4033;color:#FFF" onclick="window.filterByAccord('Woody')">Woody</span>
-          <span class="nf-accord-tag" style="background:#4A1525;color:#FFF" onclick="window.filterByAccord('Amber')">Amber</span>
-          <span class="nf-accord-tag" style="background:#708238;color:#FFF" onclick="window.filterByAccord('Aromatic')">Aromatic</span>
-          <span class="nf-accord-tag" style="background:#6B8E23;color:#FFF" onclick="window.filterByAccord('Fresh Spicy')">Fresh Spicy</span>
-          <span class="nf-accord-tag" style="background:#B38B6D;color:#FFF" onclick="window.filterByAccord('Warm Spicy')">Warm Spicy</span>
-          <span class="nf-accord-tag" style="background:#DDA0DD;color:#2D1B2D" onclick="window.filterByAccord('Floral')">Floral</span>
-          <span class="nf-accord-tag" style="background:#FFA07A;color:#3A1F1D" onclick="window.filterByAccord('Citrus')">Citrus</span>
-          <span class="nf-accord-tag" style="background:#8B4513;color:#FFF" onclick="window.filterByAccord('Oud')">Oud</span>
-          <span class="nf-accord-tag" style="background:#800020;color:#FFF" onclick="window.filterByAccord('Rose')">Rose</span>
-          <span class="nf-accord-tag" style="background:#FDF5E6;color:#3D3D3D" onclick="window.filterByAccord('Vanilla')">Vanilla</span>
+          <span class="nf-accord-tag" style="background:#5c4033;color:#ffffff" onclick="window.filterByAccord('Woody')">Woody</span>
+          <span class="nf-accord-tag" style="background:#7a4414;color:#ffffff" onclick="window.filterByAccord('Amber')">Amber</span>
+          <span class="nf-accord-tag" style="background:#2d5a47;color:#ffffff" onclick="window.filterByAccord('Aromatic')">Aromatic</span>
+          <span class="nf-accord-tag" style="background:#2b633c;color:#ffffff" onclick="window.filterByAccord('Fresh Spicy')">Fresh Spicy</span>
+          <span class="nf-accord-tag" style="background:#a3320b;color:#ffffff" onclick="window.filterByAccord('Warm Spicy')">Warm Spicy</span>
+          <span class="nf-accord-tag" style="background:#9e2a5b;color:#ffffff" onclick="window.filterByAccord('Floral')">Floral</span>
+          <span class="nf-accord-tag" style="background:#ffd43b;color:#17140f" onclick="window.filterByAccord('Citrus')">Citrus</span>
+          <span class="nf-accord-tag" style="background:#4a2511;color:#ffffff" onclick="window.filterByAccord('Oud')">Oud</span>
+          <span class="nf-accord-tag" style="background:#9e1c4a;color:#ffffff" onclick="window.filterByAccord('Rose')">Rose</span>
+          <span class="nf-accord-tag" style="background:#f3e5ab;color:#17140f" onclick="window.filterByAccord('Vanilla')">Vanilla</span>
         </div>
 
         <div class="nf-sidebar__divider"></div>
@@ -814,24 +831,24 @@
       <main class="nf-main">
         <!-- Bento Grid Hero -->
         <section class="nf-bento" aria-label="Curated highlights">
-          <div class="nf-bento__item nf-bento__item--hero" onclick="window.location.hash='#/explore?range=curated'">
-            <div class="nf-bento__badge">Authentic Luxury</div>
+          <a href="#/explore?range=curated" class="nf-bento__item nf-bento__item--hero">
+            <span class="nf-bento__badge">Authentic Luxury</span>
             <h2 class="nf-bento__title">Curated Authentic Flacons</h2>
             <p class="nf-bento__desc">Over 1,400 genuine designer and niche masterworks directly imported and batched for Bangladesh.</p>
             <span class="nf-bento__link">Browse Curated →</span>
-          </div>
-          <div class="nf-bento__item nf-bento__item--atelier" onclick="window.location.hash='#/explore?range=atelier'">
-            <div class="nf-bento__badge">In-House House Series</div>
+          </a>
+          <a href="#/explore?range=atelier" class="nf-bento__item nf-bento__item--atelier">
+            <span class="nf-bento__badge">In-House House Series</span>
             <h2 class="nf-bento__title">Atelier Custom Oils</h2>
             <p class="nf-bento__desc">75 pure attars and custom blending laboratory.</p>
             <span class="nf-bento__link">Craft Blend →</span>
-          </div>
-          <div class="nf-bento__item nf-bento__item--expressions" onclick="window.location.hash='#/explore?range=expressions'">
-            <div class="nf-bento__badge">Inspired Extrait</div>
+          </a>
+          <a href="#/explore?range=expressions" class="nf-bento__item nf-bento__item--expressions">
+            <span class="nf-bento__badge">Inspired Extrait</span>
             <h2 class="nf-bento__title">Expressions</h2>
             <p class="nf-bento__desc">564 iconic inspirations crafted at +50% concentration.</p>
             <span class="nf-bento__link">Discover All →</span>
-          </div>
+          </a>
         </section>
 
         <!-- Active Filter Tags & Sort -->
@@ -1003,9 +1020,9 @@
       <button class="nf-back-btn" type="button" onclick="window.closeNfPDP()">
         ← Back
       </button>
-      <div class="nf-pdp-breadcrumb" id="nf-pdp-breadcrumb">
+      <nav class="nf-pdp-breadcrumb" id="nf-pdp-breadcrumb" aria-label="Breadcrumb">
         <!-- Populated dynamically -->
-      </div>
+      </nav>
       <div class="nf-pdp-topbar-actions">
         <button type="button" class="nf-btn-bag nf-btn-bag--pdp" id="nf-btn-bag-pdp" onclick="window.NefertumStore?.openBag ? window.NefertumStore.openBag() : (window.location.hash='#shop')" aria-label="Open shopping bag">
           <svg style="width:16px;height:16px"><use href="#i-bag"/></svg>
@@ -1060,6 +1077,7 @@
 
           <!-- Dedicated Universal Olfactory Accord Cards Section -->
           <div class="nf-accord-section" id="nf-accord-section">
+            <h2 class="sr-only">Olfactory Architecture &amp; Performance</h2>
             <div class="nf-accord-section__head">
               <span class="nf-accord-section__eyebrow">Olfactory Accords Architecture</span>
               <span class="nf-accord-section__hint">Relative prominence by compounding weight</span>
@@ -1073,17 +1091,17 @@
           <div class="nf-pyramid-timeline" id="nf-pyramid-timeline" style="display:none">
             <div class="nf-pyramid-phase">
               <span class="nf-pyramid-phase__time">0–15m Initial</span>
-              <h5 class="nf-pyramid-phase__label">Top Notes</h5>
+              <h3 class="nf-pyramid-phase__label">Top Notes</h3>
               <p class="nf-pyramid-phase__notes" id="nf-pyramid-top">—</p>
             </div>
             <div class="nf-pyramid-phase">
               <span class="nf-pyramid-phase__time">15m–4h Sacred Core</span>
-              <h5 class="nf-pyramid-phase__label">Heart Notes</h5>
+              <h3 class="nf-pyramid-phase__label">Heart Notes</h3>
               <p class="nf-pyramid-phase__notes" id="nf-pyramid-heart">—</p>
             </div>
             <div class="nf-pyramid-phase">
               <span class="nf-pyramid-phase__time">4–24h+ Noble Longevity</span>
-              <h5 class="nf-pyramid-phase__label">Base Notes</h5>
+              <h3 class="nf-pyramid-phase__label">Base Notes</h3>
               <p class="nf-pyramid-phase__notes" id="nf-pyramid-base">—</p>
             </div>
           </div>
@@ -1095,7 +1113,7 @@
                 <span class="nf-perf-dual-label">Sillage Projection</span>
                 <span class="nf-perf-dual-val" id="nf-metric-sill-val">Magnetic</span>
               </div>
-              <div class="nf-perf-dual-bar">
+              <div class="nf-perf-dual-bar" id="nf-metric-sill-bar" role="progressbar" aria-label="Sillage Projection" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Magnetic">
                 <div class="nf-perf-dual-fill nf-perf-dual-fill--sillage" id="nf-metric-sill-fill" style="width:82%"></div>
               </div>
             </div>
@@ -1104,7 +1122,7 @@
                 <span class="nf-perf-dual-label">Longevity Profile</span>
                 <span class="nf-perf-dual-val" id="nf-metric-long-val">14+ Hours</span>
               </div>
-              <div class="nf-perf-dual-bar">
+              <div class="nf-perf-dual-bar" id="nf-metric-long-bar" role="progressbar" aria-label="Longevity Profile" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100" aria-valuetext="14+ Hours">
                 <div class="nf-perf-dual-fill nf-perf-dual-fill--longevity" id="nf-metric-long-fill" style="width:88%"></div>
               </div>
             </div>
@@ -1155,7 +1173,7 @@
 
         <!-- Share Your Impression Submission Card -->
         <div class="nf-review-form-card">
-          <h4 class="nf-review-form-title">Share Your Impression</h4>
+          <h3 class="nf-review-form-title">Share Your Impression</h3>
           <form id="nf-review-form" onsubmit="window.handleNfReviewSubmit(event)">
             <div class="nf-form-row nf-form-row--two">
               <div class="nf-form-group">

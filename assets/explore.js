@@ -4,7 +4,7 @@
  * Hash router: #/explore, #/product/:id
  */
 
-import { ACCORD_PALETTE } from './fragranceStats.js';
+import { ACCORD_PALETTE, getAccessibleAccordStyle } from './fragranceStats.js';
 
 let CATALOG_DATA = {
   atelier: [],
@@ -522,10 +522,12 @@ function renderExploreView() {
     tab.classList.toggle('is-active', r === EXPLORE_STATE.range && !EXPLORE_STATE.onlyWishlist);
   });
 
-  // Active gender pills styling
+  // Active gender pills styling & ARIA state across topbar and mobile sidebar
   document.querySelectorAll('.nf-gender-pill').forEach(pill => {
     const g = pill.getAttribute('data-gender');
-    pill.classList.toggle('is-active', g === EXPLORE_STATE.gender);
+    const active = g === EXPLORE_STATE.gender;
+    pill.classList.toggle('is-active', active);
+    pill.setAttribute('aria-checked', active ? 'true' : 'false');
   });
 
   // Results count
@@ -632,7 +634,10 @@ function renderProductCard(item) {
         <h3 class="nf-card__title">${escapeHtml(item.name)}</h3>
         <div class="nf-card__conc">${escapeHtml(item.concentration || 'Extrait de Parfum')}</div>
         <div class="nf-card__accords">
-          ${topAccords.map(a => `<span class="nf-card__accord-pill" style="background:${a.color};color:${a.textColor}">${escapeHtml(a.name)}</span>`).join('')}
+          ${topAccords.map(a => {
+            const st = getAccessibleAccordStyle(a.name, a.color, a.textColor);
+            return `<span class="nf-card__accord-pill" style="background:${st.bg};color:${st.text}">${escapeHtml(a.name)}</span>`;
+          }).join('')}
         </div>
       </div>
 
@@ -757,7 +762,7 @@ function getCatalogAccordsWithCounts() {
   return Array.from(counts.entries())
     .map(([raw, count]) => {
       const name = raw.replace(/(?:^|\s|-)\b\w/g, c => c.toUpperCase());
-      const pal = ACCORD_PALETTE[raw] || { bg: '#8c6239', text: '#ffffff' };
+      const pal = getAccessibleAccordStyle(raw);
       return { raw, name, count, color: pal.bg, textColor: pal.text };
     })
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
@@ -948,13 +953,15 @@ function renderPDP() {
   if (bc) {
     const rangeName = p.rangeLabel || (p.range === 'expressions' ? 'Expressions (Inspired)' : p.range === 'atelier' ? 'Atelier (Custom)' : 'Curated (Authentic)');
     bc.innerHTML = `
+      <a href="#/">Home</a>
+      <span aria-hidden="true">/</span>
       <a href="#/explore">Explore</a>
-      <span>/</span>
+      <span aria-hidden="true">/</span>
       <a href="#/explore?range=${encodeURIComponent(p.range)}">${escapeHtml(rangeName)}</a>
-      <span>/</span>
+      <span aria-hidden="true">/</span>
       <a href="#/explore?brand=${encodeURIComponent(cleanBrand)}">${escapeHtml(cleanBrand)}</a>
-      <span>/</span>
-      <span>${escapeHtml(p.name)}</span>
+      <span aria-hidden="true">/</span>
+      <span class="nf-crumb--current" aria-current="page">${escapeHtml(p.name)}</span>
     `;
   }
 
@@ -1083,6 +1090,7 @@ function renderPDPRelated(p) {
     const brandRaw = item.range === 'expressions' ? `Inspired by ${item.inspiredBy}` : (item.brand || 'Nefertum Atelier');
     const brandLabel = brandRaw.replace(/Nerfertum/gi, 'Nefertum');
     const isWished = EXPLORE_STATE.wishlist.has(item.id);
+    const topAccordStyle = topAccord ? getAccessibleAccordStyle(topAccord.name, topAccord.color, topAccord.textColor) : null;
     return `
       <div class="nf-related-card" data-card-id="${escapeHtml(item.id)}">
         <div class="nf-related-card__media" onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'">
@@ -1094,12 +1102,12 @@ function renderPDPRelated(p) {
         <div class="nf-related-card__info">
           <div onclick="window.location.hash='#/product/${encodeURIComponent(item.id)}'" style="cursor:pointer">
             <span class="nf-related-card__brand">${escapeHtml(brandLabel)}</span>
-            <h4 class="nf-related-card__name">${escapeHtml(item.name)}</h4>
+            <h3 class="nf-related-card__name">${escapeHtml(item.name)}</h3>
           </div>
           <div class="nf-related-card__bottom">
             <span class="nf-related-card__price">From ${formatBdt(price)}</span>
             <div class="nf-related-card__actions">
-              ${topAccord ? `<span class="nf-related-card__accord" style="background:${topAccord.color};color:${topAccord.textColor}">${escapeHtml(topAccord.name)}</span>` : ''}
+              ${topAccord ? `<span class="nf-related-card__accord" style="background:${topAccordStyle.bg};color:${topAccordStyle.text}">${escapeHtml(topAccord.name)}</span>` : ''}
               <button class="nf-related-card__quick-add" type="button" title="Quick add to Scent Bag" onclick="event.stopPropagation();window.nfQuickAdd('${escapeHtml(item.id)}', this)">+ Bag</button>
             </div>
           </div>
@@ -1740,18 +1748,9 @@ function renderUniversalAccordCards(product) {
   container.innerHTML = accords.map((a, idx) => {
     const rawName = (a.name || '').toLowerCase();
     const displayName = rawName.replace(/(?:^|\s|-)\b\w/g, c => c.toUpperCase());
-    const pal = ACCORD_PALETTE[rawName] || { bg: a.color || '#8c6239', text: a.textColor || '#ffffff' };
-    const bg = pal.bg || a.color || '#8c6239';
-    let text = pal.text || a.textColor || '#ffffff';
-
-    // Enforce WCAG AA 4.5:1 text contrast on bright backgrounds
-    if (bg && bg.startsWith('#') && bg.length === 7) {
-      const r = parseInt(bg.substr(1, 2), 16);
-      const g = parseInt(bg.substr(3, 2), 16);
-      const b = parseInt(bg.substr(5, 2), 16);
-      const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-      if (yiq >= 155) text = '#17140f';
-    }
+    const pal = getAccessibleAccordStyle(rawName, a.color, a.textColor);
+    const bg = pal.bg;
+    const text = pal.text;
     const weight = Math.round(a.weight || Math.max(25, 100 - idx * 15));
 
     return `
@@ -1769,17 +1768,29 @@ function renderPerformanceMetrics(product) {
   const m = product.stats?.metrics || {};
   const sillValEl = document.getElementById('nf-metric-sill-val');
   const sillFillEl = document.getElementById('nf-metric-sill-fill');
+  const sillBarEl = document.getElementById('nf-metric-sill-bar');
   const longValEl = document.getElementById('nf-metric-long-val');
   const longFillEl = document.getElementById('nf-metric-long-fill');
+  const longBarEl = document.getElementById('nf-metric-long-bar');
 
-  const sillageScore = m.sillage?.score || 82;
-  const longevityScore = m.longevity?.score || 88;
+  const sillageScore = Math.round(m.sillage?.score || 82);
+  const longevityScore = Math.round(m.longevity?.score || 88);
+  const sillageRating = m.sillage?.rating || 'Magnetic Presence';
+  const longevityRating = m.longevity?.rating || '14+ Hours on Skin';
 
-  if (sillValEl) sillValEl.textContent = m.sillage?.rating || 'Magnetic Presence';
+  if (sillValEl) sillValEl.textContent = sillageRating;
   if (sillFillEl) sillFillEl.style.width = `${sillageScore}%`;
+  if (sillBarEl) {
+    sillBarEl.setAttribute('aria-valuenow', String(sillageScore));
+    sillBarEl.setAttribute('aria-valuetext', sillageRating);
+  }
 
-  if (longValEl) longValEl.textContent = m.longevity?.rating || '14+ Hours on Skin';
+  if (longValEl) longValEl.textContent = longevityRating;
   if (longFillEl) longFillEl.style.width = `${longevityScore}%`;
+  if (longBarEl) {
+    longBarEl.setAttribute('aria-valuenow', String(longevityScore));
+    longBarEl.setAttribute('aria-valuetext', longevityRating);
+  }
 }
 
 window.filterByAccord = function(accordName) {
@@ -1842,7 +1853,7 @@ async function loadProductReviews(productId) {
             <span class="nf-review-item__stars">${stars}</span>
             <span class="nf-review-item__score s-mono">${rating}.0 / 5.0</span>
           </div>
-          <h5 class="nf-review-item__title">${title}</h5>
+          <h3 class="nf-review-item__title">${title}</h3>
           <p class="nf-review-item__body">${body}</p>
         </div>
       `;
@@ -1960,12 +1971,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Gender pills
+  // Gender pills (topbar + mobile sidebar)
   document.querySelectorAll('.nf-gender-pill').forEach(btn => {
     btn.addEventListener('click', e => {
       EXPLORE_STATE.gender = e.currentTarget.getAttribute('data-gender') || 'all';
       EXPLORE_STATE.page = 1;
       renderExploreView();
+      if (e.currentTarget.closest('#nf-sidebar')) {
+        closeMobileSidebar();
+      }
     });
   });
 

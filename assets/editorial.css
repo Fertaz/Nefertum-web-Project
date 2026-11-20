@@ -536,18 +536,20 @@ button, a {
 
 .s-hero__title {
   margin: 0 0 20px;
-  font-size: clamp(3rem, 5.4vw, 5.4rem);
+  font-family: var(--display);
+  font-size: clamp(2.85rem, 5.2vw, 5.1rem);
   font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.03em;
+  font-style: normal;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 .s-hero__title em {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 1.12em;
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 1.04em;
   color: var(--gold-glow);
   letter-spacing: -0.01em;
 }
@@ -1062,8 +1064,8 @@ button, a {
 
 .s-card__prov-pill--gold {
   background: rgba(197, 155, 39, 0.12);
-  color: #8f6d19;
-  border-color: rgba(197, 155, 39, 0.3);
+  color: var(--gold-text);
+  border-color: rgba(197, 155, 39, 0.34);
 }
 
 .s-card__foot {
@@ -1189,7 +1191,7 @@ button, a {
   position: relative;
   z-index: 2;
   max-width: 900px;
-  padding: clamp(32px, 5vw, 72px);
+  padding: clamp(24px, 5vw, 72px);
   margin: 0;
   font-size: clamp(1.75rem, 3.2vw, 3.1rem);
   font-weight: 500;
@@ -1201,7 +1203,7 @@ button, a {
 
 .s-craft__word {
   display: inline;
-  opacity: 0.45;
+  opacity: 0.76;
   transition: opacity 0.35s var(--ease);
 }
 
@@ -1236,7 +1238,7 @@ button, a {
 
 .s-value-card {
   background: var(--sand);
-  padding: clamp(28px, 3vw, 40px) 28px;
+  padding: clamp(24px, 3vw, 40px) clamp(18px, 2.5vw, 28px);
   border-radius: var(--r-md);
   display: flex;
   align-items: center;
@@ -1628,11 +1630,32 @@ button, a {
   color: var(--ink-soft);
 }
 
+.s-reviews__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.s-reviews__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .s-marquee {
   position: relative;
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 2px 2px 8px;
+}
+
+.s-marquee::-webkit-scrollbar {
+  display: none;
 }
 
 .s-marquee__track {
@@ -1642,21 +1665,12 @@ button, a {
   display: flex;
   gap: 16px;
   width: max-content;
-  animation: reviewMarquee 42s linear infinite;
-}
-
-.s-marquee:hover .s-marquee__track {
-  animation-play-state: paused;
-}
-
-@keyframes reviewMarquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
 }
 
 .s-review-card {
   width: 292px;
   flex-shrink: 0;
+  scroll-snap-align: start;
   background: var(--surface);
   border-radius: var(--r-sm);
   padding: 22px 22px 20px;
@@ -2646,6 +2660,9 @@ button, a {
   .s-footer__cols {
     grid-template-columns: 1fr 1fr;
   }
+  .s-reviews__box {
+    padding: 24px 20px;
+  }
   .s-grid-2,
   .s-radio-row,
   .s-radio-row--3,
@@ -2970,7 +2987,7 @@ body.has-scroll-reveals [data-split-reveal] .s-spark {
   display: inline-block;
   opacity: 0;
   transform: scale(0.4) rotate(-35deg);
-  transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) var(--w-delay, 180ms), opacity 0.5s ease var(--w-delay, 180ms);
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--w-delay, 180ms), opacity 0.5s ease var(--w-delay, 180ms);
 }
 
 body.has-scroll-reveals [data-split-reveal].is-revealed .s-spark {
@@ -3137,17 +3154,26 @@ body.has-scroll-reveals .s-gallery__track.is-revealed .s-gallery__item {
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* 14.10 Velocity-Reactive JS Marquee Override */
+/* 14.10 Calm Carousel Override */
 .s-marquee__track.is-js-driven {
   animation: none !important;
-  will-change: transform;
 }
 
-/* 14.11 Promise Statement Word Lighting & Springy Inline Photo Pop */
+/* 14.11 Promise Statement Word Lighting (Accessible Contrast Floor) */
 .s-promise__word {
   display: inline;
-  opacity: 0.42;
-  transition: opacity 0.16s linear;
+  color: var(--muted);
+  opacity: 1;
+  transition: color 0.28s var(--ease);
+}
+
+.s-promise__word.is-lit {
+  color: var(--ink);
+}
+
+.s-promise__text em .s-promise__word,
+.s-promise__text em .s-promise__word.is-lit {
+  color: var(--gold-text);
 }
 
 .s-inline-pill {
@@ -3230,7 +3256,7 @@ body.has-scroll-reveals .s-footer__wordmark.is-revealed .s-footchar {
   border-bottom: 1px solid rgba(176, 141, 87, 0.12);
 }
 .work__profile-badge {
-  font-family: var(--font-mono, monospace);
+  font-family: var(--mono, 'IBM Plex Mono', ui-monospace, monospace);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -3242,10 +3268,10 @@ body.has-scroll-reveals .s-footer__wordmark.is-revealed .s-footchar {
   border: 1px solid rgba(176, 141, 87, 0.22);
 }
 .work__profile-oil {
-  font-family: var(--font-mono, monospace);
+  font-family: var(--mono, 'IBM Plex Mono', ui-monospace, monospace);
   font-size: 11px;
   font-weight: 600;
-  color: var(--gold-text, #b08d57);
+  color: var(--gold-text, #785904);
 }
 .work__metric-row {
   display: flex;

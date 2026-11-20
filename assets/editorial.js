@@ -1211,10 +1211,10 @@ function initCraftManifestoScroll() {
 
 function initReviewsMarquee() {
   const track = document.getElementById('reviews-marquee-track');
+  const viewport = document.getElementById('reviews-carousel') || track?.closest('.s-marquee');
   if (!track) return;
-  const doubled = [...DEFAULT_PATRON_REVIEWS, ...DEFAULT_PATRON_REVIEWS];
-  track.innerHTML = doubled.map((r, i) => `
-    <li class="s-review-card" ${i >= DEFAULT_PATRON_REVIEWS.length ? 'aria-hidden="true"' : ''}>
+  track.innerHTML = DEFAULT_PATRON_REVIEWS.map(r => `
+    <li class="s-review-card">
       <div>
         <div class="s-review-card__quote-mark" aria-hidden="true">“</div>
         <p class="s-review-card__text">${escapeHtml(r.text)}</p>
@@ -1225,53 +1225,31 @@ function initReviewsMarquee() {
       </div>
     </li>
   `).join('');
-}
 
-let UNIFIED_CATALOG = [];
-let UNIFIED_CATALOG_PROMISE = null;
-
-async function loadUnifiedCatalog() {
-  if (UNIFIED_CATALOG.length) return UNIFIED_CATALOG;
-  if (UNIFIED_CATALOG_PROMISE) return UNIFIED_CATALOG_PROMISE;
-
-  UNIFIED_CATALOG_PROMISE = (async () => {
-    try {
-      const res = await fetch('/api/catalog?limit=3000');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.ok && Array.isArray(data.items) && data.items.length) {
-          UNIFIED_CATALOG = data.items;
-          return UNIFIED_CATALOG;
-        }
-      }
-    } catch (_) {}
-
-    try {
-      const res = await fetch('./assets/publicCatalog.json');
-      if (res.ok) {
-        const data = await res.json();
-        UNIFIED_CATALOG = [
-          ...(data.atelier || []),
-          ...(data.expressions || []),
-          ...(data.curated || [])
-        ];
-        return UNIFIED_CATALOG;
-      }
-    } catch (_) {}
-
-    return UNIFIED_CATALOG;
-  })();
-
-  return UNIFIED_CATALOG_PROMISE;
+  const prevBtn = document.getElementById('btn-reviews-prev');
+  const nextBtn = document.getElementById('btn-reviews-next');
+  if (viewport && prevBtn && nextBtn) {
+    const step = 308;
+    const syncButtons = () => {
+      prevBtn.disabled = viewport.scrollLeft <= 2;
+      nextBtn.disabled = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 2;
+    };
+    prevBtn.addEventListener('click', () => {
+      viewport.scrollBy({ left: -step, behavior: 'smooth' });
+    });
+    nextBtn.addEventListener('click', () => {
+      viewport.scrollBy({ left: step, behavior: 'smooth' });
+    });
+    viewport.addEventListener('scroll', syncButtons, { passive: true });
+    window.addEventListener('resize', syncButtons, { passive: true });
+    syncButtons();
+  }
 }
 
 function initHeaderSearch() {
   const input = document.getElementById('header-search-input');
   const results = document.getElementById('header-search-results');
   if (!input || !results) return;
-
-  // Preload unified catalog in background so search is instant
-  loadUnifiedCatalog();
 
   function updateSearch() {
     const q = input.value.trim();
@@ -1280,41 +1258,11 @@ function initHeaderSearch() {
       results.innerHTML = '';
       return;
     }
-
-    const term = q.toLowerCase();
-    const spotlightMatches = filterCatalog(CATALOG, { query: q }).slice(0, 6);
-    const matchedIds = new Set(spotlightMatches.map(m => m.id));
-
-    const catalogMatches = [];
-    if (UNIFIED_CATALOG.length) {
-      for (const item of UNIFIED_CATALOG) {
-        if (matchedIds.has(item.id)) continue;
-        const nameMatch = (item.name || '').toLowerCase().includes(term);
-        const brandMatch = (item.brand || '').toLowerCase().includes(term);
-        const familyMatch = (item.family || '').toLowerCase().includes(term);
-        const accordMatch = (item.stats?.accords || []).some(a => (a.name || '').toLowerCase().includes(term));
-        const inspiredMatch = (item.inspiredBy || '').toLowerCase().includes(term);
-
-        if (nameMatch || brandMatch || familyMatch || accordMatch || inspiredMatch) {
-          catalogMatches.push(item);
-          if (spotlightMatches.length + catalogMatches.length >= 8) break;
-        }
-      }
-    }
-
-    if (!spotlightMatches.length && !catalogMatches.length) {
-      results.innerHTML = `
-        <div style="padding:14px;font-size:13px;color:var(--muted);text-align:center">
-          No flacons found for "${escapeHtml(q)}".
-          <div style="margin-top:8px">
-            <a href="#/explore?search=${encodeURIComponent(q)}" style="color:var(--gold-text);font-weight:600;text-decoration:none">
-              Search all 2,078 flacons in Explore Catalog →
-            </a>
-          </div>
-        </div>
-      `;
+    const matches = filterCatalog(CATALOG, { query: q }).slice(0, 6);
+    if (!matches.length) {
+      results.innerHTML = '<div style="padding:12px;font-size:13px;color:var(--muted)">No fragrances or notes found for that query.</div>';
     } else {
-      const spotlightHtml = spotlightMatches.map(m => `
+      results.innerHTML = matches.map(m => `
         <button type="button" class="s-search-item" data-search-pick="${escapeHtml(m.id)}" role="option">
           <img src="${escapeHtml(m.photo)}" alt="" referrerpolicy="no-referrer" />
           <div class="s-search-item__info">
@@ -1324,36 +1272,6 @@ function initHeaderSearch() {
           <span class="s-search-item__price">${formatBdt(m.prices.bottle)}</span>
         </button>
       `).join('');
-
-      const catalogHtml = catalogMatches.map(c => {
-        const photo = c.range === 'atelier'
-          ? '/src/assets/images/nefertum_flacon_rose_1795070135027.jpg'
-          : (c.range === 'expressions'
-            ? '/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg'
-            : '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg');
-        const familyText = c.family || (c.stats?.accords?.[0]?.name ? c.stats.accords[0].name.replace(/(?:^|\s)\b\w/g, ch=>ch.toUpperCase()) : 'Extrait');
-        const price = c.sellPriceBdt || c.startingPrice || 1200;
-        return `
-          <button type="button" class="s-search-item" data-search-catalog="${escapeHtml(c.id)}" role="option">
-            <img src="${escapeHtml(photo)}" alt="" referrerpolicy="no-referrer" />
-            <div class="s-search-item__info">
-              <div class="s-search-item__title">${escapeHtml(c.name)}</div>
-              <div class="s-search-item__sub">${escapeHtml(c.brand || 'Nefertum')} · ${escapeHtml(familyText)}</div>
-            </div>
-            <span class="s-search-item__price">${formatBdt(price)}</span>
-          </button>
-        `;
-      }).join('');
-
-      const footerHtml = `
-        <div style="padding:8px 10px;margin-top:4px;border-top:1px dashed var(--line);text-align:center;font-size:11.5px;background:var(--surface)">
-          <a href="#/explore?search=${encodeURIComponent(q)}" style="color:var(--gold-text);font-weight:600;text-decoration:none;display:block">
-            View all matching flacons in Explore Catalog (2,000+) →
-          </a>
-        </div>
-      `;
-
-      results.innerHTML = spotlightHtml + catalogHtml + footerHtml;
     }
     results.classList.add('is-open');
   }
@@ -1364,87 +1282,17 @@ function initHeaderSearch() {
   });
 
   results.addEventListener('click', e => {
-    const spotlightBtn = e.target.closest('[data-search-pick]');
-    if (spotlightBtn) {
-      results.classList.remove('is-open');
-      input.value = '';
-      openProductModal(spotlightBtn.dataset.searchPick);
-      return;
-    }
-    const catalogBtn = e.target.closest('[data-search-catalog]');
-    if (catalogBtn) {
-      results.classList.remove('is-open');
-      input.value = '';
-      window.location.hash = '#/product/' + encodeURIComponent(catalogBtn.dataset.searchCatalog);
-      return;
-    }
+    const btn = e.target.closest('[data-search-pick]');
+    if (!btn) return;
+    results.classList.remove('is-open');
+    input.value = '';
+    openProductModal(btn.dataset.searchPick);
   });
 
   document.addEventListener('click', e => {
     if (!e.target.closest('.s-search-wrap')) {
       results.classList.remove('is-open');
     }
-  });
-}
-
-function initGlobalSearchModal() {
-  const globalInput = document.getElementById('global-search-input');
-  const globalResults = document.getElementById('global-search-results');
-  if (!globalInput || !globalResults) return;
-
-  loadUnifiedCatalog();
-
-  function doGlobalSearch(query) {
-    const q = query.trim().toLowerCase();
-    if (!q) {
-      globalResults.innerHTML = '';
-      return;
-    }
-    const matches = [];
-    if (UNIFIED_CATALOG.length) {
-      for (const item of UNIFIED_CATALOG) {
-        if ((item.name || '').toLowerCase().includes(q)
-            || (item.brand || '').toLowerCase().includes(q)
-            || (item.family || '').toLowerCase().includes(q)
-            || (item.stats?.accords || []).some(a => (a.name || '').toLowerCase().includes(q))) {
-          matches.push(item);
-          if (matches.length >= 12) break;
-        }
-      }
-    }
-    if (!matches.length) {
-      globalResults.innerHTML = `<p style="padding:16px;color:var(--muted);text-align:center">No fragrances match "${escapeHtml(query)}". <a href="#/explore?search=${encodeURIComponent(query)}" style="color:var(--gold-text);font-weight:600">Open Explore Catalog →</a></p>`;
-      return;
-    }
-    globalResults.innerHTML = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:12px 0">
-        ${matches.map(m => `
-          <div style="border:1px solid var(--line);border-radius:var(--r-md);padding:10px;background:var(--surface);display:flex;flex-direction:column;gap:6px">
-            <div style="font-weight:600;font-size:13.5px">${escapeHtml(m.name)}</div>
-            <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(m.brand || 'Nefertum')} · ${escapeHtml(m.range || '')}</div>
-            <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:6px">
-              <span style="font-weight:700;font-size:13px">${formatBdt(m.sellPriceBdt || m.startingPrice || 1200)}</span>
-              <a href="#/product/${encodeURIComponent(m.id)}" style="font-size:11.5px;color:var(--gold-text);font-weight:600;text-decoration:none">View →</a>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-      <div style="text-align:center;padding:8px 0">
-        <a href="#/explore?search=${encodeURIComponent(query)}" style="font-size:12px;color:var(--gold-text);font-weight:600">Explore all matching flacons in full directory →</a>
-      </div>
-    `;
-  }
-
-  globalInput.addEventListener('input', e => doGlobalSearch(e.target.value));
-
-  document.querySelectorAll('[data-quick-search]').forEach(btn => {
-    btn.addEventListener('click', e => {
-      const val = e.currentTarget.getAttribute('data-quick-search');
-      if (val && globalInput) {
-        globalInput.value = val;
-        doGlobalSearch(val);
-      }
-    });
   });
 }
 
@@ -1475,7 +1323,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCatalog();
   initReviewsMarquee();
   initHeaderSearch();
-  initGlobalSearchModal();
   initEditorialMotion();
   try {
     if (localStorage.getItem('nefertum:has_session') === '1') {
