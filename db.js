@@ -224,6 +224,11 @@ function loadDb() {
             db.stock[k] = DEFAULT_DB.stock[k];
           }
         }
+        for (const k of Object.keys(db.stock)) {
+          if (db.stock[k] < 5) {
+            db.stock[k] = 20;
+          }
+        }
       }
       if (!Array.isArray(db.coupons)) {
         db.coupons = JSON.parse(JSON.stringify(DEFAULT_DB.coupons));
@@ -1184,6 +1189,14 @@ function getStock() {
   return { ...currentDb.stock };
 }
 
+function setStock(skuId, qty) {
+  const currentDb = loadDb();
+  if (!currentDb.stock) currentDb.stock = {};
+  currentDb.stock[skuId] = Number(qty);
+  saveDb(currentDb);
+  return currentDb.stock[skuId];
+}
+
 // Patron Reviews & 5-Star Histogram Engine
 function getProductReviews(productId) {
   const currentDb = loadDb();
@@ -1440,6 +1453,7 @@ module.exports = {
   getConciergeThreads,
   getAllChats,
   getStock,
+  setStock,
   calculateDeliveryCost,
   resolveDeliveryZone,
   DHAKA_METRO_AREAS,

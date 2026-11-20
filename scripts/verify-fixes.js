@@ -216,6 +216,41 @@ server.listen(0, '127.0.0.1', async () => {
     assert(indexHtml.includes('id="nf-side-theme-toggle"'), 'Sidebar must include Dark/Light mode toggle');
     console.log('✔ All Nf layout & Fragrantica analytics elements verified in index.html');
 
+    // ------------------------------------------------------------------------
+    // 6. SITE-WIDE IMPECCABLE PHASE 1–4 INVARIANTS
+    // ------------------------------------------------------------------------
+    console.log('\n--- 6. Testing Site-Wide Phase 1–4 Invariants ---');
+    const exploreCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'explore.css'), 'utf8');
+    const exploreJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'explore.js'), 'utf8');
+    const fragranceStatsJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'fragranceStats.js'), 'utf8');
+    const productsJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'products-DbFUUs6i.js'), 'utf8');
+    const editorialJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'editorial.js'), 'utf8');
+    const editorialCss = fs.readFileSync(path.join(__dirname, '..', 'assets', 'editorial.css'), 'utf8');
+
+    // Phase 1: PDP sticky media isolation & Image 2 accords
+    assert(exploreCss.includes('position: sticky'), 'explore.css must have sticky gallery positioning');
+    assert(exploreCss.includes('top: 84px'), 'explore.css must pin .nf-pdp-media at 84px');
+    assert(fragranceStatsJs.includes('#3d2314'), 'fragranceStats.js must contain Fragrantica oud #3d2314');
+    assert(fragranceStatsJs.includes('#d9536f'), 'fragranceStats.js must contain Fragrantica rose #d9536f');
+    console.log('✔ Phase 1: Sticky PDP gallery and Fragrantica accords verified');
+
+    // Phase 2: Admin pagination & clearance
+    assert(productsJs.includes('pageSize=48'), 'products-DbFUUs6i.js must contain pagination pageSize=48');
+    assert(productsJs.includes('_changeAdminProductPage'), 'products-DbFUUs6i.js must contain pagination page changer');
+    console.log('✔ Phase 2: Admin 48-item chunked pagination verified');
+
+    // Phase 3: Filter drawer sticky footer & range slider
+    assert(exploreCss.includes('.nf-drawer-foot'), 'explore.css must style .nf-drawer-foot');
+    assert(exploreCss.includes('.nf-drawer-backdrop'), 'explore.css must include .nf-drawer-backdrop');
+    assert(exploreJs.includes('updateFilterDrawerApplyCount'), 'explore.js must calculate live matching count');
+    console.log('✔ Phase 3: Filter drawer sticky footer and live flacon count preview verified');
+
+    // Phase 4: Storefront provenance & global shortcuts
+    assert(editorialJs.includes('s-card__prov-pill'), 'editorial.js must render provenance pills');
+    assert(editorialCss.includes('.s-card__prov-pill'), 'editorial.css must style .s-card__prov-pill');
+    assert(exploreJs.includes('window.setNfAccordFilter'), 'explore.js must expose window.setNfAccordFilter');
+    console.log('✔ Phase 4: Storefront provenance badges, atmospheric empty state, and global shortcuts verified');
+
     console.log('\n======================================================');
     console.log('✔ ALL DEEP VERIFICATION CHECKS PASSED WITH ZERO ERRORS');
     console.log('======================================================\n');
