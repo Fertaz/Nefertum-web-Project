@@ -31,8 +31,21 @@ const DEFAULT_SECURITY_HEADERS = {
 };
 
 const loginAttempts = new Map();
+const reviewAttempts = new Map();
+
+function pruneExpiredRateLimits(map, now) {
+  if (map.size > 100) {
+    for (const [ip, record] of map) {
+      if (now > record.resetAt) {
+        map.delete(ip);
+      }
+    }
+  }
+}
+
 function checkLoginRateLimit(ip) {
   const now = Date.now();
+  pruneExpiredRateLimits(loginAttempts, now);
   const record = loginAttempts.get(ip) || { count: 0, resetAt: now + 15 * 60 * 1000 };
   if (now > record.resetAt) {
     record.count = 0;
@@ -44,9 +57,9 @@ function checkLoginRateLimit(ip) {
   return true;
 }
 
-const reviewAttempts = new Map();
 function checkReviewRateLimit(ip) {
   const now = Date.now();
+  pruneExpiredRateLimits(reviewAttempts, now);
   const record = reviewAttempts.get(ip) || { count: 0, resetAt: now + 15 * 60 * 1000 };
   if (now > record.resetAt) {
     record.count = 0;

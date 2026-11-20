@@ -275,7 +275,7 @@ function loadDb() {
 }
 
 function saveDb() {
-  if (!db) return;
+  if (!db) return false;
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -284,8 +284,10 @@ function saveDb() {
     const payload = JSON.stringify(db);
     fs.writeFileSync(DB_TEMP_FILE, payload, 'utf8');
     fs.renameSync(DB_TEMP_FILE, DB_FILE);
+    return true;
   } catch (err) {
     console.error('Failed to save DB file:', err);
+    throw new Error(`Database persistence failure: ${err.message}`);
   }
 }
 

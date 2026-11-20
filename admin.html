@@ -64,6 +64,15 @@
 
           if (catalogItems.length > 0 && window.$ && Array.isArray(window.$.products)) {
             window._catalogProductsLoaded = true;
+            let liveStockMap = {};
+            try {
+              const stockRes = await fetch('/api/products/stock');
+              if (stockRes.ok) {
+                const sJson = await stockRes.json();
+                if (sJson && sJson.stock) liveStockMap = sJson.stock;
+              }
+            } catch (_) {}
+
             const existingIds = new Set(window.$.products.map(p => p.id));
             const mapped = catalogItems.map(item => {
               const category = item.range === 'expressions' ? 'Expressions'
@@ -75,7 +84,7 @@
                 || item.costPrice6mlBdt
                 || Math.round(sellPrice * (item.range === 'curated' ? 0.85 : 0.50));
               const idSum = (item.id || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-              const stock = (idSum % 25) + 6;
+              const stock = liveStockMap[item.id] !== undefined ? liveStockMap[item.id] : ((idSum % 25) + 6);
               const reorderAt = item.range === 'curated' ? 4 : 15;
               const sold30 = Math.floor(stock * 1.6);
               const rating = Number(item.stats?.metrics?.rating || 4.8);
