@@ -948,8 +948,25 @@
     .table-wrap,
     .tbl-wrap,
     .app-main,
+    .prd-list,
+    .prd-tablecard,
     .view {
-      padding-bottom: 84px !important;
+      padding-bottom: 104px !important;
+    }
+
+    /* Sticky table headers and clean zebra striping for tables */
+    .table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--surface);
+      box-shadow: 0 1px 0 var(--line-2);
+    }
+    .table tbody tr:nth-child(even) {
+      background: rgba(234, 228, 216, 0.18);
+    }
+    [data-theme="dark"] .table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
     }
   </style>
 </head>
