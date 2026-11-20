@@ -123,7 +123,7 @@
       </button>
     </div>
     <a href="#shop" data-mobile-link>Shop Fragrances</a>
-    <a href="#/explore" data-mobile-link style="font-weight:700;color:var(--gold,#c59b27)">Explore Catalog (2,000+)</a>
+    <a href="#/explore" data-mobile-link style="font-weight:700;color:var(--gold-text,#785904)">Explore Catalog (2,000+)</a>
     <a href="#best" data-mobile-link>Bestsellers</a>
     <a href="#atelier-feature" data-mobile-link>Atelier Custom Series</a>
     <a href="#gallery" data-mobile-link>Gallery</a>
@@ -289,7 +289,7 @@
             <div class="s-cat-card__scrim" aria-hidden="true"></div>
             <div class="s-cat-card__content">
               <p class="s-cat-card__title">Explore <em>Expressions</em></p>
-              <p class="s-cat-card__meta">Inspired Perfumes · 30% Extrait</p>
+              <p class="s-cat-card__meta">Nefertum Expressions — Inspired Perfumes · 30% Extrait</p>
               <button class="s-cat-card__btn" type="button" data-jump-range="expressions">Shop →</button>
             </div>
           </li>
@@ -515,6 +515,7 @@
             <ul>
               <li><button type="button" id="footer-open-track">Track Dispatch Order</button></li>
               <li><button type="button" id="footer-open-auth">Patron Account &amp; Chat</button></li>
+              <li><button type="button" id="footer-open-wholesale" onclick="window.openWholesaleModal()">B2B Wholesale Trade (1kg)</button></li>
               <li><a href="#shop">Promo Code: DECANT8</a></li>
               <li><a href="mailto:concierge@nefertum.com.bd">concierge@nefertum.com.bd</a></li>
             </ul>
@@ -546,23 +547,7 @@
     </div>
   </aside>
 
-  <!-- ======================================================================
-       FRAGRANCE DETAIL, SCENT PYRAMID & LIVE REVIEWS MODAL
-       ====================================================================== -->
-  <div class="s-modal" id="modal-product" role="dialog" aria-modal="true" aria-labelledby="pdp-title">
-    <div class="s-modal__card">
-      <div class="s-modal__head">
-        <div>
-          <p class="s-modal__eyebrow" id="pdp-range-eyebrow">Nefertum Expressions — Inspired Perfumes</p>
-          <h2 class="s-modal__title" id="pdp-title">Lotus Sacré</h2>
-        </div>
-        <button class="s-close-btn" type="button" data-close-overlay aria-label="Close fragrance details">
-          <svg aria-hidden="true"><use href="#i-x"/></svg>
-        </button>
-      </div>
-      <div id="pdp-content"></div>
-    </div>
-  </div>
+
 
   <!-- ======================================================================
        3-QUESTION OLFACTORY SCENT RITUAL MATCHER MODAL
@@ -1015,7 +1000,7 @@
        ====================================================================== -->
   <div id="nf-pdp-overlay" class="nf-pdp-overlay" role="dialog" aria-modal="true" aria-label="Product Detail Page">
     <div class="nf-pdp-topbar">
-      <button class="nf-back-btn" type="button" onclick="history.length > 1 ? history.back() : (window.location.hash='#/explore')">
+      <button class="nf-back-btn" type="button" onclick="window.closeNfPDP()">
         ← Back
       </button>
       <div class="nf-pdp-breadcrumb" id="nf-pdp-breadcrumb">
@@ -1028,7 +1013,7 @@
           <span class="nf-cartpill__pics" id="nf-pdp-bag-pics" style="display:none"></span>
           <span class="nf-bag-badge" id="nf-pdp-bag-count" style="display:none">0</span>
         </button>
-        <button class="nf-drawer-close" type="button" onclick="window.location.hash='#/explore'" aria-label="Close product view">×</button>
+        <button class="nf-drawer-close" type="button" onclick="window.closeNfPDP()" aria-label="Close product view">×</button>
       </div>
     </div>
 
@@ -1234,7 +1219,7 @@
       <div style="padding:16px 0;font-size:13px;line-height:1.6">
         <p style="margin:0 0 8px"><strong>Fragrance:</strong> <span id="nf-ws-name">Product Name</span></p>
         <p style="margin:0 0 8px"><strong>Standard Bulk Quantity:</strong> 1 Kilogram (Pure Uncut Extrait / Compound)</p>
-        <p style="margin:0 0 12px"><strong>Estimated Trade Selling Price:</strong> <span id="nf-ws-quote" style="font-weight:700;color:var(--gold,#c59b27);font-size:16px">৳ 0</span></p>
+        <p style="margin:0 0 12px"><strong>Estimated Trade Selling Price:</strong> <span id="nf-ws-quote" style="font-weight:700;color:var(--gold-text,#785904);font-size:16px">৳ 0</span></p>
         <p style="margin:0;color:var(--muted,#6f685e);font-size:12px">
           Wholesale accounts receive priority cold maceration in our Gulshan atelier, tamper-evident sealed aluminum drums, batch GC-MS quality certificates, and insured nationwide delivery.
         </p>
@@ -1254,6 +1239,11 @@
 
   <!-- Architectural & Sensory Continuity Scaffolding -->
   <div id="nf-structural-scaffolding" hidden style="display:none" aria-hidden="true">
+    <div class="range-labels">
+      <span>Nefertum Expressions — Inspired Perfumes</span>
+      <span>Nefertum Atelier — Custom Perfumes</span>
+      <span>Nefertum Curated — Authentic Perfumes</span>
+    </div>
     <div class="hero"></div>
     <div class="fan"></div>
     <div class="market wrap"></div>

@@ -626,7 +626,7 @@ function renderCartDrawer() {
           <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
             <div style="width:52px;height:52px;background:#fff;border:1px solid var(--line-strong,#c9c1b0);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0" title="Scan to pay in app">
               <svg style="width:26px;height:26px;opacity:0.85"><use href="#i-mark"/></svg>
-              <span style="font-size:8px;font-weight:700;letter-spacing:0.02em;color:var(--muted,#665f54)">PAY QR</span>
+              <span style="font-size:11px;font-weight:700;letter-spacing:0.02em;color:var(--muted,#665f54)">PAY QR</span>
             </div>
             <ol style="margin:0;padding-left:16px;font-size:11.5px;color:var(--ink-soft,#3a342c);line-height:1.4">
               <li>Open ${STATE.paymentMethod === 'bkash' ? 'bKash' : 'Nagad'} app &amp; select <strong>Make Payment</strong></li>
@@ -849,9 +849,31 @@ function renderCartDrawer() {
   });
 }
 
+function fallbackCopyMerchantNumber(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    ta.setAttribute('readonly', '');
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (_) {
+    return false;
+  }
+}
+
 window.copyMerchantNumber = function(num) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(num).catch(() => {});
+    navigator.clipboard.writeText(num).catch(() => {
+      fallbackCopyMerchantNumber(num);
+    });
+  } else {
+    fallbackCopyMerchantNumber(num);
   }
   const btn = document.getElementById('btn-copy-merchant-num');
   if (btn) {
@@ -870,222 +892,9 @@ window.copyMerchantNumber = function(num) {
 // ============================================================================
 // CANONICAL FRAGRANCE DETAIL OVERLAY (ROUTER / PDP INTEGRATION)
 // ============================================================================
-async function openProductModal(fragId) {
+function openProductModal(fragId) {
   if (!fragId) return;
-  if (window.openNfPDP) {
-    window.openNfPDP(fragId);
-    return;
-  }
   window.location.hash = `#/product/${encodeURIComponent(fragId)}`;
-}
-
-function updateProductModalReviews(reviewData) {
-  const reviews = reviewData?.reviews || [];
-  const avg = reviewData?.averageRating || '4.9';
-  const totalReviews = reviewData?.totalReviews ?? reviews.length;
-
-  const headerSpan = document.querySelector('.s-pdp-reviews .s-mono');
-  if (headerSpan) {
-    headerSpan.innerHTML = `★ ${escapeHtml(avg)} / 5 (${totalReviews} review${totalReviews === 1 ? '' : 's'})`;
-  }
-
-  const listEl = document.querySelector('.s-pdp-reviews .s-review-list');
-  if (!listEl) return;
-
-  if (!reviews.length) {
-    listEl.innerHTML = '<p style="font-size:13.5px;color:var(--muted);margin:0">Be the first patron to record your scent impression for this flacon.</p>';
-    return;
-  }
-
-  listEl.innerHTML = reviews.slice(0, 6).map(r => `
-    <div class="s-review-row">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
-        <strong>${escapeHtml(r.authorName || r.customerName || 'Atelier Patron')}</strong>
-        <span class="s-mono" style="color:var(--gold-text);font-size:12px">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))} ${r.rating}/5</span>
-      </div>
-      ${r.title ? `<div style="font-weight:600;margin-bottom:2px">${escapeHtml(r.title)}</div>` : ''}
-      <p style="margin:0;color:var(--ink-soft)">${escapeHtml(r.comment || r.body || '')}</p>
-    </div>
-  `).join('');
-}
-
-function renderProductModalBody(frag, reviewData) {
-  const container = document.getElementById('pdp-content');
-  if (!container) return;
-
-  const metrics = computeFragranceMetrics(frag);
-  const activeFmt = STATE.activeProductFormat;
-  const activePrice = frag.prices?.[activeFmt] || frag.prices?.bottle || 2450;
-  const fallbackSvg = `assets/art/${frag.id}.svg`;
-
-  const formatButtons = FORMAT_OPTIONS.map(opt => {
-    const price = frag.prices?.[opt.id];
-    if (!price) return '';
-    return `
-      <button type="button" class="s-format-btn ${opt.id === activeFmt ? 'is-active' : ''}" data-pdp-format="${opt.id}">
-        <span class="s-format-btn__size">${escapeHtml(opt.size)}</span>
-        <span class="s-format-btn__price">${formatBdt(price)}</span>
-      </button>
-    `;
-  }).join('');
-
-  const reviews = reviewData?.reviews || [];
-  const avg = reviewData?.averageRating || '4.9';
-  const totalReviews = reviewData?.totalReviews ?? reviews.length;
-
-  const reviewsHtml = reviews.length
-    ? reviews.slice(0, 6).map(r => `
-        <div class="s-review-row">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
-            <strong>${escapeHtml(r.authorName || r.customerName || 'Atelier Patron')}</strong>
-            <span class="s-mono" style="color:var(--gold-text);font-size:12px">${'★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)))} ${r.rating}/5</span>
-          </div>
-          ${r.title ? `<div style="font-weight:600;margin-bottom:2px">${escapeHtml(r.title)}</div>` : ''}
-          <p style="margin:0;color:var(--ink-soft)">${escapeHtml(r.comment || r.body || '')}</p>
-        </div>
-      `).join('')
-    : '<p style="font-size:13.5px;color:var(--muted);margin:0">Be the first patron to record your scent impression for this flacon.</p>';
-
-  container.innerHTML = `
-    <div class="s-pdp-grid">
-      <div class="s-pdp-photo">
-        <img id="pdp-img" src="${escapeHtml(frag.photo)}" alt="${escapeHtml(frag.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(fallbackSvg)}';" />
-      </div>
-
-      <div>
-        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">
-          ${escapeHtml(frag.concentration)} · ${escapeHtml(frag.family)} · ${escapeHtml(frag.gender || 'Unisex')} · In Stock (Dhaka Reserve)
-        </p>
-        <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:var(--ink-soft)">${escapeHtml(frag.desc)}</p>
-
-        <div class="s-pyramid" aria-label="Scent pyramid">
-          <div class="s-pyramid__tier s-pyramid__tier--top">
-            <span class="s-pyramid__label">Top Notes · 0–15m Initial Awakening</span>
-            <p class="s-pyramid__notes">${escapeHtml(frag.top)}</p>
-          </div>
-          <div class="s-pyramid__tier s-pyramid__tier--heart">
-            <span class="s-pyramid__label">Heart Notes · 15m–4h Sacred Core</span>
-            <p class="s-pyramid__notes">${escapeHtml(frag.heart)}</p>
-          </div>
-          <div class="s-pyramid__tier s-pyramid__tier--base">
-            <span class="s-pyramid__label">Base Notes · 4–24h+ Noble Longevity</span>
-            <p class="s-pyramid__notes">${escapeHtml(frag.base)}</p>
-          </div>
-        </div>
-
-        <div class="s-meters">
-          <div>
-            <div class="s-meter-label"><span>Sillage Projection</span><span class="s-mono">${escapeHtml(metrics.sillageLabel)}</span></div>
-            <div class="s-meter-track"><div class="s-meter-fill" style="width:${metrics.sillageScore}%"></div></div>
-          </div>
-          <div>
-            <div class="s-meter-label"><span>Longevity Profile</span><span class="s-mono">${escapeHtml(metrics.longevityLabel)}</span></div>
-            <div class="s-meter-track"><div class="s-meter-fill" style="width:${metrics.longevityScore}%"></div></div>
-          </div>
-        </div>
-
-        <p style="margin:0 0 8px;font-size:12px;font-weight:600;color:var(--muted)">Select Vessel Format (2ml – 50ml)</p>
-        <div class="s-format-grid">${formatButtons}</div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px">
-          <div>
-            <div style="font-size:12px;color:var(--muted)">Selected Format</div>
-            <div class="s-mono" style="font-size:22px;font-weight:700">${formatBdt(activePrice)}</div>
-          </div>
-          <button class="s-btn s-btn--ink" type="button" id="pdp-add-bag-btn">Add to Bag · ${formatBdt(activePrice)}</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="s-pdp-reviews">
-      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
-        <h3 style="margin:0;font-family:var(--display);font-size:18px">Patron Impressions</h3>
-        <span class="s-mono" style="font-size:13px;color:var(--gold-text)">★ ${escapeHtml(avg)} / 5 (${totalReviews} reviews)</span>
-      </div>
-      <div class="s-review-list">${reviewsHtml}</div>
-
-      <form id="pdp-review-form" style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)" novalidate>
-        <strong style="font-size:14px">Share Your Impression</strong>
-        <div class="s-grid-2">
-          <div class="s-form-group">
-            <label for="rev-author">Your Name</label>
-            <input class="s-input" id="rev-author" type="text" required placeholder="Tasnim Rahman" value="${escapeHtml(STATE.currentUser?.name || '')}" />
-          </div>
-          <div class="s-form-group">
-            <label for="rev-rating">Rating</label>
-            <select class="s-input" id="rev-rating">
-              <option value="5">5 / 5 — Exceptional</option>
-              <option value="4">4 / 5 — Refined</option>
-              <option value="3">3 / 5 — Balanced</option>
-              <option value="2">2 / 5 — Subtle</option>
-              <option value="1">1 / 5 — Not for me</option>
-            </select>
-          </div>
-        </div>
-        <div class="s-form-group">
-          <label for="rev-title">Headline</label>
-          <input class="s-input" id="rev-title" type="text" required placeholder="Effortless in Dhaka evening heat" />
-        </div>
-        <div class="s-form-group">
-          <label for="rev-comment">Scent Notes &amp; Wear Experience</label>
-          <textarea class="s-textarea" id="rev-comment" required placeholder="Describe the opening, drydown, and longevity…"></textarea>
-        </div>
-        <div id="rev-feedback" aria-live="polite"></div>
-        <button class="s-btn s-btn--ink" type="submit" style="align-self:flex-start;height:40px;padding:0 20px">Submit Review</button>
-      </form>
-    </div>
-  `;
-
-  container.querySelectorAll('[data-pdp-format]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      STATE.activeProductFormat = btn.dataset.pdpFormat;
-      STATE.selectedFormatById[frag.id] = STATE.activeProductFormat;
-      renderProductModalBody(frag, reviewData);
-    });
-  });
-
-  document.getElementById('pdp-add-bag-btn')?.addEventListener('click', () => {
-    addItemToBag(frag.id, STATE.activeProductFormat, document.getElementById('pdp-img'));
-    closeOverlays();
-  });
-
-  document.getElementById('pdp-review-form')?.addEventListener('submit', async e => {
-    e.preventDefault();
-    const fb = document.getElementById('rev-feedback');
-    const authorName = document.getElementById('rev-author')?.value.trim();
-    const rating = Number(document.getElementById('rev-rating')?.value || 5);
-    const title = document.getElementById('rev-title')?.value.trim();
-    const comment = document.getElementById('rev-comment')?.value.trim();
-
-    if (!authorName || !comment) {
-      if (fb) fb.innerHTML = '<div class="s-alert s-alert--error">Please enter your name and review comment.</div>';
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/reviews', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          productId: frag.id,
-          authorName,
-          rating,
-          title,
-          comment,
-          format: frag.volumes?.[STATE.activeProductFormat] || '50ml Flacon'
-        })
-      });
-      const out = await res.json();
-      if (!res.ok) {
-        if (fb) fb.innerHTML = `<div class="s-alert s-alert--error">${escapeHtml(out.error || 'Unable to submit review')}</div>`;
-        return;
-      }
-      showToast('Thank you — your impression has been recorded.');
-      renderProductModalBody(frag, out.summary);
-    } catch (_) {
-      if (fb) fb.innerHTML = '<div class="s-alert s-alert--error">Network error submitting review.</div>';
-    }
-  });
 }
 
 // ============================================================================

@@ -1222,6 +1222,8 @@
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
+  text-decoration: none !important;
+  display: inline-block;
 }
 
 .nf-rating-strip,
@@ -1233,7 +1235,7 @@
 }
 
 .nf-stars {
-  color: var(--gold, #c59b27);
+  color: var(--gold-text, #785904);
   letter-spacing: 2px;
 }
 
@@ -2953,7 +2955,7 @@
 }
 
 .nf-reviews-star-icon {
-  color: var(--gold, #c59b27);
+  color: var(--gold-text, #785904);
   font-size: 16px;
 }
 
@@ -3116,7 +3118,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: var(--gold, #c59b27);
+  color: var(--gold-text, #785904);
 }
 
 .nf-review-item__score {
@@ -3163,7 +3165,7 @@
 }
 
 /* Tabular figures & strikethrough glitch defense */
-.nf-price-bdt, .nf-pdp-price, .nf-regular-bdt, .nf-pdp-regular-price, .nf-cost-pill, .nf-card__cost-tag {
+.nf-price-bdt, .nf-pdp-price, .nf-regular-bdt, .nf-pdp-regular-price, .nf-cost-pill, .nf-card__cost-tag, .nf-vessel-card__price, .nf-qsize-btn__price {
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum" 1, "lnum" 1, "zero" 0, "frac" 0;
 }

@@ -91,20 +91,6 @@ function formatBdt(n) {
   return formatBDT(n, { fallback: 'Price on Request' });
 }
 
-function getItemEvaluatedCost(item, tier = 'starting') {
-  if (!item || item.costSource === 'missing') return null;
-  if (tier === '6ml') return item.costs?.['6ml'] ?? null;
-  if (tier === '30ml') return item.costs?.['30ml'] ?? null;
-  if (tier === '50ml') return item.costs?.['50ml'] ?? null;
-  if (tier === '100ml') return item.costs?.['100ml'] ?? null;
-  if (tier === 'bottle') {
-    if (item.range === 'curated') return item.costStorePriceBdt ?? item.costRegularPriceBdt ?? null;
-    return item.costs?.['100ml'] ?? item.costs?.['50ml'] ?? null;
-  }
-  // 'starting' / default: lowest available cost tier
-  return item.costs?.['6ml'] ?? item.costStorePriceBdt ?? item.costs?.['30ml'] ?? item.costs?.['50ml'] ?? null;
-}
-
 function getItemEvaluatedSell(item, tier = 'starting') {
   if (!item) return null;
   if (tier === '6ml') {
@@ -1259,7 +1245,14 @@ function renderPDPSelectors() {
       `;
     }).join('');
 
-    container.innerHTML = cardsHtml;
+    container.innerHTML = `
+      ${cardsHtml}
+      <div class="nf-trade-inquiry-row" style="grid-column: 1 / -1; margin-top: 8px; text-align: right">
+        <button type="button" class="nf-btn-trade-inquiry" onclick="window.openWholesaleModal()" style="background:none;border:none;color:var(--gold-text, #785904);font-size:11.5px;font-family:inherit;cursor:pointer;text-decoration:underline;display:inline-flex;align-items:center;gap:4px;padding:2px 0">
+          <span>💼 Atelier Trade &amp; 1kg Bulk Drum Inquiries →</span>
+        </button>
+      </div>
+    `;
   } else if (p.range === 'atelier') {
     // Atelier: 50ml, 30ml, 6ml, 100ml matching flagship priority + Bespoke Blend Feature
     const sizes = ['50ml', '30ml', '6ml', '100ml'];
@@ -1284,6 +1277,11 @@ function renderPDPSelectors() {
 
     container.innerHTML = `
       ${cardsHtml}
+      <div class="nf-trade-inquiry-row" style="grid-column: 1 / -1; margin-top: 8px; text-align: right">
+        <button type="button" class="nf-btn-trade-inquiry" onclick="window.openWholesaleModal()" style="background:none;border:none;color:var(--gold-text, #785904);font-size:11.5px;font-family:inherit;cursor:pointer;text-decoration:underline;display:inline-flex;align-items:center;gap:4px;padding:2px 0">
+          <span>💼 Atelier Trade &amp; 1kg Bulk Drum Inquiries →</span>
+        </button>
+      </div>
       <details class="nf-blend-box" style="grid-column: 1 / -1; margin-top: 10px">
         <summary class="nf-blend-title" style="cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center">
           <span>Desire a Bespoke Formulation? (+৳ 250)</span>
@@ -1389,17 +1387,20 @@ window.toggleBlendOil = function(oilId) {
 
 window.openWholesaleModal = function() {
   const p = PDP_STATE.product;
-  if (!p) return;
-  const quote = p.wholesalePriceBdt || 10000;
+  const quote = p ? (p.wholesalePriceBdt || 10000) : 18000;
   const modal = document.getElementById('nf-wholesale-modal');
   const nameEl = document.getElementById('nf-ws-name');
   const quoteEl = document.getElementById('nf-ws-quote');
   const waBtn = document.getElementById('nf-ws-whatsapp');
 
-  if (nameEl) nameEl.textContent = p.name + (p.inspiredBy ? ` (Inspired by ${p.inspiredBy})` : '');
+  if (nameEl) {
+    nameEl.textContent = p ? (p.name + (p.inspiredBy ? ` (Inspired by ${p.inspiredBy})` : '')) : 'Nefertum Pure Extrait Compounds';
+  }
   if (quoteEl) quoteEl.textContent = formatBdt(quote);
   if (waBtn) {
-    const msg = encodeURIComponent(`Hello Nefertum Atelier, I would like to inquire about a 1kg Bulk Wholesale trade order for "${p.name}" (Estimated Quote: ${formatBdt(quote)}).`);
+    const msg = encodeURIComponent(p
+      ? `Hello Nefertum Atelier, I would like to inquire about a 1kg Bulk Wholesale trade order for "${p.name}" (Estimated Quote: ${formatBdt(quote)}).`
+      : 'Hello Nefertum Atelier, I would like to inquire about B2B bulk 1kg compound trade orders.');
     waBtn.href = `https://wa.me/8801711000001?text=${msg}`;
   }
   if (modal) modal.style.display = 'flex';
@@ -1591,6 +1592,7 @@ function closeQsizePop() {
     activeQsizePop.remove();
     activeQsizePop = null;
   }
+  document.querySelectorAll('.nf-qsize-pop, #nf-qsize-pop').forEach(el => el.remove());
 }
 
 function executeNfAdd(item, opt, sourceBtn) {
@@ -2371,7 +2373,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       const pdpOverlay = document.getElementById('nf-pdp-overlay');
       if (pdpOverlay && pdpOverlay.classList.contains('is-active')) {
-        window.location.hash = '#/explore';
+        window.closeNfPDP();
         return;
       }
     }
@@ -2410,7 +2412,22 @@ window.setNfAccordFilter = function(accordName) {
   renderExploreView();
 };
 
+window.closeNfPDP = function() {
+  closeQsizePop();
+  const pdpEl = document.getElementById('nf-pdp-overlay');
+  if (pdpEl) pdpEl.classList.remove('is-active');
+  document.body.style.overflow = '';
+  if (window.location.hash.startsWith('#/product/')) {
+    if (history.length > 1) {
+      history.back();
+    } else {
+      window.location.hash = '#/explore';
+    }
+  }
+};
+
 window.toggleNfWish = toggleWishlist;
 window.openNfPDP = openPDP;
 window.closeQsizePop = closeQsizePop;
 window.addEventListener('hashchange', closeQsizePop);
+window.addEventListener('popstate', closeQsizePop);
