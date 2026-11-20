@@ -463,3 +463,263 @@ export function createFragranceProfileHTML(fragranceId, fragrance) {
     </div>
   `;
 }
+
+// ============================================================================
+// LIVE CATALOG ADAPTERS (AUTHORITATIVE /api/catalog PIPELINE)
+// ============================================================================
+export function inferOlfactoryFamily(raw) {
+  if (!raw) return 'Woody';
+  if (raw.family && ['Floral', 'Woody', 'Oriental', 'Fresh', 'Amber', 'Gourmand'].includes(raw.family)) {
+    return raw.family;
+  }
+  const accords = (raw.stats?.accords || []).map(a => String(a.name || '').toLowerCase());
+  const top = accords[0] || '';
+  const joined = `${top} ${accords.slice(0, 3).join(' ')} ${raw.name || ''}`.toLowerCase();
+
+  if (/\b(oud|woody|cedar|vetiver|sandalwood|cypress|earthy|mossy)\b/.test(top) || /\boud\b/.test(joined)) return 'Woody';
+  if (/\b(rose|floral|white floral|yellow floral|iris|violet|jasmine|lotus|powdery)\b/.test(top)) return 'Floral';
+  if (/\b(vanilla|sweet|gourmand|caramel|honey|chocolate|cacao|coffee|almond|fruity)\b/.test(top)) return 'Gourmand';
+  if (/\b(amber|balsamic|resinous|warm spicy|smoky)\b/.test(top)) return 'Amber';
+  if (/\b(citrus|fresh|fresh spicy|aquatic|marine|green|aromatic|ozonic|lavender)\b/.test(top)) return 'Fresh';
+  if (/\b(leather|tobacco|spicy|incense|animalic|musky|oriental)\b/.test(top)) return 'Oriental';
+
+  if (/\b(rose|floral|jasmine|iris|lotus)\b/.test(joined)) return 'Floral';
+  if (/\b(vanilla|sweet|gourmand|honey|tobacco|tonka)\b/.test(joined)) return 'Gourmand';
+  if (/\b(amber|resin|balsamic)\b/.test(joined)) return 'Amber';
+  if (/\b(citrus|fresh|aquatic|marine|bergamot|neroli)\b/.test(joined)) return 'Fresh';
+  if (/\b(leather|spicy|incense|oriental)\b/.test(joined)) return 'Oriental';
+  return 'Woody';
+}
+
+export function getLiveCatalogPhoto(raw) {
+  if (!raw) return PHOTO_ASSETS.flaconNiche;
+  if (raw.photo) return raw.photo;
+  if (raw.image) return raw.image;
+  if (raw.range === 'atelier') return PHOTO_ASSETS.flaconOud;
+  if (raw.range === 'expressions') {
+    const accords = (raw.stats?.accords || []).map(a => String(a.name || '').toLowerCase());
+    if (accords.some(a => a.includes('rose') || a.includes('floral'))) return PHOTO_ASSETS.flaconRose;
+    if (accords.some(a => a.includes('oud') || a.includes('wood') || a.includes('amber'))) return PHOTO_ASSETS.flaconOud;
+    return PHOTO_ASSETS.flaconLotus;
+  }
+  return PHOTO_ASSETS.flaconNiche;
+}
+
+export function normalizeLiveCatalogItem(raw) {
+  if (!raw || !raw.id) return null;
+  const cleanBrand = String(raw.brand || 'Nefertum Atelier').replace(/Nerfertum/gi, 'Nefertum').trim();
+  const range = raw.range || 'curated';
+  const family = inferOlfactoryFamily(raw);
+  const accordsList = Array.isArray(raw.stats?.accords) ? raw.stats.accords : [];
+  const accordText = accordsList.length
+    ? accordsList.slice(0, 2).map(a => String(a.name || '').replace(/(^|\s)\S/g, ch => ch.toUpperCase())).join(' & ')
+    : (raw.concentration || family);
+
+  const badge =
+    range === 'atelier'
+      ? 'Atelier Custom'
+      : range === 'expressions'
+        ? 'Expressions · 30%'
+        : (raw.categoryOrigin ? String(raw.categoryOrigin).split('/')[0].trim() : 'Authentic Curated');
+
+  // Build real format swatches matching the item's live price tiers
+  const swatches = [];
+  const prices = {};
+  const volumes = {};
+
+  if (range === 'curated') {
+    const bottleSizeLabel = raw.size || `${raw.bottleSizeMl || 100}ml`;
+    const bottlePrice = Number(raw.sellPriceBdt) || Number(raw.startingPrice) || 0;
+    if (bottlePrice > 0) {
+      swatches.push({
+        key: 'bottle',
+        short: bottleSizeLabel.replace(/ML$/i, 'ml'),
+        label: `${bottleSizeLabel} Full Flacon`,
+        swatch: '#17140f',
+        price: bottlePrice,
+        sizeMl: raw.bottleSizeMl || parseInt(bottleSizeLabel, 10) || 100
+      });
+      prices.bottle = bottlePrice;
+      volumes.bottle = `${bottleSizeLabel} Full Flacon`;
+    }
+    if (raw.decantPrices?.['10ml']) {
+      swatches.push({
+        key: 'decant',
+        short: '10ml',
+        label: '10ml Travel Decant',
+        swatch: '#8b6a3e',
+        price: Number(raw.decantPrices['10ml']),
+        sizeMl: 10
+      });
+      prices.decant = Number(raw.decantPrices['10ml']);
+      volumes.decant = '10ml Travel Decant';
+    }
+    if (raw.decantPrices?.['5ml']) {
+      swatches.push({
+        key: 'decant5',
+        short: '5ml',
+        label: '5ml Pocket Decant',
+        swatch: '#b9aa94',
+        price: Number(raw.decantPrices['5ml']),
+        sizeMl: 5
+      });
+      prices.decant5 = Number(raw.decantPrices['5ml']);
+      volumes.decant5 = '5ml Pocket Decant';
+    }
+  } else {
+    const sp = raw.sellPrices || {};
+    if (sp['50ml']) {
+      swatches.push({ key: 'bottle', short: '50ml', label: '50ml Flacon', swatch: '#17140f', price: Number(sp['50ml']), sizeMl: 50 });
+      prices.bottle = Number(sp['50ml']);
+      volumes.bottle = '50ml Flacon';
+    }
+    if (sp['30ml']) {
+      swatches.push({ key: 'flacon30', short: '30ml', label: '30ml Flacon', swatch: '#1a365d', price: Number(sp['30ml']), sizeMl: 30 });
+      prices.flacon30 = Number(sp['30ml']);
+      volumes.flacon30 = '30ml Flacon';
+    }
+    if (sp['100ml']) {
+      swatches.push({ key: 'flacon100', short: '100ml', label: '100ml Reserve', swatch: '#8b6a3e', price: Number(sp['100ml']), sizeMl: 100 });
+      prices.flacon100 = Number(sp['100ml']);
+      volumes.flacon100 = '100ml Reserve';
+    }
+    if (sp['6ml']) {
+      swatches.push({ key: 'decant', short: '6ml', label: '6ml Roll-on / Decant', swatch: '#b9aa94', price: Number(sp['6ml']), sizeMl: 6 });
+      prices.decant = Number(sp['6ml']);
+      volumes.decant = '6ml Roll-on / Decant';
+    }
+  }
+
+  const fallbackPrice = Number(raw.startingPrice) || Number(raw.sellPriceBdt) || 0;
+  if (!swatches.length && fallbackPrice > 0) {
+    swatches.push({ key: 'bottle', short: '50ml', label: '50ml Flacon', swatch: '#17140f', price: fallbackPrice, sizeMl: 50 });
+    prices.bottle = fallbackPrice;
+    volumes.bottle = '50ml Flacon';
+  }
+  if (!prices.bottle && swatches[0]) prices.bottle = swatches[0].price;
+
+  const hasDecants = Boolean(raw.decantPrices || raw.sellPrices?.['6ml']);
+
+  return {
+    id: String(raw.id),
+    name: String(raw.name || ''),
+    brand: cleanBrand,
+    house: cleanBrand,
+    inspiredBy: raw.inspiredBy ? String(raw.inspiredBy) : '',
+    range,
+    category: range,
+    hasDecants,
+    rangeLabel: raw.rangeLabel || badge,
+    badge,
+    family,
+    accord: accordText,
+    accords: accordsList.map(a => String(a.name || '').toLowerCase()),
+    gender: raw.gender || 'Unisex',
+    concentration: raw.concentration || (range === 'atelier' ? 'Pure Perfume Oil / Attar' : 'Extrait de Parfum'),
+    photo: getLiveCatalogPhoto(raw),
+    swatches,
+    prices,
+    volumes,
+    startingPrice: fallbackPrice || prices.decant || prices.bottle || 0,
+    top: raw.stats?.pyramid?.top || '',
+    heart: raw.stats?.pyramid?.heart || '',
+    base: raw.stats?.pyramid?.base || '',
+    desc: raw.description || '',
+    longevity: raw.stats?.metrics?.longevity?.rating || '12+ Hours',
+    sillage: raw.stats?.metrics?.sillage?.rating || 'Enveloping',
+    season: raw.stats?.metrics?.season || 'All Season',
+    rating: Number(raw.stats?.metrics?.rating) || 4.5,
+    reviewsCount: Number(raw.stats?.metrics?.reviewsCount) || 0
+  };
+}
+
+export function selectHomepageShowcase(normalizedItems, { range = 'all', family = 'all', limit = 24 } = {}) {
+  const list = Array.isArray(normalizedItems) ? normalizedItems : [];
+  const filtered = list.filter(item => {
+    if (!item || item.startingPrice <= 0) return false;
+    if (range && range !== 'all') {
+      if (range === 'vault') {
+        if (!item.hasDecants) return false;
+      } else if (item.range !== range) {
+        return false;
+      }
+    }
+    if (family && family !== 'all' && item.family !== family) {
+      return false;
+    }
+    return true;
+  });
+
+  const byScore = (a, b) =>
+    (b.rating * 100 + Math.min(b.reviewsCount, 1200) * 0.15) -
+    (a.rating * 100 + Math.min(a.reviewsCount, 1200) * 0.15);
+
+  if (range !== 'all') {
+    return [...filtered].sort(byScore).slice(0, limit);
+  }
+
+  // Interleave top-rated creations across Expressions, Atelier, and Curated so
+  // the homepage bestsellers showcase reflects the breadth of the live catalog.
+  const buckets = [
+    filtered.filter(i => i.range === 'expressions').sort(byScore),
+    filtered.filter(i => i.range === 'atelier').sort(byScore),
+    filtered.filter(i => i.range === 'curated').sort(byScore)
+  ];
+
+  const picked = [];
+  const seen = new Set();
+  let cursor = 0;
+  while (picked.length < limit) {
+    let addedInRound = false;
+    for (const bucket of buckets) {
+      if (cursor < bucket.length && picked.length < limit) {
+        const candidate = bucket[cursor];
+        if (!seen.has(candidate.id)) {
+          seen.add(candidate.id);
+          picked.push(candidate);
+          addedInRound = true;
+        }
+      }
+    }
+    if (!addedInRound) break;
+    cursor++;
+  }
+  return picked;
+}
+
+export function searchLiveCatalog(normalizedItems, query, limit = 8) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q || !Array.isArray(normalizedItems)) return [];
+
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const scored = [];
+
+  for (const item of normalizedItems) {
+    const name = (item.name || '').toLowerCase();
+    const brand = (item.brand || '').toLowerCase();
+    const inspired = (item.inspiredBy || '').toLowerCase();
+    const accord = (item.accord || '').toLowerCase();
+    const notes = `${item.top || ''} ${item.heart || ''} ${item.base || ''} ${(item.accords || []).join(' ')} ${item.family || ''}`.toLowerCase();
+    const haystack = `${name} ${brand} ${inspired} ${accord} ${notes}`;
+
+    if (!tokens.every(tok => haystack.includes(tok))) continue;
+
+    let score = 0;
+    if (name === q) score += 200;
+    else if (name.startsWith(q)) score += 120;
+    else if (name.includes(q)) score += 80;
+
+    if (brand.startsWith(q) || inspired.startsWith(q)) score += 50;
+    else if (brand.includes(q) || inspired.includes(q)) score += 30;
+
+    if (accord.includes(q)) score += 20;
+    if (notes.includes(q)) score += 10;
+    score += Math.min(10, (item.rating || 4) * 1.5);
+
+    scored.push({ item, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score || (b.item.reviewsCount || 0) - (a.item.reviewsCount || 0));
+  return scored.slice(0, limit).map(entry => entry.item);
+}
+

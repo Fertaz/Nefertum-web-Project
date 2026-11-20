@@ -349,7 +349,11 @@ function handleRoute() {
   const pdpEl = document.getElementById('nf-pdp-overlay');
 
   if (hash.startsWith('#/product/')) {
-    const id = hash.slice('#/product/'.length).split('?')[0];
+    const rawId = hash.slice('#/product/'.length).split('?')[0];
+    let id = rawId;
+    try {
+      id = decodeURIComponent(rawId);
+    } catch (_) {}
     openPDP(id);
     // Keep explore active underneath so closing PDP returns instantly to exact scroll position
   } else if (hash.startsWith('#/explore')) {
@@ -1944,7 +1948,12 @@ window.handleNfReviewSubmit = async function(e) {
 // ============================================================================
 // 6. EVENT LISTENERS & FILTER DRAWER
 // ============================================================================
-document.addEventListener('DOMContentLoaded', async () => {
+let exploreBootstrapped = false;
+
+async function bootstrapExplore() {
+  if (exploreBootstrapped) return;
+  exploreBootstrapped = true;
+
   loadWishlist();
   window.addEventListener('hashchange', handleRoute);
   await initCatalogData();
@@ -2334,24 +2343,46 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // Theme toggle
+  // Theme toggle (scoped to Explore/PDP dark theme tokens, safe under strict privacy storage)
+  function syncThemeControls(isDark) {
+    const topBtn = document.getElementById('nf-theme-toggle');
+    const sideBtn = document.getElementById('nf-side-theme-toggle');
+    if (topBtn) {
+      topBtn.setAttribute('aria-pressed', String(isDark));
+      topBtn.setAttribute('aria-label', isDark ? 'Switch Explore to light mode' : 'Switch Explore to dark mode');
+    }
+    if (sideBtn) {
+      sideBtn.setAttribute('aria-pressed', String(isDark));
+    }
+  }
+
   function toggleTheme() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    if (isDark) {
-      document.documentElement.removeAttribute('data-theme');
-      localStorage.setItem('nefertum:theme', 'light');
-    } else {
+    const nextDark = !isDark;
+    if (nextDark) {
       document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('nefertum:theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
     }
+    try {
+      localStorage.setItem('nefertum:theme', nextDark ? 'dark' : 'light');
+    } catch (_) {}
+    syncThemeControls(nextDark);
   }
 
   document.getElementById('nf-theme-toggle')?.addEventListener('click', toggleTheme);
   document.getElementById('nf-side-theme-toggle')?.addEventListener('click', toggleTheme);
 
   // Initial theme check
-  if (localStorage.getItem('nefertum:theme') === 'dark') {
+  let savedTheme = 'light';
+  try {
+    savedTheme = localStorage.getItem('nefertum:theme') || 'light';
+  } catch (_) {}
+  if (savedTheme === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
+    syncThemeControls(true);
+  } else {
+    syncThemeControls(false);
   }
 
   // Initial Bag Badge Sync
@@ -2416,7 +2447,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
   });
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapExplore, { once: true });
+} else {
+  bootstrapExplore();
+}
 
 window.setNfAccordFilter = function(accordName) {
   EXPLORE_STATE.accord = accordName;

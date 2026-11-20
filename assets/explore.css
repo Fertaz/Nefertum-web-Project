@@ -1888,9 +1888,37 @@
   }
 }
 
-/* Dark Mode Overrides */
+/* ==========================================================================
+   DARK MODE THEME TOKENS (SCOPED TO EXPLORE, PDP & WHOLESALE OVERLAYS)
+   Zero inversion filters; every foreground/background pair meets WCAG AA (>=4.5:1).
+   Light mode (:root without [data-theme="dark"]) remains completely unaffected.
+   ========================================================================== */
 [data-theme="dark"] .nf-explore-overlay,
 [data-theme="dark"] .nf-pdp-overlay,
+[data-theme="dark"] .nf-modal-backdrop {
+  color-scheme: dark;
+  --bg: #12100e;
+  --surface: #1b1815;
+  --card: #1b1815;
+  --sand: #26221d;
+  --sand-deep: #302b24;
+  --ink: #f5f2eb;
+  --ink-soft: #dcd5c9;
+  --muted: #b5aca0;
+  --line: #332e27;
+  --line-strong: #4a4339;
+  --gold: #d9b143;
+  --gold-glow: #f0d27a;
+  --gold-text: #ecc864;
+  filter: none;
+}
+
+[data-theme="dark"] .nf-explore-overlay,
+[data-theme="dark"] .nf-pdp-overlay {
+  background: var(--bg);
+  color: var(--ink);
+}
+
 [data-theme="dark"] .nf-topbar,
 [data-theme="dark"] .nf-sidebar,
 [data-theme="dark"] .nf-card,
@@ -1902,35 +1930,51 @@
 [data-theme="dark"] .nf-drawer-foot,
 [data-theme="dark"] .nf-fragrantica-widget,
 [data-theme="dark"] .nf-main-img-wrap,
-[data-theme="dark"] .nf-thumb {
-  background: #171512;
-  color: #f4f1ea;
-  border-color: #2b2824;
+[data-theme="dark"] .nf-thumb,
+[data-theme="dark"] .nf-pyramid-phase,
+[data-theme="dark"] .nf-review-form-card,
+[data-theme="dark"] .nf-review-item,
+[data-theme="dark"] .nf-reviews-rating-badge {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
 }
 
 [data-theme="dark"] .nf-bento__item--atelier {
-  background: linear-gradient(135deg, #211d17 0%, #191612 100%);
+  background: linear-gradient(135deg, #241f18 0%, #191612 100%);
 }
 
-[data-theme="dark"] .nf-bento__desc {
-  color: #c5bdb0;
-}
-
-[data-theme="dark"] .nf-bento__link {
-  color: var(--gold-glow, #e6c564);
-}
-
-[data-theme="dark"] .nf-bento__badge {
-  color: var(--gold-glow, #e6c564);
-}
-
+[data-theme="dark"] .nf-bento__title,
+[data-theme="dark"] .nf-card__name,
+[data-theme="dark"] .nf-card__price-badge,
+[data-theme="dark"] .nf-pdp-title,
+[data-theme="dark"] .nf-pdp-price,
 [data-theme="dark"] .nf-drawer-head h3 {
-  color: #f4f1ea;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .nf-bento__desc,
+[data-theme="dark"] .nf-card__brand,
+[data-theme="dark"] .nf-card__regular-price,
+[data-theme="dark"] .nf-results-count,
+[data-theme="dark"] .nf-sort-label,
+[data-theme="dark"] .nf-sidebar__subtitle {
+  color: var(--muted);
+}
+
+[data-theme="dark"] .nf-bento__link,
+[data-theme="dark"] .nf-bento__badge {
+  color: var(--gold-text);
 }
 
 [data-theme="dark"] .nf-search-input,
 [data-theme="dark"] .nf-back-btn,
+[data-theme="dark"] .nf-btn-filter,
+[data-theme="dark"] .nf-gender-pills,
+[data-theme="dark"] .nf-sort-select,
 [data-theme="dark"] .nf-card__visual,
+[data-theme="dark"] .nf-card__action-btn,
+[data-theme="dark"] .nf-active-tag,
 [data-theme="dark"] .nf-filter-chip,
 [data-theme="dark"] .nf-filter-pill,
 [data-theme="dark"] .nf-filter-select,
@@ -1938,10 +1982,113 @@
 [data-theme="dark"] .nf-brand-list-scroll,
 [data-theme="dark"] .nf-btn-reset,
 [data-theme="dark"] .nf-choice-pill,
-[data-theme="dark"] .nf-scent-summary {
+[data-theme="dark"] .nf-scent-summary,
+[data-theme="dark"] .nf-form-input,
+[data-theme="dark"] .nf-form-select,
+[data-theme="dark"] .nf-form-textarea,
+[data-theme="dark"] .nf-perf-dual-wrap,
+[data-theme="dark"] .nf-review-empty {
   background: #23201c;
-  color: #f4f1ea;
-  border-color: #332f2a;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .nf-search-input::placeholder,
+[data-theme="dark"] .nf-brand-search::placeholder,
+[data-theme="dark"] .nf-form-input::placeholder,
+[data-theme="dark"] .nf-form-textarea::placeholder {
+  color: var(--muted);
+}
+
+[data-theme="dark"] .nf-card__tag,
+[data-theme="dark"] .nf-card__badge,
+[data-theme="dark"] .nf-corner-badge,
+[data-theme="dark"] .nf-pdp-badge,
+[data-theme="dark"] .nf-card__wish-btn,
+[data-theme="dark"] .nf-card__wish {
+  background: rgba(18, 16, 14, 0.88);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+
+[data-theme="dark"] .nf-card__wish-btn:hover,
+[data-theme="dark"] .nf-card__wish:hover,
+[data-theme="dark"] .nf-related-card__wish:hover,
+[data-theme="dark"] .nf-related-card__wish.is-wished {
+  background: #2b2620;
+  color: #ff7b61;
+  border-color: #ff7b61;
+}
+
+[data-theme="dark"] .nf-card__wish-btn.is-wished,
+[data-theme="dark"] .nf-card__wish.is-wished {
+  color: #ff7b61;
+}
+
+/* High-contrast light-on-dark primary CTA & active pills (16.7:1 contrast ratio) */
+[data-theme="dark"] .nf-gender-pill.is-active,
+[data-theme="dark"] .nf-side-link.is-active,
+[data-theme="dark"] .nf-range-tab.is-active,
+[data-theme="dark"] .nf-btn-bag,
+[data-theme="dark"] .nf-btn-filter:hover,
+[data-theme="dark"] .nf-card:hover .nf-card__action-btn,
+[data-theme="dark"] .nf-load-btn,
+[data-theme="dark"] .nf-filter-chip.is-active,
+[data-theme="dark"] .nf-filter-pill.is-active,
+[data-theme="dark"] .nf-filter-apply-btn,
+[data-theme="dark"] .nf-btn-apply,
+[data-theme="dark"] .nf-choice-pill.is-active,
+[data-theme="dark"] .nf-add-to-bag-btn,
+[data-theme="dark"] .nf-pdp-add-btn,
+[data-theme="dark"] .nf-review-submit-btn,
+[data-theme="dark"] .nf-house-crest,
+[data-theme="dark"] .nf-search-accords-btn:hover,
+[data-theme="dark"] .nf-btn-menu:hover,
+[data-theme="dark"] .nf-accords-search-btn:hover {
+  background: #f5f2eb;
+  color: #12100e;
+  border-color: #f5f2eb;
+}
+
+[data-theme="dark"] .nf-load-btn:hover,
+[data-theme="dark"] .nf-review-submit-btn:hover {
+  background: #dcd5c9;
+  color: #12100e;
+}
+
+[data-theme="dark"] .nf-side-link:hover,
+[data-theme="dark"] .nf-back-btn:hover {
+  background: #2b2620;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .nf-perf-dual-bar {
+  background: var(--line);
+}
+
+[data-theme="dark"] .nf-perf-dual-fill--sillage {
+  background: var(--ink);
+}
+
+[data-theme="dark"] .nf-card__cost-tag.explicit {
+  background: rgba(49, 151, 149, 0.2);
+  color: #81e6d9;
+  border-color: rgba(129, 230, 217, 0.35);
+}
+
+[data-theme="dark"] .nf-card__cost-tag.full-unit {
+  background: rgba(148, 163, 184, 0.18);
+  color: #e2e8f0;
+  border-color: rgba(226, 232, 240, 0.3);
+}
+
+[data-theme="dark"] .nf-review-item__badge {
+  background: rgba(217, 177, 67, 0.18);
+  color: var(--gold-text);
+}
+
+[data-theme="dark"] .nf-accord-bar-row {
+  background: rgba(255, 255, 255, 0.06);
 }
 
 /* B2B Wholesale Modal & Backdrop */

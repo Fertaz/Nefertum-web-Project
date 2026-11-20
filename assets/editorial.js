@@ -2,37 +2,92 @@
 // Full live wiring to /api/* (Orders, Coupons, Reviews, Tracking, Auth, Concierge Chat)
 // and real-time BroadcastChannel('nefertum-sync') bridge to the Operations Backend (/admin).
 
-import { FRAGRANCES, FORMAT_OPTIONS } from './art.js';
 import {
   SWATCH_FORMATS,
   formatBdt,
   predictDeliveryZone,
   isValidBangladeshPhone,
-  buildStorefrontCatalog,
-  filterCatalog,
   calculateBagTotals,
-  computeFragranceMetrics,
-  matchFragrances
+  matchFragrances,
+  normalizeLiveCatalogItem,
+  selectHomepageShowcase,
+  searchLiveCatalog
 } from './editorial-logic.js';
-import { initEditorialMotion } from './editorial-motion.js';
+import { initEditorialMotion, refreshScrollReveals } from './editorial-motion.js';
 
-const CATALOG = buildStorefrontCatalog(FRAGRANCES);
+let LIVE_CATALOG = [];
+let LIVE_CATALOG_BY_ID = new Map();
+let CATALOG_LOADED = false;
+let CATALOG_LOAD_ERROR = false;
+let CATALOG_LOAD_PROMISE = null;
+
+async function loadLiveCatalog() {
+  if (CATALOG_LOADED && LIVE_CATALOG.length > 0) return LIVE_CATALOG;
+  if (CATALOG_LOAD_PROMISE) return CATALOG_LOAD_PROMISE;
+
+  CATALOG_LOAD_PROMISE = (async () => {
+    let rawItems = [];
+
+    try {
+      const res = await fetch('/api/catalog?limit=3000');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
+          rawItems = data.items;
+        }
+      }
+    } catch (_) {}
+
+    if (!rawItems.length) {
+      for (const fallbackUrl of ['./assets/publicCatalog.json', '/assets/publicCatalog.json']) {
+        try {
+          const res = await fetch(fallbackUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const combined = [
+              ...(data.atelier || []),
+              ...(data.expressions || []),
+              ...(data.curated || [])
+            ];
+            if (combined.length > 0) {
+              rawItems = combined;
+              break;
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (rawItems.length > 0) {
+      LIVE_CATALOG = rawItems.map(normalizeLiveCatalogItem).filter(Boolean);
+      LIVE_CATALOG_BY_ID = new Map(LIVE_CATALOG.map(item => [item.id, item]));
+      CATALOG_LOADED = true;
+      CATALOG_LOAD_ERROR = false;
+    } else {
+      CATALOG_LOAD_ERROR = true;
+    }
+
+    return LIVE_CATALOG;
+  })();
+
+  return CATALOG_LOAD_PROMISE;
+}
 
 const DEFAULT_PATRON_REVIEWS = [
   {
     author: 'Navid Chowdhury',
     role: 'Verified Patron · Gulshan 2',
-    text: 'Wore the 10ml Lotus Sacré decant across 34°C Dhaka meetings before committing to the 50ml flacon. Poised blue lotus and papyrus past midnight.'
+    text: 'Wore the 10ml Attar Al Kaba Expression across 34°C Dhaka meetings before committing to the 50ml flacon. Poised oud, rose, and amber past midnight.'
   },
   {
     author: 'Farhan Kabir',
     role: 'Verified Patron · Banani',
-    text: 'Smoked Agarwood 1984 carries true Sylhet resin depth without synthetic harshness. Two sprays lasted straight into the next afternoon.'
+    text: 'Apple Musk from the Dhaka Atelier series carries clean pure-oil depth without synthetic harshness. One swipe lasted straight into the next afternoon.'
   },
   {
     author: 'Mehreen Alam',
     role: 'Atelier Commission · Dhanmondi',
-    text: 'Ordered Rose of Thebes Custom Extrait for a winter wedding. Velvet Taif rose and incense smoke—every guest asked which house compounded it.'
+    text: 'Ordered an In-House Atelier custom extrait for a winter wedding. Velvet rose and incense smoke—every guest asked which house compounded it.'
   },
   {
     author: 'Rafiul Islam',
@@ -285,11 +340,15 @@ function updateBagHeaderCount() {
 }
 
 function addItemToBag(fragId, formatKey, triggerImgEl) {
-  const frag = CATALOG.find(f => f.id === fragId) || FRAGRANCES[fragId];
+  const frag = LIVE_CATALOG_BY_ID.get(fragId);
   if (!frag) return;
-  const fmt = formatKey || STATE.selectedFormatById[fragId] || 'bottle';
-  const unitPrice = frag.prices?.[fmt] || frag.prices?.bottle || 2450;
-  const formatLabel = frag.volumes?.[fmt] || (SWATCH_FORMATS.find(s => s.key === fmt)?.label || '50ml Flacon');
+  const swatches = Array.isArray(frag.swatches) && frag.swatches.length ? frag.swatches : SWATCH_FORMATS;
+  const fmt = formatKey || STATE.selectedFormatById[fragId] || swatches[0]?.key || 'bottle';
+  const swatchObj = swatches.find(s => s.key === fmt) || swatches[0];
+  const unitPrice = frag.prices?.[fmt] || swatchObj?.price || frag.prices?.bottle || frag.startingPrice || 0;
+  if (unitPrice <= 0) return;
+  const formatLabel = frag.volumes?.[fmt] || swatchObj?.label || '50ml Flacon';
+  const sizeMl = swatchObj?.sizeMl || parseInt(formatLabel, 10) || 50;
 
   const existing = STATE.cart.find(item => item.id === frag.id && item.formatKey === fmt);
   if (existing) {
@@ -298,11 +357,13 @@ function addItemToBag(fragId, formatKey, triggerImgEl) {
     STATE.cart.push({
       id: frag.id,
       name: frag.name,
+      range: frag.range || 'curated',
       formatKey: fmt,
       format: formatLabel,
+      sizeMl,
       concentration: frag.concentration,
       price: unitPrice,
-      photo: frag.photo || CATALOG.find(c => c.id === frag.id)?.photo || '/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg',
+      photo: frag.photo || '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg',
       qty: 1
     });
   }
@@ -319,13 +380,46 @@ function renderCatalog() {
   const countLabel = document.getElementById('catalog-count-label');
   if (!track) return;
 
-  const filtered = filterCatalog(CATALOG, {
+  if (!CATALOG_LOADED && !CATALOG_LOAD_ERROR) {
+    if (countLabel) {
+      countLabel.textContent = 'Loading live catalog…';
+    }
+    track.innerHTML = `
+      <div class="s-empty-state" role="status" aria-live="polite">
+        <p style="margin:0;font-size:15px;color:var(--muted)">Loading live NEFERTUM catalog…</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (CATALOG_LOAD_ERROR && !LIVE_CATALOG.length) {
+    if (countLabel) {
+      countLabel.textContent = 'Catalog unavailable';
+    }
+    track.innerHTML = `
+      <div class="s-empty-state" role="alert">
+        <p style="margin:0 0 12px;font-size:16px;font-weight:600">Unable to reach the live fragrance catalog right now.</p>
+        <button class="s-btn s-btn--ink" type="button" id="btn-retry-catalog">Retry Loading Catalog</button>
+      </div>
+    `;
+    document.getElementById('btn-retry-catalog')?.addEventListener('click', async () => {
+      CATALOG_LOAD_PROMISE = null;
+      CATALOG_LOAD_ERROR = false;
+      renderCatalog();
+      await loadLiveCatalog();
+      renderCatalog();
+    });
+    return;
+  }
+
+  const filtered = selectHomepageShowcase(LIVE_CATALOG, {
     range: STATE.rangeFilter,
-    family: STATE.familyFilter
+    family: STATE.familyFilter,
+    limit: STATE.isGridView ? 36 : 24
   });
 
   if (countLabel) {
-    countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'creation' : 'creations'}`;
+    countLabel.textContent = `${filtered.length} featured · ${LIVE_CATALOG.length.toLocaleString('en-IN')} in Live Catalog`;
   }
 
   if (!filtered.length) {
@@ -347,16 +441,20 @@ function renderCatalog() {
       if (sel) sel.value = 'all';
       renderCatalog();
     });
+    refreshScrollReveals();
     return;
   }
 
-  track.innerHTML = filtered.map(frag => {
-    const activeFmt = STATE.selectedFormatById[frag.id] || 'bottle';
-    const currentPrice = frag.prices?.[activeFmt] || frag.prices?.bottle || 2450;
-    const activeSwatchObj = SWATCH_FORMATS.find(s => s.key === activeFmt) || SWATCH_FORMATS[0];
-    const fallbackSvg = `assets/art/${frag.id}.svg`;
+  track.innerHTML = filtered.map((frag, idx) => {
+    const itemSwatches = Array.isArray(frag.swatches) && frag.swatches.length ? frag.swatches : SWATCH_FORMATS.slice(0, 1);
+    const activeFmt =
+      STATE.selectedFormatById[frag.id] && itemSwatches.some(s => s.key === STATE.selectedFormatById[frag.id])
+        ? STATE.selectedFormatById[frag.id]
+        : itemSwatches[0].key;
+    const activeSwatchObj = itemSwatches.find(s => s.key === activeFmt) || itemSwatches[0];
+    const currentPrice = frag.prices?.[activeFmt] || activeSwatchObj?.price || frag.startingPrice;
 
-    const swatchesHtml = SWATCH_FORMATS.map(sw => {
+    const swatchesHtml = itemSwatches.map(sw => {
       const checked = sw.key === activeFmt;
       return `<button
         type="button"
@@ -371,16 +469,20 @@ function renderCatalog() {
       ></button>`;
     }).join('');
 
+    const provenanceLabel =
+      frag.range === 'expressions' && frag.inspiredBy
+        ? `Inspired by ${frag.inspiredBy}`
+        : frag.brand || 'Nefertum Atelier';
+
     return `
-      <article class="s-card" role="listitem" data-card-id="${escapeHtml(frag.id)}">
-        <button type="button" class="s-card__media" data-open-pdp="${escapeHtml(frag.id)}" aria-label="View scent pyramid for ${escapeHtml(frag.name)}">
+      <article class="s-card" role="listitem" data-card-id="${escapeHtml(frag.id)}" style="--card-idx:${Math.min(idx, 5)}">
+        <button type="button" class="s-card__media" data-open-pdp="${escapeHtml(frag.id)}" aria-label="View scent profile for ${escapeHtml(frag.name)}">
           <span class="s-card__tag">${escapeHtml(frag.badge)}</span>
           <img
             src="${escapeHtml(frag.photo)}"
             alt="${escapeHtml(frag.name)} — ${escapeHtml(frag.accord)}"
             loading="lazy"
             referrerpolicy="no-referrer"
-            onerror="this.onerror=null;this.src='${escapeHtml(fallbackSvg)}';"
           />
         </button>
 
@@ -395,7 +497,7 @@ function renderCatalog() {
           </button>
           <p class="s-card__accord">${escapeHtml(frag.accord)} · ${escapeHtml(frag.family)}</p>
           <div class="s-card__provenance-row">
-            <span class="s-card__prov-pill s-card__prov-pill--gold">Gulshan Maceration</span>
+            <span class="s-card__prov-pill s-card__prov-pill--gold">${escapeHtml(provenanceLabel)}</span>
             <span class="s-card__prov-pill">Dhaka 24h</span>
           </div>
 
@@ -409,6 +511,7 @@ function renderCatalog() {
   }).join('');
 
   updateCarouselProgress();
+  refreshScrollReveals();
 }
 
 function updateCarouselProgress() {
@@ -894,7 +997,13 @@ window.copyMerchantNumber = function(num) {
 // ============================================================================
 function openProductModal(fragId) {
   if (!fragId) return;
-  window.location.hash = `#/product/${encodeURIComponent(fragId)}`;
+  const targetHash = `#/product/${encodeURIComponent(fragId)}`;
+  if (window.location.hash !== targetHash) {
+    window.location.hash = targetHash;
+  }
+  if (typeof window.openNfPDP === 'function') {
+    window.openNfPDP(fragId);
+  }
 }
 
 // ============================================================================
@@ -906,7 +1015,7 @@ function renderRitualModal() {
   const r = STATE.ritualState;
 
   if (r.showResults) {
-    const matches = matchFragrances(CATALOG, r);
+    const matches = matchFragrances(LIVE_CATALOG, r);
     body.innerHTML = `
       <p style="margin:0 0 14px;font-size:14px;color:var(--muted)">Curated for your olfactory profile (${escapeHtml(r.vibe)} · ${escapeHtml(r.occasion)}):</p>
       <div style="display:flex;flex-direction:column;gap:14px">
@@ -915,7 +1024,7 @@ function renderRitualModal() {
             <img src="${escapeHtml(m.fragrance.photo)}" alt="${escapeHtml(m.fragrance.name)}" style="width:86px;height:106px;object-fit:cover;border-radius:10px" referrerpolicy="no-referrer" />
             <div>
               <div style="font-size:12px;color:var(--gold-text);font-family:var(--mono)">${escapeHtml(m.fragrance.badge)}</div>
-              <strong style="font-size:16px;display:block;margin:2px 0 4px">${escapeHtml(m.fragrance.name)}</strong>
+              <a href="#/product/${encodeURIComponent(m.fragrance.id)}" data-ritual-open="${escapeHtml(m.fragrance.id)}" style="font-size:16px;font-weight:700;display:block;margin:2px 0 4px;text-decoration:none;color:var(--ink)">${escapeHtml(m.fragrance.name)}</a>
               <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">${escapeHtml(m.rationale)}</p>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
                 <span class="s-mono" style="font-weight:700">${formatBdt(m.price)} <small style="font-weight:400;color:var(--muted)">(${escapeHtml(m.formatLabel)})</small></span>
@@ -927,6 +1036,13 @@ function renderRitualModal() {
       </div>
       <button class="s-btn s-btn--ghost" type="button" id="btn-ritual-restart" style="margin-top:16px;width:100%">Adjust Preferences</button>
     `;
+    body.querySelectorAll('[data-ritual-open]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        closeOverlays();
+        openProductModal(link.dataset.ritualOpen);
+      });
+    });
     body.querySelectorAll('[data-ritual-add]').forEach(btn => {
       btn.addEventListener('click', () => {
         addItemToBag(btn.dataset.ritualAdd, btn.dataset.ritualFmt, btn);
@@ -1251,47 +1367,171 @@ function initHeaderSearch() {
   const results = document.getElementById('header-search-results');
   if (!input || !results) return;
 
-  function updateSearch() {
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-controls', 'header-search-results');
+  input.setAttribute('aria-expanded', 'false');
+
+  let activeIndex = -1;
+
+  function closeResults() {
+    results.classList.remove('is-open');
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    activeIndex = -1;
+  }
+
+  function getOptionNodes() {
+    return Array.from(results.querySelectorAll('[data-search-pick]'));
+  }
+
+  function setActiveIndex(nextIdx) {
+    const opts = getOptionNodes();
+    if (!opts.length) {
+      activeIndex = -1;
+      input.removeAttribute('aria-activedescendant');
+      return;
+    }
+    activeIndex = ((nextIdx % opts.length) + opts.length) % opts.length;
+    opts.forEach((node, idx) => {
+      const isCurrent = idx === activeIndex;
+      node.classList.toggle('is-active', isCurrent);
+      node.setAttribute('aria-selected', String(isCurrent));
+      if (isCurrent) {
+        input.setAttribute('aria-activedescendant', node.id);
+        node.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function activatePick(id) {
+    if (!id) return;
+    closeResults();
+    input.value = '';
+    openProductModal(id);
+  }
+
+  async function updateSearch() {
     const q = input.value.trim();
     if (!q) {
-      results.classList.remove('is-open');
+      closeResults();
       results.innerHTML = '';
       return;
     }
-    const matches = filterCatalog(CATALOG, { query: q }).slice(0, 6);
+    if (!CATALOG_LOADED && !CATALOG_LOAD_ERROR) {
+      results.innerHTML = '<div style="padding:12px;font-size:13px;color:var(--muted)">Loading live catalog…</div>';
+      results.classList.add('is-open');
+      input.setAttribute('aria-expanded', 'true');
+      await loadLiveCatalog();
+      if (input.value.trim() !== q) return;
+    }
+
+    const matches = searchLiveCatalog(LIVE_CATALOG, q, 8);
+    activeIndex = -1;
     if (!matches.length) {
       results.innerHTML = '<div style="padding:12px;font-size:13px;color:var(--muted)">No fragrances or notes found for that query.</div>';
     } else {
-      results.innerHTML = matches.map(m => `
-        <button type="button" class="s-search-item" data-search-pick="${escapeHtml(m.id)}" role="option">
-          <img src="${escapeHtml(m.photo)}" alt="" referrerpolicy="no-referrer" />
-          <div class="s-search-item__info">
-            <div class="s-search-item__title">${escapeHtml(m.name)}</div>
-            <div class="s-search-item__sub">${escapeHtml(m.family)} · ${escapeHtml(m.accord)}</div>
-          </div>
-          <span class="s-search-item__price">${formatBdt(m.prices.bottle)}</span>
-        </button>
-      `).join('');
+      results.innerHTML = matches.map((m, idx) => {
+        const displayPrice = m.startingPrice || m.prices?.bottle || 0;
+        const subtitle = m.inspiredBy
+          ? `Inspired by ${m.inspiredBy} · ${m.accord}`
+          : `${m.brand} · ${m.accord}`;
+        return `
+          <a
+            id="header-search-opt-${idx}"
+            href="#/product/${encodeURIComponent(m.id)}"
+            class="s-search-item"
+            data-search-pick="${escapeHtml(m.id)}"
+            role="option"
+            aria-selected="false"
+            tabindex="0"
+          >
+            <img src="${escapeHtml(m.photo)}" alt="" referrerpolicy="no-referrer" />
+            <div class="s-search-item__info">
+              <div class="s-search-item__title">${escapeHtml(m.name)}</div>
+              <div class="s-search-item__sub">${escapeHtml(subtitle)}</div>
+            </div>
+            <span class="s-search-item__price">${formatBdt(displayPrice)}</span>
+          </a>
+        `;
+      }).join('');
     }
     results.classList.add('is-open');
+    input.setAttribute('aria-expanded', 'true');
   }
 
   input.addEventListener('input', updateSearch);
   input.addEventListener('focus', () => {
-    if (input.value.trim()) results.classList.add('is-open');
+    if (input.value.trim()) {
+      updateSearch();
+    }
+  });
+
+  input.addEventListener('keydown', e => {
+    if (!results.classList.contains('is-open')) {
+      if (e.key === 'ArrowDown' && input.value.trim()) {
+        e.preventDefault();
+        updateSearch();
+      }
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex(activeIndex <= 0 ? getOptionNodes().length - 1 : activeIndex - 1);
+    } else if (e.key === 'Enter') {
+      const opts = getOptionNodes();
+      if (opts.length) {
+        e.preventDefault();
+        const chosen = opts[activeIndex >= 0 ? activeIndex : 0];
+        if (chosen) activatePick(chosen.dataset.searchPick);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeResults();
+    }
   });
 
   results.addEventListener('click', e => {
-    const btn = e.target.closest('[data-search-pick]');
-    if (!btn) return;
-    results.classList.remove('is-open');
-    input.value = '';
-    openProductModal(btn.dataset.searchPick);
+    const pick = e.target.closest('[data-search-pick]');
+    if (!pick) return;
+    e.preventDefault();
+    activatePick(pick.dataset.searchPick);
+  });
+
+  results.addEventListener('keydown', e => {
+    const pick = e.target.closest('[data-search-pick]');
+    if (!pick) return;
+    const opts = getOptionNodes();
+    const curIdx = opts.indexOf(pick);
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      activatePick(pick.dataset.searchPick);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = opts[(curIdx + 1) % opts.length];
+      next?.focus();
+      setActiveIndex((curIdx + 1) % opts.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (curIdx <= 0) {
+        input.focus();
+      } else {
+        opts[curIdx - 1]?.focus();
+        setActiveIndex(curIdx - 1);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeResults();
+      input.focus();
+    }
   });
 
   document.addEventListener('click', e => {
     if (!e.target.closest('.s-search-wrap')) {
-      results.classList.remove('is-open');
+      closeResults();
     }
   });
 }
@@ -1304,9 +1544,10 @@ function animateHeroCounter() {
     el.textContent = '30';
     return;
   }
-  const start = performance.now();
+  let start = null;
   const duration = 900;
   function tick(now) {
+    if (start === null) start = now;
     const t = Math.min(1, (now - start) / duration);
     el.textContent = String(Math.round(t * 30));
     if (t < 1) requestAnimationFrame(tick);
@@ -1317,13 +1558,23 @@ function animateHeroCounter() {
 // ============================================================================
 // BOOTSTRAP & GLOBAL EVENT WIRING
 // ============================================================================
-document.addEventListener('DOMContentLoaded', () => {
+let storefrontBootstrapped = false;
+
+function bootstrapStorefront() {
+  if (storefrontBootstrapped) return;
+  storefrontBootstrapped = true;
+
   loadCart();
   updateBagHeaderCount();
   renderCatalog();
   initReviewsMarquee();
   initHeaderSearch();
   initEditorialMotion();
+
+  loadLiveCatalog().then(() => {
+    renderCatalog();
+  });
+
   try {
     if (localStorage.getItem('nefertum:has_session') === '1') {
       fetchCurrentUser();
@@ -1338,7 +1589,7 @@ document.addEventListener('DOMContentLoaded', () => {
   onScrollNav();
   window.addEventListener('scroll', onScrollNav, { passive: true });
 
-  // Product card delegation (swatches, quick-view modal, + Bag with flying bottle)
+  // Product card delegation (swatches, PDP navigation, + Bag with flying bottle)
   const track = document.getElementById('products-track');
   track?.addEventListener('click', e => {
     const swatch = e.target.closest('[data-swatch-id]');
@@ -1349,12 +1600,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const card = swatch.closest('.s-card');
       card?.querySelectorAll('.s-swatch').forEach(s => s.setAttribute('aria-checked', String(s === swatch)));
-      const swObj = SWATCH_FORMATS.find(s => s.key === fmt);
+      const frag = LIVE_CATALOG_BY_ID.get(id);
+      const swList = frag?.swatches || SWATCH_FORMATS;
+      const swObj = swList.find(s => s.key === fmt);
       const lbl = card?.querySelector(`[data-swatch-label="${id}"]`);
       if (lbl && swObj) lbl.textContent = swObj.short;
-      const frag = CATALOG.find(f => f.id === id);
       const priceEl = card?.querySelector(`[data-card-price="${id}"]`);
-      if (priceEl && frag) priceEl.textContent = formatBdt(frag.prices?.[fmt] || frag.prices?.bottle);
+      if (priceEl && frag) priceEl.textContent = formatBdt(frag.prices?.[fmt] || swObj?.price || frag.startingPrice);
       return;
     }
 
@@ -1363,7 +1615,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const id = addBtn.dataset.addBag;
       const card = addBtn.closest('.s-card');
       const img = card?.querySelector('.s-card__media img');
-      addItemToBag(id, STATE.selectedFormatById[id] || 'bottle', img);
+      addItemToBag(id, STATE.selectedFormatById[id], img);
       addBtn.classList.add('is-added');
       addBtn.textContent = '✓ Added';
       setTimeout(() => {
@@ -1599,4 +1851,10 @@ document.addEventListener('DOMContentLoaded', () => {
       closeOverlays();
     }
   });
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapStorefront, { once: true });
+} else {
+  bootstrapStorefront();
+}

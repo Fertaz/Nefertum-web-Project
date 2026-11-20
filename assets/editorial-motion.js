@@ -41,12 +41,13 @@ function isAutostart() {
 }
 
 function animateTween({ duration, ease = easeOutExpo, onUpdate, onComplete }) {
-  const start = performance.now();
+  let start = null;
   let rafId = 0;
   let stopped = false;
 
   function step(now) {
     if (stopped) return;
+    if (start === null) start = now;
     const raw = clamp((now - start) / Math.max(1, duration), 0, 1);
     onUpdate(ease(raw), raw);
     if (raw < 1) {
@@ -60,6 +61,12 @@ function animateTween({ duration, ease = easeOutExpo, onUpdate, onComplete }) {
     stopped = true;
     cancelAnimationFrame(rafId);
   };
+}
+
+function nextPaintFrames(fn) {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(fn);
+  });
 }
 
 function waitMs(ms) {
@@ -89,10 +96,12 @@ function initIntroChoreography() {
   const statCounter = document.getElementById('hero-stat-counter');
   const skipBtn = document.getElementById('btn-skip-intro');
 
+  let failsafeTimer = 0;
   const finishImmediately = () => {
+    clearTimeout(failsafeTimer);
     document.body.classList.remove('is-intro-locked', 'is-hero-pending');
     document.body.classList.add('is-hero-ready');
-    if (loader) loader.remove();
+    if (loader && loader.parentNode) loader.remove();
     if (heroImg) {
       heroImg.style.transform = 'scale(1.04)';
     }
@@ -101,6 +110,7 @@ function initIntroChoreography() {
       nav.style.opacity = '';
     }
     if (statCounter) statCounter.textContent = '30';
+    document.dispatchEvent(new CustomEvent('nefertum:intro-complete'));
   };
 
   if (!loader || prefersReducedMotion() || isAutostart()) {
@@ -120,6 +130,13 @@ function initIntroChoreography() {
     if (e.target === loader) abortIntro();
   });
 
+  // Safety net: never leave the intro curtain stuck in any browser engine
+  failsafeTimer = setTimeout(() => {
+    if (!aborted && loader.parentNode) {
+      abortIntro();
+    }
+  }, 5500);
+
   document.body.classList.add('is-intro-locked', 'is-hero-pending');
   if (heroImg) {
     heroImg.style.transform = 'scale(1.32)';
@@ -128,17 +145,21 @@ function initIntroChoreography() {
   const letters = Array.from(loader.querySelectorAll('.s-loader__word span'));
   const countEl = loader.querySelector('[data-loader-count]');
   const progressBar = loader.querySelector('.s-loader__bar-fill');
-  const heroDecode = heroImg && heroImg.decode
+  const heroDecode = heroImg && typeof heroImg.decode === 'function'
     ? heroImg.decode().catch(() => {})
     : Promise.resolve();
 
-  // Step 1: Reveal NEFERTUM split letters + count 0 → 100
-  requestAnimationFrame(() => {
+  // Assign stagger delays BEFORE forcing layout and toggling .is-letters-in
+  // so Firefox/Edge/Brave/Opera GX never coalesce initial and target frames.
+  letters.forEach((span, i) => {
+    span.style.transitionDelay = `${i * 55}ms`;
+  });
+  void loader.offsetHeight;
+
+  // Step 1: Reveal NEFERTUM split letters + count 0 → 100 on committed paint frame
+  nextPaintFrames(() => {
     if (aborted) return;
     loader.classList.add('is-letters-in');
-    letters.forEach((span, i) => {
-      span.style.transitionDelay = `${i * 55}ms`;
-    });
 
     animateTween({
       duration: 1050,
@@ -151,13 +172,14 @@ function initIntroChoreography() {
       },
       onComplete: async () => {
         if (aborted) return;
-        await Promise.race([heroDecode, waitMs(500)]);
+        await Promise.race([heroDecode, waitMs(450)]);
         if (aborted) return;
 
         // Step 2: Sweep letters upward out of mask
         letters.forEach((span, i) => {
           span.style.transitionDelay = `${i * 35}ms`;
         });
+        void loader.offsetHeight;
         loader.classList.add('is-letters-out');
         await waitMs(460);
         if (aborted) return;
@@ -165,10 +187,12 @@ function initIntroChoreography() {
         // Step 3: Lift Obsidian curtain upward + trigger synchronized Hero reveal
         loader.classList.add('is-lifting');
         document.body.classList.remove('is-intro-locked');
+        document.dispatchEvent(new CustomEvent('nefertum:intro-complete'));
 
         // Start hero choreography slightly overlapping the curtain lift
         await waitMs(180);
         if (aborted) return;
+        void document.body.offsetHeight;
         document.body.classList.remove('is-hero-pending');
         document.body.classList.add('is-hero-ready');
 
@@ -194,6 +218,7 @@ function initIntroChoreography() {
         }
 
         await waitMs(980);
+        clearTimeout(failsafeTimer);
         if (!aborted && loader.parentNode) {
           loader.remove();
         }
@@ -303,6 +328,20 @@ function splitHeadingWords(el) {
   walk(el);
 }
 
+const REVEAL_SELECTOR =
+  '[data-split-reveal], [data-reveal], [data-curtain], .s-values__grid, .s-cats__grid, .s-gallery__track, .s-carousel-wrap, .s-footer__wordmark';
+
+let activeRevealSweep = null;
+
+export function refreshScrollReveals() {
+  document.querySelectorAll('.s-carousel-wrap .s-card').forEach((card, i) => {
+    card.style.setProperty('--card-idx', String(Math.min(i, 5)));
+  });
+  if (typeof activeRevealSweep === 'function') {
+    activeRevealSweep();
+  }
+}
+
 function initScrollReveals() {
   const reduced = prefersReducedMotion();
 
@@ -312,36 +351,86 @@ function initScrollReveals() {
     if (reduced) el.classList.add('is-revealed');
   });
 
-  const revealTargets = Array.from(
-    document.querySelectorAll(
-      '[data-split-reveal], [data-reveal], [data-curtain], .s-values__grid, .s-cats__grid, .s-gallery__track, .s-carousel-wrap, .s-footer__wordmark'
-    )
-  );
+  const revealTargets = Array.from(document.querySelectorAll(REVEAL_SELECTOR));
 
   if (reduced || typeof IntersectionObserver === 'undefined') {
     revealTargets.forEach(el => el.classList.add('is-revealed'));
     return;
   }
 
-  document.body.classList.add('has-scroll-reveals');
-
   // Assign subtle stagger index to initial carousel product cards
   document.querySelectorAll('.s-carousel-wrap .s-card').forEach((card, i) => {
     card.style.setProperty('--card-idx', String(Math.min(i, 5)));
   });
 
-  const io = new IntersectionObserver(
-    entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-revealed');
-        io.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.08, rootMargin: '0px 0px -4% 0px' }
-  );
+  document.body.classList.add('has-scroll-reveals');
+  // Flush hidden initial state so below-the-fold sections animate when revealed
+  void document.body.offsetHeight;
 
-  revealTargets.forEach(el => io.observe(el));
+  const revealElement = (el, observer) => {
+    if (!el || el.classList.contains('is-revealed')) return;
+    el.classList.add('is-revealed');
+    if (observer) {
+      try { observer.unobserve(el); } catch (_) {}
+    }
+  };
+
+  let io = null;
+  try {
+    io = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting && entry.intersectionRatio <= 0) return;
+          revealElement(entry.target, io);
+        });
+      },
+      // Pixel rootMargin + 0.01 threshold prevents missed triggers on tall grids
+      // in Firefox, Edge, Opera GX, and Brave
+      { threshold: 0.01, rootMargin: '0px 0px -24px 0px' }
+    );
+    revealTargets.forEach(el => io.observe(el));
+  } catch (_) {
+    // Progressive enhancement: never leave content hidden if IO throws
+    revealTargets.forEach(el => el.classList.add('is-revealed'));
+    return;
+  }
+
+  // Geometric fallback sweep: reveals any target currently inside or scrolled
+  // past the viewport even if IntersectionObserver missed a frame or anchor jump.
+  let sweepScheduled = false;
+  const sweepVisible = () => {
+    sweepScheduled = false;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+    const triggerBottom = vh * 0.96;
+    const pending = document.querySelectorAll(REVEAL_SELECTOR);
+    pending.forEach(el => {
+      if (el.classList.contains('is-revealed')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return;
+      if (rect.top <= triggerBottom && rect.bottom >= -40) {
+        revealElement(el, io);
+      } else if (rect.bottom < 0) {
+        // Already scrolled past — ensure it is revealed if user scrolls back up
+        revealElement(el, io);
+      }
+    });
+  };
+
+  const scheduleSweep = () => {
+    if (!sweepScheduled) {
+      sweepScheduled = true;
+      requestAnimationFrame(sweepVisible);
+    }
+  };
+
+  activeRevealSweep = scheduleSweep;
+
+  // Sweep once after initial paint, after intro curtain lifts, and on scroll/resize/hash
+  nextPaintFrames(scheduleSweep);
+  document.addEventListener('nefertum:intro-complete', () => nextPaintFrames(scheduleSweep));
+  window.addEventListener('scroll', scheduleSweep, { passive: true });
+  window.addEventListener('resize', scheduleSweep, { passive: true });
+  window.addEventListener('hashchange', scheduleSweep, { passive: true });
 
   // Reviews 0.0 → 4.9 score count-up on enter
   const reviewsBox = document.querySelector('.s-reviews__box');
@@ -350,24 +439,34 @@ function initScrollReveals() {
     const scoreTextNode = scoreEl.firstChild;
     if (scoreTextNode && scoreTextNode.nodeType === Node.TEXT_NODE) {
       const targetVal = parseFloat(scoreTextNode.textContent) || 4.9;
-      scoreTextNode.textContent = '0.0';
-      const rio = new IntersectionObserver(
-        entries => {
-          entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            animateTween({
-              duration: 1600,
-              ease: easeOutPower3,
-              onUpdate: v => {
-                scoreTextNode.textContent = (targetVal * v).toFixed(1);
-              }
+      let scoreAnimated = false;
+      const runScoreAnim = () => {
+        if (scoreAnimated) return;
+        scoreAnimated = true;
+        scoreTextNode.textContent = '0.0';
+        animateTween({
+          duration: 1600,
+          ease: easeOutPower3,
+          onUpdate: v => {
+            scoreTextNode.textContent = (targetVal * v).toFixed(1);
+          }
+        });
+      };
+      try {
+        const rio = new IntersectionObserver(
+          entries => {
+            entries.forEach(entry => {
+              if (!entry.isIntersecting) return;
+              runScoreAnim();
+              rio.unobserve(entry.target);
             });
-            rio.unobserve(entry.target);
-          });
-        },
-        { threshold: 0.25 }
-      );
-      rio.observe(reviewsBox);
+          },
+          { threshold: 0.1 }
+        );
+        rio.observe(reviewsBox);
+      } catch (_) {
+        scoreTextNode.textContent = targetVal.toFixed(1);
+      }
     }
   }
 }
