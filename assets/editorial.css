@@ -1031,11 +1031,39 @@ button, a {
 }
 
 .s-card__accord {
-  margin: 0 0 16px;
+  margin: 0 0 10px;
   font-size: 13px;
   color: var(--muted);
   line-height: 1.45;
   flex: 1;
+}
+
+.s-card__provenance-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.s-card__prov-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: var(--sand);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.s-card__prov-pill--gold {
+  background: rgba(197, 155, 39, 0.12);
+  color: #8f6d19;
+  border-color: rgba(197, 155, 39, 0.3);
 }
 
 .s-card__foot {

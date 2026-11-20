@@ -394,6 +394,10 @@ function renderCatalog() {
             <h3 class="s-card__title">${escapeHtml(frag.name)}</h3>
           </button>
           <p class="s-card__accord">${escapeHtml(frag.accord)} · ${escapeHtml(frag.family)}</p>
+          <div class="s-card__provenance-row">
+            <span class="s-card__prov-pill s-card__prov-pill--gold">Gulshan Maceration</span>
+            <span class="s-card__prov-pill">Dhaka 24h</span>
+          </div>
 
           <div class="s-card__foot">
             <p class="s-card__price" data-card-price="${escapeHtml(frag.id)}">${formatBdt(currentPrice)}</p>

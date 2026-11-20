@@ -584,11 +584,18 @@ function renderExploreView() {
   if (gridEl) {
     if (pageItems.length === 0) {
       gridEl.innerHTML = `
-        <div class="nf-empty-state">
-          <p style="font-size:28px;margin-bottom:8px">𓋹</p>
-          <h3 style="font-family:var(--font-serif);font-size:20px;font-weight:400;margin:0 0 8px">No Flacons Found</h3>
-          <p style="color:var(--muted);font-size:13px;max-width:360px;margin:0 auto 16px">No fragrances match your selected filters. Reset filters or explore our full artisanal directory.</p>
-          <button class="nf-btn-reset" onclick="window.resetAllNfFilters()">Reset All Filters</button>
+        <div class="nf-empty-state" style="padding:48px 20px;text-align:center;grid-column:1/-1">
+          <div style="font-size:32px;margin-bottom:12px;opacity:0.8">𓋹</div>
+          <h3 style="font-family:var(--font-serif, serif);font-size:22px;font-weight:600;margin:0 0 8px;color:var(--ink)">Atelier Formulation Sanctuary</h3>
+          <p style="color:var(--muted);font-size:13.5px;max-width:440px;margin:0 auto 18px;line-height:1.5">No flacons match this exact formulation criteria. Explore by noble olfactory accord or reset parameters.</p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:20px">
+            <button type="button" class="nf-filter-chip" onclick="window.setNfAccordFilter('Oud')">Oud (326)</button>
+            <button type="button" class="nf-filter-chip" onclick="window.setNfAccordFilter('Rose')">Rose (312)</button>
+            <button type="button" class="nf-filter-chip" onclick="window.setNfAccordFilter('Amber')">Amber (418)</button>
+            <button type="button" class="nf-filter-chip" onclick="window.setNfAccordFilter('Woody')">Woody (520)</button>
+            <button type="button" class="nf-filter-chip" onclick="window.setNfAccordFilter('Warm Spicy')">Warm Spicy (290)</button>
+          </div>
+          <button class="nf-btn-reset" style="padding:10px 24px;border-radius:999px;cursor:pointer" onclick="window.resetAllNfFilters()">Reset All Filters</button>
         </div>
       `;
     } else {
@@ -2547,13 +2554,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (isInput) return;
 
     if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
-      const searchInput = document.getElementById('nf-search-input');
+      e.preventDefault();
       const exploreOverlay = document.getElementById('nf-explore-overlay');
-      if (searchInput && exploreOverlay && exploreOverlay.classList.contains('is-active')) {
-        e.preventDefault();
-        searchInput.focus();
-        searchInput.select();
+      if (exploreOverlay && !exploreOverlay.classList.contains('is-active')) {
+        window.location.hash = '#/explore';
       }
+      setTimeout(() => {
+        const searchInput = document.getElementById('nf-search-input');
+        if (searchInput) {
+          searchInput.focus();
+          searchInput.select();
+        }
+      }, 50);
     }
 
     if (e.key === 'b' || e.key === 'B') {
@@ -2564,5 +2576,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 });
+
+window.setNfAccordFilter = function(accordName) {
+  EXPLORE_STATE.accord = accordName;
+  const accordSelect = document.getElementById('nf-filter-accord');
+  if (accordSelect) accordSelect.value = accordName;
+  EXPLORE_STATE.page = 1;
+  renderExploreView();
+};
 
 window.toggleNfWish = toggleWishlist;
