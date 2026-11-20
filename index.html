@@ -95,16 +95,16 @@
           <div class="s-search-results" id="header-search-results" role="listbox" aria-label="Fragrance search results"></div>
         </div>
 
-        <button class="s-nav-icon" id="nav-bag-btn" type="button" aria-label="Open shopping bag, 0 items">
+        <button class="s-nav-icon cursor-target" id="nav-bag-btn" type="button" data-cursor-label="Scent Bag" aria-label="Open shopping bag, 0 items">
           <svg aria-hidden="true"><use href="#i-bag"/></svg>
           <span class="s-bag-count" id="nav-bag-count">0</span>
         </button>
 
-        <button class="s-nav-icon" id="nav-auth-btn" type="button" aria-label="Patron account and sign in">
+        <button class="s-nav-icon cursor-target" id="nav-auth-btn" type="button" data-cursor-label="Patron" aria-label="Patron account and sign in">
           <svg aria-hidden="true"><use href="#i-user"/></svg>
         </button>
 
-        <a class="s-admin-link" href="/admin" title="Open Operations Backend">
+        <a class="s-admin-link cursor-target" href="/admin" data-cursor-label="Operations" title="Open Operations Backend">
           Admin ↗
         </a>
       </div>
@@ -156,8 +156,8 @@
             Noble 30% Extrait de Parfum, in-house Dhaka, Bangladesh custom atelier blends, and authentic curated niche flacons—compounded in small batches and priced in ৳ BDT to bloom through subtropical warmth.
           </p>
           <div class="s-hero__actions">
-            <a class="s-btn s-btn--cream" href="#shop" data-magnetic>Shop now →</a>
-            <button class="s-btn s-btn--ghost-light" type="button" id="hero-open-ritual" data-magnetic>Find your scent</button>
+            <a class="s-btn s-btn--cream cursor-target" href="#shop" data-cursor-label="Shop" data-magnetic>Shop now →</a>
+            <button class="s-btn s-btn--ghost-light cursor-target" type="button" id="hero-open-ritual" data-cursor-label="Ritual" data-magnetic>Find your scent</button>
           </div>
         </div>
 
@@ -180,7 +180,7 @@
           <h2 class="s-h2" id="shop-heading" data-split-reveal>
             Sacred extracts,<br/>bestselling <span class="s-spark" aria-hidden="true">✧</span> <em>Fragrances</em>
           </h2>
-          <button class="s-head-link" type="button" id="btn-toggle-catalog-view" onclick="window.location.hash='#/explore'">Explore All 2,000+ Flacons →</button>
+          <button class="s-head-link cursor-target" type="button" id="btn-toggle-catalog-view" data-cursor-label="Catalog" onclick="window.location.hash='#/explore'">Explore All 2,000+ Flacons →</button>
         </div>
 
         <div class="s-toolbar" aria-label="Filter fragrance catalog">
