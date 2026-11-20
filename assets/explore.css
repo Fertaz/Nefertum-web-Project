@@ -987,8 +987,8 @@
 /* PDP Two-Column Split */
 .nf-pdp-split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 56px;
+  grid-template-columns: minmax(320px, 440px) 1fr;
+  gap: 44px;
   align-items: start;
 }
 
@@ -2331,15 +2331,32 @@
 /* Left/Right Split & Spatial Harmony */
 .nf-pdp-split {
   display: grid;
-  grid-template-columns: minmax(320px, 460px) 1fr;
-  gap: 48px;
+  grid-template-columns: minmax(320px, 440px) 1fr;
+  gap: 44px;
   align-items: start;
 }
 
-@media (max-width: 960px) {
+.nf-pdp-media {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 84px;
+  max-width: 100%;
+  align-self: start;
+}
+
+@media (max-width: 768px) {
   .nf-pdp-split {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 28px;
+  }
+  .nf-pdp-media {
+    position: static;
+    top: auto;
+    max-width: 520px;
+    margin: 0 auto;
+    width: 100%;
   }
   .nf-gallery {
     max-width: 520px;
@@ -2350,15 +2367,6 @@
     margin: 0 auto;
     width: 100%;
   }
-}
-
-.nf-pdp-media {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  position: relative;
-  top: auto;
-  max-width: 100%;
 }
 
 /* Universal Accord Bars Section (Fragrantica-Style Colourized Bars) */
