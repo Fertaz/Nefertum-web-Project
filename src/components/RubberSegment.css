@@ -1,0 +1,163 @@
+/* React Bits — RubberSegment Component Styles */
+.rubber-segment {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: var(--rs-height, 36px);
+  padding: var(--rs-inset, 3px);
+  border-radius: var(--rs-radius, 10px);
+  background: var(--rs-track, #27272a);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.rubber-segment.is-disabled {
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.rubber-segment__inner {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: stretch;
+  height: 100%;
+  width: 100%;
+}
+
+.rubber-segment--equal .rubber-segment__inner {
+  grid-auto-columns: minmax(var(--rs-min, 44px), 1fr);
+}
+
+.rubber-segment--auto .rubber-segment__inner {
+  grid-auto-columns: max-content;
+}
+
+.rubber-segment__thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--rs-thumb-radius, 7px);
+  background: var(--rs-thumb, #fafafa);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, width;
+}
+
+.rubber-segment.is-dragging .rubber-segment__inner {
+  cursor: grabbing;
+}
+
+.rubber-segment__slot {
+  position: relative;
+  z-index: 2;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--rs-min, 44px);
+  height: 100%;
+  padding: 0 var(--rs-pad, 14px);
+  border-radius: var(--rs-thumb-radius, 7px);
+  font-family: inherit;
+  font-size: var(--rs-font, 13px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: var(--rs-text, #fafafa);
+  opacity: 0.72;
+  cursor: pointer;
+  transition: opacity 0.18s ease;
+  outline: none;
+}
+
+.rubber-segment__slot:hover:not(.is-active) {
+  opacity: 0.96;
+}
+
+.rubber-segment__slot:focus-visible {
+  box-shadow: 0 0 0 2px var(--rs-thumb, #fafafa);
+  opacity: 1;
+}
+
+.rubber-segment__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rubber-segment__label {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Clipped active-label overlay revealed strictly inside the rubber thumb */
+.rubber-segment__active-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: stretch;
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.rubber-segment--equal .rubber-segment__active-layer {
+  grid-auto-columns: minmax(var(--rs-min, 44px), 1fr);
+}
+
+.rubber-segment--auto .rubber-segment__active-layer {
+  grid-auto-columns: max-content;
+}
+
+.rubber-segment__slot--active {
+  color: var(--rs-active-text, #18181b);
+  opacity: 1;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+/* Scoped NEFERTUM integration helpers for the two focused mount targets */
+.s-nav-rubber {
+  border: 1px solid rgba(251, 250, 246, 0.1);
+}
+
+@media (max-width: 1340px) {
+  .s-nav-rubber {
+    --rs-pad: 10px !important;
+    --rs-font: 12.5px !important;
+    --rs-min: 36px !important;
+  }
+}
+
+@media (max-width: 1120px) {
+  .s-nav-rubber {
+    --rs-pad: 8px !important;
+    --rs-font: 12px !important;
+    --rs-min: 32px !important;
+  }
+}
+
+.s-shop-rubber {
+  border: 1px solid rgba(23, 20, 15, 0.08);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.s-shop-rubber::-webkit-scrollbar {
+  display: none;
+}

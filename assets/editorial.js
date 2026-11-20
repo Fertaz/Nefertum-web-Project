@@ -161,10 +161,23 @@ function broadcastSync(payload) {
   }
 }
 
+let isHydratingCloudCart = false;
+let cloudCartSyncTimer = null;
+
 function saveCart() {
   try {
     localStorage.setItem('nefertum:cart', JSON.stringify(STATE.cart));
   } catch (_) {}
+  if (!isHydratingCloudCart && window.NefertumFirebase?.getCurrentPatron()) {
+    clearTimeout(cloudCartSyncTimer);
+    cloudCartSyncTimer = setTimeout(() => {
+      window.NefertumFirebase.syncCartToCloud(STATE.cart).catch(err => {
+        if (window.NefertumFirebase.isQuotaExceededError?.(err)) {
+          showToast('Cloud sync quota reached for today — saved locally.');
+        }
+      });
+    }, 250);
+  }
 }
 
 function loadCart() {
@@ -209,6 +222,21 @@ window.NefertumStore = {
   openBag() {
     renderCartDrawer();
     openOverlay(document.getElementById('cart-drawer'));
+  },
+  setRangeFilter(range, opts = {}) {
+    const nextRange = String(range || 'all');
+    STATE.rangeFilter = nextRange;
+    document.querySelectorAll('[data-range-filter]').forEach(t => {
+      const active = t.dataset.rangeFilter === nextRange;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    const track = document.getElementById('products-track');
+    if (track) track.scrollLeft = 0;
+    if (opts.source !== 'rubber-segment') {
+      window.dispatchEvent(new CustomEvent('nefertum:range-change', { detail: { range: nextRange } }));
+    }
+    renderCatalog();
   },
   showToast(msg) {
     showToast(msg);
@@ -430,16 +458,10 @@ function renderCatalog() {
       </div>
     `;
     document.getElementById('btn-reset-filters')?.addEventListener('click', () => {
-      STATE.rangeFilter = 'all';
       STATE.familyFilter = 'all';
-      document.querySelectorAll('[data-range-filter]').forEach(b => {
-        const active = b.dataset.rangeFilter === 'all';
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
       const sel = document.getElementById('family-filter-select');
       if (sel) sel.value = 'all';
-      renderCatalog();
+      window.NefertumStore.setRangeFilter('all');
     });
     refreshScrollReveals();
     return;
@@ -924,6 +946,32 @@ function renderCartDrawer() {
       }
 
       const placedOrder = data.order;
+      // Sync to Firestore when patron is signed in with Firebase Auth
+      if (window.NefertumFirebase?.getCurrentPatron()) {
+        window.NefertumFirebase.createCloudOrder({
+          orderId: placedOrder.orderId,
+          customerName: name,
+          phone,
+          address,
+          city,
+          zone: STATE.deliveryZone,
+          paymentMethod: STATE.paymentMethod,
+          couponCode: STATE.appliedCoupon ? STATE.appliedCoupon.code : '',
+          giftWrap: STATE.giftWrap,
+          giftNote: STATE.giftNote,
+          subtotal: totals.rawSubtotal,
+          discount: totals.couponDiscount || 0,
+          deliveryCost: totals.deliveryCost || 0,
+          finalTotal: placedOrder.finalTotal || totals.finalTotal,
+          items: STATE.cart
+        }).catch(() => {});
+        window.NefertumFirebase.updateUserProfilePreferences?.({
+          phone,
+          preferredAddress: address,
+          preferredCity: city,
+          preferredZone: STATE.deliveryZone
+        }).catch(() => {});
+      }
       // Sync to localStorage & BroadcastChannel for /admin live sync
       try {
         const stored = JSON.parse(localStorage.getItem('nefertum:orders') || '[]');
@@ -1087,9 +1135,105 @@ function renderRitualModal() {
 }
 
 // ============================================================================
-// PATRON AUTH, ORDERS & LIVE CONCIERGE CHAT
+// PATRON AUTH (FIREBASE GOOGLE SIGN-IN + LOCAL FALLBACK), ORDERS & CONCIERGE
 // ============================================================================
+let firebaseCartUnsub = null;
+let firebaseConciergeUnsub = null;
+
+function stopFirebaseConciergeSubscription() {
+  if (typeof firebaseConciergeUnsub === 'function') {
+    firebaseConciergeUnsub();
+    firebaseConciergeUnsub = null;
+  }
+}
+
+function updateAuthHeaderIndicator() {
+  const navBtn = document.getElementById('nav-auth-btn');
+  const explorePatronBtn = document.getElementById('nf-nav-patron');
+  const user = STATE.currentUser;
+  if (navBtn) {
+    navBtn.setAttribute(
+      'aria-label',
+      user ? `Patron Account (${user.name})` : 'Patron Account & Concierge'
+    );
+    navBtn.classList.toggle('is-signed-in', Boolean(user));
+  }
+  if (explorePatronBtn) {
+    const labelSpan = explorePatronBtn.querySelector('span:last-child');
+    if (labelSpan) {
+      labelSpan.textContent = user ? `${user.name.split(' ')[0]} · Account` : 'Patron Portal / Sign In';
+    }
+  }
+}
+
+function handleFirebaseAuthUpdate(patron) {
+  if (typeof firebaseCartUnsub === 'function') {
+    firebaseCartUnsub();
+    firebaseCartUnsub = null;
+  }
+  stopFirebaseConciergeSubscription();
+
+  if (patron) {
+    STATE.currentUser = {
+      id: patron.uid,
+      uid: patron.uid,
+      name: patron.displayName || patron.name,
+      email: patron.email,
+      photoURL: patron.photoURL || '',
+      phone: patron.phone || '',
+      role: patron.role || 'customer',
+      provider: 'firebase',
+      addresses: {
+        insideDhaka: { detail: patron.preferredAddress || '', city: patron.preferredCity || '' },
+        outsideDhaka: { detail: patron.preferredAddress || '', city: patron.preferredCity || '' }
+      }
+    };
+    if (window.NefertumFirebase?.subscribeCart) {
+      let seededLocal = false;
+      firebaseCartUnsub = window.NefertumFirebase.subscribeCart(cloudItems => {
+        if (!seededLocal && cloudItems.length === 0 && STATE.cart.length > 0) {
+          seededLocal = true;
+          window.NefertumFirebase.syncCartToCloud(STATE.cart).catch(() => {});
+          return;
+        }
+        seededLocal = true;
+        isHydratingCloudCart = true;
+        STATE.cart = cloudItems;
+        try { localStorage.setItem('nefertum:cart', JSON.stringify(STATE.cart)); } catch (_) {}
+        isHydratingCloudCart = false;
+        updateBagHeaderCount();
+        if (document.getElementById('cart-drawer')?.classList.contains('is-open')) {
+          renderCartDrawer();
+        }
+      });
+    }
+  } else if (STATE.currentUser?.provider === 'firebase') {
+    STATE.currentUser = null;
+  }
+
+  updateAuthHeaderIndicator();
+  if (document.getElementById('modal-auth')?.classList.contains('is-open')) {
+    renderAuthModal();
+  }
+}
+
 async function fetchCurrentUser() {
+  const fbPatron = window.NefertumFirebase?.getCurrentPatron?.();
+  if (fbPatron) {
+    handleFirebaseAuthUpdate(fbPatron);
+    return;
+  }
+  let hasLocalSession = false;
+  try {
+    hasLocalSession = localStorage.getItem('nefertum:has_session') === '1';
+  } catch (_) {}
+  if (!hasLocalSession) {
+    if (STATE.currentUser?.provider !== 'firebase') {
+      STATE.currentUser = null;
+    }
+    updateAuthHeaderIndicator();
+    return;
+  }
   try {
     const res = await fetch('/api/auth/me');
     if (res.ok) {
@@ -1103,52 +1247,102 @@ async function fetchCurrentUser() {
   } catch (_) {
     STATE.currentUser = null;
   }
+  updateAuthHeaderIndicator();
 }
 
 async function renderAuthModal() {
   const body = document.getElementById('auth-modal-body');
   if (!body) return;
+  stopFirebaseConciergeSubscription();
 
   if (!STATE.currentUser) {
     const isReg = STATE.authTab === 'register';
     body.innerHTML = `
-      <div class="s-tabs" style="margin-bottom:16px">
-        <button type="button" class="s-tab ${!isReg ? 'is-active' : ''}" id="auth-tab-login">Sign In</button>
-        <button type="button" class="s-tab ${isReg ? 'is-active' : ''}" id="auth-tab-reg">Create Account</button>
+      <div style="margin-bottom:16px;padding:16px;border-radius:14px;background:var(--bg);border:1px solid var(--line)">
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5">
+          Sign in with Google to sync your Scent Bag, Olfactory Wishlist, Dhaka Atelier Orders, and Live Concierge across all devices.
+        </p>
+        <button type="button" class="s-btn s-btn--ink" id="btn-google-signin" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.38-1.45 4.04-5.27 4.04-3.17 0-5.76-2.62-5.76-5.85s2.59-5.85 5.76-5.85c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.79 3.88 14.69 3 12.17 3 7.1 3 3 7.1 3 12.27s4.1 9.27 9.17 9.27c5.29 0 8.8-3.72 8.8-8.95 0-.6-.06-1.06-.14-1.49Z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+        <div id="google-auth-feedback" style="margin-top:8px" aria-live="polite"></div>
       </div>
-      <form id="patron-auth-form" style="display:flex;flex-direction:column;gap:12px" novalidate>
-        ${isReg ? `
-          <div class="s-form-group">
-            <label for="auth-name">Full Name</label>
-            <input class="s-input" id="auth-name" type="text" required placeholder="Navid Chowdhury" />
+
+      <details style="border-top:1px solid var(--line);padding-top:14px">
+        <summary style="cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center">
+          <span>Atelier Local Patron Sign-In</span>
+          <span aria-hidden="true">▾</span>
+        </summary>
+        <div style="margin-top:14px">
+          <div class="s-tabs" style="margin-bottom:14px">
+            <button type="button" class="s-tab ${!isReg ? 'is-active' : ''}" id="auth-tab-login">Sign In</button>
+            <button type="button" class="s-tab ${isReg ? 'is-active' : ''}" id="auth-tab-reg">Create Account</button>
           </div>
-          <div class="s-form-group">
-            <label for="auth-phone">Bangladesh Mobile</label>
-            <input class="s-input s-mono" id="auth-phone" type="tel" placeholder="01712345678" />
-          </div>
-        ` : ''}
-        <div class="s-form-group">
-          <label for="auth-email">Email</label>
-          <input class="s-input" id="auth-email" type="email" required placeholder="customer@nefertum.com.bd" />
+          <form id="patron-auth-form" style="display:flex;flex-direction:column;gap:12px" novalidate>
+            ${isReg ? `
+              <div class="s-form-group">
+                <label for="auth-name">Full Name</label>
+                <input class="s-input" id="auth-name" type="text" required placeholder="Navid Chowdhury" />
+              </div>
+              <div class="s-form-group">
+                <label for="auth-phone">Bangladesh Mobile</label>
+                <input class="s-input s-mono" id="auth-phone" type="tel" placeholder="01712345678" />
+              </div>
+            ` : ''}
+            <div class="s-form-group">
+              <label for="auth-email">Email</label>
+              <input class="s-input" id="auth-email" type="email" required placeholder="customer@nefertum.com.bd" />
+            </div>
+            <div class="s-form-group">
+              <label for="auth-pass">Password</label>
+              <input class="s-input" id="auth-pass" type="password" required placeholder="••••••••" />
+            </div>
+            <div id="auth-feedback" aria-live="polite"></div>
+            <button class="s-btn s-btn--ghost" type="submit" style="width:100%">${isReg ? 'Create Patron Account' : 'Sign In'}</button>
+          </form>
         </div>
-        <div class="s-form-group">
-          <label for="auth-pass">Password</label>
-          <input class="s-input" id="auth-pass" type="password" required placeholder="••••••••" />
-        </div>
-        <div id="auth-feedback" aria-live="polite"></div>
-        <button class="s-btn s-btn--ink" type="submit" style="width:100%">${isReg ? 'Create Patron Account' : 'Sign In'}</button>
-      </form>
+      </details>
+
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px">
         <button type="button" class="s-head-link" id="btn-demo-patron">Fill Demo Patron</button>
         <a href="/admin" style="color:var(--lapis);font-weight:600;text-decoration:none">Staff / Admin Login ↗</a>
       </div>
     `;
 
+    document.getElementById('btn-google-signin')?.addEventListener('click', async e => {
+      const btn = e.currentTarget;
+      const fb = document.getElementById('google-auth-feedback');
+      if (!window.NefertumFirebase?.signInWithGoogle) {
+        if (fb) fb.innerHTML = '<div class="s-alert s-alert--error">Cloud sign-in is still initializing. Please try again in a moment.</div>';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Opening Google Sign-In…';
+      try {
+        const patron = await window.NefertumFirebase.signInWithGoogle();
+        handleFirebaseAuthUpdate(patron);
+        showToast(`Welcome, ${patron.displayName}`);
+        renderAuthModal();
+      } catch (err) {
+        const msg = err?.code === 'auth/popup-closed-by-user'
+          ? 'Sign-in popup closed before completion.'
+          : (window.NefertumFirebase.isQuotaExceededError?.(err)
+            ? 'Daily cloud quota reached. Please try again tomorrow.'
+            : (err?.message || 'Unable to sign in with Google.'));
+        if (fb) fb.innerHTML = `<div class="s-alert s-alert--error">${escapeHtml(msg)}</div>`;
+        btn.disabled = false;
+        btn.textContent = 'Continue with Google';
+      }
+    });
+
     document.getElementById('auth-tab-login')?.addEventListener('click', () => { STATE.authTab = 'login'; renderAuthModal(); });
     document.getElementById('auth-tab-reg')?.addEventListener('click', () => { STATE.authTab = 'register'; renderAuthModal(); });
     document.getElementById('btn-demo-patron')?.addEventListener('click', () => {
       STATE.authTab = 'login';
       renderAuthModal();
+      const details = body.querySelector('details');
+      if (details) details.open = true;
       const em = document.getElementById('auth-email');
       const pw = document.getElementById('auth-pass');
       if (em) em.value = 'customer@nefertum.com.bd';
@@ -1178,6 +1372,7 @@ async function renderAuthModal() {
         }
         STATE.currentUser = data.user;
         try { localStorage.setItem('nefertum:has_session', '1'); } catch (_) {}
+        updateAuthHeaderIndicator();
         showToast(`Welcome, ${STATE.currentUser.name}`);
         renderAuthModal();
       } catch (_) {
@@ -1187,14 +1382,22 @@ async function renderAuthModal() {
     return;
   }
 
+  const isFirebaseUser = STATE.currentUser.provider === 'firebase';
+  const avatarHtml = STATE.currentUser.photoURL
+    ? `<img src="${escapeHtml(STATE.currentUser.photoURL)}" alt="${escapeHtml(STATE.currentUser.name)}" referrerpolicy="no-referrer" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex-shrink:0" />`
+    : '';
+
   // Authenticated Patron Portal
   body.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">
-      <div>
-        <strong style="font-size:16px">${escapeHtml(STATE.currentUser.name)}</strong>
-        <div style="font-size:12.5px;color:var(--muted)">${escapeHtml(STATE.currentUser.email)} · ${escapeHtml((STATE.currentUser.role || 'customer').toUpperCase())}</div>
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        ${avatarHtml}
+        <div style="min-width:0">
+          <strong style="font-size:16px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(STATE.currentUser.name)}</strong>
+          <div style="font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(STATE.currentUser.email)} · ${escapeHtml((STATE.currentUser.role || 'customer').toUpperCase())}</div>
+        </div>
       </div>
-      <button type="button" class="s-btn s-btn--ghost" id="btn-patron-logout" style="height:36px;padding:0 14px;font-size:12.5px">Sign Out</button>
+      <button type="button" class="s-btn s-btn--ghost" id="btn-patron-logout" style="height:36px;padding:0 14px;font-size:12.5px;flex-shrink:0">Sign Out</button>
     </div>
 
     <div class="s-tabs" style="margin-bottom:16px">
@@ -1208,8 +1411,15 @@ async function renderAuthModal() {
   document.getElementById('acc-tab-orders')?.addEventListener('click', () => { STATE.accountTab = 'orders'; renderAuthModal(); });
   document.getElementById('acc-tab-chat')?.addEventListener('click', () => { STATE.accountTab = 'chat'; renderAuthModal(); });
   document.getElementById('btn-patron-logout')?.addEventListener('click', async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    stopFirebaseConciergeSubscription();
+    if (isFirebaseUser && window.NefertumFirebase?.signOutPatron) {
+      await window.NefertumFirebase.signOutPatron().catch(() => {});
+    } else {
+      await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    }
     STATE.currentUser = null;
+    try { localStorage.removeItem('nefertum:has_session'); } catch (_) {}
+    updateAuthHeaderIndicator();
     showToast('Signed out of your patron account');
     renderAuthModal();
   });
@@ -1217,67 +1427,103 @@ async function renderAuthModal() {
   const pane = document.getElementById('account-portal-pane');
   if (STATE.accountTab === 'orders') {
     try {
-      const res = await fetch('/api/orders');
-      const data = await res.json();
-      const orders = data.orders || [];
+      let orders = [];
+      if (isFirebaseUser && window.NefertumFirebase?.listMyOrders) {
+        orders = await window.NefertumFirebase.listMyOrders();
+      } else {
+        const res = await fetch('/api/orders');
+        const data = await res.json();
+        orders = data.orders || [];
+      }
       if (!orders.length) {
-        pane.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">You have no orders recorded yet.</p>';
+        pane.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">You have no orders recorded yet. Orders placed while signed in sync here automatically.</p>';
       } else {
         pane.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">
-          ${orders.slice(0, 8).map(o => `
+          ${orders.slice(0, 10).map(o => `
             <div style="padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px">
               <div>
                 <strong class="s-mono">${escapeHtml(o.orderId)}</strong>
-                <div style="font-size:12px;color:var(--muted)">${escapeHtml((o.status || 'pending').toUpperCase())} · ${escapeHtml(o.city)}</div>
+                <div style="font-size:12px;color:var(--muted)">${escapeHtml((o.status || 'pending').toUpperCase())} · ${escapeHtml(o.city || 'Dhaka')}</div>
               </div>
               <div style="text-align:right">
                 <div class="s-mono" style="font-weight:700">${formatBdt(o.finalTotal)}</div>
-                <a href="/api/orders/${encodeURIComponent(o.orderId)}/invoice" target="_blank" rel="noopener" style="font-size:12px;color:var(--gold-text)">Invoice ↗</a>
+                <a href="/api/orders/${encodeURIComponent(o.orderId)}/invoice${o.phone ? `?phone=${encodeURIComponent(o.phone)}` : ''}" target="_blank" rel="noopener" style="font-size:12px;color:var(--gold-text)">Invoice ↗</a>
               </div>
             </div>
           `).join('')}
         </div>`;
       }
-    } catch (_) {
-      pane.innerHTML = '<p style="color:var(--danger);font-size:13px">Could not load order history.</p>';
+    } catch (err) {
+      const msg = window.NefertumFirebase?.isQuotaExceededError?.(err)
+        ? 'Daily cloud read quota reached. Orders will refresh tomorrow.'
+        : 'Could not load order history.';
+      pane.innerHTML = `<p style="color:var(--danger);font-size:13px">${escapeHtml(msg)}</p>`;
     }
   } else {
-    // Live Concierge Chat wired to /api/chat (syncs with /admin Messages view)
-    try {
-      const res = await fetch('/api/chat');
-      const data = await res.json();
-      const msgs = data.messages || [];
-      pane.innerHTML = `
-        <div id="concierge-thread" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin-bottom:12px">
-          ${msgs.length ? msgs.map(m => `
-            <div style="align-self:${m.senderRole === 'customer' ? 'flex-end' : 'flex-start'};max-width:84%;padding:8px 12px;border-radius:12px;background:${m.senderRole === 'customer' ? 'var(--ink)' : 'var(--surface)'};color:${m.senderRole === 'customer' ? 'var(--surface)' : 'var(--ink)'};border:1px solid var(--line);font-size:13px">
-              <div style="font-size:11px;opacity:0.7;margin-bottom:2px">${escapeHtml(m.senderName)}</div>
-              <div>${escapeHtml(m.message)}</div>
-            </div>
-          `).join('') : '<p style="margin:0;font-size:13px;color:var(--muted)">Ask our Dhaka fragrance specialists about scent longevity, decants, or custom batch engraving.</p>'}
-        </div>
-        <form id="concierge-send-form" style="display:flex;gap:8px">
-          <input class="s-input" id="concierge-msg-input" type="text" placeholder="Write to our Gulshan concierge…" required />
-          <button class="s-btn s-btn--ink" type="submit" style="height:42px;padding:0 18px">Send</button>
-        </form>
-      `;
+    const renderChatShell = msgs => {
+      const thread = document.getElementById('concierge-thread');
+      if (thread) {
+        thread.innerHTML = msgs.length
+          ? msgs.map(m => `
+              <div style="align-self:${m.senderRole === 'customer' ? 'flex-end' : 'flex-start'};max-width:84%;padding:8px 12px;border-radius:12px;background:${m.senderRole === 'customer' ? 'var(--ink)' : 'var(--surface)'};color:${m.senderRole === 'customer' ? 'var(--surface)' : 'var(--ink)'};border:1px solid var(--line);font-size:13px">
+                <div style="font-size:11px;opacity:0.7;margin-bottom:2px">${escapeHtml(m.senderName)}</div>
+                <div>${escapeHtml(m.message)}</div>
+              </div>
+            `).join('')
+          : '<p style="margin:0;font-size:13px;color:var(--muted)">Ask our Dhaka fragrance specialists about scent longevity, decants, or custom batch engraving.</p>';
+        thread.scrollTop = thread.scrollHeight;
+      }
+    };
+
+    pane.innerHTML = `
+      <div id="concierge-thread" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin-bottom:12px">
+        <p style="margin:0;font-size:13px;color:var(--muted)">Connecting to Dhaka Atelier Concierge…</p>
+      </div>
+      <form id="concierge-send-form" style="display:flex;gap:8px">
+        <input class="s-input" id="concierge-msg-input" type="text" maxlength="1000" placeholder="Write to our Gulshan concierge…" required />
+        <button class="s-btn s-btn--ink" type="submit" style="height:42px;padding:0 18px">Send</button>
+      </form>
+    `;
+
+    if (isFirebaseUser && window.NefertumFirebase?.subscribeConciergeMessages) {
+      firebaseConciergeUnsub = window.NefertumFirebase.subscribeConciergeMessages(msgs => {
+        renderChatShell(msgs);
+      });
       document.getElementById('concierge-send-form')?.addEventListener('submit', async ev => {
         ev.preventDefault();
         const input = document.getElementById('concierge-msg-input');
         const text = input?.value.trim();
         if (!text) return;
-        const postRes = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text })
-        });
-        if (postRes.ok) {
-          broadcastSync({ type: 'NEW_CHAT_MESSAGE', customerId: STATE.currentUser.id });
-          renderAuthModal();
+        input.value = '';
+        try {
+          await window.NefertumFirebase.sendConciergeMessage(text);
+        } catch (_) {
+          showToast('Unable to send message right now.');
         }
       });
-    } catch (_) {
-      pane.innerHTML = '<p style="color:var(--danger);font-size:13px">Could not load concierge messages.</p>';
+    } else {
+      try {
+        const res = await fetch('/api/chat');
+        const data = await res.json();
+        renderChatShell(data.messages || []);
+        document.getElementById('concierge-send-form')?.addEventListener('submit', async ev => {
+          ev.preventDefault();
+          const input = document.getElementById('concierge-msg-input');
+          const text = input?.value.trim();
+          if (!text) return;
+          const postRes = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+          });
+          if (postRes.ok) {
+            broadcastSync({ type: 'NEW_CHAT_MESSAGE', customerId: STATE.currentUser.id });
+            renderAuthModal();
+          }
+        });
+      } catch (_) {
+        pane.innerHTML = '<p style="color:var(--danger);font-size:13px">Could not load concierge messages.</p>';
+      }
     }
   }
 }
@@ -1575,6 +1821,13 @@ function bootstrapStorefront() {
     renderCatalog();
   });
 
+  window.addEventListener('nefertum:firebase-auth', e => {
+    handleFirebaseAuthUpdate(e.detail?.user || null);
+  });
+  if (window.NefertumFirebase?.getCurrentPatron?.()) {
+    handleFirebaseAuthUpdate(window.NefertumFirebase.getCurrentPatron());
+  }
+
   try {
     if (localStorage.getItem('nefertum:has_session') === '1') {
       fetchCurrentUser();
@@ -1651,15 +1904,15 @@ function bootstrapStorefront() {
   // Range tabs & Family filter
   document.querySelectorAll('[data-range-filter]').forEach(tab => {
     tab.addEventListener('click', () => {
-      STATE.rangeFilter = tab.dataset.rangeFilter;
-      document.querySelectorAll('[data-range-filter]').forEach(t => {
-        const active = t === tab;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      if (track) track.scrollLeft = 0;
-      renderCatalog();
+      window.NefertumStore.setRangeFilter(tab.dataset.rangeFilter);
     });
+  });
+
+  window.addEventListener('nefertum:range-select', event => {
+    const nextRange = event?.detail?.range;
+    if (typeof nextRange === 'string') {
+      window.NefertumStore.setRangeFilter(nextRange, { source: 'rubber-segment' });
+    }
   });
 
   document.getElementById('family-filter-select')?.addEventListener('change', e => {
@@ -1672,13 +1925,7 @@ function bootstrapStorefront() {
   document.querySelectorAll('[data-jump-range]').forEach(btn => {
     btn.addEventListener('click', () => {
       const targetRange = btn.dataset.jumpRange;
-      STATE.rangeFilter = targetRange;
-      document.querySelectorAll('[data-range-filter]').forEach(t => {
-        const active = t.dataset.rangeFilter === targetRange;
-        t.classList.toggle('is-active', active);
-        t.setAttribute('aria-selected', String(active));
-      });
-      renderCatalog();
+      window.NefertumStore.setRangeFilter(targetRange);
       document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
     });
   });
@@ -1750,6 +1997,18 @@ function bootstrapStorefront() {
       notesPref,
       submittedAt: new Date().toISOString()
     };
+
+    if (window.NefertumFirebase?.getCurrentPatron?.()) {
+      window.NefertumFirebase.submitCloudCommission({
+        patronName: name,
+        phone,
+        email,
+        accordFamily: family,
+        occasion,
+        inscription,
+        notes: notesPref
+      }).catch(() => {});
+    }
 
     try {
       const briefs = JSON.parse(localStorage.getItem('nefertum:atelier_briefs') || '[]');

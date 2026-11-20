@@ -14,6 +14,9 @@ let CATALOG_DATA = {
   byId: new Map()
 };
 
+let DEFAULT_CATALOG_ITEMS = [];
+let ACTIVE_SHEET_SOURCE = null; // { title, tabTitle, mode, count, spreadsheetId, spreadsheetUrl }
+
 // O(1) in-memory indices and caches for instant (<50ms) product navigation
 const CATALOG_BY_FAMILY = new Map();
 const REVIEWS_CACHE = new Map();
@@ -213,7 +216,40 @@ async function initCatalogData() {
   }
 }
 
-function populateCatalogs(items) {
+function renderSheetsSourceBanner() {
+  const banner = document.getElementById('nf-sheets-source-banner');
+  if (!banner) return;
+  if (!ACTIVE_SHEET_SOURCE) {
+    banner.style.display = 'none';
+    banner.innerHTML = '';
+    return;
+  }
+  const modeLabel = ACTIVE_SHEET_SOURCE.mode === 'merge' ? 'Merged with Default' : 'Live Sheet Replace';
+  banner.style.display = 'flex';
+  banner.innerHTML = `
+    <div>
+      <strong>Google Sheets Active:</strong>
+      <span>${escapeHtml(ACTIVE_SHEET_SOURCE.title || 'Spreadsheet')}</span>
+      <span class="s-mono" style="opacity:0.8"> · Tab "${escapeHtml(ACTIVE_SHEET_SOURCE.tabTitle || 'Sheet')}" · ${ACTIVE_SHEET_SOURCE.count} perfumes (${modeLabel})</span>
+    </div>
+    <div class="s-sheets-banner__actions">
+      <button type="button" class="nf-btn-reset" id="nf-banner-manage-sheet" style="height:32px;padding:0 12px;font-size:12px">Manage Sheet</button>
+      <button type="button" class="nf-btn-apply" id="nf-banner-restore-default" style="height:32px;padding:0 12px;font-size:12px">Restore Default</button>
+    </div>
+  `;
+  document.getElementById('nf-banner-manage-sheet')?.addEventListener('click', () => {
+    window.NefertumStore?.openSheetsManager?.();
+  });
+  document.getElementById('nf-banner-restore-default')?.addEventListener('click', () => {
+    window.NefertumExploreCatalog?.resetDefault?.();
+  });
+}
+
+function populateCatalogs(items, { isDefault = true } = {}) {
+  if (isDefault && (!DEFAULT_CATALOG_ITEMS.length || !ACTIVE_SHEET_SOURCE)) {
+    DEFAULT_CATALOG_ITEMS = [...items];
+  }
+
   CATALOG_DATA.all = items;
   CATALOG_DATA.atelier = items.filter(i => i.range === 'atelier');
   CATALOG_DATA.expressions = items.filter(i => i.range === 'expressions');
@@ -246,11 +282,63 @@ function populateCatalogs(items) {
   renderBrandFilterOptions();
   renderSidebarAccords();
   renderAccordFilterOptions();
+  renderSheetsSourceBanner();
   updateWishlistCount();
 
   // Re-run router so any deep link or initial route immediately populates
   handleRoute();
 }
+
+function applyExternalCatalogItems(items, { mode = 'replace', title = 'Google Sheet', tabTitle = '', spreadsheetId = '', spreadsheetUrl = '' } = {}) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  let nextList;
+  if (mode === 'merge') {
+    const byId = new Map(DEFAULT_CATALOG_ITEMS.map(item => [item.id, item]));
+    for (const item of items) {
+      byId.set(item.id, item);
+    }
+    nextList = [...items, ...Array.from(byId.values()).filter(i => !items.some(s => s.id === i.id))];
+  } else {
+    nextList = [...items];
+  }
+  ACTIVE_SHEET_SOURCE = {
+    mode,
+    title,
+    tabTitle,
+    spreadsheetId,
+    spreadsheetUrl,
+    count: items.length
+  };
+  EXPLORE_STATE.page = 1;
+  populateCatalogs(nextList, { isDefault: false });
+  renderExploreView();
+  window.dispatchEvent(new CustomEvent('nefertum:catalog-override', {
+    detail: { items: nextList, source: ACTIVE_SHEET_SOURCE }
+  }));
+}
+
+function resetExternalCatalog() {
+  ACTIVE_SHEET_SOURCE = null;
+  EXPLORE_STATE.page = 1;
+  if (DEFAULT_CATALOG_ITEMS.length > 0) {
+    populateCatalogs([...DEFAULT_CATALOG_ITEMS], { isDefault: true });
+    renderExploreView();
+    window.dispatchEvent(new CustomEvent('nefertum:catalog-override', {
+      detail: { items: [...DEFAULT_CATALOG_ITEMS], source: null }
+    }));
+    showNfToast('Restored default NEFERTUM perfume catalog.');
+  } else {
+    initCatalogData();
+  }
+}
+
+window.NefertumExploreCatalog = {
+  getAllItems: () => [...CATALOG_DATA.all],
+  getDefaultItems: () => [...DEFAULT_CATALOG_ITEMS],
+  getActiveSheetSource: () => ACTIVE_SHEET_SOURCE,
+  applyItems: applyExternalCatalogItems,
+  resetDefault: resetExternalCatalog
+};
 
 function loadWishlist() {
   try {
@@ -306,9 +394,23 @@ function toggleWishlist(id, btn) {
   if (isSaved) {
     EXPLORE_STATE.wishlist.delete(id);
     if (window.NefertumStore?.showToast) window.NefertumStore.showToast('Removed from saved wishlist');
+    if (window.NefertumFirebase?.getCurrentPatron?.()) {
+      window.NefertumFirebase.deleteWishlistItem(id).catch(() => {});
+    }
   } else {
     EXPLORE_STATE.wishlist.add(id);
     if (window.NefertumStore?.showToast) window.NefertumStore.showToast('Saved to your olfactory wishlist ♡');
+    if (window.NefertumFirebase?.getCurrentPatron?.()) {
+      const found = CATALOG_DATA.byId.get(id) || PDP_STATE.product;
+      window.NefertumFirebase.saveWishlistItem({
+        id,
+        name: found?.name || id,
+        brand: found?.brand || 'Nefertum',
+        range: found?.range || 'curated',
+        price: Number(found?.startingPrice || found?.price || 0),
+        image: found?.image || ''
+      }).catch(() => {});
+    }
   }
   if (btn) {
     triggerWishSpark(btn);
@@ -363,8 +465,12 @@ function handleRoute() {
       const wasActive = exploreEl.classList.contains('is-active');
       exploreEl.classList.add('is-active');
       document.body.style.overflow = 'hidden';
-      if (!wasActive) {
-        renderExploreView();
+      if (!wasActive || !CATALOG_DATA.all.length) {
+        if (!CATALOG_DATA.all.length) {
+          initCatalogData().then(() => renderExploreView());
+        } else {
+          renderExploreView();
+        }
       }
     }
   } else {
@@ -608,10 +714,14 @@ function renderProductCard(item) {
 
   if (item.inspiredType === 'bd_inspired') {
     badgeText = 'BD Artisanal Extrait';
-    brandSub = `Handcrafted in Dhaka · Inspired by ${item.inspiredBy}`;
+    brandSub = item.inspiredBy
+      ? `Handcrafted in Dhaka · Inspired by ${item.inspiredBy}`
+      : (item.brand || 'Handcrafted in Dhaka');
   } else if (item.inspiredType === 'imported_clone') {
     badgeText = 'Masterpiece Expression';
-    brandSub = `${item.brand} · Expression of ${item.inspiredBy}`;
+    brandSub = item.inspiredBy
+      ? `${item.brand} · Expression of ${item.inspiredBy}`
+      : (item.brand || 'Masterpiece Expression');
   } else if (item.range === 'atelier') {
     badgeText = 'House Atelier';
     brandSub = 'Dhaka Sanctuary Formulary';
@@ -1865,24 +1975,51 @@ async function loadProductReviews(productId) {
   }
 
   // Instant render from in-memory cache (<5ms)
+  let serverReviews = [];
   if (REVIEWS_CACHE.has(productId)) {
-    renderReviewsData(REVIEWS_CACHE.get(productId));
-    return;
+    const cached = REVIEWS_CACHE.get(productId);
+    serverReviews = Array.isArray(cached.reviews) ? cached.reviews : [];
+    renderReviewsData(cached);
+  } else {
+    listEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">Loading patron impressions...</div>`;
+    try {
+      const res = await fetch(`/api/reviews/${encodeURIComponent(productId)}`);
+      if (res.ok) {
+        const data = await res.json();
+        const summary = data.summary || { totalReviews: 0, averageRating: 0, reviews: [] };
+        serverReviews = Array.isArray(summary.reviews) ? summary.reviews : [];
+        REVIEWS_CACHE.set(productId, summary);
+        renderReviewsData(summary);
+      }
+    } catch (err) {
+      console.error('Failed to load reviews:', err);
+      listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">Unable to load patron reviews.</div>`;
+    }
   }
 
-  listEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">Loading patron impressions...</div>`;
-
-  try {
-    const res = await fetch(`/api/reviews/${encodeURIComponent(productId)}`);
-    if (res.ok) {
-      const data = await res.json();
-      const summary = data.summary || { totalReviews: 0, averageRating: 0, reviews: [] };
-      REVIEWS_CACHE.set(productId, summary);
-      renderReviewsData(summary);
-    }
-  } catch (err) {
-    console.error('Failed to load reviews:', err);
-    listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">Unable to load patron reviews.</div>`;
+  // Subscribe to live public Firestore reviews for this fragrance
+  if (typeof window.__nfReviewsUnsub === 'function') {
+    window.__nfReviewsUnsub();
+    window.__nfReviewsUnsub = null;
+  }
+  if (window.NefertumFirebase?.subscribeProductReviews) {
+    window.__nfReviewsUnsub = window.NefertumFirebase.subscribeProductReviews(productId, cloudReviews => {
+      if (PDP_STATE.product?.id !== productId) return;
+      const seen = new Set();
+      const merged = [];
+      for (const r of [...cloudReviews, ...serverReviews]) {
+        const dedupeKey = `${(r.authorName || '').toLowerCase()}|${(r.title || '').toLowerCase()}|${(r.comment || r.body || '').slice(0, 40).toLowerCase()}`;
+        if (!seen.has(dedupeKey)) {
+          seen.add(dedupeKey);
+          merged.push(r);
+        }
+      }
+      const total = merged.length;
+      const avg = total > 0 ? merged.reduce((s, r) => s + (Number(r.rating) || 5), 0) / total : 0;
+      const mergedSummary = { totalReviews: total, averageRating: avg, reviews: merged };
+      REVIEWS_CACHE.set(productId, mergedSummary);
+      renderReviewsData(mergedSummary);
+    });
   }
 }
 
@@ -1913,6 +2050,23 @@ window.handleNfReviewSubmit = async function(e) {
   }
 
   try {
+    let savedToCloud = false;
+    if (window.NefertumFirebase?.getCurrentPatron?.() && window.NefertumFirebase?.submitCloudReview) {
+      try {
+        const revId = await window.NefertumFirebase.submitCloudReview({
+          productId: p.id,
+          authorName,
+          rating,
+          title: title || 'Patron Impression',
+          comment: body,
+          format: PDP_STATE.selectedVariant?.label || ''
+        });
+        savedToCloud = Boolean(revId);
+      } catch (cloudErr) {
+        console.error('Firestore review save failed, falling back to server:', cloudErr);
+      }
+    }
+
     const res = await fetch('/api/reviews', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1926,7 +2080,7 @@ window.handleNfReviewSubmit = async function(e) {
     });
 
     const data = await res.json();
-    if (res.ok && data.ok) {
+    if ((res.ok && data.ok) || savedToCloud) {
       if (headlineInput) headlineInput.value = '';
       if (bodyInput) bodyInput.value = '';
       REVIEWS_CACHE.delete(p.id);
@@ -2368,10 +2522,71 @@ async function bootstrapExplore() {
       localStorage.setItem('nefertum:theme', nextDark ? 'dark' : 'light');
     } catch (_) {}
     syncThemeControls(nextDark);
+    if (window.NefertumFirebase?.getCurrentPatron?.()) {
+      window.NefertumFirebase.updateUserProfilePreferences?.({
+        theme: nextDark ? 'dark' : 'light'
+      }).catch(() => {});
+    }
   }
 
   document.getElementById('nf-theme-toggle')?.addEventListener('click', toggleTheme);
   document.getElementById('nf-side-theme-toggle')?.addEventListener('click', toggleTheme);
+  document.getElementById('nf-btn-sheets')?.addEventListener('click', () => {
+    window.NefertumStore?.openSheetsManager?.();
+  });
+  document.getElementById('nf-nav-sheets')?.addEventListener('click', () => {
+    document.getElementById('nf-sidebar')?.classList.remove('is-open');
+    document.getElementById('nf-sidebar-backdrop')?.classList.remove('is-open');
+    window.NefertumStore?.openSheetsManager?.();
+  });
+
+  // Firebase Auth Cloud Wishlist + Theme Sync
+  let firebaseWishUnsub = null;
+  function syncFirebaseExploreState(patron) {
+    if (typeof firebaseWishUnsub === 'function') {
+      firebaseWishUnsub();
+      firebaseWishUnsub = null;
+    }
+    if (!patron || !window.NefertumFirebase?.subscribeWishlist) return;
+
+    if (patron.theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      syncThemeControls(true);
+    }
+
+    let seededLocalWish = false;
+    firebaseWishUnsub = window.NefertumFirebase.subscribeWishlist(cloudIds => {
+      if (!seededLocalWish && cloudIds.length === 0 && EXPLORE_STATE.wishlist.size > 0) {
+        seededLocalWish = true;
+        EXPLORE_STATE.wishlist.forEach(wid => {
+          const found = CATALOG_DATA.byId.get(wid);
+          window.NefertumFirebase.saveWishlistItem({
+            id: wid,
+            name: found?.name || wid,
+            brand: found?.brand || 'Nefertum',
+            range: found?.range || 'curated',
+            price: Number(found?.startingPrice || 0),
+            image: found?.image || ''
+          }).catch(() => {});
+        });
+        return;
+      }
+      seededLocalWish = true;
+      EXPLORE_STATE.wishlist = new Set(cloudIds);
+      try {
+        localStorage.setItem('nefertum:wishlist', JSON.stringify(cloudIds));
+      } catch (_) {}
+      updateWishlistButtons();
+      updateWishlistCount();
+    });
+  }
+
+  window.addEventListener('nefertum:firebase-auth', e => {
+    syncFirebaseExploreState(e.detail?.user || null);
+  });
+  if (window.NefertumFirebase?.getCurrentPatron?.()) {
+    syncFirebaseExploreState(window.NefertumFirebase.getCurrentPatron());
+  }
 
   // Initial theme check
   let savedTheme = 'light';
@@ -2394,6 +2609,10 @@ async function bootstrapExplore() {
     const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
 
     if (e.key === 'Escape') {
+      const sheetsModal = document.getElementById('modal-sheets');
+      if (sheetsModal && sheetsModal.classList.contains('is-open')) {
+        return;
+      }
       if (activeQsizePop) {
         closeQsizePop();
         return;

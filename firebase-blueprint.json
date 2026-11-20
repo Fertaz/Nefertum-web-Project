@@ -1,0 +1,538 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private patron account profile and delivery preferences isolated to the authenticated owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the patron."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Patron display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Patron email address (PII, owner/admin only)."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional profile avatar URL."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^(|\\+?8801[3-9][0-9]{8}|01[3-9][0-9]{8})$",
+          "description": "Optional Bangladesh mobile number."
+        },
+        "preferredCity": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Saved default delivery city."
+        },
+        "preferredAddress": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Saved default delivery street address."
+        },
+        "preferredZone": {
+          "type": "string",
+          "enum": ["inside_dhaka", "outside_dhaka"],
+          "description": "Saved Bangladesh courier zone."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred Explore overlay color theme."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the patron profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the patron profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "A fragrance saved to a patron's cloud olfactory wishlist.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "range": {
+          "type": "string",
+          "enum": ["curated", "expressions", "atelier"]
+        },
+        "price": {
+          "type": "number"
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "productId", "name", "createdAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "A fragrance line item synced inside a patron's cloud Scent Bag.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "range": {
+          "type": "string",
+          "enum": ["curated", "expressions", "atelier"]
+        },
+        "formatKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "sizeMl": {
+          "type": "number"
+        },
+        "concentration": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "price": {
+          "type": "number"
+        },
+        "qty": {
+          "type": "number"
+        },
+        "photo": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "itemKey", "productId", "name", "formatKey", "format", "price", "qty", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Patron fragrance order persisted to Firestore with strict owner/admin PII isolation and terminal status protection.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24,
+          "pattern": "^(\\+?8801[3-9][0-9]{8}|01[3-9][0-9]{8})$"
+        },
+        "address": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 260
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "zone": {
+          "type": "string",
+          "enum": ["inside_dhaka", "outside_dhaka"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cod", "bkash", "nagad"]
+        },
+        "couponCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "giftWrap": {
+          "type": "boolean"
+        },
+        "giftNote": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "macerating", "dispatched", "delivered", "cancelled"]
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discount": {
+          "type": "number"
+        },
+        "deliveryCost": {
+          "type": "number"
+        },
+        "finalTotal": {
+          "type": "number"
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "itemNames": {
+          "type": "array",
+          "description": "Bounded summary list of ordered fragrance names (max 25)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "userId",
+        "customerName",
+        "phone",
+        "address",
+        "city",
+        "zone",
+        "paymentMethod",
+        "status",
+        "subtotal",
+        "discount",
+        "deliveryCost",
+        "finalTotal",
+        "itemCount",
+        "itemNames",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Publicly readable scent impression left by a verified patron (contains zero PII).",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1000
+        },
+        "format": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["productId", "authorUid", "authorName", "rating", "title", "comment", "createdAt", "updatedAt"]
+    },
+    "AtelierCommission": {
+      "title": "AtelierCommission",
+      "description": "Bespoke Dhaka Atelier custom formulation brief submitted by a signed-in patron.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "patronName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24,
+          "pattern": "^(\\+?8801[3-9][0-9]{8}|01[3-9][0-9]{8})$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "accordFamily": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "occasion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "inscription": {
+          "type": "string",
+          "maxLength": 18
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "consulting", "compounding", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "patronName", "phone", "accordFamily", "occasion", "status", "createdAt", "updatedAt"]
+    },
+    "ConciergeThread": {
+      "title": "ConciergeThread",
+      "description": "Parent document gating access to a patron's live Atelier Concierge conversation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "patronName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "closed"]
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "patronName", "status", "createdAt", "updatedAt"]
+    },
+    "ConciergeMessage": {
+      "title": "ConciergeMessage",
+      "description": "Individual message inside a patron's Atelier Concierge thread.",
+      "type": "object",
+      "properties": {
+        "threadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["customer", "concierge"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["threadId", "senderUid", "senderName", "senderRole", "message", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin role directory used by Firestore rules.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private patron account profile and preferences (strictly owner or admin read/write)."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Cloud-synced saved fragrance wishlist items belonging to the parent user."
+    },
+    "/users/{userId}/cart/{itemKey}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Cloud-synced Scent Bag items belonging to the parent user."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Persistent patron orders with PII isolation, owner/admin visibility, and terminal status locking."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Publicly readable fragrance impressions authored by verified signed-in patrons (no PII)."
+    },
+    "/commissions/{commissionId}": {
+      "schema": { "$ref": "#/entities/AtelierCommission" },
+      "description": "Private custom Dhaka Atelier formulation commissions owned by signed-in patrons."
+    },
+    "/conciergeThreads/{userId}": {
+      "schema": { "$ref": "#/entities/ConciergeThread" },
+      "description": "Master Gate parent thread document for patron-to-atelier concierge chat."
+    },
+    "/conciergeThreads/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ConciergeMessage" },
+      "description": "Real-time messages within a patron's concierge thread, gated by parent thread ownership."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role records (managed exclusively by bootstrapped/existing admins)."
+    }
+  }
+}

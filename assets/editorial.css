@@ -198,6 +198,12 @@ button, a {
   gap: 24px;
 }
 
+.s-nav__links[data-rubber-mounted="true"] {
+  gap: 0;
+  min-width: 0;
+  margin-left: -12px;
+}
+
 .s-nav__links a {
   font-size: 14px;
   font-weight: 500;
@@ -799,6 +805,12 @@ button, a {
   padding: 4px;
   border-radius: var(--r-full);
   background: var(--sand);
+}
+
+.s-tabs[data-rubber-mounted="true"] {
+  padding: 0;
+  background: transparent;
+  max-width: 100%;
 }
 
 .s-tab {

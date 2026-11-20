@@ -963,7 +963,13 @@ const server = http.createServer(async (req, res) => {
     lowerUrl.includes('..') ||
     lowerUrl === '/package.json' ||
     lowerUrl === '/package-lock.json' ||
-    lowerUrl === '/test.js'
+    lowerUrl === '/test.js' ||
+    lowerUrl === '/firestore.rules' ||
+    lowerUrl === '/draft_firestore.rules' ||
+    lowerUrl === '/firebase-blueprint.json' ||
+    lowerUrl === '/security_spec.md' ||
+    lowerUrl === '/eslint.config.mjs' ||
+    lowerUrl === '/firestore.rules.test.ts'
   ) {
     res.statusCode = 403;
     return res.end('Forbidden');
