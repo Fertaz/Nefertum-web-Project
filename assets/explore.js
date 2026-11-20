@@ -2230,6 +2230,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       priceSlider.value = EXPLORE_STATE.sellMax || EXPLORE_STATE.maxPrice || 35000;
       if (priceSliderVal) priceSliderVal.textContent = formatBDT(priceSlider.value);
     }
+    updateFilterDrawerApplyCount();
     if (filterDrawer) filterDrawer.classList.add('is-open');
     if (filterBackdrop) filterBackdrop.style.display = 'block';
   }
@@ -2261,10 +2262,121 @@ document.addEventListener('DOMContentLoaded', async () => {
   const priceSliderVal = document.getElementById('nf-price-slider-val');
   const brandSearch = document.getElementById('nf-brand-search');
 
+  function updateFilterDrawerApplyCount() {
+    const applyBtn = document.getElementById('nf-filter-apply');
+    if (!applyBtn) return;
+
+    const draftRange = rangeSelect ? rangeSelect.value : (EXPLORE_STATE.range || 'all');
+    const draftOrigin = originSelect ? originSelect.value : (EXPLORE_STATE.originTier || 'all');
+    const draftAccord = accordSelect ? accordSelect.value : (EXPLORE_STATE.accord || 'all');
+    const draftConc = concSelect ? concSelect.value : (EXPLORE_STATE.concentration || 'all');
+    const draftAvail = availSelect ? availSelect.value : (EXPLORE_STATE.availability || 'all');
+    const draftInspired = inspiredSelect ? inspiredSelect.value : (EXPLORE_STATE.inspiredType || 'all');
+    const draftTier = pricingTierSelect ? pricingTierSelect.value : (EXPLORE_STATE.pricingTier || 'starting');
+
+    let list = CATALOG_DATA.all || [];
+
+    if (draftRange === 'expressions') list = CATALOG_DATA.expressions;
+    else if (draftRange === 'atelier') list = CATALOG_DATA.atelier;
+    else if (draftRange === 'curated') list = CATALOG_DATA.curated;
+
+    if (EXPLORE_STATE.onlyWishlist) {
+      list = list.filter(i => EXPLORE_STATE.wishlist.has(i.id));
+    }
+
+    if (draftInspired && draftInspired !== 'all') {
+      const it = draftInspired.toLowerCase();
+      if (it === 'inspired_all' || it === 'yes' || it === 'true') {
+        list = list.filter(i => Boolean(i.isInspired));
+      } else if (it === 'none' || it === 'no' || it === 'false') {
+        list = list.filter(i => !i.isInspired || i.inspiredType === 'none');
+      } else {
+        list = list.filter(i => (i.inspiredType || 'none').toLowerCase() === it);
+      }
+    }
+
+    if (EXPLORE_STATE.gender && EXPLORE_STATE.gender !== 'all') {
+      list = list.filter(i => (i.gender || 'unisex').toLowerCase() === EXPLORE_STATE.gender.toLowerCase());
+    }
+
+    if (draftOrigin !== 'all') {
+      list = list.filter(i => (i.originTier || '').toLowerCase().includes(draftOrigin.toLowerCase()));
+    }
+
+    if (EXPLORE_STATE.brand && EXPLORE_STATE.brand !== 'all') {
+      const b = EXPLORE_STATE.brand.toLowerCase();
+      list = list.filter(i => (i.brand || '').toLowerCase() === b || (i.inspiredBy || '').toLowerCase() === b);
+    }
+
+    if (draftAccord !== 'all') {
+      const acc = draftAccord.toLowerCase();
+      list = list.filter(i => {
+        const accords = i.stats?.accords || [];
+        return accords.some(a => a.name.toLowerCase() === acc);
+      });
+    }
+
+    if (draftConc !== 'all') {
+      const conc = draftConc.toLowerCase();
+      list = list.filter(i => (i.concentration || '').toLowerCase().includes(conc));
+    }
+
+    if (EXPLORE_STATE.isCostFilterActive) {
+      list = list.filter(i => {
+        const c = getItemEvaluatedCost(i, draftTier);
+        if (c === null || !Number.isFinite(c)) return false;
+        if (EXPLORE_STATE.costMin !== null && c < EXPLORE_STATE.costMin) return false;
+        if (EXPLORE_STATE.costMax !== null && c > EXPLORE_STATE.costMax) return false;
+        return true;
+      });
+    }
+
+    if (EXPLORE_STATE.isSellFilterActive) {
+      list = list.filter(i => {
+        const s = getItemEvaluatedSell(i, draftTier);
+        if (s === null || !Number.isFinite(s)) return false;
+        if (EXPLORE_STATE.sellMin !== null && s < EXPLORE_STATE.sellMin) return false;
+        if (EXPLORE_STATE.sellMax !== null && s > EXPLORE_STATE.sellMax) return false;
+        return true;
+      });
+    }
+
+    if (draftAvail === 'decant') list = list.filter(i => Boolean(i.decantPrices));
+    else if (draftAvail === 'tester') list = list.filter(i => Boolean(i.isTester));
+
+    applyBtn.textContent = `Apply Filters (${list.length.toLocaleString()} Flacons)`;
+  }
+
+  // Inspiration pills interactive synchronization
+  document.querySelectorAll('#nf-filter-inspired-pills .nf-filter-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('#nf-filter-inspired-pills .nf-filter-pill').forEach(p => p.classList.remove('is-active'));
+      pill.classList.add('is-active');
+      const val = pill.getAttribute('data-inspired-type') || 'all';
+      if (inspiredSelect) inspiredSelect.value = val;
+      updateFilterDrawerApplyCount();
+    });
+  });
+
+  [rangeSelect, originSelect, accordSelect, concSelect, availSelect].forEach(sel => {
+    if (sel) sel.addEventListener('change', updateFilterDrawerApplyCount);
+  });
+
+  if (inspiredSelect) {
+    inspiredSelect.addEventListener('change', e => {
+      const val = e.target.value;
+      document.querySelectorAll('#nf-filter-inspired-pills .nf-filter-pill').forEach(pill => {
+        pill.classList.toggle('is-active', pill.getAttribute('data-inspired-type') === val);
+      });
+      updateFilterDrawerApplyCount();
+    });
+  }
+
   if (pricingTierSelect) {
     pricingTierSelect.addEventListener('change', e => {
       EXPLORE_STATE.pricingTier = e.target.value;
       updatePricingTierBounds(e.target.value);
+      updateFilterDrawerApplyCount();
     });
   }
 
@@ -2279,6 +2391,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     costMinInput.addEventListener('input', debounce(e => {
       EXPLORE_STATE.costMin = e.target.value !== '' ? Number(e.target.value) : null;
       EXPLORE_STATE.isCostFilterActive = EXPLORE_STATE.costMin !== null || EXPLORE_STATE.costMax !== null;
+      updateFilterDrawerApplyCount();
     }));
   }
 
@@ -2290,6 +2403,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (costSliderVal) costSliderVal.textContent = formatBDT(EXPLORE_STATE.costMax);
       }
       EXPLORE_STATE.isCostFilterActive = EXPLORE_STATE.costMin !== null || EXPLORE_STATE.costMax !== null;
+      updateFilterDrawerApplyCount();
     }));
   }
 
@@ -2299,6 +2413,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (costMaxInput) costMaxInput.value = e.target.value;
       if (costSliderVal) costSliderVal.textContent = formatBDT(e.target.value);
       EXPLORE_STATE.isCostFilterActive = true;
+      updateFilterDrawerApplyCount();
     });
   }
 
@@ -2307,6 +2422,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       EXPLORE_STATE.sellMin = e.target.value !== '' ? Number(e.target.value) : null;
       EXPLORE_STATE.minPrice = EXPLORE_STATE.sellMin || 0;
       EXPLORE_STATE.isSellFilterActive = EXPLORE_STATE.sellMin !== null || (EXPLORE_STATE.sellMax !== null && EXPLORE_STATE.sellMax < 35000);
+      updateFilterDrawerApplyCount();
     }));
   }
 
@@ -2319,6 +2435,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (priceSliderVal) priceSliderVal.textContent = formatBDT(EXPLORE_STATE.sellMax);
       }
       EXPLORE_STATE.isSellFilterActive = EXPLORE_STATE.sellMin !== null || (EXPLORE_STATE.sellMax !== null && EXPLORE_STATE.sellMax < 35000);
+      updateFilterDrawerApplyCount();
     }));
   }
 
@@ -2329,6 +2446,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (sellMaxInput) sellMaxInput.value = e.target.value;
       if (priceSliderVal) priceSliderVal.textContent = formatBDT(e.target.value);
       EXPLORE_STATE.isSellFilterActive = true;
+      updateFilterDrawerApplyCount();
     });
   }
 
@@ -2349,6 +2467,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (accordSelect) EXPLORE_STATE.accord = accordSelect.value;
     if (concSelect) EXPLORE_STATE.concentration = concSelect.value;
     if (availSelect) EXPLORE_STATE.availability = availSelect.value;
+    if (inspiredSelect) EXPLORE_STATE.inspiredType = inspiredSelect.value;
     closeFilterDrawer();
     EXPLORE_STATE.page = 1;
     renderExploreView();
