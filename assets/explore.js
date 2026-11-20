@@ -50,13 +50,9 @@ let EXPLORE_STATE = {
   searchQuery: '',
   sort: 'featured',
   pricingTier: 'starting', // 'starting' | '6ml' | '30ml' | '50ml' | '100ml' | 'bottle'
-  costMin: null,
-  costMax: null,
   sellMin: null,
   sellMax: 35000,
-  isCostFilterActive: false,
   isSellFilterActive: false,
-  showCostAnalysis: false,
   minPrice: 0,
   maxPrice: 35000,
   page: 1,
@@ -360,6 +356,7 @@ function updateWishlistButtons() {
 // 2. HASH ROUTER
 // ============================================================================
 function handleRoute() {
+  closeQsizePop();
   const hash = window.location.hash || '';
   updateNfBagBadge();
   const exploreEl = document.getElementById('nf-explore-overlay');
@@ -470,21 +467,10 @@ function getFilteredProducts() {
     list = list.filter(i => (i.concentration || '').toLowerCase().includes(conc));
   }
 
-  // Dual BDT Price Filters (Volume Tier, Cost Price & Sell Price)
+  // Retail Price Filter (Volume Tier & Price Range)
   const pTier = EXPLORE_STATE.pricingTier || 'starting';
 
-  // Filter 1: Cost Price Filter (AND logic)
-  if (EXPLORE_STATE.isCostFilterActive) {
-    list = list.filter(i => {
-      const c = getItemEvaluatedCost(i, pTier);
-      if (c === null || !Number.isFinite(c)) return false;
-      if (EXPLORE_STATE.costMin !== null && c < EXPLORE_STATE.costMin) return false;
-      if (EXPLORE_STATE.costMax !== null && c > EXPLORE_STATE.costMax) return false;
-      return true;
-    });
-  }
-
-  // Filter 2: Sell Price Filter (AND logic)
+  // Retail Price Filter (AND logic)
   if (EXPLORE_STATE.isSellFilterActive || (EXPLORE_STATE.maxPrice && EXPLORE_STATE.maxPrice < 35000)) {
     const sMin = EXPLORE_STATE.sellMin !== null ? EXPLORE_STATE.sellMin : (EXPLORE_STATE.minPrice || null);
     const sMax = EXPLORE_STATE.sellMax !== null ? EXPLORE_STATE.sellMax : (EXPLORE_STATE.maxPrice || null);
@@ -624,23 +610,6 @@ function renderProductCard(item) {
     priceHtml = `<span class="nf-card__price-badge">${item.decantPrices ? 'From ' : ''}${formatBdt(startP)}</span> ${regP}`;
   }
 
-  let costBadgeHtml = '';
-  if (EXPLORE_STATE.showCostAnalysis) {
-    const tier = EXPLORE_STATE.pricingTier || 'starting';
-    const c = getItemEvaluatedCost(item, tier);
-    if (c) {
-      if (item.costSource === 'derived_per_ml') {
-        const perMlStr = item.costPerMlBdt ? `Est. ৳${item.costPerMlBdt.toFixed(2)}/ml` : 'Derived';
-        const extraNote = item.isMiniatureExtrapolation ? ' (Miniature)' : '';
-        costBadgeHtml = `<div class="nf-card__cost-tag derived" title="Derived: Base ৳${item.costStorePriceBdt || ''} ÷ ${item.sizeMl || item.bottleSizeMl}ml × ${tier}ml${extraNote}">Cost: ${formatBDT(c)} <span class="nf-cost-note">(${perMlStr})</span></div>`;
-      } else if (item.costSource === 'explicit') {
-        costBadgeHtml = `<div class="nf-card__cost-tag explicit" title="Explicit catalog tier cost">Cost: ${formatBDT(c)} <span class="nf-cost-note">(Explicit)</span></div>`;
-      } else if (item.costSource === 'full_unit_only') {
-        costBadgeHtml = `<div class="nf-card__cost-tag full-unit" title="Full presentation unit cost">Cost: ${formatBDT(c)} <span class="nf-cost-note">(Unit)</span></div>`;
-      }
-    }
-  }
-
   const isWished = EXPLORE_STATE.wishlist.has(item.id);
   let badgeText = 'Authentic';
   let brandSub = item.brand;
@@ -649,8 +618,8 @@ function renderProductCard(item) {
     badgeText = 'BD Artisanal Extrait';
     brandSub = `Handcrafted in Dhaka · Inspired by ${item.inspiredBy}`;
   } else if (item.inspiredType === 'imported_clone') {
-    badgeText = 'Imported Dupe';
-    brandSub = `${item.brand} · Inspired by ${item.inspiredBy}`;
+    badgeText = 'Masterpiece Expression';
+    brandSub = `${item.brand} · Expression of ${item.inspiredBy}`;
   } else if (item.range === 'atelier') {
     badgeText = 'House Atelier';
     brandSub = 'Dhaka Sanctuary Formulary';
@@ -684,7 +653,6 @@ function renderProductCard(item) {
       <div class="nf-card__footer">
         <div class="nf-card__price-block">
           ${priceHtml}
-          ${costBadgeHtml}
         </div>
         <div class="nf-card__actions">
           <button class="nf-card__quick-add" type="button" title="Quick add to Scent Bag" onclick="event.stopPropagation();window.nfQuickAdd('${escapeHtml(item.id)}', this)">+ Bag</button>
@@ -724,43 +692,25 @@ function renderActiveFilterTags() {
       }
     });
   }
-  if (EXPLORE_STATE.isCostFilterActive) {
-    const cLabel = (EXPLORE_STATE.costMin ? `৳${EXPLORE_STATE.costMin.toLocaleString('en-IN')} – ` : '≤ ') + `৳${(EXPLORE_STATE.costMax || 0).toLocaleString('en-IN')}`;
-    tags.push({
-      label: `Cost (${EXPLORE_STATE.pricingTier}): ${cLabel}`,
-      clear: () => {
-        EXPLORE_STATE.isCostFilterActive = false;
-        EXPLORE_STATE.costMin = null;
-        EXPLORE_STATE.costMax = null;
-        const cMinIn = document.getElementById('nf-cost-min-input');
-        const cMaxIn = document.getElementById('nf-cost-max-input');
-        const cSlider = document.getElementById('nf-cost-slider');
-        if (cMinIn) cMinIn.value = '';
-        if (cMaxIn) cMaxIn.value = '';
-        if (cSlider) cSlider.value = cSlider.max || 15000;
-        const cSliderVal = document.getElementById('nf-cost-slider-val');
-        if (cSliderVal) cSliderVal.textContent = formatBDT(cSlider ? cSlider.max : 15000);
-      }
-    });
-  }
   if (EXPLORE_STATE.isSellFilterActive || (EXPLORE_STATE.maxPrice && EXPLORE_STATE.maxPrice < 35000)) {
     const sMax = EXPLORE_STATE.sellMax !== null ? EXPLORE_STATE.sellMax : EXPLORE_STATE.maxPrice;
     const sLabel = (EXPLORE_STATE.sellMin ? `৳${EXPLORE_STATE.sellMin.toLocaleString('en-IN')} – ` : '≤ ') + `৳${(sMax || 0).toLocaleString('en-IN')}`;
     tags.push({
-      label: `Sell (${EXPLORE_STATE.pricingTier}): ${sLabel}`,
+      label: `Price (${EXPLORE_STATE.pricingTier}): ${sLabel}`,
       clear: () => {
         EXPLORE_STATE.isSellFilterActive = false;
         EXPLORE_STATE.sellMin = null;
         EXPLORE_STATE.sellMax = 35000;
         EXPLORE_STATE.maxPrice = 35000;
+        EXPLORE_STATE.minPrice = 0;
         const sMinIn = document.getElementById('nf-sell-min-input');
         const sMaxIn = document.getElementById('nf-sell-max-input');
         const sSlider = document.getElementById('nf-price-slider');
         if (sMinIn) sMinIn.value = '';
         if (sMaxIn) sMaxIn.value = '';
-        if (sSlider) sSlider.value = 35000;
+        if (sSlider) sSlider.value = sSlider.max || 35000;
         const sSliderVal = document.getElementById('nf-price-slider-val');
-        if (sSliderVal) sSliderVal.textContent = '৳ 35,000';
+        if (sSliderVal) sSliderVal.textContent = formatBDT(sSlider ? sSlider.max : 35000);
       }
     });
   }
@@ -771,7 +721,7 @@ function renderActiveFilterTags() {
       ${escapeHtml(t.label)}
       <button type="button" onclick="window.clearNfFilterTag(${idx})">×</button>
     </span>
-  `).join('') + (tags.length > 1 ? `<button type="button" class="nf-clear-all-tags" onclick="window.resetAllNfFilters()" style="font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid rgba(197,155,39,0.4);background:transparent;color:var(--gold,#c59b27);cursor:pointer">Clear All</button>` : '');
+  `).join('') + (tags.length > 1 ? `<button type="button" class="nf-clear-all-tags" onclick="window.resetAllNfFilters()" style="font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid rgba(120,89,4,0.4);background:transparent;color:var(--gold-text, #785904);cursor:pointer">Clear All</button>` : '');
 
   window._activeTags = tags;
 }
@@ -898,11 +848,8 @@ window.resetAllNfFilters = function() {
   EXPLORE_STATE.searchQuery = '';
   EXPLORE_STATE.sort = 'featured';
   EXPLORE_STATE.pricingTier = 'starting';
-  EXPLORE_STATE.costMin = null;
-  EXPLORE_STATE.costMax = null;
   EXPLORE_STATE.sellMin = null;
   EXPLORE_STATE.sellMax = 35000;
-  EXPLORE_STATE.isCostFilterActive = false;
   EXPLORE_STATE.isSellFilterActive = false;
   EXPLORE_STATE.minPrice = 0;
   EXPLORE_STATE.maxPrice = 35000;
@@ -914,17 +861,6 @@ window.resetAllNfFilters = function() {
 
   const tierSel = document.getElementById('nf-pricing-tier');
   if (tierSel) tierSel.value = 'starting';
-
-  const costMinIn = document.getElementById('nf-cost-min-input');
-  if (costMinIn) costMinIn.value = '';
-  const costMaxIn = document.getElementById('nf-cost-max-input');
-  if (costMaxIn) costMaxIn.value = '';
-  const costSlider = document.getElementById('nf-cost-slider');
-  if (costSlider) {
-    costSlider.value = costSlider.max || 15000;
-    const cVal = document.getElementById('nf-cost-slider-val');
-    if (cVal) cVal.textContent = formatBDT(costSlider.value);
-  }
 
   const sellMinIn = document.getElementById('nf-sell-min-input');
   if (sellMinIn) sellMinIn.value = '';
@@ -964,6 +900,7 @@ window.resetAllNfFilters = function() {
 // 4. PRODUCT DETAIL PAGE (PDP) LOGIC
 // ============================================================================
 async function openPDP(id) {
+  closeQsizePop();
   let product = CATALOG_DATA.byId.get(id);
   if (!product) {
     product = CATALOG_DATA.all.find(i => i.id === id);
@@ -1045,7 +982,7 @@ function renderPDP() {
 
   if (badgeEl) {
     if (p.inspiredType === 'bd_inspired') badgeEl.textContent = 'BD Artisanal Extrait';
-    else if (p.inspiredType === 'imported_clone') badgeEl.textContent = 'Imported Dupe';
+    else if (p.inspiredType === 'imported_clone') badgeEl.textContent = 'Masterpiece Expression';
     else if (p.range === 'atelier') badgeEl.textContent = 'House Atelier';
     else badgeEl.textContent = p.originTier || 'Authentic Import';
   }
@@ -1059,7 +996,7 @@ function renderPDP() {
     if (p.inspiredType === 'bd_inspired') {
       subtitleEl.textContent = `Artisanal High-Fidelity Interpretation (Handcrafted in Dhaka) · Inspired by ${p.inspiredBy}`;
     } else if (p.inspiredType === 'imported_clone') {
-      subtitleEl.textContent = `Authentic Factory-Sealed Import · Inspired by ${p.inspiredBy}`;
+      subtitleEl.textContent = `Masterpiece Tribute & Expression · Inspired by ${p.inspiredBy}`;
     } else if (p.range === 'atelier') {
       subtitleEl.textContent = 'Dhaka In-House Sanctuary Formulary · Pure Attar Formulation';
     } else {
@@ -1236,34 +1173,6 @@ function updatePDPPriceDisplay() {
     ctaBtn.onclick = handlePDPAddToBag;
   }
 
-  // Cost Analysis Box for Internal Mode
-  let costBox = document.getElementById('nf-pdp-cost-box');
-  if (EXPLORE_STATE.showCostAnalysis && p) {
-    const size = PDP_STATE.size || '50ml';
-    const c = p.costs ? p.costs[size] : null;
-    if (c) {
-      if (!costBox && priceEl && priceEl.parentNode) {
-        costBox = document.createElement('div');
-        costBox.id = 'nf-pdp-cost-box';
-        costBox.className = 'nf-pdp-cost-box';
-        priceEl.parentNode.appendChild(costBox);
-      }
-      if (costBox) {
-        costBox.style.display = 'flex';
-        const perMlStr = p.costPerMlBdt ? `Est. ৳${p.costPerMlBdt.toFixed(2)}/ml` : 'Derived';
-        const formulaStr = p.costSource === 'derived_per_ml'
-          ? `Derived: ৳${p.costStorePriceBdt} ÷ ${p.sizeMl || p.bottleSizeMl}ml × ${size} = ৳${c}`
-          : `Explicit Supplier Cost (${size})`;
-        costBox.title = formulaStr;
-        costBox.innerHTML = `<span>Internal Cost (${size}): <strong class="cost-val">${formatBDT(c)}</strong></span> <span class="nf-cost-note">(${p.costSource === 'derived_per_ml' ? perMlStr : 'Explicit'})</span>`;
-      }
-    } else if (costBox) {
-      costBox.style.display = 'none';
-    }
-  } else if (costBox) {
-    costBox.style.display = 'none';
-  }
-
   // Wire PDP wishlist button
   const wishBtn = document.getElementById('nf-pdp-wish-btn');
   if (wishBtn) {
@@ -1350,14 +1259,7 @@ function renderPDPSelectors() {
       `;
     }).join('');
 
-    container.innerHTML = `
-      ${cardsHtml}
-      <div class="nf-b2b-row" style="grid-column: 1 / -1; margin-top: 6px">
-        <button class="nf-b2b-btn" type="button" onclick="window.openWholesaleModal()">
-          💼 Bulk / 1kg Wholesale Trade Inquiry →
-        </button>
-      </div>
-    `;
+    container.innerHTML = cardsHtml;
   } else if (p.range === 'atelier') {
     // Atelier: 50ml, 30ml, 6ml, 100ml matching flagship priority + Bespoke Blend Feature
     const sizes = ['50ml', '30ml', '6ml', '100ml'];
@@ -2164,32 +2066,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function updatePricingTierBounds(tier) {
-    let costMax = 0;
     let sellMax = 0;
     for (const item of CATALOG_DATA.all) {
-      const c = getItemEvaluatedCost(item, tier);
-      if (c !== null && Number.isFinite(c) && (!item.isMiniatureExtrapolation || tier === '6ml')) {
-        if (c > costMax) costMax = c;
-      }
       const s = getItemEvaluatedSell(item, tier);
       if (s !== null && Number.isFinite(s)) {
         if (s > sellMax) sellMax = s;
       }
     }
-    costMax = Math.ceil(costMax / 500) * 500 || 15000;
     sellMax = Math.ceil(sellMax / 500) * 500 || 35000;
-
-    const costSlider = document.getElementById('nf-cost-slider');
-    const costBound = document.getElementById('nf-cost-bound-label');
-    if (costSlider) {
-      costSlider.max = costMax;
-      if (!EXPLORE_STATE.isCostFilterActive || !EXPLORE_STATE.costMax || EXPLORE_STATE.costMax > costMax) {
-        costSlider.value = costMax;
-      }
-      if (costBound) costBound.textContent = `Max ${formatBDT(costMax)}`;
-      const costSliderVal = document.getElementById('nf-cost-slider-val');
-      if (costSliderVal) costSliderVal.textContent = formatBDT(costSlider.value);
-    }
 
     const sellSlider = document.getElementById('nf-price-slider');
     const sellBound = document.getElementById('nf-sell-bound-label');
@@ -2224,15 +2108,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (availSelect) availSelect.value = EXPLORE_STATE.availability || 'all';
     if (concSelect) concSelect.value = EXPLORE_STATE.concentration || 'all';
     if (pricingTierSelect) pricingTierSelect.value = EXPLORE_STATE.pricingTier || 'starting';
-    if (costModeToggle) costModeToggle.checked = !!EXPLORE_STATE.showCostAnalysis;
-    if (costMinInput) costMinInput.value = EXPLORE_STATE.costMin !== null ? EXPLORE_STATE.costMin : '';
-    if (costMaxInput) costMaxInput.value = EXPLORE_STATE.costMax !== null ? EXPLORE_STATE.costMax : '';
     if (sellMinInput) sellMinInput.value = EXPLORE_STATE.sellMin !== null ? EXPLORE_STATE.sellMin : '';
     if (sellMaxInput) sellMaxInput.value = (EXPLORE_STATE.sellMax !== null && EXPLORE_STATE.sellMax < 35000) ? EXPLORE_STATE.sellMax : '';
-    if (costSlider) {
-      costSlider.value = EXPLORE_STATE.costMax || costSlider.max || 15000;
-      if (costSliderVal) costSliderVal.textContent = formatBDT(costSlider.value);
-    }
     if (priceSlider) {
       priceSlider.value = EXPLORE_STATE.sellMax || EXPLORE_STATE.maxPrice || 35000;
       if (priceSliderVal) priceSliderVal.textContent = formatBDT(priceSlider.value);
@@ -2258,11 +2135,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const availSelect = document.getElementById('nf-filter-avail');
   const concSelect = document.getElementById('nf-filter-conc');
   const pricingTierSelect = document.getElementById('nf-pricing-tier');
-  const costModeToggle = document.getElementById('nf-cost-mode-toggle');
-  const costMinInput = document.getElementById('nf-cost-min-input');
-  const costMaxInput = document.getElementById('nf-cost-max-input');
-  const costSlider = document.getElementById('nf-cost-slider');
-  const costSliderVal = document.getElementById('nf-cost-slider-val');
   const sellMinInput = document.getElementById('nf-sell-min-input');
   const sellMaxInput = document.getElementById('nf-sell-max-input');
   const priceSlider = document.getElementById('nf-price-slider');
@@ -2328,16 +2200,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       list = list.filter(i => (i.concentration || '').toLowerCase().includes(conc));
     }
 
-    if (EXPLORE_STATE.isCostFilterActive) {
-      list = list.filter(i => {
-        const c = getItemEvaluatedCost(i, draftTier);
-        if (c === null || !Number.isFinite(c)) return false;
-        if (EXPLORE_STATE.costMin !== null && c < EXPLORE_STATE.costMin) return false;
-        if (EXPLORE_STATE.costMax !== null && c > EXPLORE_STATE.costMax) return false;
-        return true;
-      });
-    }
-
     if (EXPLORE_STATE.isSellFilterActive) {
       list = list.filter(i => {
         const s = getItemEvaluatedSell(i, draftTier);
@@ -2383,43 +2245,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     pricingTierSelect.addEventListener('change', e => {
       EXPLORE_STATE.pricingTier = e.target.value;
       updatePricingTierBounds(e.target.value);
-      updateFilterDrawerApplyCount();
-    });
-  }
-
-  if (costModeToggle) {
-    costModeToggle.addEventListener('change', e => {
-      EXPLORE_STATE.showCostAnalysis = e.target.checked;
-      renderExploreView();
-    });
-  }
-
-  if (costMinInput) {
-    costMinInput.addEventListener('input', debounce(e => {
-      EXPLORE_STATE.costMin = e.target.value !== '' ? Number(e.target.value) : null;
-      EXPLORE_STATE.isCostFilterActive = EXPLORE_STATE.costMin !== null || EXPLORE_STATE.costMax !== null;
-      updateFilterDrawerApplyCount();
-    }));
-  }
-
-  if (costMaxInput) {
-    costMaxInput.addEventListener('input', debounce(e => {
-      EXPLORE_STATE.costMax = e.target.value !== '' ? Number(e.target.value) : null;
-      if (costSlider && EXPLORE_STATE.costMax !== null) {
-        costSlider.value = EXPLORE_STATE.costMax;
-        if (costSliderVal) costSliderVal.textContent = formatBDT(EXPLORE_STATE.costMax);
-      }
-      EXPLORE_STATE.isCostFilterActive = EXPLORE_STATE.costMin !== null || EXPLORE_STATE.costMax !== null;
-      updateFilterDrawerApplyCount();
-    }));
-  }
-
-  if (costSlider) {
-    costSlider.addEventListener('input', e => {
-      EXPLORE_STATE.costMax = Number(e.target.value);
-      if (costMaxInput) costMaxInput.value = e.target.value;
-      if (costSliderVal) costSliderVal.textContent = formatBDT(e.target.value);
-      EXPLORE_STATE.isCostFilterActive = true;
       updateFilterDrawerApplyCount();
     });
   }
@@ -2586,3 +2411,6 @@ window.setNfAccordFilter = function(accordName) {
 };
 
 window.toggleNfWish = toggleWishlist;
+window.openNfPDP = openPDP;
+window.closeQsizePop = closeQsizePop;
+window.addEventListener('hashchange', closeQsizePop);

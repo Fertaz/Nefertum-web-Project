@@ -204,7 +204,7 @@
   border-radius: 50%;
   background: var(--gold, #c59b27);
   color: #ffffff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -333,7 +333,7 @@
 }
 
 .nf-accord-count {
-  font-size: 9px;
+  font-size: 11px;
   opacity: 0.85;
   margin-left: 2px;
   font-weight: 500;
@@ -633,7 +633,7 @@
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   font-family: var(--mono, monospace);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   color: var(--ink, #17140f);
@@ -717,7 +717,7 @@
 .nf-card__accord-pill {
   padding: 2px 7px;
   border-radius: var(--r-full, 999px);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -1174,7 +1174,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--gold, #c59b27);
+  color: var(--gold-text, #785904);
 }
 
 .nf-pdp-title {
@@ -2001,9 +2001,9 @@
 .nf-card__quick-add {
   padding: 6px 11px;
   border-radius: var(--r-full, 999px);
-  border: 1px solid var(--gold, #d4af37);
+  border: 1px solid var(--gold-text, #785904);
   background: transparent;
-  color: var(--gold, #d4af37);
+  color: var(--gold-text, #785904);
   font-family: var(--sans, inherit);
   font-size: 11px;
   font-weight: 600;
@@ -2036,11 +2036,11 @@
 
 .nf-pdp-related__eyebrow {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--gold, #d4af37);
+  color: var(--gold-text, #785904);
   margin-bottom: 2px;
 }
 
@@ -2134,7 +2134,7 @@
 }
 
 .nf-related-card__brand {
-  font-size: 10px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted, #665f54);
@@ -2170,11 +2170,11 @@
   font-family: var(--mono, monospace);
   font-size: 12px;
   font-weight: 700;
-  color: var(--gold, #d4af37);
+  color: var(--gold-text, #785904);
 }
 
 .nf-related-card__accord {
-  font-size: 9px;
+  font-size: 11px;
   padding: 2px 7px;
   border-radius: 999px;
   font-weight: 600;
@@ -2263,7 +2263,7 @@
 }
 
 .nf-qsize-pop__title {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -2369,11 +2369,11 @@
 .nf-related-card__quick-add {
   padding: 4px 9px;
   border-radius: 999px;
-  border: 1px solid var(--gold, #d4af37);
+  border: 1px solid var(--gold-text, #785904);
   background: transparent;
-  color: var(--gold, #d4af37);
+  color: var(--gold-text, #785904);
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -2408,7 +2408,7 @@
   align-items: center;
   gap: 4px;
   font-family: var(--mono, monospace);
-  font-size: 10.5px;
+  font-size: 11px;
   padding: 2px 6px;
   border-radius: 4px;
   margin-top: 4px;
@@ -2434,7 +2434,7 @@
 }
 
 .nf-cost-note {
-  font-size: 9.5px;
+  font-size: 11px;
   opacity: 0.85;
 }
 
@@ -2526,7 +2526,7 @@
 
 .nf-accord-section__hint {
   font-size: 11px;
-  color: var(--gold, #c59b27);
+  color: var(--gold-text, #785904);
   font-style: italic;
 }
 
@@ -2584,7 +2584,7 @@
 
 .nf-accord-card__arrow {
   font-size: 12px;
-  color: var(--gold, #c59b27);
+  color: var(--gold-text, #785904);
   transition: transform 0.2s ease;
 }
 
@@ -2619,7 +2619,7 @@
 
 .nf-pyramid-phase__time {
   font-family: var(--mono, monospace);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -2683,7 +2683,7 @@
 
 .nf-perf-dual-label {
   font-family: var(--mono, monospace);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -2960,7 +2960,7 @@
 .nf-reviews-score {
   font-size: 18px;
   font-weight: 700;
-  color: var(--gold, #c59b27);
+  color: var(--gold-text, #785904);
 }
 
 .nf-reviews-count-text {
@@ -3101,7 +3101,7 @@
   color: #8a6a14;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -3160,4 +3160,10 @@
   font-size: 13px;
   color: var(--muted, #665f54);
   margin: 0;
+}
+
+/* Tabular figures & strikethrough glitch defense */
+.nf-price-bdt, .nf-pdp-price, .nf-regular-bdt, .nf-pdp-regular-price, .nf-cost-pill, .nf-card__cost-tag {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1, "zero" 0, "frac" 0;
 }

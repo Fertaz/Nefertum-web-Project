@@ -1051,7 +1051,7 @@ button, a {
   align-items: center;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-family: var(--mono);
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -3146,6 +3146,7 @@ body.has-scroll-reveals .s-gallery__track.is-revealed .s-gallery__item {
 /* 14.11 Promise Statement Word Lighting & Springy Inline Photo Pop */
 .s-promise__word {
   display: inline;
+  opacity: 0.42;
   transition: opacity 0.16s linear;
 }
 
@@ -3230,7 +3231,7 @@ body.has-scroll-reveals .s-footer__wordmark.is-revealed .s-footchar {
 }
 .work__profile-badge {
   font-family: var(--font-mono, monospace);
-  font-size: 8.5px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: 600;
@@ -3242,7 +3243,7 @@ body.has-scroll-reveals .s-footer__wordmark.is-revealed .s-footchar {
 }
 .work__profile-oil {
   font-family: var(--font-mono, monospace);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--gold-text, #b08d57);
 }
@@ -3256,7 +3257,7 @@ body.has-scroll-reveals .s-footer__wordmark.is-revealed .s-footchar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 8.5px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 600;
@@ -3274,4 +3275,14 @@ body.has-scroll-reveals .s-footer__wordmark.is-revealed .s-footchar {
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #b08d57, #dfc18b);
+}
+
+/* 16. Typography Polish & Glitch Defenses */
+.s-discount-pill, .discount-pill, [class*="discount"], [class*="badge"], .s-badge {
+  text-decoration: none !important;
+  display: inline-block;
+}
+.s-mono, [data-stat], .num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1, "zero" 0, "frac" 0;
 }

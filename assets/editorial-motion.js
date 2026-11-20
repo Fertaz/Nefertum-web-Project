@@ -539,7 +539,7 @@ function initPromiseScrollEngine() {
         tok.el.style.transform = `scale(${Math.max(0, s).toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
         tok.el.style.opacity = local > 0.02 ? '1' : '0';
       } else {
-        tok.el.style.opacity = (0.16 + 0.84 * local).toFixed(3);
+        tok.el.style.opacity = (0.42 + 0.58 * local).toFixed(3);
       }
     });
   };

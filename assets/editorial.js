@@ -601,7 +601,45 @@ function renderCartDrawer() {
       </div>
 
       ${STATE.paymentMethod !== 'cod' ? `
-        <div class="s-grid-2">
+        <div class="s-merchant-card" style="margin-top:10px;padding:12px;background:var(--sand,#e8e3d7);border:1px solid var(--line-strong,#c9c1b0);border-radius:8px;font-size:12.5px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-weight:700;color:var(--ink,#17140f)">
+              ${STATE.paymentMethod === 'bkash' ? 'bKash Merchant Gateway' : 'Nagad Merchant Gateway'}
+            </span>
+            <span class="s-mono" style="font-size:11px;padding:2px 6px;border-radius:4px;background:var(--paper,#f4f1ea);color:var(--gold-text,#785904);font-weight:700;border:1px solid var(--line,#e2dccf)">
+              Official Merchant
+            </span>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--paper,#f4f1ea);padding:8px 10px;border-radius:6px;border:1px solid var(--line,#e2dccf);margin-bottom:8px">
+            <div>
+              <div style="font-size:11px;color:var(--muted,#665f54);text-transform:uppercase;letter-spacing:0.04em">Merchant Recipient Number</div>
+              <strong class="s-mono" id="merchant-wallet-num" style="font-size:14px;color:var(--ink,#17140f)">
+                ${STATE.paymentMethod === 'bkash' ? '01711-000000' : '01811-000000'}
+              </strong>
+            </div>
+            <button type="button" class="s-btn s-btn--outline" id="btn-copy-merchant-num" style="padding:4px 10px;font-size:11.5px;height:auto" onclick="window.copyMerchantNumber('${STATE.paymentMethod === 'bkash' ? '01711000000' : '01811000000'}')">
+              Copy Number
+            </button>
+          </div>
+
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+            <div style="width:52px;height:52px;background:#fff;border:1px solid var(--line-strong,#c9c1b0);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0" title="Scan to pay in app">
+              <svg style="width:26px;height:26px;opacity:0.85"><use href="#i-mark"/></svg>
+              <span style="font-size:8px;font-weight:700;letter-spacing:0.02em;color:var(--muted,#665f54)">PAY QR</span>
+            </div>
+            <ol style="margin:0;padding-left:16px;font-size:11.5px;color:var(--ink-soft,#3a342c);line-height:1.4">
+              <li>Open ${STATE.paymentMethod === 'bkash' ? 'bKash' : 'Nagad'} app &amp; select <strong>Make Payment</strong></li>
+              <li>Recipient: <strong>${STATE.paymentMethod === 'bkash' ? '01711-000000' : '01811-000000'}</strong> · Amt: <strong>${formatBdt(totals.finalTotal)}</strong></li>
+              <li>Enter Reference <strong>NEFERTUM</strong> &amp; complete transaction</li>
+            </ol>
+          </div>
+          <div style="font-size:11px;color:var(--muted,#665f54);font-style:italic">
+            After sending payment, enter your wallet phone and Transaction ID (TrxID) below:
+          </div>
+        </div>
+
+        <div class="s-grid-2" style="margin-top:8px">
           <div class="s-form-group">
             <label for="chk-sender">Wallet Sender Phone</label>
             <input class="s-input s-mono" id="chk-sender" type="tel" placeholder="01712345678" />
@@ -811,32 +849,34 @@ function renderCartDrawer() {
   });
 }
 
+window.copyMerchantNumber = function(num) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(num).catch(() => {});
+  }
+  const btn = document.getElementById('btn-copy-merchant-num');
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied! ✓';
+    btn.style.borderColor = 'var(--moss, #2e5a36)';
+    btn.style.color = 'var(--moss, #2e5a36)';
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }, 2000);
+  }
+};
+
 // ============================================================================
-// FRAGRANCE DETAIL, SCENT PYRAMID & LIVE REVIEWS MODAL
+// CANONICAL FRAGRANCE DETAIL OVERLAY (ROUTER / PDP INTEGRATION)
 // ============================================================================
 async function openProductModal(fragId) {
-  const frag = CATALOG.find(f => f.id === fragId);
-  if (!frag) return;
-  STATE.activeProductId = frag.id;
-  STATE.activeProductFormat = STATE.selectedFormatById[frag.id] || 'bottle';
-
-  const eyebrow = document.getElementById('pdp-range-eyebrow');
-  const title = document.getElementById('pdp-title');
-  if (eyebrow) eyebrow.textContent = frag.rangeLabel;
-  if (title) title.textContent = frag.name;
-
-  renderProductModalBody(frag, null);
-  openOverlay(document.getElementById('modal-product'));
-
-  try {
-    const res = await fetch(`/api/reviews/${encodeURIComponent(frag.id)}`);
-    if (res.ok) {
-      const reviewData = await res.json();
-      if (STATE.activeProductId === frag.id) {
-        updateProductModalReviews(reviewData);
-      }
-    }
-  } catch (_) {}
+  if (!fragId) return;
+  if (window.openNfPDP) {
+    window.openNfPDP(fragId);
+    return;
+  }
+  window.location.hash = `#/product/${encodeURIComponent(fragId)}`;
 }
 
 function updateProductModalReviews(reviewData) {
