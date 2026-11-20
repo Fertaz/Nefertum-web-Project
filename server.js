@@ -533,9 +533,9 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 404, { ok: false, error: 'Product not found' });
         }
         const session = getAuthSession(req);
-        const isAdmin = session && (session.role === 'admin' || session.role === 'worker');
+        const isStaff = session && (session.role === 'admin' || session.role === 'worker');
         const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-        const wantInternal = isAdmin || urlObj.searchParams.get('internal') === 'true';
+        const wantInternal = isStaff && urlObj.searchParams.get('internal') === 'true';
 
         if (wantInternal) {
           return sendJson(res, 200, { ok: true, product });

@@ -927,7 +927,11 @@ function createOrder(userId, orderPayload) {
   const giftWrapFee = 0;
   const cleanGiftNote = isGiftWrapped ? String(giftNote || '').trim().slice(0, 240) : '';
   const finalTotal = subtotal + deliveryCost + giftWrapFee;
-  const orderId = `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`;
+
+  let orderId;
+  do {
+    orderId = `NF-DHAKA-${Math.floor(100000 + Math.random() * 900000)}`;
+  } while ((currentDb.orders || []).some(o => o.orderId === orderId || o.id === orderId));
 
   const orderRecord = {
     id: orderId,
@@ -955,7 +959,7 @@ function createOrder(userId, orderPayload) {
     paymentDetails: validatedPaymentDetails,
     items: validatedItems,
     notes: (notes || '').trim(),
-    status: cleanPaymentMethod === 'cod' ? 'pending' : 'paid',
+    status: 'pending',
     placedAt: new Date().toISOString()
   };
 
