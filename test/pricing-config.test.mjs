@@ -25,8 +25,10 @@ const { parseCSV } = catalogService;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-const csvRows = parseCSV(fs.readFileSync(path.join(ROOT, 'data/nerfertum_catalog_2026_unified.csv'), 'utf8'));
-const csvHeader = csvRows[0];
+const CSV_PATH = path.join(ROOT, 'data/nerfertum_catalog_2026_unified.csv');
+const HAS_MASTER_CSV = fs.existsSync(CSV_PATH);
+const CSV_SKIP_REASON = HAS_MASTER_CSV ? false : 'Private master catalog CSV absent (data/nerfertum_catalog_2026_unified.csv)';
+
 const atelierCatalog = [];
 const expressionsCatalog = [];
 const curatedCatalog = [];
@@ -68,66 +70,71 @@ function classifyOriginTier(brand, rawCategory = '') {
   return 'Middle Eastern Dupe / Clone Houses';
 }
 
-for (let i = 1; i < csvRows.length; i++) {
-  const r = csvRows[i];
-  const obj = {};
-  csvHeader.forEach((k, idx) => obj[k] = r[idx]);
+if (HAS_MASTER_CSV) {
+  const csvRows = parseCSV(fs.readFileSync(CSV_PATH, 'utf8'));
+  const csvHeader = csvRows[0];
 
-  if (obj.range === 'atelier') {
-    atelierCatalog.push({
-      id: obj.catalog_id,
-      name: obj.product_name,
-      costs: {
-        '6ml': obj.cost_price_6ml ? Number(obj.cost_price_6ml) : null,
-        '30ml': obj.cost_price_30ml ? Number(obj.cost_price_30ml) : null,
-        '50ml': obj.cost_price_50ml ? Number(obj.cost_price_50ml) : null,
-        '100ml': obj.cost_price_100ml ? Number(obj.cost_price_100ml) : null,
-      },
-      sellPrices: {
-        '6ml': obj.sell_price_6ml ? Number(obj.sell_price_6ml) : null,
-        '30ml': obj.sell_price_30ml ? Number(obj.sell_price_30ml) : null,
-        '50ml': obj.sell_price_50ml ? Number(obj.sell_price_50ml) : null,
-        '100ml': obj.sell_price_100ml ? Number(obj.sell_price_100ml) : null,
-      }
-    });
-  } else if (obj.range === 'expressions') {
-    expressionsCatalog.push({
-      id: obj.catalog_id,
-      name: obj.product_name,
-      costs: {
-        '6ml': obj.cost_price_6ml ? Number(obj.cost_price_6ml) : null,
-        '30ml': obj.cost_price_30ml ? Number(obj.cost_price_30ml) : null,
-        '50ml': obj.cost_price_50ml ? Number(obj.cost_price_50ml) : null,
-        '100ml': obj.cost_price_100ml ? Number(obj.cost_price_100ml) : null,
-      },
-      sellPrices: {
-        '6ml': obj.sell_price_6ml ? Number(obj.sell_price_6ml) : null,
-        '30ml': obj.sell_price_30ml ? Number(obj.sell_price_30ml) : null,
-        '50ml': obj.sell_price_50ml ? Number(obj.sell_price_50ml) : null,
-        '100ml': obj.sell_price_100ml ? Number(obj.sell_price_100ml) : null,
-      }
-    });
-  } else if (obj.range === 'curated') {
-    const bottleSizeMl = parseInt(obj.size_ml, 10) || 100;
-    const isMiniature = bottleSizeMl <= 20;
-    const originTier = classifyOriginTier(obj.brand, obj.category_origin);
-    const tierKey = isMiniature ? 'Miniature / Travel (<=20ml)' : originTier;
+  for (let i = 1; i < csvRows.length; i++) {
+    const r = csvRows[i];
+    const obj = {};
+    csvHeader.forEach((k, idx) => obj[k] = r[idx]);
 
-    curatedCatalog.push({
-      id: obj.catalog_id,
-      name: obj.product_name,
-      brand: obj.brand,
-      size: `${bottleSizeMl}ML`,
-      bottleSizeMl,
-      categoryOrigin: obj.category_origin,
-      originTier,
-      tierKey,
-      costPriceBdt: obj.cost_store_price_bdt ? Number(obj.cost_store_price_bdt) : null,
-      regularCostBdt: obj.cost_regular_price_bdt ? Number(obj.cost_regular_price_bdt) : null,
-      sellPriceBdt: obj.sell_price_bdt ? Number(obj.sell_price_bdt) : null,
-      regularPriceBdt: obj.regular_sell_price_bdt ? Number(obj.regular_sell_price_bdt) : null,
-      decantPrices: obj.decant_5ml_bdt ? { '5ml': Number(obj.decant_5ml_bdt), '10ml': Number(obj.decant_10ml_bdt) } : null
-    });
+    if (obj.range === 'atelier') {
+      atelierCatalog.push({
+        id: obj.catalog_id,
+        name: obj.product_name,
+        costs: {
+          '6ml': obj.cost_price_6ml ? Number(obj.cost_price_6ml) : null,
+          '30ml': obj.cost_price_30ml ? Number(obj.cost_price_30ml) : null,
+          '50ml': obj.cost_price_50ml ? Number(obj.cost_price_50ml) : null,
+          '100ml': obj.cost_price_100ml ? Number(obj.cost_price_100ml) : null,
+        },
+        sellPrices: {
+          '6ml': obj.sell_price_6ml ? Number(obj.sell_price_6ml) : null,
+          '30ml': obj.sell_price_30ml ? Number(obj.sell_price_30ml) : null,
+          '50ml': obj.sell_price_50ml ? Number(obj.sell_price_50ml) : null,
+          '100ml': obj.sell_price_100ml ? Number(obj.sell_price_100ml) : null,
+        }
+      });
+    } else if (obj.range === 'expressions') {
+      expressionsCatalog.push({
+        id: obj.catalog_id,
+        name: obj.product_name,
+        costs: {
+          '6ml': obj.cost_price_6ml ? Number(obj.cost_price_6ml) : null,
+          '30ml': obj.cost_price_30ml ? Number(obj.cost_price_30ml) : null,
+          '50ml': obj.cost_price_50ml ? Number(obj.cost_price_50ml) : null,
+          '100ml': obj.cost_price_100ml ? Number(obj.cost_price_100ml) : null,
+        },
+        sellPrices: {
+          '6ml': obj.sell_price_6ml ? Number(obj.sell_price_6ml) : null,
+          '30ml': obj.sell_price_30ml ? Number(obj.sell_price_30ml) : null,
+          '50ml': obj.sell_price_50ml ? Number(obj.sell_price_50ml) : null,
+          '100ml': obj.sell_price_100ml ? Number(obj.sell_price_100ml) : null,
+        }
+      });
+    } else if (obj.range === 'curated') {
+      const bottleSizeMl = parseInt(obj.size_ml, 10) || 100;
+      const isMiniature = bottleSizeMl <= 20;
+      const originTier = classifyOriginTier(obj.brand, obj.category_origin);
+      const tierKey = isMiniature ? 'Miniature / Travel (<=20ml)' : originTier;
+
+      curatedCatalog.push({
+        id: obj.catalog_id,
+        name: obj.product_name,
+        brand: obj.brand,
+        size: `${bottleSizeMl}ML`,
+        bottleSizeMl,
+        categoryOrigin: obj.category_origin,
+        originTier,
+        tierKey,
+        costPriceBdt: obj.cost_store_price_bdt ? Number(obj.cost_store_price_bdt) : null,
+        regularCostBdt: obj.cost_regular_price_bdt ? Number(obj.cost_regular_price_bdt) : null,
+        sellPriceBdt: obj.sell_price_bdt ? Number(obj.sell_price_bdt) : null,
+        regularPriceBdt: obj.regular_sell_price_bdt ? Number(obj.regular_sell_price_bdt) : null,
+        decantPrices: obj.decant_5ml_bdt ? { '5ml': Number(obj.decant_5ml_bdt), '10ml': Number(obj.decant_10ml_bdt) } : null
+      });
+    }
   }
 }
 
@@ -206,7 +213,7 @@ test('Ultra-rare pure luxury oil outliers skip compression and preserve natural 
   assert.strictEqual((pKhus50 - 8500) / 8500, 0.50); // exactly 50%
 });
 
-test('Minimum margin floor (minMarkupFloor: 0.45) is strictly respected for all Farhan variants', () => {
+test('Minimum margin floor (minMarkupFloor: 0.45) is strictly respected for all Farhan variants', { skip: CSV_SKIP_REASON }, () => {
   for (const item of allFarhanItems) {
     for (const size of ['6ml', '30ml', '50ml', '100ml']) {
       const cost = item.costs[size];
@@ -222,7 +229,7 @@ test('Minimum margin floor (minMarkupFloor: 0.45) is strictly respected for all 
   }
 });
 
-test('100% of Farhan retail prices across Expressions & Atelier are exact multiples of ৳ 50', () => {
+test('100% of Farhan retail prices across Expressions & Atelier are exact multiples of ৳ 50', { skip: CSV_SKIP_REASON }, () => {
   let count = 0;
   for (const item of allFarhanItems) {
     for (const size of ['6ml', '30ml', '50ml', '100ml']) {
@@ -241,7 +248,7 @@ test('100% of Farhan retail prices across Expressions & Atelier are exact multip
   assert.strictEqual(count, 2556, `Expected 2556 variant prices, checked ${count}`);
 });
 
-test('Farhan catalog-wide average markup stays within 45%–55% target window (~50% average)', () => {
+test('Farhan catalog-wide average markup stays within 45%–55% target window (~50% average)', { skip: CSV_SKIP_REASON }, () => {
   let totalCost = 0;
   let totalRevenue = 0;
 
@@ -269,7 +276,7 @@ test('Farhan catalog-wide average markup stays within 45%–55% target window (~
   assert.strictEqual(avgBaseRate, 0.50, `Average of base markup rates must be exactly 0.50, found: ${avgBaseRate}`);
 });
 
-test('Standard Farhan items within each size tier cluster closely around configured anchor price', () => {
+test('Standard Farhan items within each size tier cluster closely around configured anchor price', { skip: CSV_SKIP_REASON }, () => {
   const anchors = pricingConfig.farhan.anchors;
 
   for (const size of ['6ml', '30ml', '50ml', '100ml']) {
@@ -349,7 +356,7 @@ test('calculateCuratedSellPrice applies ~15% base markup, light within-tier clus
   assert.strictEqual(calculateCuratedSellPrice(0), null);
 });
 
-test('100% of non-decant Curated authentic retail prices are exact multiples of ৳ 50', () => {
+test('100% of non-decant Curated authentic retail prices are exact multiples of ৳ 50', { skip: CSV_SKIP_REASON }, () => {
   let pricedCount = 0;
   for (const item of curatedCatalog) {
     if (item.sellPriceBdt !== null && item.sellPriceBdt !== undefined) {
@@ -365,7 +372,7 @@ test('100% of non-decant Curated authentic retail prices are exact multiples of 
   assert.strictEqual(pricedCount, 1434, `Expected 1434 priced items, verified ${pricedCount}`);
 });
 
-test('100% of Curated authentic retail prices strictly satisfy the 10%–20% retail markup bounds', () => {
+test('100% of Curated authentic retail prices strictly satisfy the 10%–20% retail markup bounds', { skip: CSV_SKIP_REASON }, () => {
   let checked = 0;
   for (const item of curatedCatalog) {
     const cost = item.costPriceBdt;
@@ -386,7 +393,7 @@ test('100% of Curated authentic retail prices strictly satisfy the 10%–20% ret
   assert.strictEqual(checked, 1434, `Expected 1434 checked items, got ${checked}`);
 });
 
-test('Curated catalog-wide average markup stays around ~15% (14%–17% window)', () => {
+test('Curated catalog-wide average markup stays around ~15% (14%–17% window)', { skip: CSV_SKIP_REASON }, () => {
   let totalCost = 0;
   let totalRevenue = 0;
   let markupSum = 0;
@@ -416,7 +423,7 @@ test('Curated catalog-wide average markup stays around ~15% (14%–17% window)',
   );
 });
 
-test('Light within-tier clustering preserves wide price gaps across minis, dupes, designers, and niche tiers', () => {
+test('Light within-tier clustering preserves wide price gaps across minis, dupes, designers, and niche tiers', { skip: CSV_SKIP_REASON }, () => {
   const tierMedians = {};
 
   for (const tier of [
@@ -495,7 +502,7 @@ test('formatBDT: standardizes Bangladeshi Taka formatting, per-mL rates and fall
   assert.strictEqual(formatBDT(null, { fallback: 'Price on Request' }), 'Price on Request');
 });
 
-test('Expressions row: explicit cost values are preserved verbatim (NEX-001)', () => {
+test('Expressions row: explicit cost values are preserved verbatim (NEX-001)', { skip: CSV_SKIP_REASON }, () => {
   const nex1 = catalogService.getProductById('NEX-001');
   assert(nex1, 'NEX-001 must exist');
   assert.strictEqual(nex1.costs['6ml'], 150);
@@ -506,7 +513,7 @@ test('Expressions row: explicit cost values are preserved verbatim (NEX-001)', (
   assert.strictEqual(nex1.isMiniatureExtrapolation, false);
 });
 
-test('Standard 100ml Curated row: per-mL cost derivation is exact (NCU-0001)', () => {
+test('Standard 100ml Curated row: per-mL cost derivation is exact (NCU-0001)', { skip: CSV_SKIP_REASON }, () => {
   const ncu1 = catalogService.getProductById('NCU-0001');
   assert(ncu1, 'NCU-0001 must exist');
   assert.strictEqual(ncu1.costStorePriceBdt, 4600);
@@ -522,7 +529,7 @@ test('Standard 100ml Curated row: per-mL cost derivation is exact (NCU-0001)', (
   assert.strictEqual(ncu1.isMiniatureExtrapolation, false);
 });
 
-test('Non-100ml Curated row: 90ml flacon cost derivation (NCU-0024)', () => {
+test('Non-100ml Curated row: 90ml flacon cost derivation (NCU-0024)', { skip: CSV_SKIP_REASON }, () => {
   const ncu24 = catalogService.getProductById('NCU-0024');
   assert(ncu24, 'NCU-0024 must exist');
   assert.strictEqual(ncu24.costStorePriceBdt, 2300);
@@ -535,7 +542,7 @@ test('Non-100ml Curated row: 90ml flacon cost derivation (NCU-0024)', () => {
   assert.strictEqual(ncu24.costSource, 'derived_per_ml');
 });
 
-test('Non-numeric size row: "Set Box" handled gracefully without NaN (NCU-0028)', () => {
+test('Non-numeric size row: "Set Box" handled gracefully without NaN (NCU-0028)', { skip: CSV_SKIP_REASON }, () => {
   const ncu28 = catalogService.getProductById('NCU-0028');
   assert(ncu28, 'NCU-0028 must exist');
   assert.strictEqual(ncu28.costStorePriceBdt, 8500);
@@ -546,7 +553,7 @@ test('Non-numeric size row: "Set Box" handled gracefully without NaN (NCU-0028)'
   assert.strictEqual(Number.isNaN(ncu28.costPerMlBdt), false);
 });
 
-test('Completely unpriced rows: costSource="missing" and fallback label (NCU-0386)', () => {
+test('Completely unpriced rows: costSource="missing" and fallback label (NCU-0386)', { skip: CSV_SKIP_REASON }, () => {
   const ncu386 = catalogService.getProductById('NCU-0386');
   assert(ncu386, 'NCU-0386 must exist');
   assert.strictEqual(ncu386.costSource, 'missing');
@@ -556,7 +563,7 @@ test('Completely unpriced rows: costSource="missing" and fallback label (NCU-038
   assert.strictEqual(formatBDT(ncu386.startingPrice), 'Price TBA');
 });
 
-test('Missing product name row: safe fallback avoids runtime crashes (NCU-0669)', () => {
+test('Missing product name row: safe fallback avoids runtime crashes (NCU-0669)', { skip: CSV_SKIP_REASON }, () => {
   const ncu669 = catalogService.getProductById('NCU-0669');
   assert(ncu669, 'NCU-0669 must exist');
   assert.strictEqual(ncu669.name, 'NCU-0669');
@@ -565,7 +572,7 @@ test('Missing product name row: safe fallback avoids runtime crashes (NCU-0669)'
   assert(queryRes.items.length > 0);
 });
 
-test('Miniature extrapolation flag: 2ml mini sets flagged (NCU-0988)', () => {
+test('Miniature extrapolation flag: 2ml mini sets flagged (NCU-0988)', { skip: CSV_SKIP_REASON }, () => {
   const ncu988 = catalogService.getProductById('NCU-0988');
   assert(ncu988, 'NCU-0988 must exist');
   assert.strictEqual(ncu988.bottleSizeMl, 2);
@@ -575,7 +582,7 @@ test('Miniature extrapolation flag: 2ml mini sets flagged (NCU-0988)', () => {
   assert.strictEqual(ncu988.isMiniatureExtrapolation, true);
 });
 
-test('Dual Cost & Sell Price Filtering: simultaneous AND filtering across volume tiers', () => {
+test('Dual Cost & Sell Price Filtering: simultaneous AND filtering across volume tiers', { skip: CSV_SKIP_REASON }, () => {
   // Query 50ml tier with both Cost Price and Sell Price bounds
   const dualResult = catalogService.queryCatalog({
     pricingTier: '50ml',

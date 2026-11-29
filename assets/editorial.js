@@ -1304,8 +1304,7 @@ async function renderAuthModal() {
         </div>
       </details>
 
-      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px">
-        <button type="button" class="s-head-link" id="btn-demo-patron">Fill Demo Patron</button>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;font-size:12.5px">
         <a href="/admin" style="color:var(--lapis);font-weight:600;text-decoration:none">Staff / Admin Login ↗</a>
       </div>
     `;
@@ -1338,16 +1337,6 @@ async function renderAuthModal() {
 
     document.getElementById('auth-tab-login')?.addEventListener('click', () => { STATE.authTab = 'login'; renderAuthModal(); });
     document.getElementById('auth-tab-reg')?.addEventListener('click', () => { STATE.authTab = 'register'; renderAuthModal(); });
-    document.getElementById('btn-demo-patron')?.addEventListener('click', () => {
-      STATE.authTab = 'login';
-      renderAuthModal();
-      const details = body.querySelector('details');
-      if (details) details.open = true;
-      const em = document.getElementById('auth-email');
-      const pw = document.getElementById('auth-pass');
-      if (em) em.value = 'customer@nefertum.com.bd';
-      if (pw) pw.value = 'Customer@2026';
-    });
 
     document.getElementById('patron-auth-form')?.addEventListener('submit', async e => {
       e.preventDefault();

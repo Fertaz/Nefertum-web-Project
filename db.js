@@ -27,44 +27,7 @@ function generateToken() {
 }
 
 const DEFAULT_DB = {
-  users: [
-    {
-      id: 'usr_admin_1',
-      name: 'Atelier Administrator',
-      email: 'admin@nefertum.com.bd',
-      phone: '01711000001',
-      salt: 'c4ca4238a0b923820dcc509a6f75849b',
-      passwordHash: hashPassword('Admin@2026', 'c4ca4238a0b923820dcc509a6f75849b'),
-      role: 'admin',
-      addresses: [],
-      createdAt: new Date('2026-01-01').toISOString()
-    },
-    {
-      id: 'usr_worker_1',
-      name: 'Atelier Operations Specialist',
-      email: 'worker@nefertum.com.bd',
-      phone: '01711000002',
-      salt: 'c81e728d9d4c2f636f067f89cc14862c',
-      passwordHash: hashPassword('Worker@2026', 'c81e728d9d4c2f636f067f89cc14862c'),
-      role: 'worker',
-      addresses: [],
-      createdAt: new Date('2026-01-02').toISOString()
-    },
-    {
-      id: 'usr_cust_1',
-      name: 'Navid Chowdhury',
-      email: 'customer@nefertum.com.bd',
-      phone: '01712345678',
-      salt: 'eccbc87e4b5ce2fe28308fd9f2a7baf3',
-      passwordHash: hashPassword('Customer@2026', 'eccbc87e4b5ce2fe28308fd9f2a7baf3'),
-      role: 'customer',
-      addresses: {
-        insideDhaka: { city: 'Gulshan 2, Dhaka', detail: 'House 14, Road 45, Apt 5B' },
-        outsideDhaka: { city: 'Nasirabad, Chittagong', detail: 'Villa 8, O.R. Nizam Road' }
-      },
-      createdAt: new Date('2026-01-03').toISOString()
-    }
-  ],
+  users: [],
   orders: [],
   chats: [],
   sessions: {},
@@ -201,6 +164,91 @@ const DEFAULT_DB = {
 
 let db = null;
 
+function ensureBootstrapUsers(targetDb) {
+  if (!Array.isArray(targetDb.users)) targetDb.users = [];
+  let changed = false;
+
+  if (process.env.NODE_ENV === 'production') {
+    const hasAdmin = targetDb.users.some(u => u.role === 'admin');
+    if (!hasAdmin) {
+      const adminEmail = String(process.env.NEFERTUM_ADMIN_EMAIL || '').trim().toLowerCase();
+      const adminPassword = String(process.env.NEFERTUM_ADMIN_PASSWORD || '');
+      const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail);
+      if (isValidEmail && adminPassword.length >= 12) {
+        const salt = generateSalt();
+        targetDb.users.push({
+          id: 'usr_admin_1',
+          name: 'Atelier Administrator',
+          email: adminEmail,
+          phone: '',
+          salt,
+          iterations: PBKDF2_ITERATIONS,
+          passwordHash: hashPassword(adminPassword, salt, PBKDF2_ITERATIONS),
+          role: 'admin',
+          addresses: [],
+          createdAt: new Date().toISOString()
+        });
+        changed = true;
+      } else {
+        console.warn('[Nefertum] Production mode started without an admin account. Set valid NEFERTUM_ADMIN_EMAIL and NEFERTUM_ADMIN_PASSWORD (>=12 chars) to bootstrap one.');
+      }
+    }
+    return changed;
+  }
+
+  if (process.env.NEFERTUM_DEMO_SEED !== '0') {
+    const devSeeds = [
+      {
+        id: 'usr_admin_1',
+        name: 'Atelier Administrator',
+        email: 'admin@nefertum.com.bd',
+        phone: '01711000001',
+        pass: 'Admin@2026',
+        role: 'admin',
+        addresses: [],
+        createdAt: new Date('2026-01-01').toISOString()
+      },
+      {
+        id: 'usr_worker_1',
+        name: 'Atelier Operations Specialist',
+        email: 'worker@nefertum.com.bd',
+        phone: '01711000002',
+        pass: 'Worker@2026',
+        role: 'worker',
+        addresses: [],
+        createdAt: new Date('2026-01-02').toISOString()
+      },
+      {
+        id: 'usr_cust_1',
+        name: 'Navid Chowdhury',
+        email: 'customer@nefertum.com.bd',
+        phone: '01712345678',
+        pass: 'Customer@2026',
+        role: 'customer',
+        addresses: {
+          insideDhaka: { city: 'Gulshan 2, Dhaka', detail: 'House 14, Road 45, Apt 5B' },
+          outsideDhaka: { city: 'Nasirabad, Chittagong', detail: 'Villa 8, O.R. Nizam Road' }
+        },
+        createdAt: new Date('2026-01-03').toISOString()
+      }
+    ];
+    for (const seed of devSeeds) {
+      if (!targetDb.users.some(u => u.email.toLowerCase() === seed.email.toLowerCase())) {
+        const salt = generateSalt();
+        const { pass, ...rest } = seed;
+        targetDb.users.push({
+          ...rest,
+          salt,
+          iterations: PBKDF2_ITERATIONS,
+          passwordHash: hashPassword(pass, salt, PBKDF2_ITERATIONS)
+        });
+        changed = true;
+      }
+    }
+  }
+  return changed;
+}
+
 function loadDb() {
   if (db) return db;
   try {
@@ -210,12 +258,7 @@ function loadDb() {
     if (fs.existsSync(DB_FILE)) {
       const content = fs.readFileSync(DB_FILE, 'utf8');
       db = JSON.parse(content);
-      // Ensure seed users exist
-      for (const defUser of DEFAULT_DB.users) {
-        if (!db.users.some(u => u.email.toLowerCase() === defUser.email.toLowerCase())) {
-          db.users.push(defUser);
-        }
-      }
+      const usersSeeded = ensureBootstrapUsers(db);
       if (!db.stock) {
         db.stock = { ...DEFAULT_DB.stock };
       } else {
@@ -263,13 +306,18 @@ function loadDb() {
           delete db.sessions[token];
         }
       }
+      if (usersSeeded) {
+        saveDb();
+      }
     } else {
       db = JSON.parse(JSON.stringify(DEFAULT_DB));
+      ensureBootstrapUsers(db);
       saveDb();
     }
   } catch (err) {
     console.error('Failed to load DB, falling back to in-memory default:', err);
     db = JSON.parse(JSON.stringify(DEFAULT_DB));
+    ensureBootstrapUsers(db);
   }
   return db;
 }

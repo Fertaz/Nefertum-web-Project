@@ -8,3 +8,6 @@ Thumbs.db
 /data/
 .aistudio/
 .codegraph/
+.env
+.env.local
+assets/*.bundle.*

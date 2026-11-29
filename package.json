@@ -7,11 +7,13 @@
     "dev": "node server.js",
     "build": "npx esbuild src/firebase/client.ts --bundle --format=esm --target=es2020 --minify --outfile=assets/firebase-client.bundle.js && npx esbuild src/components/rubber-segments-entry.jsx --bundle --format=esm --target=es2020 --jsx=automatic --minify --outfile=assets/rubber-segments.bundle.js && node -e \"console.log('Build successful')\"",
     "start": "node server.js",
-    "lint": "npx eslint firestore.rules && node --check server.js && node --check db.js && node --check assets/editorial.js && node --check assets/editorial-logic.js && node --check assets/editorial-motion.js && node --check assets/editorial-motion-math.js && node --check assets/explore.js && node --check assets/firebase-client.bundle.js && node --check assets/rubber-segments.bundle.js",
+    "prelint": "npm run build",
+    "lint": "npx eslint firestore.rules && node --check server.js && node --check db.js && node --check src/catalogService.js && node --check src/data/fragranceStats.js && node --check src/data/pricingConfig.js && node --check src/components/rubber-segment-math.js && node --check assets/sheets-manager.js && node --check assets/fragranceStats.js && node --check assets/art.js && node --check assets/editorial.js && node --check assets/editorial-logic.js && node --check assets/editorial-motion.js && node --check assets/editorial-motion-math.js && node --check assets/explore.js && node --check assets/firebase-client.bundle.js && node --check assets/rubber-segments.bundle.js && node --check test.js && node --check test/nf-interactions.test.js",
+    "typecheck": "tsc --noEmit",
     "test": "node test.js && node test/nf-interactions.test.js && node --test firestore.rules.test.ts test/firebase-validators.test.mjs test/rubber-segment.test.mjs",
     "test:pricing": "node test/pricing-config.test.mjs",
     "test:interactions": "node test/nf-interactions.test.js",
-    "test:all": "node test/pricing-config.test.mjs && node test.js && node test/nf-interactions.test.js && node --test firestore.rules.test.ts test/firebase-validators.test.mjs test/rubber-segment.test.mjs test/remediation-unit.test.mjs"
+    "test:all": "node test/pricing-config.test.mjs && node test.js && node test/nf-interactions.test.js && node --test firestore.rules.test.ts test/firebase-validators.test.mjs test/rubber-segment.test.mjs test/remediation-unit.test.mjs test/sheets-parser.test.mjs assets/editorial-logic.test.mjs assets/editorial-motion-math.test.mjs"
   },
   "keywords": [
     "nefertum",

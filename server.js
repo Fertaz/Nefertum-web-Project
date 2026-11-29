@@ -30,8 +30,124 @@ const DEFAULT_SECURITY_HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin'
 };
 
-const loginAttempts = new Map();
-const reviewAttempts = new Map();
+const HTML_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://apis.google.com https://accounts.google.com https://www.gstatic.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob: https://*.googleusercontent.com https://lh3.googleusercontent.com",
+  "connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://sheets.googleapis.com https://accounts.google.com https://*.firebaseapp.com https://sustained-casing-q5v9p.firebaseapp.com",
+  "frame-src 'self' https://apis.google.com https://accounts.google.com https://*.firebaseapp.com https://sustained-casing-q5v9p.firebaseapp.com",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'"
+].join('; ');
+
+function isHttpsRequest(req) {
+  return Boolean(
+    req && (
+      req.socket?.encrypted ||
+      String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https'
+    )
+  );
+}
+
+function getClientIp(req) {
+  if (process.env.TRUST_PROXY === '1') {
+    const xff = String(req?.headers?.['x-forwarded-for'] || '');
+    const firstHop = xff.split(',').map(s => s.trim()).find(Boolean);
+    if (firstHop) return firstHop;
+  }
+  return req?.socket?.remoteAddress || '127.0.0.1';
+}
+
+function getSecurityHeaders(req, { isHtml = false, noStore = false, noIndex = false } = {}) {
+  const headers = {
+    ...DEFAULT_SECURITY_HEADERS,
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+  };
+  if (isHttpsRequest(req)) {
+    headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+  }
+  if (isHtml) {
+    headers['Content-Security-Policy'] = HTML_CSP;
+  }
+  if (noStore) {
+    headers['Cache-Control'] = 'no-store';
+  }
+  if (noIndex) {
+    headers['X-Robots-Tag'] = 'noindex, nofollow';
+  }
+  return headers;
+}
+
+function isAllowedOriginHeader(rawUrl, expectedHost) {
+  if (!rawUrl) return false;
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch (_) {
+    return false;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+  const allowedList = String(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+  if (allowedList.length > 0) {
+    for (const entry of allowedList) {
+      try {
+        const u = new URL(entry);
+        if (u.origin === parsed.origin) return true;
+      } catch (_) {
+        if (entry.toLowerCase() === parsed.host.toLowerCase()) return true;
+      }
+    }
+  }
+  return Boolean(expectedHost && parsed.host.toLowerCase() === String(expectedHost).toLowerCase());
+}
+
+function isCrossOriginMutationRejected(req) {
+  const method = String(req.method || 'GET').toUpperCase();
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) return false;
+
+  const secFetchSite = String(req.headers['sec-fetch-site'] || '').trim().toLowerCase();
+  if (secFetchSite === 'cross-site') return true;
+
+  const host = req.headers.host;
+  const origin = req.headers.origin;
+  if (origin !== undefined) {
+    return !isAllowedOriginHeader(String(origin).trim(), host);
+  }
+
+  const referer = req.headers.referer;
+  if (referer !== undefined) {
+    return !isAllowedOriginHeader(String(referer).trim(), host);
+  }
+
+  return false;
+}
+
+function buildSessionCookie(req, token, { clear = false } = {}) {
+  const secureAttr = isHttpsRequest(req) ? '; Secure' : '';
+  if (clear) {
+    return `nefertum_session=; Path=/; HttpOnly; SameSite=Lax${secureAttr}; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+  }
+  return `nefertum_session=${token}; Path=/; HttpOnly; SameSite=Lax${secureAttr}; Max-Age=604800`;
+}
+
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const rateLimitBuckets = {
+  login: new Map(),
+  register: new Map(),
+  orders: new Map(),
+  orderTrack: new Map(),
+  chat: new Map(),
+  reviews: new Map(),
+  newsletter: new Map(),
+  commissions: new Map()
+};
 
 function pruneExpiredRateLimits(map, now) {
   if (map.size > 100) {
@@ -43,32 +159,20 @@ function pruneExpiredRateLimits(map, now) {
   }
 }
 
-function checkLoginRateLimit(ip) {
+function checkRateLimit(bucket, ip, max, windowMs = RATE_LIMIT_WINDOW_MS) {
   const now = Date.now();
-  pruneExpiredRateLimits(loginAttempts, now);
-  const record = loginAttempts.get(ip) || { count: 0, resetAt: now + 15 * 60 * 1000 };
-  if (now > record.resetAt) {
-    record.count = 0;
-    record.resetAt = now + 15 * 60 * 1000;
+  pruneExpiredRateLimits(bucket, now);
+  let record = bucket.get(ip);
+  if (!record || now > record.resetAt) {
+    record = { count: 0, resetAt: now + windowMs };
   }
-  if (record.count >= 5) return false;
-  record.count++;
-  loginAttempts.set(ip, record);
-  return true;
-}
-
-function checkReviewRateLimit(ip) {
-  const now = Date.now();
-  pruneExpiredRateLimits(reviewAttempts, now);
-  const record = reviewAttempts.get(ip) || { count: 0, resetAt: now + 15 * 60 * 1000 };
-  if (now > record.resetAt) {
-    record.count = 0;
-    record.resetAt = now + 15 * 60 * 1000;
+  if (record.count >= max) {
+    const retryAfterSeconds = Math.max(1, Math.ceil((record.resetAt - now) / 1000));
+    return { allowed: false, retryAfterSeconds };
   }
-  if (record.count >= 25) return false;
   record.count++;
-  reviewAttempts.set(ip, record);
-  return true;
+  bucket.set(ip, record);
+  return { allowed: true, retryAfterSeconds: 0 };
 }
 
 function escapeHtml(val) {
@@ -447,11 +551,12 @@ function readBody(req) {
   });
 }
 
-function sendJson(res, statusCode, payload, extraHeaders = {}) {
+function sendJson(res, statusCode, payload, extraHeaders = {}, req = null) {
+  const activeReq = req || res._req || null;
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    ...DEFAULT_SECURITY_HEADERS,
+    ...getSecurityHeaders(activeReq),
     ...extraHeaders
   });
   res.end(JSON.stringify(payload));
@@ -515,11 +620,15 @@ function requireRole(req, res, allowedRoles) {
 }
 
 const server = http.createServer(async (req, res) => {
+  res._req = req;
   let cleanUrl = req.url.split('?')[0].split('#')[0];
 
   // Gracefully handle legacy prefix mount point /gesso
   if (cleanUrl === '/gesso') {
-    res.writeHead(301, { Location: cleanUrl + '/' });
+    res.writeHead(301, {
+      Location: '/',
+      ...getSecurityHeaders(req)
+    });
     return res.end();
   }
 
@@ -528,7 +637,13 @@ const server = http.createServer(async (req, res) => {
   }
 
   // ==================== REST API ROUTES ====================
-  if (cleanUrl.startsWith('/api/')) {
+  if (cleanUrl === '/api' || cleanUrl.startsWith('/api/')) {
+    if (isCrossOriginMutationRejected(req)) {
+      return sendJson(res, 403, { ok: false, error: 'Cross-origin request rejected' });
+    }
+    if (cleanUrl === '/api') {
+      return sendJson(res, 404, { error: 'API endpoint not found' });
+    }
     try {
       // 0a. Public Catalog List & Search API
       if (req.method === 'GET' && cleanUrl === '/api/catalog') {
@@ -596,29 +711,39 @@ const server = http.createServer(async (req, res) => {
       }
       // 1. Auth Registration (Public: Strictly assigns role 'customer')
       if (req.method === 'POST' && cleanUrl === '/api/auth/register') {
+        const clientIp = getClientIp(req);
+        const rl = checkRateLimit(rateLimitBuckets.register, clientIp, 10);
+        if (!rl.allowed) {
+          return sendJson(res, 429, { ok: false, error: 'Too many registration attempts. Please try again later.' }, {
+            'Retry-After': String(rl.retryAfterSeconds)
+          });
+        }
         const body = await readBody(req);
         const user = db.registerUser(body);
         const token = db.createSession(user);
         return sendJson(res, 201, { ok: true, user, token }, {
-          'Set-Cookie': `nefertum_session=${token}; Path=/; HttpOnly; SameSite=Lax`
+          'Set-Cookie': buildSessionCookie(req, token)
         });
       }
 
       // 2. Auth Login (Customer, Worker, Admin)
       if (req.method === 'POST' && cleanUrl === '/api/auth/login') {
-        const clientIp = req.socket.remoteAddress || '127.0.0.1';
-        if (!checkLoginRateLimit(clientIp)) {
-          return sendJson(res, 429, { ok: false, error: 'Too many login attempts. Please wait 15 minutes.' });
+        const clientIp = getClientIp(req);
+        const rl = checkRateLimit(rateLimitBuckets.login, clientIp, 5);
+        if (!rl.allowed) {
+          return sendJson(res, 429, { ok: false, error: 'Too many login attempts. Please wait 15 minutes.' }, {
+            'Retry-After': String(rl.retryAfterSeconds)
+          });
         }
         const body = await readBody(req);
         const user = db.authenticateUser(body.email, body.password);
         if (!user) {
           return sendJson(res, 401, { ok: false, error: 'Invalid email or password' });
         }
-        loginAttempts.delete(clientIp);
+        rateLimitBuckets.login.delete(clientIp);
         const token = db.createSession(user);
         return sendJson(res, 200, { ok: true, user, token }, {
-          'Set-Cookie': `nefertum_session=${token}; Path=/; HttpOnly; SameSite=Lax`
+          'Set-Cookie': buildSessionCookie(req, token)
         });
       }
 
@@ -639,7 +764,7 @@ const server = http.createServer(async (req, res) => {
           db.deleteSession(session.token);
         }
         return sendJson(res, 200, { ok: true, success: true }, {
-          'Set-Cookie': 'nefertum_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT'
+          'Set-Cookie': buildSessionCookie(req, '', { clear: true })
         });
       }
 
@@ -668,6 +793,13 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (cleanUrl === '/api/orders' && req.method === 'POST') {
+        const clientIp = getClientIp(req);
+        const rl = checkRateLimit(rateLimitBuckets.orders, clientIp, 20);
+        if (!rl.allowed) {
+          return sendJson(res, 429, { ok: false, error: 'Too many order submissions. Please wait shortly.' }, {
+            'Retry-After': String(rl.retryAfterSeconds)
+          });
+        }
         const session = getAuthSession(req);
         const userId = session ? session.userId : 'guest';
         const body = await readBody(req);
@@ -677,6 +809,13 @@ const server = http.createServer(async (req, res) => {
 
       // 6b. Public Guest & Patron Order Tracking (Order ID + Recipient Phone verification)
       if (cleanUrl === '/api/orders/track' && req.method === 'GET') {
+        const clientIp = getClientIp(req);
+        const rl = checkRateLimit(rateLimitBuckets.orderTrack, clientIp, 30);
+        if (!rl.allowed) {
+          return sendJson(res, 429, { ok: false, error: 'Too many order tracking lookups. Please try again shortly.' }, {
+            'Retry-After': String(rl.retryAfterSeconds)
+          });
+        }
         const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
         const orderId = urlObj.searchParams.get('orderId') || '';
         const phone = urlObj.searchParams.get('phone') || '';
@@ -712,8 +851,7 @@ const server = http.createServer(async (req, res) => {
         const html = renderInvoiceHtml(order);
         res.writeHead(200, {
           'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-store',
-          ...DEFAULT_SECURITY_HEADERS
+          ...getSecurityHeaders(req, { isHtml: true, noStore: true, noIndex: true })
         });
         return res.end(html);
       }
@@ -755,6 +893,15 @@ const server = http.createServer(async (req, res) => {
 
       // 9b. Customer & Staff Concierge Chat: GET & POST /api/chat
       if (cleanUrl === '/api/chat') {
+        if (req.method === 'POST') {
+          const clientIp = getClientIp(req);
+          const rl = checkRateLimit(rateLimitBuckets.chat, clientIp, 60);
+          if (!rl.allowed) {
+            return sendJson(res, 429, { ok: false, error: 'Too many chat messages. Please slow down.' }, {
+              'Retry-After': String(rl.retryAfterSeconds)
+            });
+          }
+        }
         const session = requireAuth(req, res);
         if (!session) return;
 
@@ -795,6 +942,15 @@ const server = http.createServer(async (req, res) => {
       const chatMatch = cleanUrl.match(/^\/api\/chat\/([^/]+)$/);
       if (chatMatch && cleanUrl !== '/api/chat/threads') {
         const orderId = chatMatch[1];
+        if (req.method === 'POST') {
+          const clientIp = getClientIp(req);
+          const rl = checkRateLimit(rateLimitBuckets.chat, clientIp, 60);
+          if (!rl.allowed) {
+            return sendJson(res, 429, { ok: false, error: 'Too many chat messages. Please slow down.' }, {
+              'Retry-After': String(rl.retryAfterSeconds)
+            });
+          }
+        }
         const session = requireAuth(req, res);
         if (!session) return;
 
@@ -896,9 +1052,12 @@ const server = http.createServer(async (req, res) => {
 
       // 15. Patron Reviews & 5-Star Histogram (Public GET/POST + Staff/Admin Moderation)
       if (cleanUrl === '/api/reviews' && req.method === 'POST') {
-        const clientIp = req.socket.remoteAddress || '127.0.0.1';
-        if (!checkReviewRateLimit(clientIp)) {
-          return sendJson(res, 429, { ok: false, error: 'Too many review submissions. Please try again shortly.' });
+        const clientIp = getClientIp(req);
+        const rl = checkRateLimit(rateLimitBuckets.reviews, clientIp, 25);
+        if (!rl.allowed) {
+          return sendJson(res, 429, { ok: false, error: 'Too many review submissions. Please try again shortly.' }, {
+            'Retry-After': String(rl.retryAfterSeconds)
+          });
         }
         const session = getAuthSession(req);
         const body = await readBody(req);
@@ -947,71 +1106,147 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // ==================== STATIC FILE & PAGE SERVING ====================
-  // Strictly prevent disclosure of confidential supplier cost catalogs, scripts, and private configs
-  const lowerUrl = cleanUrl.toLowerCase();
-  if (
-    lowerUrl.includes('/src/data/') ||
-    lowerUrl.includes('/data/') ||
-    lowerUrl.includes('nerfertum_catalog') ||
-    lowerUrl.includes('curatedcatalog') ||
-    lowerUrl.includes('ateliercatalog') ||
-    lowerUrl.includes('expressionscatalog') ||
-    lowerUrl.includes('pricingconfig') ||
-    lowerUrl.startsWith('/scripts/') ||
-    lowerUrl.startsWith('/.') ||
-    lowerUrl.includes('..') ||
-    lowerUrl === '/package.json' ||
-    lowerUrl === '/package-lock.json' ||
-    lowerUrl === '/test.js' ||
-    lowerUrl === '/firestore.rules' ||
-    lowerUrl === '/draft_firestore.rules' ||
-    lowerUrl === '/firebase-blueprint.json' ||
-    lowerUrl === '/security_spec.md' ||
-    lowerUrl === '/eslint.config.mjs' ||
-    lowerUrl === '/firestore.rules.test.ts'
-  ) {
-    res.statusCode = 403;
-    return res.end('Forbidden');
+  // ==================== STATIC FILE & PAGE SERVING (STRICT ALLOWLIST) ====================
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      ...getSecurityHeaders(req)
+    });
+    return res.end('Method Not Allowed');
+  }
+
+  if (cleanUrl.includes('\\') || cleanUrl.includes('\0')) {
+    res.writeHead(400, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      ...getSecurityHeaders(req)
+    });
+    return res.end('Bad Request');
   }
 
   let decodedUrl;
   try {
     decodedUrl = decodeURIComponent(cleanUrl);
   } catch (e) {
-    decodedUrl = cleanUrl;
+    res.writeHead(400, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      ...getSecurityHeaders(req)
+    });
+    return res.end('Bad Request');
   }
 
-  let filePath;
-  if (decodedUrl === '/admin' || decodedUrl === '/dashboard' || decodedUrl.startsWith('/admin/') || decodedUrl.startsWith('/dashboard/')) {
-    filePath = path.join(ROOT, 'admin.html');
-  } else {
-    filePath = path.join(ROOT, decodedUrl === '/' ? 'index.html' : decodedUrl);
+  if (decodedUrl.includes('\\') || decodedUrl.includes('\0')) {
+    res.writeHead(400, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      ...getSecurityHeaders(req)
+    });
+    return res.end('Bad Request');
   }
 
-  // Prevent directory traversal
-  const safeRoot = ROOT.endsWith(path.sep) ? ROOT : ROOT + path.sep;
-  if (filePath !== ROOT && !filePath.startsWith(safeRoot)) {
-    res.statusCode = 403;
+  const rawSegments = decodedUrl.split('/').filter(Boolean);
+  if (rawSegments.some(seg => seg === '..' || (seg.startsWith('.') && seg !== '.'))) {
+    res.writeHead(403, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      ...getSecurityHeaders(req)
+    });
     return res.end('Forbidden');
+  }
+
+  const normalizedUrl = path.posix.normalize(decodedUrl);
+  const normSegments = normalizedUrl.split('/').filter(Boolean);
+  if (normSegments.some(seg => seg === '..' || seg.startsWith('.'))) {
+    res.writeHead(403, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      ...getSecurityHeaders(req)
+    });
+    return res.end('Forbidden');
+  }
+
+  let filePath = null;
+  let isHtml = false;
+  let noStore = false;
+  let noIndex = false;
+  let overrideExt = null;
+
+  if (normalizedUrl === '/' || normalizedUrl === '/index.html') {
+    filePath = path.join(ROOT, 'index.html');
+    isHtml = true;
+  } else if (
+    normalizedUrl === '/admin' ||
+    normalizedUrl === '/admin/' ||
+    normalizedUrl === '/admin.html' ||
+    normalizedUrl === '/dashboard' ||
+    normalizedUrl === '/dashboard/'
+  ) {
+    filePath = path.join(ROOT, 'admin.html');
+    isHtml = true;
+    noStore = true;
+    noIndex = true;
+  } else if (normalizedUrl === '/favicon.ico') {
+    filePath = path.join(ROOT, 'assets', 'favicon.svg');
+    overrideExt = '.svg';
+  } else if (normalizedUrl.startsWith('/assets/')) {
+    const rel = normalizedUrl.slice('/assets/'.length);
+    const lowerRel = rel.toLowerCase();
+    const ext = path.posix.extname(lowerRel);
+    const allowedAssetsExts = new Set(['.js', '.mjs', '.css', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.woff2', '.woff']);
+    const isBlockedAsset = lowerRel.endsWith('.test.js') || lowerRel.endsWith('.test.mjs') || lowerRel.endsWith('.map');
+    const isAllowedJson = normalizedUrl === '/assets/publicCatalog.json';
+    if (!isBlockedAsset && (allowedAssetsExts.has(ext) || isAllowedJson)) {
+      const assetsRoot = path.resolve(ROOT, 'assets');
+      const resolved = path.resolve(assetsRoot, rel);
+      if (resolved.startsWith(assetsRoot + path.sep)) {
+        filePath = resolved;
+      }
+    }
+  } else if (normalizedUrl.startsWith('/public/')) {
+    const rel = normalizedUrl.slice('/public/'.length);
+    const ext = path.posix.extname(rel.toLowerCase());
+    const allowedPublicExts = new Set(['.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.woff2', '.woff']);
+    if (allowedPublicExts.has(ext)) {
+      const publicRoot = path.resolve(ROOT, 'public');
+      const resolved = path.resolve(publicRoot, rel);
+      if (resolved.startsWith(publicRoot + path.sep)) {
+        filePath = resolved;
+      }
+    }
+  } else if (normalizedUrl.startsWith('/src/assets/images/')) {
+    const rel = normalizedUrl.slice('/src/assets/images/'.length);
+    const ext = path.posix.extname(rel.toLowerCase());
+    const allowedImageExts = new Set(['.jpg', '.jpeg', '.png', '.webp', '.svg']);
+    if (allowedImageExts.has(ext)) {
+      const imagesRoot = path.resolve(ROOT, 'src', 'assets', 'images');
+      const resolved = path.resolve(imagesRoot, rel);
+      if (resolved.startsWith(imagesRoot + path.sep)) {
+        filePath = resolved;
+      }
+    }
+  }
+
+  if (!filePath) {
+    res.writeHead(404, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      ...getSecurityHeaders(req)
+    });
+    return res.end('Not Found');
   }
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
-      const ext = path.extname(cleanUrl).toLowerCase();
-      if (ext || cleanUrl.startsWith('/assets/')) {
-        res.statusCode = 404;
-        return res.end('Not Found');
-      }
-      // SPA fallback
-      filePath = path.join(ROOT, 'index.html');
+      res.writeHead(404, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        ...getSecurityHeaders(req)
+      });
+      return res.end('Not Found');
     }
-    const ext = path.extname(filePath).toLowerCase();
+    const ext = overrideExt || path.extname(filePath).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
-      ...DEFAULT_SECURITY_HEADERS
+      'Cache-Control': noStore ? 'no-store' : 'no-cache',
+      ...getSecurityHeaders(req, { isHtml, noStore, noIndex })
     });
+    if (req.method === 'HEAD') {
+      return res.end();
+    }
     fs.createReadStream(filePath).pipe(res);
   });
 });

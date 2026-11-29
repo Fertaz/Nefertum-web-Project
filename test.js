@@ -1112,6 +1112,61 @@ async function runTests() {
         await request('PUT', '/api/customer/profile', { wardrobe: [], wardrobeFormats: {} }, { Cookie: customerCookie });
         console.log('✔ Bundles (COMBO-DUO/TRIO), post-coupon delivery math, uncapped coupons, tracker stages & Wardrobe profile sync verified');
 
+        // 8r. M1 Security Lockdown Suite (Strict Allowlist, CSP/HSTS/Permissions-Policy, Cookies, CSRF, Rate Limits, Demo Credential Removal)
+        for (const blockedPath of ['/db.js', '/server.js', '/package.json', '/firestore.rules', '/src/firebase/client.ts', '/assets/editorial-logic.test.mjs', '/README.md', '/api', '/nonexistent-route']) {
+          const r = await request('GET', blockedPath);
+          assert.strictEqual(r.status, 404, `Non-allowlisted path ${blockedPath} must return 404, got ${r.status}`);
+        }
+        assert.strictEqual((await request('GET', '/assets/%2e%2e/db.js')).status, 403, 'Encoded traversal must return 403');
+        assert.strictEqual((await request('GET', '/assets/.env')).status, 403, 'Hidden dotfile segment must return 403');
+        assert.strictEqual((await request('GET', '/gesso')).status, 301, '/gesso must 301 redirect to /');
+        assert.strictEqual((await request('GET', '/assets/publicCatalog.json')).status, 200, 'publicCatalog.json must remain allowlisted');
+        assert.strictEqual((await request('GET', '/src/assets/images/nefertum_hero_sanctuary_1795070136056.jpg')).status, 200, 'Storefront images under /src/assets/images/ must remain allowlisted');
+
+        const homeRes = await request('GET', '/');
+        assert.strictEqual(homeRes.status, 200);
+        assert.strictEqual(homeRes.headers['x-content-type-options'], 'nosniff');
+        assert.strictEqual(homeRes.headers['x-frame-options'], 'SAMEORIGIN');
+        assert(homeRes.headers['permissions-policy'], 'Permissions-Policy must be set');
+        assert.strictEqual(homeRes.headers['strict-transport-security'], undefined, 'HSTS must NOT be set on plain HTTP');
+        assert(homeRes.headers['content-security-policy'] && homeRes.headers['content-security-policy'].includes('https://apis.google.com') && homeRes.headers['content-security-policy'].includes('https://*.firebaseapp.com'), 'CSP frame-src must allow apis.google.com and *.firebaseapp.com');
+
+        const adminRes = await request('GET', '/admin');
+        assert.strictEqual(adminRes.status, 200);
+        assert.strictEqual(adminRes.headers['cache-control'], 'no-store');
+        assert.strictEqual(adminRes.headers['x-robots-tag'], 'noindex, nofollow');
+        assert(!adminRes.body.includes('Admin@2026') && !adminRes.body.includes('Worker@2026') && !adminRes.body.includes('quick-login-admin'), 'admin.html must not contain demo credentials or quick-login buttons');
+
+        const editorialJsText = fs.readFileSync(path.join(__dirname, 'assets', 'editorial.js'), 'utf8');
+        assert(!editorialJsText.includes('Customer@2026') && !editorialJsText.includes('btn-demo-patron'), 'assets/editorial.js must not contain demo patron credentials or button');
+
+        // Conditional HSTS + Cookie ; Secure over HTTPS proxy, plus logout clear attributes
+        const httpsLogin = await request('POST', '/api/auth/login', {
+          email: 'customer@nefertum.com.bd',
+          password: 'Customer@2026'
+        }, { 'X-Forwarded-Proto': 'https' });
+        assert.strictEqual(httpsLogin.status, 200);
+        assert(httpsLogin.headers['strict-transport-security'], 'HTTPS proxy request must include HSTS');
+        assert(httpsLogin.headers['set-cookie'][0].includes('; Secure') && httpsLogin.headers['set-cookie'][0].includes('Max-Age=604800'), 'HTTPS login cookie must include ; Secure and Max-Age=604800');
+        const httpsLogout = await request('POST', '/api/auth/logout', null, { 'X-Forwarded-Proto': 'https', Cookie: httpsLogin.headers['set-cookie'][0].split(';')[0] });
+        assert.strictEqual(httpsLogout.status, 200);
+        assert(httpsLogout.headers['set-cookie'][0].includes('HttpOnly') && httpsLogout.headers['set-cookie'][0].includes('SameSite=Lax') && httpsLogout.headers['set-cookie'][0].includes('Max-Age=0') && httpsLogout.headers['set-cookie'][0].includes('; Secure'), 'Logout cookie must clear with HttpOnly, SameSite=Lax, Max-Age=0, and conditional Secure');
+
+        // CSRF rejections on mutating /api/*
+        assert.strictEqual((await request('POST', '/api/orders', {}, { Origin: 'https://evil.example' })).status, 403, 'Cross-origin Origin header must be rejected 403');
+        assert.strictEqual((await request('POST', '/api/orders', {}, { Origin: 'null' })).status, 403, 'Origin: null must be rejected 403');
+        assert.strictEqual((await request('POST', '/api/orders', {}, { 'Sec-Fetch-Site': 'cross-site' })).status, 403, 'Sec-Fetch-Site: cross-site must be rejected 403');
+
+        // Rate limit on login (5/15m, 6th returns 429 with Retry-After)
+        for (let i = 0; i < 5; i++) {
+          const failLogin = await request('POST', '/api/auth/login', { email: 'customer@nefertum.com.bd', password: 'WrongPassword!' });
+          assert.strictEqual(failLogin.status, 401);
+        }
+        const rateLimitedLogin = await request('POST', '/api/auth/login', { email: 'customer@nefertum.com.bd', password: 'WrongPassword!' });
+        assert.strictEqual(rateLimitedLogin.status, 429, '6th failed login must return 429');
+        assert(Number(rateLimitedLogin.headers['retry-after']) >= 1, '429 must include Retry-After header');
+        console.log('✔ M1 Security Lockdown (strict allowlist, CSP/HSTS/Cookies, CSRF, Rate Limits, Demo Credential Removal) verified');
+
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();
       } catch (err) {

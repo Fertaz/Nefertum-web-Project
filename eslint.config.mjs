@@ -7,6 +7,7 @@ export default [
       'node_modules/**/*',
       'assets/*-*.js',
       'assets/firebase-client.bundle.js',
+      'assets/rubber-segments.bundle.js',
       'public/**/*',
       '.playwright-cli/**/*'
     ]
