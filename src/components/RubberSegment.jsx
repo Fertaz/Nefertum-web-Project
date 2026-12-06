@@ -43,6 +43,7 @@ export default function RubberSegment({
   draggable = true,
   disabled = false,
   className = '',
+  getSlotProps,
   'aria-label': ariaLabel = 'Segmented control'
 }) {
   const normalized = useMemo(() => normalizeItems(items), [items]);
@@ -74,6 +75,7 @@ export default function RubberSegment({
   const animControlsRef = useRef([]);
   const timersRef = useRef([]);
   const dragRef = useRef(null);
+  const pointerCommittedRef = useRef(false);
 
   const left = useMotionValue(0);
   const right = useMotionValue(0);
@@ -362,12 +364,16 @@ export default function RubberSegment({
       const projected = Math.abs(v) >= FLICK && glide > 0 ? center + project(v, glide) : center;
       const targetIdx = nearestSlot(slotsRef.current, projected);
       const usedMomentum = Math.abs(v) >= FLICK;
+      pointerCommittedRef.current = true;
+      setTimeout(() => { pointerCommittedRef.current = false; }, 0);
       commitIndex(targetIdx, { momentum: usedMomentum, velocity: v });
       return;
     }
 
     // Tap (did not drag past deadzone)
     if (!cancelled && Number.isInteger(d.clickedIdx) && d.clickedIdx >= 0 && d.clickedIdx < normalized.length) {
+      pointerCommittedRef.current = true;
+      setTimeout(() => { pointerCommittedRef.current = false; }, 0);
       commitIndex(d.clickedIdx);
     }
   };
@@ -440,9 +446,11 @@ export default function RubberSegment({
 
         {normalized.map((item, idx) => {
           const isActive = idx === activeIdx;
+          const extraProps = (typeof getSlotProps === 'function' ? getSlotProps(item, idx) : null) || {};
           return (
             <button
               key={item.value || idx}
+              {...extraProps}
               ref={el => {
                 slotRefs.current[idx] = el;
               }}
@@ -455,11 +463,12 @@ export default function RubberSegment({
               data-value={item.value}
               className={`rubber-segment__slot ${isActive ? 'is-active' : ''}`}
               onKeyDown={e => handleKeyDown(e, idx)}
-              onClick={e => {
-                // Handle programmatic .click() or keyboard activation when pointer flow didn't fire
-                if (e.detail === 0) {
-                  commitIndex(idx);
+              onClick={() => {
+                if (pointerCommittedRef.current) {
+                  pointerCommittedRef.current = false;
+                  return;
                 }
+                commitIndex(idx);
               }}
             >
               {item.icon ? <span className="rubber-segment__icon">{item.icon}</span> : null}

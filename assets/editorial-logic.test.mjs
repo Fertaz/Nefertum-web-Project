@@ -87,3 +87,67 @@ test('computeFragranceMetrics and matchFragrances return calibrated olfactory pr
   assert.equal(picks[0].formatKey, 'decant');
   assert.ok(picks[0].price > 0 && picks[0].price < 2000);
 });
+
+test('calculateBagTotals applies COMBO-DUO, COMBO-TRIO, and legacy isCombo pair discounts before DECANT8 coupon threshold', () => {
+  const decant8 = { code: 'DECANT8', type: 'percent', value: 8, minOrder: 3499, maxDiscount: 5000 };
+
+  // 1) COMBO-DUO (-৳400): 5300 -> 4900 after combo; DECANT8 applies on 4900 -> 392 off -> 4508 + 80 = 4588
+  const duoTotals = calculateBagTotals([
+    {
+      id: 'COMBO-DUO-A1-A2',
+      name: "The Collector's Duet",
+      format: '2x 50ml Flacons',
+      price: 5300,
+      qty: 1,
+      isCombo: true,
+      comboType: 'duo',
+      comboIds: ['A1', 'A2']
+    }
+  ], { zone: 'inside_dhaka', appliedCoupon: decant8 });
+  assert.equal(duoTotals.rawSubtotal, 5300);
+  assert.equal(duoTotals.comboDiscount, 400);
+  assert.equal(duoTotals.subtotalAfterCombo, 4900);
+  assert.equal(duoTotals.couponValid, true);
+  assert.equal(duoTotals.couponDiscount, 392);
+  assert.equal(duoTotals.subtotal, 4508);
+  assert.equal(duoTotals.deliveryCost, 80);
+  assert.equal(duoTotals.finalTotal, 4588);
+
+  // 2) COMBO-TRIO (৳1,250 cap): 1470 -> 1250 (-220). With 2200 item: raw=3670 >= 3499, subtotalAfterCombo=3450 < 3499 -> DECANT8 invalid
+  const trioTotals = calculateBagTotals([
+    {
+      id: 'COMBO-TRIO-A1-A2-A3',
+      name: 'The Discovery Triptych',
+      format: '3x 10ml Travel Decants',
+      price: 1470,
+      qty: 1,
+      isCombo: true,
+      comboType: 'trio',
+      comboIds: ['A1', 'A2', 'A3']
+    },
+    { id: 'B6', name: 'Dhaka Monsoon Petrichor', format: '30ml Flacon', price: 2200, qty: 1 }
+  ], { zone: 'inside_dhaka', appliedCoupon: decant8 });
+  assert.equal(trioTotals.rawSubtotal, 3670);
+  assert.equal(trioTotals.comboDiscount, 220);
+  assert.equal(trioTotals.subtotalAfterCombo, 3450);
+  assert.equal(trioTotals.couponValid, false);
+  assert.equal(trioTotals.couponDiscount, 0);
+  assert.equal(trioTotals.subtotal, 3450);
+  assert.equal(trioTotals.deliveryCost, 80);
+  assert.equal(trioTotals.finalTotal, 3530);
+
+  // 3) Legacy isCombo pairs: 2 items -> -৳400, 1 odd item -> 0 extra discount
+  const legacyPairTotals = calculateBagTotals([
+    { id: 'A1', name: 'Lotus Sacré', format: '50ml Flacon', price: 2450, qty: 1, isCombo: true },
+    { id: 'A2', name: 'Smoked Agarwood 1984', format: '50ml Flacon', price: 2850, qty: 1, isCombo: true },
+    { id: 'A3', name: 'Nile Iris', format: '50ml Flacon', price: 2350, qty: 1, isCombo: true }
+  ], { zone: 'outside_dhaka', appliedCoupon: decant8 });
+  assert.equal(legacyPairTotals.rawSubtotal, 7650);
+  assert.equal(legacyPairTotals.comboDiscount, 400);
+  assert.equal(legacyPairTotals.subtotalAfterCombo, 7250);
+  assert.equal(legacyPairTotals.couponValid, true);
+  assert.equal(legacyPairTotals.couponDiscount, 580);
+  assert.equal(legacyPairTotals.subtotal, 6670);
+  assert.equal(legacyPairTotals.deliveryCost, 0);
+  assert.equal(legacyPairTotals.finalTotal, 6670);
+});

@@ -702,7 +702,50 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // 0e. Admin Catalog Reload / Re-import
+      // 0e. Public Storefront Configuration (Merchant Wallets)
+      if (req.method === 'GET' && cleanUrl === '/api/config') {
+        return sendJson(res, 200, {
+          ok: true,
+          merchants: {
+            bkash: process.env.NEFERTUM_BKASH_MERCHANT || '01712-345678',
+            nagad: process.env.NEFERTUM_NAGAD_MERCHANT || '01912-876543'
+          }
+        });
+      }
+
+      // 0f. Public Brands Directory API
+      if (req.method === 'GET' && cleanUrl === '/api/brands') {
+        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const brands = catalogService.getAllBrands();
+        const payload = { ok: true, total: brands.length, brands };
+        if (urlObj.searchParams.get('detailed') === 'true') {
+          const allItems = catalogService.queryCatalog({ limit: 3000 }).items || [];
+          const counts = new Map();
+          for (const item of allItems) {
+            if (item.brand) counts.set(item.brand, (counts.get(item.brand) || 0) + 1);
+            if (item.inspiredBy && item.inspiredBy !== item.brand) {
+              counts.set(item.inspiredBy, (counts.get(item.inspiredBy) || 0) + 1);
+            }
+          }
+          payload.brandCounts = Array.from(counts.entries())
+            .map(([name, count]) => ({ name, count }))
+            .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+        }
+        return sendJson(res, 200, payload);
+      }
+
+      // 0g. Public Accords Directory API
+      if (req.method === 'GET' && cleanUrl === '/api/accords') {
+        const accords = catalogService.getAllAccords();
+        return sendJson(res, 200, {
+          ok: true,
+          total: accords.length,
+          accords,
+          accordStats: catalogService.getDetailedAccords()
+        });
+      }
+
+      // 0h. Admin Catalog Reload / Re-import
       if (req.method === 'POST' && cleanUrl === '/api/catalog/import') {
         const session = requireRole(req, res, ['admin']);
         if (!session) return;
@@ -1098,11 +1141,68 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { ok: true, deleted });
       }
 
+      // 16. Newsletter Subscription & Admin Ledger
+      if (cleanUrl === '/api/newsletter' && req.method === 'POST') {
+        const clientIp = getClientIp(req);
+        const rl = checkRateLimit(rateLimitBuckets.newsletter, clientIp, 15);
+        if (!rl.allowed) {
+          return sendJson(res, 429, { ok: false, error: 'Too many newsletter requests. Please try again later.' }, {
+            'Retry-After': String(rl.retryAfterSeconds)
+          });
+        }
+        const body = await readBody(req);
+        const result = db.subscribeNewsletter(body);
+        return sendJson(res, result.alreadySubscribed ? 200 : 201, {
+          ok: true,
+          alreadySubscribed: result.alreadySubscribed,
+          subscriber: result.subscriber
+        });
+      }
+
+      if (cleanUrl === '/api/admin/newsletter' && req.method === 'GET') {
+        const session = requireRole(req, res, ['admin']);
+        if (!session) return;
+        const subscribers = db.getNewsletterSubscribers(session.role);
+        return sendJson(res, 200, { ok: true, subscribers });
+      }
+
+      // 17. Atelier Custom Series Commissions
+      if (cleanUrl === '/api/commissions' && req.method === 'POST') {
+        const clientIp = getClientIp(req);
+        const rl = checkRateLimit(rateLimitBuckets.commissions, clientIp, 15);
+        if (!rl.allowed) {
+          return sendJson(res, 429, { ok: false, error: 'Too many commission submissions. Please try again later.' }, {
+            'Retry-After': String(rl.retryAfterSeconds)
+          });
+        }
+        const session = getAuthSession(req);
+        const body = await readBody(req);
+        const commission = db.createCommission(session ? session.userId : 'guest', body);
+        return sendJson(res, 201, { ok: true, commission });
+      }
+
+      if (cleanUrl === '/api/commissions' && req.method === 'GET') {
+        const session = requireAuth(req, res);
+        if (!session) return;
+        const commissions = db.getCommissions(session.userId, session.role);
+        return sendJson(res, 200, { ok: true, commissions });
+      }
+
+      const adminCommissionMatch = cleanUrl.match(/^\/api\/admin\/commissions\/([^/]+)$/);
+      if (adminCommissionMatch && req.method === 'PUT') {
+        const session = requireRole(req, res, ['worker', 'admin']);
+        if (!session) return;
+        const commissionId = decodeURIComponent(adminCommissionMatch[1]);
+        const body = await readBody(req);
+        const commission = db.updateCommissionStatus(commissionId, body.status, session.role);
+        return sendJson(res, 200, { ok: true, commission });
+      }
+
       // Fallback for unhandled API routes
       return sendJson(res, 404, { error: 'API endpoint not found' });
     } catch (err) {
       console.error('API Error:', err);
-      return sendJson(res, 400, { ok: false, error: err.message || 'Internal Server Error' });
+      return sendJson(res, err.statusCode || 400, { ok: false, error: err.message || 'Internal Server Error' });
     }
   }
 

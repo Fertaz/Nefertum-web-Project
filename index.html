@@ -180,7 +180,10 @@
           <h2 class="s-h2" id="shop-heading" data-split-reveal>
             Sacred extracts,<br/>bestselling <span class="s-spark" aria-hidden="true">✧</span> <em>Fragrances</em>
           </h2>
-          <button class="s-head-link cursor-target" type="button" id="btn-toggle-catalog-view" data-cursor-label="Catalog" onclick="window.location.hash='#/explore'">Explore All 2,000+ Flacons →</button>
+          <div class="s-section-head__actions" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+            <button class="s-head-link cursor-target" type="button" id="btn-toggle-catalog-view" data-cursor-label="View Grid">View all flacons →</button>
+            <a class="s-head-link cursor-target" href="#/explore" data-cursor-label="Catalog">Explore All 2,078 Flacons →</a>
+          </div>
         </div>
 
         <div class="s-toolbar" aria-label="Filter fragrance catalog">
@@ -189,8 +192,8 @@
             <button class="s-tab" type="button" role="tab" aria-selected="false" data-range-filter="expressions">Expressions (Inspired)</button>
             <button class="s-tab" type="button" role="tab" aria-selected="false" data-range-filter="atelier">Atelier (Custom)</button>
             <button class="s-tab" type="button" role="tab" aria-selected="false" data-range-filter="curated">Curated (Authentic)</button>
+            <button class="s-tab" id="tab-vault" type="button" role="tab" aria-selected="false" data-range-filter="vault">Decant Vault</button>
           </div>
-          <span id="tab-vault" style="display:none" aria-hidden="true"></span>
 
           <div class="s-toolbar__right">
             <label for="family-filter-select" class="sr-only">Filter by olfactory family</label>
@@ -690,6 +693,41 @@
     </div>
   </div>
 
+  <!-- GOOGLE SHEETS PERFUME LIST MANAGER MODAL -->
+  <div class="s-modal" id="modal-sheets" role="dialog" aria-modal="true" aria-labelledby="sheets-modal-title">
+    <div class="s-modal__card">
+      <div class="s-modal__head">
+        <div>
+          <p class="s-modal__eyebrow">Google Workspace · Live Catalog Sync</p>
+          <h2 class="s-modal__title" id="sheets-modal-title">Google Sheets Perfume Manager</h2>
+        </div>
+        <button class="s-close-btn" type="button" data-close-overlay aria-label="Close Google Sheets manager">
+          <svg aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div id="sheets-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- LIVE CUSTOMER CONCIERGE LAUNCHER & PANEL -->
+  <button id="customer-concierge-launcher" class="s-concierge-launcher cursor-target" type="button" data-cursor-label="Concierge" aria-label="Open Atelier Concierge Chat" aria-expanded="false" aria-controls="customer-concierge-panel">
+    <svg aria-hidden="true"><use href="#i-mark"/></svg>
+    <span>Concierge</span>
+  </button>
+  <section id="customer-concierge-panel" class="s-concierge-panel" role="dialog" aria-modal="false" aria-labelledby="customer-concierge-title" hidden>
+    <div class="s-concierge-panel__head">
+      <div>
+        <p class="s-concierge-panel__eyebrow">Gulshan Atelier</p>
+        <h2 class="s-concierge-panel__title" id="customer-concierge-title">Atelier Concierge</h2>
+      </div>
+      <button type="button" class="s-close-btn" id="customer-concierge-close" aria-label="Close Atelier Concierge Chat">
+        <svg aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div id="customer-concierge-msgs" class="s-concierge-panel__msgs" aria-live="polite"></div>
+    <div id="customer-concierge-foot" class="s-concierge-panel__foot"></div>
+  </section>
+
   <div class="s-toast" id="s-toast" role="status" aria-live="polite"></div>
 
   
@@ -728,6 +766,9 @@
           <span>Filters</span>
         </button>
         <button type="button" class="nf-back-btn" id="nf-theme-toggle" aria-label="Toggle theme">◐</button>
+        <button type="button" class="nf-btn-filter" id="nf-btn-sheets" aria-label="Manage perfume catalog with Google Sheets">
+          <span>Sheets</span>
+        </button>
         <button type="button" class="nf-btn-bag" id="nf-btn-bag" onclick="window.NefertumStore?.openBag ? window.NefertumStore.openBag() : (window.location.hash='#shop')" aria-label="Open shopping bag">
           <svg style="width:16px;height:16px"><use href="#i-bag"/></svg>
           <span>Bag</span>
@@ -784,6 +825,10 @@
             <span>Atelier (Custom)</span>
             <span id="nf-count-atelier" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(75)</span>
           </button>
+          <button type="button" class="nf-side-link nf-range-tab" data-range="vault">
+            <span>Decant Vault</span>
+            <span id="nf-count-vault" class="s-mono" style="margin-left:auto;font-size:11px;opacity:0.7">(0)</span>
+          </button>
         </div>
 
         <div class="nf-sidebar__divider"></div>
@@ -817,9 +862,13 @@
             <svg style="width:14px;height:14px"><use href="#i-clock"/></svg>
             <span>My Orders &amp; Tracking</span>
           </button>
-          <button type="button" class="nf-side-link" onclick="document.getElementById('nav-auth-btn')?.click()">
+          <button type="button" class="nf-side-link" id="nf-nav-patron">
             <svg style="width:14px;height:14px"><use href="#i-user"/></svg>
             <span>Patron Portal / Sign In</span>
+          </button>
+          <button type="button" class="nf-side-link" id="nf-nav-sheets">
+            <svg style="width:14px;height:14px" aria-hidden="true"><use href="#i-dropper"/></svg>
+            <span>Google Sheets Sync</span>
           </button>
           <button type="button" class="nf-side-link" id="nf-side-theme-toggle">
             <span>Dark / Light Mode</span>
@@ -830,6 +879,8 @@
 
       <!-- Main Content -->
       <main class="nf-main">
+        <div class="s-sheets-banner" id="nf-sheets-source-banner" role="status" aria-live="polite" style="display:none"></div>
+
         <!-- Bento Grid Hero -->
         <section class="nf-bento" aria-label="Curated highlights">
           <a href="#/explore?range=curated" class="nf-bento__item nf-bento__item--hero">
@@ -859,10 +910,12 @@
             <span class="nf-results-count s-mono" id="nf-results-count">Loading fragrances...</span>
             <select id="nf-sort-select" class="nf-sort-select" aria-label="Sort fragrances">
               <option value="featured">Featured / Curated</option>
-              <option value="price_asc">Price: Low to High (৳)</option>
-              <option value="price_desc">Price: High to Low (৳)</option>
+              <option value="price-asc">Price: Low to High (৳)</option>
+              <option value="price-desc">Price: High to Low (৳)</option>
               <option value="rating">Patron Rating (5.0★)</option>
-              <option value="alpha">Alphabetical (A–Z)</option>
+              <option value="name-asc">Alphabetical (A–Z)</option>
+              <option value="newest">Newest Additions</option>
+              <option value="popular">Most Popular</option>
             </select>
           </div>
         </div>
@@ -911,6 +964,7 @@
             <option value="curated">Curated (Authentic)</option>
             <option value="expressions">Expressions (Inspired)</option>
             <option value="atelier">Atelier (Custom)</option>
+            <option value="vault">Decant Vault (2ml–10ml)</option>
           </select>
         </div>
 
@@ -1362,17 +1416,10 @@
 
     <!-- Storefront Promos & Drawers -->
     <div id="promo-ribbon">DECANT8: Complimentary Atelier Privileges</div>
-    <div id="tab-vault"></div>
     <div id="modal-search"></div>
     <div id="modal-brands"></div>
     <div id="wardrobe-drawer"></div>
     <div id="modal-order-track"></div>
-
-    <!-- Storefront Customer Concierge Interface -->
-    <button id="customer-concierge-launcher" type="button" aria-label="Open Atelier Concierge Chat"></button>
-    <div id="customer-concierge-panel">
-      <div id="customer-concierge-msgs"></div>
-    </div>
   </div>
 </body>
 </html>

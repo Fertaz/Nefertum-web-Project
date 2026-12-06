@@ -2,7 +2,5 @@
   "name": "NEFERTUM — The god of fragrance, reborn",
   "description": "Dhaka, Bangladesh · Luxury extraits, in-house custom atelier formulations, and curated authentic flacons.",
   "requestFramePermissions": [],
-  "capabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "capabilities": []
 }

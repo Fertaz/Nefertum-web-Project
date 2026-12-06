@@ -390,7 +390,7 @@ export function createGoogleSheetsManager({ openOverlay, closeOverlays, showToas
                 <p class="s-sheets-section-title" style="margin:0">Selected Spreadsheet</p>
                 <strong style="font-size:15px">${escapeHtml(ui.metadata.title)}</strong>
               </div>
-              <a href="${escapeHtml(ui.metadata.spreadsheetUrl)}" target="_blank" rel="noopener" style="font-size:12.5px;font-weight:600;color:#135334;text-decoration:underline">Open in Google Sheets ↗</a>
+              <a href="${escapeHtml(ui.metadata.spreadsheetUrl)}" target="_blank" rel="noopener" style="font-size:12.5px;font-weight:600;color:var(--moss,#2b5944);text-decoration:underline">Open in Google Sheets ↗</a>
             </div>
 
             <div style="margin-top:10px">

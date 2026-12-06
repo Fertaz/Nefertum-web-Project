@@ -26,7 +26,8 @@ const SHOP_RANGE_ITEMS = [
   { value: 'all', label: 'All Ranges' },
   { value: 'expressions', label: 'Expressions (Inspired)' },
   { value: 'atelier', label: 'Atelier (Custom)' },
-  { value: 'curated', label: 'Curated (Authentic)' }
+  { value: 'curated', label: 'Curated (Authentic)' },
+  { value: 'vault', label: 'Decant Vault' }
 ];
 
 const PRIMARY_NAV_ITEMS = [
@@ -82,6 +83,10 @@ function ShopRangeRubberSegment() {
       glide={100}
       draggable
       className="s-shop-rubber"
+      getSlotProps={item => ({
+        id: item.value === 'vault' ? 'tab-vault' : undefined,
+        'data-range-filter': item.value
+      })}
       aria-label="Fragrance range filter"
     />
   );

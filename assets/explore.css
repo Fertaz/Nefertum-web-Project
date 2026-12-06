@@ -1944,6 +1944,12 @@
   background: linear-gradient(135deg, #241f18 0%, #191612 100%);
 }
 
+[data-theme="dark"] .nf-explore-overlay .s-sheets-banner {
+  background: var(--sand);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
 [data-theme="dark"] .nf-bento__title,
 [data-theme="dark"] .nf-card__name,
 [data-theme="dark"] .nf-card__price-badge,
@@ -3383,6 +3389,20 @@
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
+}
+
+.nf-review-item__format {
+  background: var(--sand, #eae4d8);
+  color: var(--ink-soft, #3a342c);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .nf-review-item__format {
+  background: var(--sand);
+  color: var(--ink-soft);
 }
 
 .nf-review-item__date {

@@ -165,35 +165,63 @@ export function filterCatalog(items, { range = 'all', family = 'all', query = ''
 }
 
 export function calculateBagTotals(cartItems, { zone = 'inside_dhaka', appliedCoupon = null } = {}) {
-  const rawSubtotal = (cartItems || []).reduce((sum, item) => {
-    return sum + (Math.max(0, Number(item.price) || 0) * Math.max(1, Number(item.qty) || 1));
-  }, 0);
+  const items = Array.isArray(cartItems) ? cartItems : [];
+  let rawSubtotal = 0;
+  let bundleDiscounts = 0;
+  let legacyComboUnits = 0;
+  let itemCount = 0;
+
+  for (const item of items) {
+    if (!item) continue;
+    const qty = Math.max(1, Number(item.qty) || 1);
+    const unitPrice = Math.max(0, Number(item.price) || 0);
+    rawSubtotal += unitPrice * qty;
+    itemCount += qty;
+
+    const fragId = String(item.id || '');
+    const fmtStr = String(item.format || '');
+    const isDuoBundle = fragId.startsWith('COMBO-DUO') || item.comboType === 'duo' || (item.isCombo && /2x\s*50ml/i.test(fmtStr));
+    const isTrioBundle = fragId.startsWith('COMBO-TRIO') || item.comboType === 'trio' || (item.isCombo && /3x\s*10ml/i.test(fmtStr));
+
+    if (isDuoBundle) {
+      bundleDiscounts += 400 * qty;
+    } else if (isTrioBundle) {
+      bundleDiscounts += Math.max(0, unitPrice - 1250) * qty;
+    } else if (item.isCombo) {
+      legacyComboUnits += qty;
+    }
+  }
+
+  const legacyPairDiscount = legacyComboUnits >= 2 ? Math.floor(legacyComboUnits / 2) * 400 : 0;
+  const comboDiscount = Math.min(rawSubtotal, bundleDiscounts + legacyPairDiscount);
+  const subtotalAfterCombo = Math.max(0, rawSubtotal - comboDiscount);
 
   let couponDiscount = 0;
   let couponValid = false;
-  if (appliedCoupon && rawSubtotal >= (Number(appliedCoupon.minOrder ?? appliedCoupon.minSubtotal) || 0)) {
+  if (appliedCoupon && subtotalAfterCombo >= (Number(appliedCoupon.minOrder ?? appliedCoupon.minSubtotal) || 0)) {
     couponValid = true;
     if (appliedCoupon.type === 'percent') {
-      couponDiscount = Math.round(rawSubtotal * ((Number(appliedCoupon.value) || 0) / 100));
+      couponDiscount = Math.round(subtotalAfterCombo * ((Number(appliedCoupon.value) || 0) / 100));
     } else {
       couponDiscount = Math.round(Number(appliedCoupon.value) || 0);
     }
     if (appliedCoupon.maxDiscount && Number(appliedCoupon.maxDiscount) > 0) {
       couponDiscount = Math.min(couponDiscount, Math.round(Number(appliedCoupon.maxDiscount)));
     }
-    couponDiscount = Math.min(couponDiscount, rawSubtotal);
+    couponDiscount = Math.min(couponDiscount, subtotalAfterCombo);
   }
 
-  const subtotal = Math.max(0, rawSubtotal - couponDiscount);
+  const subtotal = Math.max(0, subtotalAfterCombo - couponDiscount);
   const deliveryCost = rawSubtotal > 0 ? calculateDelivery(zone, subtotal) : 0;
   const freeShippingRemaining = Math.max(0, 5000 - subtotal);
   const freeShippingPct = Math.min(100, Math.round((subtotal / 5000) * 100));
   const finalTotal = subtotal + deliveryCost;
-  const itemCount = (cartItems || []).reduce((sum, item) => sum + Math.max(1, Number(item.qty) || 1), 0);
 
   return {
     itemCount,
     rawSubtotal,
+    comboDiscount,
+    subtotalAfterCombo,
     couponDiscount,
     couponValid,
     subtotal,

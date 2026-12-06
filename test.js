@@ -638,6 +638,7 @@ async function runTests() {
           city: 'Dhaka',
           zone: 'inside_dhaka',
           paymentMethod: 'bkash',
+          paymentDetails: { senderPhone: '01712345678', trxId: 'BK2026COMBO' },
           notes: 'Special anniversary batch certificate requested.',
           discount: 400,
           items: [
@@ -1166,6 +1167,227 @@ async function runTests() {
         assert.strictEqual(rateLimitedLogin.status, 429, '6th failed login must return 429');
         assert(Number(rateLimitedLogin.headers['retry-after']) >= 1, '429 must include Retry-After header');
         console.log('✔ M1 Security Lockdown (strict allowlist, CSP/HSTS/Cookies, CSRF, Rate Limits, Demo Credential Removal) verified');
+
+        // 8s. M2 Storefront, Explore, Commerce Integrity & New API Suite
+        // 1) Multi-oil custom blend pricing (round50(avgSell + 250)) & atomic multi-oil stock deduction
+        const stockBeforeBlend = (await request('GET', '/api/products/stock', null, { Cookie: workerCookie })).json.stock;
+        const s234Before = stockBeforeBlend['NAT-234'] !== undefined ? stockBeforeBlend['NAT-234'] : 20;
+        const s235Before = stockBeforeBlend['NAT-235'] !== undefined ? stockBeforeBlend['NAT-235'] : 20;
+        const s236Before = stockBeforeBlend['NAT-236'] !== undefined ? stockBeforeBlend['NAT-236'] : 20;
+        const s237Before = stockBeforeBlend['NAT-237'] !== undefined ? stockBeforeBlend['NAT-237'] : 20;
+
+        const blendOrderRes = await request('POST', '/api/orders', {
+          customerName: 'Blend Patron',
+          phone: '01712345678',
+          address: 'Road 71, Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          items: [{
+            id: 'NAT-234-blend',
+            name: 'Apple Musk Custom Blend',
+            range: 'atelier',
+            format: 'Flacon (50ml)',
+            sizeMl: 50,
+            price: 1, // tampered — server must compute round50((750+750+2400)/3 + 250) = 1550
+            qty: 1,
+            blendOilIds: ['NAT-234', 'NAT-235', 'NAT-236']
+          }]
+        }, { Cookie: customerCookie });
+        assert.strictEqual(blendOrderRes.status, 201, `3-oil blend order must succeed, got ${blendOrderRes.status}: ${blendOrderRes.body}`);
+        assert.strictEqual(blendOrderRes.json.order.items[0].price, 1550, '3-oil 50ml blend must equal round50(1300 + 250) = 1550');
+        assert.deepStrictEqual(blendOrderRes.json.order.items[0].blendOilIds, ['NAT-234', 'NAT-235', 'NAT-236']);
+
+        const stockAfterBlend = (await request('GET', '/api/products/stock', null, { Cookie: workerCookie })).json.stock;
+        assert.strictEqual(stockAfterBlend['NAT-234'], s234Before - 1, 'Oil 1 stock must deduct');
+        assert.strictEqual(stockAfterBlend['NAT-235'], s235Before - 1, 'Oil 2 stock must deduct');
+        assert.strictEqual(stockAfterBlend['NAT-236'], s236Before - 1, 'Oil 3 stock must deduct');
+
+        // Reject > 3 blend oils
+        const tooManyBlendRes = await request('POST', '/api/orders', {
+          customerName: 'Blend Patron',
+          phone: '01712345678',
+          address: 'Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          items: [{ id: 'NAT-234-blend', format: 'Flacon (50ml)', sizeMl: 50, qty: 1, blendOilIds: ['NAT-234', 'NAT-235', 'NAT-236', 'NAT-237'] }]
+        });
+        assert.strictEqual(tooManyBlendRes.status, 400, 'Blend with > 3 oils must return 400');
+
+        // Partial insufficient stock on multi-oil blend must fail atomically with zero deduction on remaining oils
+        const partialStockFail = await request('POST', '/api/orders', {
+          customerName: 'Blend Patron',
+          phone: '01712345678',
+          address: 'Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          items: [{ id: 'NAT-237-blend', format: 'Flacon (50ml)', sizeMl: 50, qty: s237Before, blendOilIds: ['NAT-237', 'NAT-234', 'NAT-235'] }]
+        });
+        assert.strictEqual(partialStockFail.status, 400, 'Blend with partial insufficient stock must return 400');
+        const stockAfterFail = (await request('GET', '/api/products/stock', null, { Cookie: workerCookie })).json.stock;
+        assert.strictEqual(stockAfterFail['NAT-237'] !== undefined ? stockAfterFail['NAT-237'] : 20, s237Before, 'Failed blend must not deduct stock from NAT-237');
+
+        // 2) Unknown SKU & invalid COMBO-DUO / COMBO-TRIO rejections
+        const unknownSkuRes = await request('POST', '/api/orders', {
+          customerName: 'Bad SKU',
+          phone: '01712345678',
+          address: 'Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          items: [{ id: 'NONEXISTENT-SKU-999', format: '50ml Flacon', price: 1, qty: 1 }]
+        });
+        assert.strictEqual(unknownSkuRes.status, 400, 'Unknown SKU must be rejected with 400');
+
+        const badDuoRes = await request('POST', '/api/orders', {
+          customerName: 'Bad Duo',
+          phone: '01712345678',
+          address: 'Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          items: [{ id: 'COMBO-DUO-BAD', format: '2x 50ml Flacons', isCombo: true, comboType: 'duo', comboIds: ['A1'], qty: 1 }]
+        });
+        assert.strictEqual(badDuoRes.status, 400, 'COMBO-DUO without 2 valid SKUs must return 400');
+
+        const badTrioRes = await request('POST', '/api/orders', {
+          customerName: 'Bad Trio',
+          phone: '01712345678',
+          address: 'Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          items: [{ id: 'COMBO-TRIO-BAD', format: '3x 10ml Travel Decants', isCombo: true, comboType: 'trio', comboIds: ['A1', 'A2', 'NOPE'], qty: 1 }]
+        });
+        assert.strictEqual(badTrioRes.status, 400, 'COMBO-TRIO with unknown SKU must return 400');
+
+        // 3) Strict bKash / Nagad trxId & senderPhone validation
+        const missingTrxRes = await request('POST', '/api/orders', {
+          customerName: 'Wallet Tester',
+          phone: '01712345678',
+          address: 'Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'bkash',
+          paymentDetails: { senderPhone: '01712345678', trxId: '' },
+          items: [{ id: 'A1', format: '50ml Flacon', qty: 1 }]
+        });
+        assert.strictEqual(missingTrxRes.status, 400, 'bKash order missing trxId must return 400');
+
+        const badSenderPhoneRes = await request('POST', '/api/orders', {
+          customerName: 'Wallet Tester',
+          phone: '01712345678',
+          address: 'Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'nagad',
+          paymentDetails: { senderPhone: '12345', trxId: 'NG92834X' },
+          items: [{ id: 'A1', format: '50ml Flacon', qty: 1 }]
+        });
+        assert.strictEqual(badSenderPhoneRes.status, 400, 'Nagad order with invalid senderPhone must return 400');
+
+        // 4) Newsletter API & Admin Ledger
+        const newsEmail = `dispatch_${Date.now()}@nefertum-test.com`;
+        const newsNew = await request('POST', '/api/newsletter', { email: newsEmail, source: 'footer', consent: true });
+        assert.strictEqual(newsNew.status, 201, 'New newsletter subscription must return 201');
+        assert.strictEqual(newsNew.json.alreadySubscribed, false);
+        const newsDup = await request('POST', '/api/newsletter', { email: newsEmail, source: 'footer', consent: true });
+        assert.strictEqual(newsDup.status, 200, 'Duplicate newsletter subscription must return 200');
+        assert.strictEqual(newsDup.json.alreadySubscribed, true);
+        const newsBad = await request('POST', '/api/newsletter', { email: 'not-an-email' });
+        assert.strictEqual(newsBad.status, 400, 'Invalid newsletter email must return 400');
+        assert.strictEqual((await request('GET', '/api/admin/newsletter', null, { Cookie: customerCookie })).status, 403, 'Customer must be barred from /api/admin/newsletter');
+        const adminNews = await request('GET', '/api/admin/newsletter', null, { Cookie: adminCookie });
+        assert.strictEqual(adminNews.status, 200);
+        assert(adminNews.json.subscribers.some(s => s.email === newsEmail), 'Admin newsletter list must contain new subscriber');
+
+        // 5) Atelier Commissions API & Staff Workflow
+        const commGuest = await request('POST', '/api/commissions', {
+          patronName: 'Guest Commission',
+          phone: '01712345678',
+          email: 'guest.comm@nefertum-test.com',
+          accordFamily: 'Woody',
+          occasion: 'Evening',
+          inscription: 'NILE 2026',
+          notes: 'Oud and saffron balance'
+        });
+        assert.strictEqual(commGuest.status, 201, 'Guest commission submission must return 201');
+        const commAuth = await request('POST', '/api/commissions', {
+          patronName: 'Auth Patron',
+          phone: '01812345678',
+          accordFamily: 'Amber',
+          inscription: 'LOTUS'
+        }, { Cookie: customerCookie });
+        assert.strictEqual(commAuth.status, 201, 'Authenticated commission submission must return 201');
+        assert.strictEqual((await request('POST', '/api/commissions', { patronName: 'Bad', phone: '123' })).status, 400, 'Bad phone commission must return 400');
+        assert.strictEqual((await request('POST', '/api/commissions', { patronName: 'Long', phone: '01712345678', inscription: 'THIS INSCRIPTION IS OVER 18 CHARS' })).status, 400, 'Inscription > 18 chars must return 400');
+        assert.strictEqual((await request('GET', '/api/commissions')).status, 401, 'Unauthenticated GET /api/commissions must return 401');
+        const custComms = await request('GET', '/api/commissions', null, { Cookie: customerCookie });
+        assert.strictEqual(custComms.status, 200);
+        assert(custComms.json.commissions.every(c => c.userId === newCustomerId), 'Customer GET /api/commissions must return own commissions only');
+        const workerComms = await request('GET', '/api/commissions', null, { Cookie: workerCookie });
+        assert.strictEqual(workerComms.status, 200);
+        assert(workerComms.json.commissions.some(c => c.id === commGuest.json.commission.id), 'Worker GET /api/commissions must see all commissions');
+        assert.strictEqual((await request('PUT', `/api/admin/commissions/${commGuest.json.commission.id}`, { status: 'consulting' }, { Cookie: customerCookie })).status, 403, 'Customer must be barred from updating commission status');
+        const commUpd = await request('PUT', `/api/admin/commissions/${commGuest.json.commission.id}`, { status: 'consulting' }, { Cookie: workerCookie });
+        assert.strictEqual(commUpd.status, 200);
+        assert.strictEqual(commUpd.json.commission.status, 'consulting');
+        assert.strictEqual((await request('PUT', `/api/admin/commissions/${commGuest.json.commission.id}`, { status: 'bogus_status' }, { Cookie: workerCookie })).status, 400);
+
+        // 6) Public /api/brands, /api/accords & /api/config
+        const brandsRes = await request('GET', '/api/brands?detailed=true');
+        assert.strictEqual(brandsRes.status, 200);
+        assert(brandsRes.json.total > 0 && Array.isArray(brandsRes.json.brands) && Array.isArray(brandsRes.json.brandCounts));
+        const accordsRes = await request('GET', '/api/accords');
+        assert.strictEqual(accordsRes.status, 200);
+        assert(accordsRes.json.total >= 50 && Array.isArray(accordsRes.json.accords) && Array.isArray(accordsRes.json.accordStats));
+        const configRes = await request('GET', '/api/config');
+        assert.strictEqual(configRes.status, 200);
+        assert.strictEqual(configRes.json.merchants.bkash, '01712-345678');
+        assert.strictEqual(configRes.json.merchants.nagad, '01912-876543');
+
+        // 7) Reviews PII stripping & -blend SKU boundary
+        const pubRevA1 = await request('GET', '/api/reviews/A1');
+        assert.strictEqual(pubRevA1.status, 200);
+        assert(Array.isArray(pubRevA1.json.reviews) && pubRevA1.json.totalReviews >= 1, 'GET /api/reviews/A1 must return top-level reviews array and totalReviews >= 1');
+        assert.strictEqual(pubRevA1.json.summary, undefined, 'GET /api/reviews/:productId returns top-level summary fields without .summary wrapper');
+        assert(pubRevA1.json.reviews.every(r => r.userId === undefined), 'GET /api/reviews/:productId must strip userId');
+        assert.strictEqual((await request('POST', '/api/reviews', { productId: 'UNKNOWN-999', customerName: 'Test', rating: 5, comment: 'Nope' })).status, 400, 'Unknown SKU review must return 400');
+        const blendRev = await request('POST', '/api/reviews', {
+          productId: 'NAT-234-blend',
+          customerName: 'Blend Patron',
+          rating: 5,
+          format: 'Flacon (50ml)',
+          title: 'Smooth blend',
+          comment: 'Apple Musk blended cleanly with Black Oud.'
+        }, { Cookie: customerCookie });
+        assert.strictEqual(blendRev.status, 201, 'Review on -blend SKU must succeed with 201');
+        assert.strictEqual(blendRev.json.review.userId, undefined, 'POST /api/reviews response must strip userId');
+        await request('DELETE', `/api/admin/reviews/${blendRev.json.review.id}`, null, { Cookie: adminCookie });
+
+        // 8) metadata.json & M2 Frontend DOM/Client invariants
+        const metadataJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'metadata.json'), 'utf8'));
+        assert.deepStrictEqual(metadataJson.capabilities, [], 'metadata.json must have empty capabilities array');
+
+        const countOccurrences = (str, sub) => str.split(sub).length - 1;
+        assert.strictEqual(countOccurrences(latestIndexHtml, 'id="tab-vault"'), 1, 'index.html must contain #tab-vault exactly once');
+        assert.strictEqual(countOccurrences(latestIndexHtml, 'id="customer-concierge-launcher"'), 1, 'index.html must contain #customer-concierge-launcher exactly once');
+        assert.strictEqual(countOccurrences(latestIndexHtml, 'id="customer-concierge-panel"'), 1, 'index.html must contain #customer-concierge-panel exactly once');
+        assert.strictEqual(countOccurrences(latestIndexHtml, 'id="customer-concierge-msgs"'), 1, 'index.html must contain #customer-concierge-msgs exactly once');
+        for (const reqId of ['id="modal-sheets"', 'id="sheets-modal-body"', 'id="nf-btn-sheets"', 'id="nf-nav-sheets"', 'id="nf-sheets-source-banner"', 'id="nf-nav-patron"', 'id="nf-count-vault"']) {
+          assert(latestIndexHtml.includes(reqId), `index.html missing ${reqId}`);
+        }
+        assert(!editorialJsText.includes('01711-000000') && !editorialJsText.includes('01811-000000'), 'editorial.js must not contain fake merchant wallet numbers');
+        for (const fn of ['openSheetsManager', 'openOrderTracker', 'activateModalA11y', 'syncBodyScrollLock', '/api/newsletter', '/api/commissions', '/api/config']) {
+          assert(editorialJsText.includes(fn), `editorial.js missing ${fn}`);
+        }
+        const exploreJsText = fs.readFileSync(path.join(ROOT, 'assets', 'explore.js'), 'utf8');
+        for (const sym of ['itemHasTester', 'verifiedPurchase === true', 'blendOilIds', 'openOrderTracker', 'Array.isArray(data.reviews)']) {
+          assert(exploreJsText.includes(sym), `explore.js missing ${sym}`);
+        }
+        console.log('✔ M2 Storefront, Explore, Commerce Integrity, New APIs & Frontend DOM invariants verified');
 
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();

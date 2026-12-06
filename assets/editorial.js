@@ -14,6 +14,7 @@ import {
   searchLiveCatalog
 } from './editorial-logic.js';
 import { initEditorialMotion, refreshScrollReveals } from './editorial-motion.js';
+import { createGoogleSheetsManager } from './sheets-manager.js';
 
 let LIVE_CATALOG = [];
 let LIVE_CATALOG_BY_ID = new Map();
@@ -124,11 +125,15 @@ const STATE = {
   accountTab: 'orders',
   ritualState: { vibe: 'sovereign', occasion: 'evening', format: 'bottle', showResults: false },
   activeProductId: null,
-  activeProductFormat: 'bottle'
+  activeProductFormat: 'bottle',
+  merchantNumbers: { bkash: '01712-345678', nagad: '01912-876543' },
+  senderPhone: '',
+  trxId: ''
 };
 
 let activeOverlay = null;
 let lastFocusedElement = null;
+let deactivateOverlayA11y = null;
 let toastTimer = null;
 
 function escapeHtml(str) {
@@ -197,7 +202,27 @@ window.NefertumStore = {
   addToBag(item) {
     const fmt = item.formatKey || 'bottle';
     const formatLabel = item.format || `${item.sizeMl || 50}ml Flacon`;
-    const existing = STATE.cart.find(c => c.id === item.id && c.formatKey === fmt && c.format === formatLabel);
+    const blendKey = Array.isArray(item.blendOilIds) && item.blendOilIds.length
+      ? [...new Set(item.blendOilIds.map(String))].sort().join('+')
+      : '';
+    const comboKey = Array.isArray(item.comboIds) && item.comboIds.length
+      ? item.comboIds.map(String).join('+')
+      : '';
+    const existing = STATE.cart.find(c => {
+      const cBlend = Array.isArray(c.blendOilIds) && c.blendOilIds.length
+        ? [...new Set(c.blendOilIds.map(String))].sort().join('+')
+        : '';
+      const cCombo = Array.isArray(c.comboIds) && c.comboIds.length
+        ? c.comboIds.map(String).join('+')
+        : '';
+      return (
+        c.id === item.id &&
+        c.formatKey === fmt &&
+        c.format === formatLabel &&
+        cBlend === blendKey &&
+        cCombo === comboKey
+      );
+    });
     if (existing) {
       existing.qty = (existing.qty || 1) + (item.qty || 1);
     } else {
@@ -207,11 +232,15 @@ window.NefertumStore = {
         range: item.range || 'curated',
         formatKey: fmt,
         format: formatLabel,
-        sizeMl: item.sizeMl || parseInt(item.format) || 50,
+        sizeMl: item.sizeMl || parseInt(item.format, 10) || 50,
         concentration: item.concentration || (item.range === 'atelier' ? 'Pure Attar Oil' : 'Extrait de Parfum'),
         price: Number(item.price) || 0,
         photo: item.image || item.photo || '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg',
-        qty: item.qty || 1
+        qty: item.qty || 1,
+        ...(Array.isArray(item.blendOilIds) && item.blendOilIds.length ? { blendOilIds: [...item.blendOilIds] } : {}),
+        ...(item.isCombo ? { isCombo: true } : {}),
+        ...(item.comboType ? { comboType: item.comboType } : {}),
+        ...(Array.isArray(item.comboIds) && item.comboIds.length ? { comboIds: [...item.comboIds] } : {})
       });
     }
     STATE.lastOrderReceipt = null;
@@ -222,6 +251,18 @@ window.NefertumStore = {
   openBag() {
     renderCartDrawer();
     openOverlay(document.getElementById('cart-drawer'));
+  },
+  openSheetsManager() {
+    sheetsManager.open();
+  },
+  openOrderTracker() {
+    openOverlay(document.getElementById('modal-track'));
+  },
+  activateModalA11y(container, opts) {
+    return activateModalA11y(container, opts);
+  },
+  syncScrollLock() {
+    syncBodyScrollLock();
   },
   setRangeFilter(range, opts = {}) {
     const nextRange = String(range || 'all');
@@ -246,23 +287,115 @@ window.NefertumStore = {
 // ============================================================================
 // OVERLAY & ACCESSIBILITY MANAGEMENT
 // ============================================================================
+function syncBodyScrollLock() {
+  const editorialOpen = Boolean(
+    document.querySelector('.s-modal.is-open, .s-drawer.is-open, .s-mobile-drawer.is-open')
+  );
+  const wsModal = document.getElementById('nf-wholesale-modal');
+  const wsOpen = Boolean(wsModal && wsModal.style.display && wsModal.style.display !== 'none');
+  const exploreOpen = Boolean(
+    document.getElementById('nf-explore-overlay')?.classList.contains('is-active') ||
+    document.getElementById('nf-pdp-overlay')?.classList.contains('is-active') ||
+    document.getElementById('nf-filter-drawer')?.classList.contains('is-open') ||
+    wsOpen
+  );
+  const introLocked = document.body.classList.contains('is-intro-locked');
+  document.body.style.overflow = (editorialOpen || exploreOpen || introLocked) ? 'hidden' : '';
+}
+
+function getFocusableDescendants(container) {
+  if (!container) return [];
+  const selector = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(', ');
+  return Array.from(container.querySelectorAll(selector)).filter(el => {
+    if (el.closest('[hidden]')) return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  });
+}
+
+function activateModalA11y(container, { initialFocus } = {}) {
+  if (!container) {
+    return () => {};
+  }
+  const previousFocus = document.activeElement;
+  let active = true;
+
+  const focusTimer = setTimeout(() => {
+    if (!active) return;
+    let target = typeof initialFocus === 'function' ? initialFocus() : initialFocus;
+    if (!target || typeof target.focus !== 'function') {
+      target = getFocusableDescendants(container)[0] || container;
+    }
+    if (target === container && !container.hasAttribute('tabindex')) {
+      container.setAttribute('tabindex', '-1');
+    }
+    if (target && typeof target.focus === 'function') {
+      try { target.focus(); } catch (_) {}
+    }
+  }, 40);
+
+  const onKeyDown = e => {
+    if (!active || e.key !== 'Tab') return;
+    const focusables = getFocusableDescendants(container);
+    if (!focusables.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (!container.contains(document.activeElement)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+      return;
+    }
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  document.addEventListener('keydown', onKeyDown, true);
+
+  return function deactivate({ restoreFocus = true } = {}) {
+    if (!active) return;
+    active = false;
+    clearTimeout(focusTimer);
+    document.removeEventListener('keydown', onKeyDown, true);
+    if (restoreFocus && previousFocus && typeof previousFocus.focus === 'function' && document.contains(previousFocus)) {
+      try { previousFocus.focus(); } catch (_) {}
+    }
+  };
+}
+
 function openOverlay(el) {
   if (!el) return;
   if (activeOverlay && activeOverlay !== el) {
     activeOverlay.classList.remove('is-open');
+    if (deactivateOverlayA11y) {
+      deactivateOverlayA11y({ restoreFocus: false });
+      deactivateOverlayA11y = null;
+    }
+  } else if (!activeOverlay) {
+    lastFocusedElement = document.activeElement;
   }
-  lastFocusedElement = document.activeElement;
   activeOverlay = el;
   el.classList.add('is-open');
   document.getElementById('global-backdrop')?.classList.add('is-open');
-  document.body.style.overflow = 'hidden';
+  syncBodyScrollLock();
 
-  setTimeout(() => {
-    const firstFocus = el.querySelector('input, select, button, [href]');
-    if (firstFocus && typeof firstFocus.focus === 'function') {
-      firstFocus.focus();
-    }
-  }, 40);
+  deactivateOverlayA11y = activateModalA11y(el, {
+    initialFocus: () => el.querySelector('input:not([type="hidden"]), select, textarea, button:not([disabled]), [href]')
+  });
 }
 
 function closeOverlays() {
@@ -275,11 +408,23 @@ function closeOverlays() {
   });
   document.getElementById('global-backdrop')?.classList.remove('is-open');
   document.getElementById('btn-open-mobile-nav')?.setAttribute('aria-expanded', 'false');
-  document.body.style.overflow = '';
-  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+  if (deactivateOverlayA11y) {
+    deactivateOverlayA11y({ restoreFocus: false });
+    deactivateOverlayA11y = null;
+  }
+  syncBodyScrollLock();
+  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function' && document.contains(lastFocusedElement)) {
     try { lastFocusedElement.focus(); } catch (_) {}
   }
+  lastFocusedElement = null;
 }
+
+const sheetsManager = createGoogleSheetsManager({
+  openOverlay,
+  closeOverlays,
+  showToast,
+  getCurrentCatalogItems: () => LIVE_CATALOG
+});
 
 // ============================================================================
 // SIGNATURE ANIMATION: "BOTTLES JUMP INTO THE BAG"
@@ -725,7 +870,11 @@ function renderCartDrawer() {
         </label>
       </div>
 
-      ${STATE.paymentMethod !== 'cod' ? `
+      ${STATE.paymentMethod !== 'cod' ? (() => {
+        const merchantNumDisplay = STATE.paymentMethod === 'bkash'
+          ? (STATE.merchantNumbers?.bkash || '01712-345678')
+          : (STATE.merchantNumbers?.nagad || '01912-876543');
+        return `
         <div class="s-merchant-card" style="margin-top:10px;padding:12px;background:var(--sand,#e8e3d7);border:1px solid var(--line-strong,#c9c1b0);border-radius:8px;font-size:12.5px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <span style="font-weight:700;color:var(--ink,#17140f)">
@@ -740,10 +889,10 @@ function renderCartDrawer() {
             <div>
               <div style="font-size:11px;color:var(--muted,#665f54);text-transform:uppercase;letter-spacing:0.04em">Merchant Recipient Number</div>
               <strong class="s-mono" id="merchant-wallet-num" style="font-size:14px;color:var(--ink,#17140f)">
-                ${STATE.paymentMethod === 'bkash' ? '01711-000000' : '01811-000000'}
+                ${escapeHtml(merchantNumDisplay)}
               </strong>
             </div>
-            <button type="button" class="s-btn s-btn--outline" id="btn-copy-merchant-num" style="padding:4px 10px;font-size:11.5px;height:auto" onclick="window.copyMerchantNumber('${STATE.paymentMethod === 'bkash' ? '01711000000' : '01811000000'}')">
+            <button type="button" class="s-btn s-btn--outline" id="btn-copy-merchant-num" style="padding:4px 10px;font-size:11.5px;height:auto">
               Copy Number
             </button>
           </div>
@@ -755,7 +904,7 @@ function renderCartDrawer() {
             </div>
             <ol style="margin:0;padding-left:16px;font-size:11.5px;color:var(--ink-soft,#3a342c);line-height:1.4">
               <li>Open ${STATE.paymentMethod === 'bkash' ? 'bKash' : 'Nagad'} app &amp; select <strong>Make Payment</strong></li>
-              <li>Recipient: <strong>${STATE.paymentMethod === 'bkash' ? '01711-000000' : '01811-000000'}</strong> · Amt: <strong>${formatBdt(totals.finalTotal)}</strong></li>
+              <li>Recipient: <strong>${escapeHtml(merchantNumDisplay)}</strong> · Amt: <strong>${formatBdt(totals.finalTotal)}</strong></li>
               <li>Enter Reference <strong>NEFERTUM</strong> &amp; complete transaction</li>
             </ol>
           </div>
@@ -767,17 +916,19 @@ function renderCartDrawer() {
         <div class="s-grid-2" style="margin-top:8px">
           <div class="s-form-group">
             <label for="chk-sender">Wallet Sender Phone</label>
-            <input class="s-input s-mono" id="chk-sender" type="tel" placeholder="01712345678" />
+            <input class="s-input s-mono" id="chk-sender" type="tel" placeholder="01712345678" value="${escapeHtml(STATE.senderPhone || '')}" />
           </div>
           <div class="s-form-group">
             <label for="chk-trx">Transaction ID (TrxID)</label>
-            <input class="s-input s-mono" id="chk-trx" type="text" placeholder="BK92A84X1" />
+            <input class="s-input s-mono" id="chk-trx" type="text" placeholder="BK92A84X1" value="${escapeHtml(STATE.trxId || '')}" />
           </div>
         </div>
-      ` : ''}
+      `;
+      })() : ''}
 
       <div class="s-totals">
         <div class="s-totals__row"><span>Items Subtotal</span><span class="s-mono">${formatBdt(totals.rawSubtotal)}</span></div>
+        ${totals.comboDiscount > 0 ? `<div class="s-totals__row" style="color:var(--moss)"><span>Signature Duet / Triptych Savings</span><span class="s-mono">−${formatBdt(totals.comboDiscount)}</span></div>` : ''}
         ${totals.couponDiscount > 0 ? `<div class="s-totals__row" style="color:var(--moss)"><span>Promo (${escapeHtml(STATE.appliedCoupon.code)})</span><span class="s-mono">−${formatBdt(totals.couponDiscount)}</span></div>` : ''}
         <div class="s-totals__row"><span>Courier Dispatch</span><span class="s-mono">${totals.deliveryCost === 0 ? '৳0 (Free)' : formatBdt(totals.deliveryCost)}</span></div>
         <div class="s-totals__row s-totals__grand"><span>Total BDT</span><span class="s-mono">${formatBdt(totals.finalTotal)}</span></div>
@@ -790,12 +941,25 @@ function renderCartDrawer() {
     </form>
   `;
 
+  const syncCouponValidityAfterCartMutation = () => {
+    if (!STATE.appliedCoupon) return;
+    const nextTotals = calculateBagTotals(STATE.cart, { zone: STATE.deliveryZone, appliedCoupon: STATE.appliedCoupon });
+    if (!nextTotals.couponValid) {
+      const prevCode = STATE.appliedCoupon.code;
+      STATE.appliedCoupon = null;
+      STATE.couponMessage = STATE.cart.length
+        ? `${prevCode} cleared: subtotal fell below minimum requirement.`
+        : '';
+    }
+  };
+
   // Wire cart controls
   body.querySelectorAll('[data-qty-inc]').forEach(btn => {
     btn.addEventListener('click', () => {
       const i = Number(btn.dataset.qtyInc);
       if (STATE.cart[i]) {
         STATE.cart[i].qty += 1;
+        syncCouponValidityAfterCartMutation();
         saveCart();
         updateBagHeaderCount();
         renderCartDrawer();
@@ -809,6 +973,7 @@ function renderCartDrawer() {
       if (STATE.cart[i]) {
         STATE.cart[i].qty -= 1;
         if (STATE.cart[i].qty <= 0) STATE.cart.splice(i, 1);
+        syncCouponValidityAfterCartMutation();
         saveCart();
         updateBagHeaderCount();
         renderCartDrawer();
@@ -820,10 +985,26 @@ function renderCartDrawer() {
     btn.addEventListener('click', () => {
       const i = Number(btn.dataset.removeItem);
       STATE.cart.splice(i, 1);
+      syncCouponValidityAfterCartMutation();
       saveCart();
       updateBagHeaderCount();
       renderCartDrawer();
     });
+  });
+
+  document.getElementById('btn-copy-merchant-num')?.addEventListener('click', () => {
+    const num = STATE.paymentMethod === 'bkash'
+      ? (STATE.merchantNumbers?.bkash || '01712-345678')
+      : (STATE.merchantNumbers?.nagad || '01912-876543');
+    window.copyMerchantNumber(num.replace(/\D/g, ''));
+  });
+
+  document.getElementById('chk-sender')?.addEventListener('input', e => {
+    STATE.senderPhone = e.target.value;
+  });
+
+  document.getElementById('chk-trx')?.addEventListener('input', e => {
+    STATE.trxId = e.target.value;
   });
 
   document.getElementById('btn-apply-promo')?.addEventListener('click', async () => {
@@ -834,9 +1015,9 @@ function renderCartDrawer() {
       renderCartDrawer();
       return;
     }
-    const rawSub = STATE.cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const prePromoTotals = calculateBagTotals(STATE.cart, { zone: STATE.deliveryZone });
     try {
-      const res = await fetch(`/api/coupons/${encodeURIComponent(code)}?subtotal=${rawSub}`);
+      const res = await fetch(`/api/coupons/${encodeURIComponent(code)}?subtotal=${prePromoTotals.subtotalAfterCombo}`);
       const data = await res.json();
       if (!res.ok) {
         STATE.appliedCoupon = null;
@@ -899,14 +1080,27 @@ function renderCartDrawer() {
       return;
     }
 
+    const senderPhone = document.getElementById('chk-sender')?.value.trim() || '';
+    const trxId = document.getElementById('chk-trx')?.value.trim().toUpperCase() || '';
+    STATE.senderPhone = senderPhone;
+    STATE.trxId = trxId;
+
+    if (STATE.paymentMethod !== 'cod') {
+      if (!isValidBangladeshPhone(senderPhone)) {
+        if (errBox) errBox.innerHTML = '<div class="s-alert s-alert--error">Please enter a valid Bangladesh wallet sender mobile number (e.g. 01712345678).</div>';
+        return;
+      }
+      if (!/^[A-Z0-9-]{5,24}$/.test(trxId)) {
+        if (errBox) errBox.innerHTML = '<div class="s-alert s-alert--error">Please enter a valid Transaction ID (5–24 letters or numbers).</div>';
+        return;
+      }
+    }
+
     const submitBtn = document.getElementById('btn-place-order');
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Confirming order…';
     }
-
-    const senderPhone = document.getElementById('chk-sender')?.value.trim() || '';
-    const trxId = document.getElementById('chk-trx')?.value.trim().toUpperCase() || '';
 
     try {
       const res = await fetch('/api/orders', {
@@ -931,7 +1125,11 @@ function renderCartDrawer() {
             sizeMl: i.sizeMl,
             concentration: i.concentration,
             price: i.price,
-            qty: i.qty
+            qty: i.qty,
+            ...(Array.isArray(i.blendOilIds) && i.blendOilIds.length ? { blendOilIds: i.blendOilIds } : {}),
+            ...(i.isCombo ? { isCombo: true } : {}),
+            ...(i.comboType ? { comboType: i.comboType } : {}),
+            ...(Array.isArray(i.comboIds) && i.comboIds.length ? { comboIds: i.comboIds } : {})
           }))
         })
       });
@@ -959,10 +1157,10 @@ function renderCartDrawer() {
           couponCode: STATE.appliedCoupon ? STATE.appliedCoupon.code : '',
           giftWrap: STATE.giftWrap,
           giftNote: STATE.giftNote,
-          subtotal: totals.rawSubtotal,
-          discount: totals.couponDiscount || 0,
-          deliveryCost: totals.deliveryCost || 0,
-          finalTotal: placedOrder.finalTotal || totals.finalTotal,
+          subtotal: placedOrder.rawSubtotal ?? totals.rawSubtotal,
+          discount: placedOrder.discount ?? totals.couponDiscount ?? 0,
+          deliveryCost: placedOrder.deliveryCost ?? totals.deliveryCost ?? 0,
+          finalTotal: placedOrder.finalTotal ?? totals.finalTotal,
           items: STATE.cart
         }).catch(() => {});
         window.NefertumFirebase.updateUserProfilePreferences?.({
@@ -985,6 +1183,8 @@ function renderCartDrawer() {
       STATE.couponMessage = '';
       STATE.giftWrap = false;
       STATE.giftNote = '';
+      STATE.senderPhone = '';
+      STATE.trxId = '';
       STATE.lastOrderReceipt = placedOrder;
       saveCart();
       updateBagHeaderCount();
@@ -1139,11 +1339,20 @@ function renderRitualModal() {
 // ============================================================================
 let firebaseCartUnsub = null;
 let firebaseConciergeUnsub = null;
+let panelConciergeUnsub = null;
+let refreshConciergeWidget = null;
 
 function stopFirebaseConciergeSubscription() {
   if (typeof firebaseConciergeUnsub === 'function') {
     firebaseConciergeUnsub();
     firebaseConciergeUnsub = null;
+  }
+}
+
+function stopPanelConciergeSubscription() {
+  if (typeof panelConciergeUnsub === 'function') {
+    panelConciergeUnsub();
+    panelConciergeUnsub = null;
   }
 }
 
@@ -1215,6 +1424,9 @@ function handleFirebaseAuthUpdate(patron) {
   if (document.getElementById('modal-auth')?.classList.contains('is-open')) {
     renderAuthModal();
   }
+  if (typeof refreshConciergeWidget === 'function') {
+    refreshConciergeWidget();
+  }
 }
 
 async function fetchCurrentUser() {
@@ -1248,6 +1460,9 @@ async function fetchCurrentUser() {
     STATE.currentUser = null;
   }
   updateAuthHeaderIndicator();
+  if (typeof refreshConciergeWidget === 'function') {
+    refreshConciergeWidget();
+  }
 }
 
 async function renderAuthModal() {
@@ -1362,6 +1577,7 @@ async function renderAuthModal() {
         STATE.currentUser = data.user;
         try { localStorage.setItem('nefertum:has_session', '1'); } catch (_) {}
         updateAuthHeaderIndicator();
+        if (typeof refreshConciergeWidget === 'function') refreshConciergeWidget();
         showToast(`Welcome, ${STATE.currentUser.name}`);
         renderAuthModal();
       } catch (_) {
@@ -1409,6 +1625,7 @@ async function renderAuthModal() {
     STATE.currentUser = null;
     try { localStorage.removeItem('nefertum:has_session'); } catch (_) {}
     updateAuthHeaderIndicator();
+    if (typeof refreshConciergeWidget === 'function') refreshConciergeWidget();
     showToast('Signed out of your patron account');
     renderAuthModal();
   });
@@ -1791,6 +2008,150 @@ function animateHeroCounter() {
 }
 
 // ============================================================================
+// LIVE CUSTOMER CONCIERGE WIDGET
+// ============================================================================
+function initConciergeWidget() {
+  const launcher = document.getElementById('customer-concierge-launcher');
+  const panel = document.getElementById('customer-concierge-panel');
+  const closeBtn = document.getElementById('customer-concierge-close');
+  const msgsEl = document.getElementById('customer-concierge-msgs');
+  const footEl = document.getElementById('customer-concierge-foot');
+  if (!launcher || !panel || !msgsEl || !footEl) return;
+
+  const renderPanelMsgs = msgs => {
+    if (!Array.isArray(msgs) || !msgs.length) {
+      msgsEl.innerHTML = '<p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5">Ask our Dhaka fragrance specialists about scent longevity, decants, or custom batch engraving.</p>';
+      return;
+    }
+    msgsEl.innerHTML = msgs.map(m => `
+      <div class="s-concierge-msg ${m.senderRole === 'customer' ? 's-concierge-msg--patron' : 's-concierge-msg--staff'}">
+        <div class="s-concierge-msg__meta">${escapeHtml(m.senderName || (m.senderRole === 'customer' ? 'Patron' : 'Atelier'))}</div>
+        <div>${escapeHtml(m.message)}</div>
+      </div>
+    `).join('');
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  };
+
+  const renderConciergeBody = async () => {
+    stopPanelConciergeSubscription();
+    const user = STATE.currentUser;
+    if (!user) {
+      msgsEl.innerHTML = '<p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5">Welcome to the NEFERTUM Gulshan Atelier. Sign in to message our fragrance specialists about Extrait longevity, travel decants, or custom batch commissions.</p>';
+      footEl.innerHTML = '<button type="button" class="s-btn s-btn--ink" id="customer-concierge-signin" style="width:100%;height:40px">Sign In to Chat</button>';
+      document.getElementById('customer-concierge-signin')?.addEventListener('click', async () => {
+        panel.hidden = true;
+        launcher.setAttribute('aria-expanded', 'false');
+        STATE.accountTab = 'chat';
+        await fetchCurrentUser();
+        renderAuthModal();
+        openOverlay(document.getElementById('modal-auth'));
+      });
+      return;
+    }
+
+    footEl.innerHTML = `
+      <form id="customer-concierge-form" class="s-concierge-panel__form">
+        <input class="s-input" id="customer-concierge-input" type="text" maxlength="1000" placeholder="Write to our Gulshan concierge…" required style="height:40px" />
+        <button class="s-btn s-btn--ink" type="submit" style="height:40px;padding:0 16px">Send</button>
+      </form>
+    `;
+
+    const isFirebaseUser = user.provider === 'firebase';
+    if (isFirebaseUser && window.NefertumFirebase?.subscribeConciergeMessages) {
+      msgsEl.innerHTML = '<p style="margin:0;font-size:13px;color:var(--muted)">Connecting to Dhaka Atelier Concierge…</p>';
+      panelConciergeUnsub = window.NefertumFirebase.subscribeConciergeMessages(msgs => {
+        renderPanelMsgs(msgs);
+      });
+      document.getElementById('customer-concierge-form')?.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const input = document.getElementById('customer-concierge-input');
+        const text = input?.value.trim();
+        if (!text) return;
+        input.value = '';
+        try {
+          await window.NefertumFirebase.sendConciergeMessage(text);
+        } catch (_) {
+          showToast('Unable to send message right now.');
+        }
+      });
+      return;
+    }
+
+    const loadServerChat = async () => {
+      try {
+        const res = await fetch('/api/chat');
+        const data = await res.json();
+        if (res.ok) {
+          renderPanelMsgs(data.messages || []);
+        } else {
+          msgsEl.innerHTML = '<p style="margin:0;font-size:13px;color:var(--danger)">Please sign in again to access concierge messages.</p>';
+        }
+      } catch (_) {
+        msgsEl.innerHTML = '<p style="margin:0;font-size:13px;color:var(--danger)">Could not load concierge messages.</p>';
+      }
+    };
+
+    await loadServerChat();
+    document.getElementById('customer-concierge-form')?.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const input = document.getElementById('customer-concierge-input');
+      const text = input?.value.trim();
+      if (!text) return;
+      input.value = '';
+      try {
+        const postRes = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        if (postRes.ok) {
+          broadcastSync({ type: 'NEW_CHAT_MESSAGE', customerId: user.id });
+          await loadServerChat();
+        } else {
+          showToast('Unable to send message right now.');
+        }
+      } catch (_) {
+        showToast('Network error sending message.');
+      }
+    });
+  };
+
+  refreshConciergeWidget = () => {
+    if (!panel.hidden) {
+      renderConciergeBody();
+    }
+  };
+
+  const openPanel = async () => {
+    panel.hidden = false;
+    launcher.setAttribute('aria-expanded', 'true');
+    await fetchCurrentUser();
+    await renderConciergeBody();
+    const target = document.getElementById('customer-concierge-input') || document.getElementById('customer-concierge-signin') || closeBtn;
+    target?.focus?.();
+  };
+
+  const closePanel = ({ restoreFocus = true } = {}) => {
+    stopPanelConciergeSubscription();
+    panel.hidden = true;
+    launcher.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) launcher.focus?.();
+  };
+
+  launcher.addEventListener('click', () => {
+    if (panel.hidden) {
+      openPanel();
+    } else {
+      closePanel({ restoreFocus: true });
+    }
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    closePanel({ restoreFocus: true });
+  });
+}
+
+// ============================================================================
 // BOOTSTRAP & GLOBAL EVENT WIRING
 // ============================================================================
 let storefrontBootstrapped = false;
@@ -1805,9 +2166,34 @@ function bootstrapStorefront() {
   initReviewsMarquee();
   initHeaderSearch();
   initEditorialMotion();
+  initConciergeWidget();
+
+  fetch('/api/config')
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      if (data?.ok && data.merchants) {
+        if (data.merchants.bkash) STATE.merchantNumbers.bkash = data.merchants.bkash;
+        if (data.merchants.nagad) STATE.merchantNumbers.nagad = data.merchants.nagad;
+        if (document.getElementById('cart-drawer')?.classList.contains('is-open')) {
+          renderCartDrawer();
+        }
+      }
+    })
+    .catch(() => {});
 
   loadLiveCatalog().then(() => {
     renderCatalog();
+  });
+
+  window.addEventListener('nefertum:catalog-override', e => {
+    const raw = e?.detail?.items;
+    if (Array.isArray(raw) && raw.length) {
+      LIVE_CATALOG = raw.map(normalizeLiveCatalogItem).filter(Boolean);
+      LIVE_CATALOG_BY_ID = new Map(LIVE_CATALOG.map(item => [item.id, item]));
+      CATALOG_LOADED = true;
+      CATALOG_LOAD_ERROR = false;
+      renderCatalog();
+    }
   });
 
   window.addEventListener('nefertum:firebase-auth', e => {
@@ -1959,9 +2345,11 @@ function bootstrapStorefront() {
   document.getElementById('btn-open-atelier')?.addEventListener('click', openAtelier);
   document.getElementById('footer-open-atelier')?.addEventListener('click', openAtelier);
 
-  document.getElementById('atelier-commission-form')?.addEventListener('submit', e => {
+  document.getElementById('atelier-commission-form')?.addEventListener('submit', async e => {
     e.preventDefault();
+    const form = e.currentTarget;
     const fb = document.getElementById('atelier-form-feedback');
+    const submitBtn = form.querySelector('button[type="submit"]');
     const name = document.getElementById('atelier-name')?.value.trim();
     const phone = document.getElementById('atelier-phone')?.value.trim();
     const email = document.getElementById('atelier-email')?.value.trim();
@@ -1974,43 +2362,74 @@ function bootstrapStorefront() {
       if (fb) fb.innerHTML = '<div class="s-alert s-alert--error">Please enter your name and a valid Bangladesh mobile number.</div>';
       return;
     }
+    if (inscription && inscription.length > 18) {
+      if (fb) fb.innerHTML = '<div class="s-alert s-alert--error">Flacon inscription must be 18 characters or fewer.</div>';
+      return;
+    }
 
-    const brief = {
-      id: `ATELIER-${Date.now().toString().slice(-6)}`,
-      name,
-      phone,
-      email,
-      family,
-      occasion,
-      inscription,
-      notesPref,
-      submittedAt: new Date().toISOString()
-    };
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const res = await fetch('/api/commissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          patronName: name,
+          phone,
+          email,
+          accordFamily: family,
+          occasion,
+          inscription,
+          notes: notesPref
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (fb) fb.innerHTML = `<div class="s-alert s-alert--error">${escapeHtml(data.error || 'Unable to submit commission brief.')}</div>`;
+        return;
+      }
 
-    if (window.NefertumFirebase?.getCurrentPatron?.()) {
-      window.NefertumFirebase.submitCloudCommission({
-        patronName: name,
+      const commId = data.commission?.id || `ATELIER-${Date.now().toString().slice(-6)}`;
+      const brief = {
+        id: commId,
+        name,
         phone,
         email,
-        accordFamily: family,
+        family,
         occasion,
         inscription,
-        notes: notesPref
-      }).catch(() => {});
-    }
+        notesPref,
+        submittedAt: data.commission?.createdAt || new Date().toISOString()
+      };
 
-    try {
-      const briefs = JSON.parse(localStorage.getItem('nefertum:atelier_briefs') || '[]');
-      briefs.unshift(brief);
-      localStorage.setItem('nefertum:atelier_briefs', JSON.stringify(briefs.slice(0, 30)));
-    } catch (_) {}
-    broadcastSync({ type: 'NEW_ATELIER_BRIEF', id: brief.id });
+      if (window.NefertumFirebase?.getCurrentPatron?.()) {
+        window.NefertumFirebase.submitCloudCommission({
+          patronName: name,
+          phone,
+          email,
+          accordFamily: family,
+          occasion,
+          inscription,
+          notes: notesPref
+        }).catch(() => {});
+      }
 
-    if (fb) {
-      fb.innerHTML = `<div class="s-alert s-alert--ok">Commission brief <strong>${escapeHtml(brief.id)}</strong> received! Our Gulshan perfumer will contact you on ${escapeHtml(phone)}.</div>`;
+      try {
+        const briefs = JSON.parse(localStorage.getItem('nefertum:atelier_briefs') || '[]');
+        briefs.unshift(brief);
+        localStorage.setItem('nefertum:atelier_briefs', JSON.stringify(briefs.slice(0, 30)));
+      } catch (_) {}
+      broadcastSync({ type: 'NEW_ATELIER_BRIEF', id: commId });
+
+      if (fb) {
+        fb.innerHTML = `<div class="s-alert s-alert--ok">Commission brief <strong>${escapeHtml(commId)}</strong> received! Our Gulshan perfumer will contact you on ${escapeHtml(phone)}.</div>`;
+      }
+      form.reset();
+      showToast('Atelier custom formulation request submitted!');
+    } catch (_) {
+      if (fb) fb.innerHTML = '<div class="s-alert s-alert--error">Network error submitting commission brief.</div>';
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
-    e.currentTarget.reset();
-    showToast('Atelier custom formulation request submitted!');
   });
 
   // Public Order Tracker (/api/orders/track)
@@ -2066,17 +2485,40 @@ function bootstrapStorefront() {
   });
 
   // Newsletter Form
-  document.getElementById('newsletter-form')?.addEventListener('submit', e => {
+  document.getElementById('newsletter-form')?.addEventListener('submit', async e => {
     e.preventDefault();
+    const form = e.currentTarget;
     const input = document.getElementById('newsletter-email');
     const msg = document.getElementById('newsletter-msg');
+    const submitBtn = form.querySelector('button[type="submit"]');
     const email = input?.value.trim() || '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       if (msg) msg.textContent = 'Please enter a valid email address.';
       return;
     }
-    if (msg) msg.textContent = 'Subscribed — expect our monthly Dhaka maceration dispatch.';
-    if (input) input.value = '';
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, source: 'footer', consent: true })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (msg) msg.textContent = data.error || 'Unable to subscribe right now.';
+      } else {
+        if (msg) {
+          msg.textContent = data.alreadySubscribed
+            ? 'You are already subscribed to our monthly Dhaka maceration dispatch.'
+            : 'Subscribed — expect our monthly Dhaka maceration dispatch.';
+        }
+        if (input) input.value = '';
+      }
+    } catch (_) {
+      if (msg) msg.textContent = 'Network error subscribing. Please try again.';
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 
   // Mobile Nav Drawer
@@ -2095,8 +2537,19 @@ function bootstrapStorefront() {
     btn.addEventListener('click', closeOverlays);
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && activeOverlay) {
+    if (e.key !== 'Escape') return;
+    if (activeOverlay || document.querySelector('.s-modal.is-open, .s-drawer.is-open, .s-mobile-drawer.is-open')) {
+      e.stopPropagation();
       closeOverlays();
+      return;
+    }
+    const conciergePanel = document.getElementById('customer-concierge-panel');
+    if (conciergePanel && !conciergePanel.hidden) {
+      stopPanelConciergeSubscription();
+      conciergePanel.hidden = true;
+      const launcher = document.getElementById('customer-concierge-launcher');
+      launcher?.setAttribute('aria-expanded', 'false');
+      launcher?.focus?.();
     }
   });
 }
