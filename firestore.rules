@@ -147,11 +147,12 @@ service cloud.firestore {
         && (!('couponCode' in data) || (data.couponCode is string && data.couponCode.size() <= 32))
         && (!('giftWrap' in data) || (data.giftWrap is bool))
         && (!('giftNote' in data) || (data.giftNote is string && data.giftNote.size() <= 200))
-        && data.status is string && data.status in ['pending', 'confirmed', 'macerating', 'dispatched', 'delivered', 'cancelled']
+        && data.status is string && data.status in ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled']
         && data.subtotal is number && data.subtotal > 0 && data.subtotal <= 5000000
         && data.discount is number && data.discount >= 0 && data.discount <= data.subtotal
-        && data.deliveryCost is number && data.deliveryCost >= 0 && data.deliveryCost <= 2000
-        && data.finalTotal is number && data.finalTotal > 0 && data.finalTotal <= 5002000
+        && data.deliveryCost is number && data.deliveryCost in [0, 80, 150]
+        && data.finalTotal is number && data.finalTotal >= 0 && data.finalTotal <= 5002000
+        && data.finalTotal == data.subtotal - data.discount + data.deliveryCost
         && data.itemCount is number && data.itemCount >= 1 && data.itemCount <= 50
         && data.itemNames is list && data.itemNames.size() > 0 && data.itemNames.size() <= 25 && data.itemNames[0] is string && data.itemNames[0].size() >= 1 && data.itemNames[0].size() <= 160
         && data.createdAt is timestamp
@@ -329,7 +330,7 @@ service cloud.firestore {
       allow get: if isSignedIn() && isValidId(orderId)
         && (existing().userId == request.auth.uid || isAdmin());
 
-      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
 
       allow create: if isVerifiedUser()
         && isValidId(orderId)
@@ -400,7 +401,7 @@ service cloud.firestore {
       allow get: if isSignedIn() && isValidId(commissionId)
         && (existing().userId == request.auth.uid || isAdmin());
 
-      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
 
       allow create: if isVerifiedUser()
         && isValidId(commissionId)
@@ -434,7 +435,7 @@ service cloud.firestore {
     // =========================================================================
     match /conciergeThreads/{userId} {
       allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
-      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
 
       allow create: if isVerifiedOwner(userId)
         && isValidId(userId)
@@ -465,7 +466,7 @@ service cloud.firestore {
           && (isOwner(userId) || isAdmin())
           && get(/databases/$(database)/documents/conciergeThreads/$(userId)).data.userId == userId;
 
-        allow list: if isSignedIn() && (resource.data.threadId == request.auth.uid || isBootstrappedAdmin());
+        allow list: if isSignedIn() && (resource.data.threadId == request.auth.uid || isAdmin());
 
         allow create: if isVerifiedUser()
           && isValidId(userId) && isValidId(messageId)
@@ -488,7 +489,7 @@ service cloud.firestore {
     // =========================================================================
     match /admins/{uid} {
       allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isAdmin());
-      allow list: if isBootstrappedAdmin();
+      allow list: if isAdmin();
 
       allow create: if isAdmin()
         && isValidId(uid)

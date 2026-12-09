@@ -241,7 +241,7 @@
         },
         "status": {
           "type": "string",
-          "enum": ["pending", "confirmed", "macerating", "dispatched", "delivered", "cancelled"]
+          "enum": ["pending", "paid", "packed", "shipped", "delivered", "cancelled"]
         },
         "subtotal": {
           "type": "number"

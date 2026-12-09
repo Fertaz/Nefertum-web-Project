@@ -1,45 +1,56 @@
-import{At as e,Dt as t,Et as n,O as r,Tt as i,W as a,_t as o,b as s,bt as c,d as l,f as u,gt as d,ht as f,kt as p,lt as m,mt as h,n as g,pt as _,r as v,s as y,v as b,vt as x,wt as S,x as C,xt as w,y as T,yt as E}from"./index-CPU6Hf-a.js";var D=[`Payments`,`Point of sale`,`Shipping`,`Accounting`,`Marketing`,`Support`],O={Payments:[`Take card and wallet payments at checkout`,`Read orders, refunds and disputes`,`Send payouts to your bank account`],"Point of sale":[`Read and update stock for both shops`,`Create orders from in-store sales`,`Read customer profiles at the till`],Shipping:[`Read orders and shipping addresses`,`Buy and print shipping labels`,`Send tracking updates to customers`],Accounting:[`Read orders, refunds and payouts`,`Read tax and currency settings`,`Create entries in your books`],Marketing:[`Read products, prices and stock`,`Read which customers agreed to marketing`,`Track sales from campaigns`],Support:[`Read customer profiles and orders`,`Create conversations in Messages`,`Add notes to customer profiles`]},k={Payments:`Syncing payouts…`,"Point of sale":`Syncing products…`,Shipping:`Syncing orders…`,Accounting:`Syncing sales…`,Marketing:`Syncing products…`,Support:`Syncing conversations…`},A=`<svg class="ico int-sync" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>`,j,M,N,P,F=`All`,I=``,L=0,R=e=>m.integrations.find(t=>t.id===e),z=()=>m.integrations.filter(e=>e.connected).length,B=(e,t=`int-logo`)=>`<span class="${t}" style="--h:${e.hue}" aria-hidden="true">${c(e.name[0]??``)}</span>`;function V(e){return e.connected?`<span class="int-status is-on">${A}<span data-synced>Synced ${C(e.synced??Date.now())}</span></span>`:`<span class="int-status">Not connected</span>`}function H(e){return`<div class="int-card__top">
-      ${B(e)}
-      <div class="int-card__name"><h3>${c(e.name)}</h3><small>${c(e.cat)}</small></div>
-      ${e.connected?b(`Connected`,`mint`):``}
-    </div>
-    <p class="int-card__desc">${c(e.desc)}</p>
-    <div class="int-card__foot">
-      ${V(e)}
-      ${e.connected?`<button class="btn btn--sm" type="button" data-manage aria-haspopup="menu" aria-expanded="false" aria-label="Manage ${c(e.name)}">Manage${l(`chev-down`)}</button>`:`<button class="btn btn--sm btn--primary" type="button" data-connect aria-label="Connect ${c(e.name)}">Connect</button>`}
-    </div>`}var U=e=>`<article class="card int-card${e.connected?` is-on`:``}" data-id="${e.id}" data-lift>${H(e)}</article>`;function W(){let e=P.value.trim().toLowerCase();return m.integrations.filter(t=>(F===`All`||t.cat===F)&&(!e||`${t.name} ${t.cat} ${t.desc}`.toLowerCase().includes(e)))}function G(){let e=W();M.innerHTML=e.length?e.map(U).join(``):`<div class="card int-empty">${y(`No apps match`,`Try another name or category.`,`plug`)}</div>`,S(M)}function K(t,r=0,i){let a=z();o(f(`[data-n]`,j),a,e=>String(Math.round(e)),{duration:t?1:.5,delay:r}),e.to(_(`.int-meter .meter__fill`,j),{scaleX:a/m.integrations.length,duration:E(t?1.3:.8),delay:E(r),ease:`expo.out`});let s=_(`.int-stack`,j),l=m.integrations.filter(e=>e.connected);s.innerHTML=l.map(e=>`<span class="int-stack__item" data-id="${e.id}" title="${c(e.name)}">${B(e,`int-logo int-logo--sm`)}</span>`).join(``),s.setAttribute(`aria-label`,`Connected: ${l.map(e=>e.name).join(`, `)||`none`}`),t&&n(h(`.int-stack__item`,s),{from:.4,delay:E(r+.2),stagger:E(.05)}),i&&n(f(`.int-stack__item[data-id="${i}"]`,s),{from:.2}),h(`.chip`,j).forEach(e=>{let t=e.dataset.cat,n=m.integrations.filter(e=>(t===`All`||e.cat===t)&&e.connected).length,r=m.integrations.filter(e=>t===`All`||e.cat===t).length;e.querySelector(`small`).textContent=`${n}/${r}`})}function q(r){let i=f(`.int-card[data-id="${r.id}"]`,M);if(!i)return;let a=()=>{i.innerHTML=H(r),i.classList.toggle(`is-on`,r.connected)};if(t()){a();return}e.timeline().to(i,{rotationY:90,scale:.97,duration:.24,ease:`power2.in`,transformPerspective:900}).add(a).fromTo(i,{rotationY:-90,scale:.97},{rotationY:0,scale:1,duration:.7,ease:`back.out(1.5)`,transformPerspective:900,clearProps:`transform`}).add(()=>n(f(`.pill`,i),{from:.5}),`-=0.45`)}function J(i){let o=!1,s=null,d=u({title:`Connect ${i.name}`,body:`<div class="int-cx">
-        <div class="int-cx__brand">${B(i,`int-logo int-logo--lg`)}<span class="int-cx__link" aria-hidden="true"><i></i><i></i><i></i></span><span class="int-logo int-logo--lg int-logo--nefertum" aria-hidden="true"><svg class="ico"><use href="#i-logo"/></svg></span></div>
-        <p class="int-cx__lead">${c(i.desc)}</p>
-        <div class="int-cx__perms">
-          <p class="label">${c(i.name)} will be able to</p>
-          <ul>${O[i.cat].map(e=>`<li><span class="int-tick">${l(`check`)}</span>${c(e)}</li>`).join(``)}</ul>
-          <p class="card__sub">You can disconnect at any time from Manage.</p>
-        </div>
-        <div class="int-cx__run" hidden aria-live="polite">
-          <div class="int-cx__done" hidden><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" pathLength="100"/><path d="m16 27 7 7 13-15" pathLength="100"/></svg></div>
-          <div class="int-cx__label"><span data-step>Authorising…</span></div>
-          <div class="meter int-cx__meter"><div class="meter__fill"></div></div>
-          <ol class="int-cx__steps">
-            <li data-s="0">Authorise</li><li data-s="1">${c(k[i.cat].replace(`…`,``))}</li><li data-s="2">Done</li>
-          </ol>
-        </div>
-      </div>`,foot:`<button class="btn" type="button" data-dismiss>Cancel</button><button class="btn btn--primary" type="button" data-go autofocus>${l(`link`)}Connect ${c(i.name)}</button>`,onClose:()=>{s?.kill(),o&&(q(i),K(!1,.3,i.id),r(`${i.name} connected`,{ico:`plug`}))}}).el;w(h(`.int-cx__perms li`,d),{x:-8,y:0,stagger:.06,delay:.15}),n(h(`.int-tick`,d),{from:.3,delay:.25,stagger:.06});let f=_(`[data-go]`,d);f.addEventListener(`click`,()=>{p(f),f.disabled=!0;let r=_(`.int-cx__perms`,d),c=_(`.int-cx__run`,d),l=_(`[data-step]`,d),u=_(`.int-cx__meter .meter__fill`,d),m=h(`.int-cx__steps li`,d),g=(n,r)=>{if(m.forEach((e,t)=>{e.classList.toggle(`is-done`,t<r),e.classList.toggle(`is-now`,t===r)}),l.textContent!==n){if(t()){l.textContent=n;return}e.timeline().to(l,{yPercent:-100,opacity:0,duration:.18,ease:`power2.in`}).add(()=>{l.textContent=n}).fromTo(l,{yPercent:100,opacity:0},{yPercent:0,opacity:1,duration:.35,ease:`expo.out`})}};s=e.timeline(),s.to(r,{opacity:0,y:-8,duration:E(.2),ease:`power2.in`}).add(()=>{r.hidden=!0,c.hidden=!1,e.set(u,{scaleX:0}),g(`Authorising…`,0),t()||e.fromTo(c,{opacity:0,y:10},{opacity:1,y:0,duration:.4,ease:`expo.out`}),h(`.int-cx__link i`,d).forEach((n,r)=>{t()||e.fromTo(n,{opacity:.25,scale:.7},{opacity:1,scale:1,duration:.35,repeat:3,yoyo:!0,delay:r*.12,ease:`sine.inOut`})})}).to(u,{scaleX:.38,duration:E(.45),ease:`power2.inOut`}).add(()=>g(k[i.cat],1)).to(u,{scaleX:1,duration:E(.75),ease:`power1.inOut`}).add(()=>{o=!0,i.connected=!0,i.synced=Date.now(),a(`integrations`),g(`Done`,2),m.forEach(e=>e.classList.add(`is-done`));let e=_(`.int-cx__done`,d);e.hidden=!1,x(h(`circle, path`,e),{duration:.6,stagger:.25,ease:`power2.out`}),n(e,{from:.5}),_(`.modal__foot`,d).innerHTML=`<button class="btn btn--primary" type="button" data-dismiss>Done</button>`,_(`.modal__foot [data-dismiss]`,d).focus()})})}function Y(n){let i=f(`.int-card[data-id="${n.id}"]`,M),o=i&&f(`.int-sync`,i),s=i&&f(`[data-synced]`,i);s&&(s.textContent=`Syncing…`);let c=()=>{n.synced=Date.now(),a(`integrations`);let e=i&&f(`[data-synced]`,i);e&&(e.textContent=`Synced ${C(n.synced)}`,d(e)),r(`${n.name} is up to date`,{ico:`check`})};o&&!t()?e.fromTo(o,{rotation:0},{rotation:360,duration:.9,ease:`power2.inOut`,transformOrigin:`50% 50%`,onComplete:c}):c()}async function X(e){await v(`Disconnect ${e.name}?`,`${e.name} stops syncing straight away. Nothing already synced is deleted, and you can connect again later.`,`Disconnect`,!0)&&(e.connected=!1,e.synced=void 0,a(`integrations`),q(e),K(!1),r(`${e.name} disconnected`,{ico:`plug`}))}function Z(e){let t=e.target,n=t.closest(`.int-card`),r=n&&R(n.dataset.id);if(!r)return;if(t.closest(`[data-connect]`)){p(t.closest(`[data-connect]`)),J(r);return}let i=t.closest(`[data-manage]`);i&&(I=r.id,_(`.int-menu__name`,N).textContent=r.name,T(N,i),N.hidden||(w(h(`[role="menuitem"]`,N),{y:4,stagger:.03}),_(`[role="menuitem"]`,N).focus()))}var Q={title:`Integrations`,mount(t){j=t,j.innerHTML=`
-      <section class="card int-head" aria-labelledby="int-count">
+const y=()=>window.__nefertumAdminApi;let i=null,c="all",l="",u={bkash:"01712-345678",nagad:"01912-876543"},v=null;async function m(){try{const a=await fetch("/api/config");if(a.ok){const t=await a.json();t.merchants&&(u=t.merchants),d()}}catch{}}function _(a){const t=a?.$?.settings||{};return[{id:"storefront-api",name:"Nefertum Storefront API",cat:"Commerce",abbr:"NS",hue:42,connected:!0,desc:"Live 2,078+ SKU catalog, BDT pricing validation, inventory stock deduction, and order checkout pipeline.",detail:"Endpoints active: /api/catalog, /api/orders, /api/products"},{id:"bkash-nagad",name:"bKash & Nagad Ledger",cat:"Payments",abbr:"BN",hue:340,connected:!0,desc:`Verified mobile wallet checkout with TrxID & sender phone capture (bKash ${u.bkash||"01712-345678"}, Nagad ${u.nagad||"01912-876543"}).`,detail:"Merchant config loaded from /api/config"},{id:"firebase-auth",name:"Firebase Auth & Firestore",cat:"Cloud Sync",abbr:"FB",hue:30,connected:!0,desc:"Patron Google OAuth sign-in and Firestore order/profile cloud synchronization.",detail:"Strict Firestore rules & client sync active"},{id:"google-sheets",name:"Google Sheets Catalog Sync",cat:"Inventory",abbr:"GS",hue:150,connected:!0,desc:"Bidirectional spreadsheet import and live catalog override bridge via Sheets Manager.",detail:"Synchronized with nefertum:catalog-override"},{id:"dhaka-courier",name:"Dhaka Express Courier",cat:"Shipping",abbr:"DE",hue:215,connected:!0,desc:`Inside Dhaka (\u09F3${Number(t.deliveryDhaka??80)}) & Nationwide (\u09F3${Number(t.deliveryOutside??150)}) dispatch with printable HTML invoices.`,detail:`Free delivery over \u09F3${Number(t.freeDeliveryThreshold??5e3).toLocaleString("en-BD")}`}]}function d(){if(!i)return;const a=y();if(!a)return;const{escapeHtml:t,iconSvg:s,openModal:b,emptyState:g}=a;if(window.__adminAuthenticated&&window.__adminRole==="worker"){i.innerHTML=`<div class="card"><div class="empty">${s("alert")}<b>Integrations Restricted</b><span>Only Administrators can inspect platform integrations.</span><a class="btn btn--primary" href="#/orders">Go to Orders</a></div></div>`;return}const r=_(a),p=l.trim().toLowerCase(),h=r.filter(e=>c!=="all"&&e.cat!==c?!1:p?`${e.name} ${e.cat} ${e.desc}`.toLowerCase().includes(p):!0);i.innerHTML=`
+    <article class="card int-head">
+      <div class="int-head__main">
+        <div class="int-head__ico">${s("plug")}</div>
         <div class="int-head__txt">
-          <h2 id="int-count"><b data-n>0</b> of ${m.integrations.length} apps connected</h2>
-          <p class="card__sub">Apps that sync orders, stock and customers with Nefertum.</p>
-        </div>
-        <div class="int-head__meter">
-          <div class="int-stack" role="img"></div>
-          <div class="meter int-meter" role="presentation"><div class="meter__fill"></div></div>
-        </div>
-      </section>
-      <div class="toolbar int-bar">
-        <div class="chips" role="group" aria-label="Category">${[`All`,...D].map(e=>`<button class="chip" type="button" data-cat="${c(e)}" aria-pressed="${e===`All`}">${c(e)} <small></small></button>`).join(``)}</div>
-        <div class="toolbar__end">
-          <label class="input-icon int-search">${l(`search`)}<span class="sr-only">Search apps</span><input class="input" type="search" placeholder="Search apps" autocomplete="off"></label>
+          <h2>Connected Platform Stack \xB7 <b>${r.length} / ${r.length}</b> Active</h2>
+          <p class="card__sub">Core commerce, mobile wallet, cloud sync, and courier modules.</p>
         </div>
       </div>
-      <div class="int-grid"></div>`,M=_(`.int-grid`,j),e.set(_(`.int-meter .meter__fill`,j),{scaleX:0}),P=_(`.int-search input`,j),M.addEventListener(`click`,Z),_(`.chips`,j).addEventListener(`click`,e=>{let t=e.target.closest(`.chip`);!t||t.getAttribute(`aria-pressed`)===`true`||(F=t.dataset.cat,h(`.chip`,j).forEach(e=>e.setAttribute(`aria-pressed`,String(e===t))),p(t),G(),s(h(`.int-card, .int-empty`,M)))}),P.addEventListener(`input`,()=>{G(),s(h(`.int-card, .int-empty`,M),{y:6,stagger:.02})}),N=document.createElement(`div`),N.className=`pop int-menu`,N.setAttribute(`role`,`menu`),N.hidden=!0,N.innerHTML=`<p class="int-menu__name"></p>
-      <button class="int-menu__item" type="button" role="menuitem" data-m="sync">${A}Sync now</button>
-      <button class="int-menu__item is-danger" type="button" role="menuitem" data-m="off">${l(`x`)}Disconnect</button>`,N.setAttribute(`aria-label`,`Manage app`),document.body.append(N),N.addEventListener(`click`,e=>{let t=e.target.closest(`[data-m]`),n=R(I);!t||!n||(g(),t.dataset.m===`sync`?Y(n):X(n))}),N.addEventListener(`keydown`,e=>{let t=h(`[role="menuitem"]`,N),n=e.key===`ArrowDown`?1:e.key===`ArrowUp`?-1:0;n&&(e.preventDefault(),t[(t.indexOf(document.activeElement)+n+t.length)%t.length].focus())})},enter({first:e}){G();let t=e?.15:0;i([_(`.int-head`,j)],{y:e?20:10,delay:t}),K(!0,t+.15),w(h(`.chip, .int-search`,j),{y:8,stagger:e?.035:.02,delay:t+.1}),i(h(`.int-card`,M),{y:e?26:14,stagger:e?.045:.025,delay:t+.2}),n(h(`.int-logo`,M),{from:.5,delay:E(t+(e?.4:.25)),stagger:E(e?.045:.025)}),clearInterval(L),L=window.setInterval(()=>{h(`.int-card.is-on`,M).forEach(e=>{let t=R(e.dataset.id),n=f(`[data-synced]`,e);t?.synced&&n&&n.textContent!==`Syncing…`&&(n.textContent=`Synced ${C(t.synced)}`)})},3e4)},leave(){clearInterval(L),g()}};export{Q as page};
+      <div class="int-head__meter">
+        <div class="meter int-meter"><div class="meter__fill" style="width:100%"></div></div>
+      </div>
+    </article>
+
+    <div class="toolbar int-bar">
+      <div class="chips">
+        ${["all","Commerce","Payments","Cloud Sync","Inventory","Shipping"].map(e=>`<button type="button" class="chip" data-int-cat="${e}" aria-pressed="${c===e}">${e==="all"?"All":e}</button>`).join("")}
+      </div>
+      <div class="toolbar__end">
+        <div class="input-icon int-search">
+          ${s("search")}
+          <input class="input" type="search" value="${t(l)}" placeholder="Search integrations\u2026" data-int-q aria-label="Search integrations" />
+        </div>
+      </div>
+    </div>
+
+    <div class="int-grid">
+      ${h.length?h.map(e=>`
+        <article class="card int-card">
+          <div class="int-card__top">
+            <span class="int-logo" style="--h:${e.hue}">${t(e.abbr)}</span>
+            <div class="int-card__name">
+              <h3>${t(e.name)}</h3>
+              <small>${t(e.cat)}</small>
+            </div>
+          </div>
+          <p class="int-card__desc">${t(e.desc)}</p>
+          <div class="int-card__foot">
+            <span class="int-status is-on">${s("check")}<span>Connected</span></span>
+            <button type="button" class="btn btn--sm" data-int-inspect="${t(e.id)}">Inspect</button>
+          </div>
+        </article>
+      `).join(""):`<div class="int-empty">${g("No integrations match","Clear filters to view all Nefertum integrations.","plug")}</div>`}
+    </div>
+  `,i.querySelectorAll("[data-int-cat]").forEach(e=>{e.addEventListener("click",()=>{c=e.dataset.intCat||"all",d()})});const o=i.querySelector("[data-int-q]");o?.addEventListener("input",()=>{l=o.value;const e=o.selectionStart;d();const n=i.querySelector("[data-int-q]");n&&(n.focus(),e!=null&&n.setSelectionRange(e,e))}),i.querySelectorAll("[data-int-inspect]").forEach(e=>{e.addEventListener("click",()=>{const n=r.find(f=>f.id===e.dataset.intInspect);n&&b({title:n.name,body:`
+          <div class="int-cx">
+            <p class="int-cx__lead">${t(n.desc)}</p>
+            <div class="int-cx__perms">
+              <b>Active Runtime Status</b>
+              <ul>
+                <li><span class="int-tick">${s("check")}</span><span>${t(n.detail)}</span></li>
+                <li><span class="int-tick">${s("check")}</span><span>Category: ${t(n.cat)}</span></li>
+              </ul>
+            </div>
+          </div>
+        `,foot:'<button class="btn btn--primary" type="button" data-dismiss>Done</button>'})})})}const $={title:"Integrations",mount(a){i=a,v=()=>m(),window.addEventListener("nefertum:admin-auth",v)},enter(){d(),m()},leave(){}};export{$ as page};

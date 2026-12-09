@@ -1,89 +1,135 @@
-import{At as e,B as t,C as n,D as r,Dt as i,E as a,Et as o,G as s,K as c,O as l,P as u,R as ee,T as d,Tt as f,W as p,_t as m,b as te,bt as h,c as g,d as _,et as ne,g as v,gt as y,ht as b,i as re,it as x,kt as S,l as C,lt as w,m as T,mt as E,nt as D,o as ie,ot as ae,p as oe,pt as O,q as se,r as k,rt as A,s as ce,t as le,tt as ue,u as de,x as fe,xt as j,yt as M,z as N}from"./index-CPU6Hf-a.js";var P=[[`all`,`All`],[`pending`,`Pending`],[`paid`,`Paid`],[`packed`,`Packed`],[`shipped`,`Shipped`],[`delivered`,`Delivered`],[`closed`,`Closed`]],pe=[[`all`,`All channels`],[`online`,`Online`],[`store`,`In store`]],F={online:`Online`,store:`In store`},I=e=>e===`refunded`||e===`cancelled`,L=e=>e.id.replace(/^#/,``),R=e=>e.lines.reduce((e,t)=>e+t.qty*t.price,0),z={tab:`all`,ch:`all`,q:``,sort:`placed`,dir:-1},B=new Set,V,H=null,U,W,me,G=``,he=``,K=null;function ge(){let e=z.q.trim().toLowerCase().replace(/^#/,``);return w.orders.filter(t=>(z.ch===`all`||t.channel===z.ch)&&(!e||L(t).includes(e)||(s(t.customerId)?.name??``).toLowerCase().includes(e)))}var _e=(e,t)=>t===`all`?!0:t===`closed`?I(e.status):e.status===t;function q(){let e=z.sort===`total`?(e,t)=>x(e)-x(t):(e,t)=>e.placed-t.placed;return ge().filter(e=>_e(e,z.tab)).sort((t,n)=>e(t,n)*z.dir)}function ve(e){let n=s(e.customerId),r=B.has(e.id);return`<tr data-id="${L(e)}" tabindex="0" class="${r?`is-selected`:``}" aria-label="Order ${h(e.id)}, ${h(n?.name??``)}, ${t[e.status]}">
-    <td class="ord-cbox"><label class="ord-check"><input type="checkbox" data-sel="${h(e.id)}"${r?` checked`:``} /><span class="sr-only">Select order ${h(e.id)}</span></label></td>
-    <td><a class="mono ord-id" href="#/orders/${L(e)}" tabindex="-1">${h(e.id)}</a></td>
-    <td><span class="cell-main">${le(n?.name??`?`,n?.hue??220,`sm`)}<span><b>${h(n?.name??`Guest`)}</b><small>${h(n?.city??``)}</small></span></span></td>
-    <td title="${C(e.placed)}">${fe(e.placed)}</td>
-    <td><span class="ord-ch">${_(e.channel===`online`?`globe`:`store`)}${F[e.channel]}</span></td>
-    <td class="num">${v(A(e))}</td>
-    <td class="num ord-total">${T(x(e))}</td>
-    <td class="ord-col-pay">${h(e.payment)}</td>
-    <td data-f="status">${a(e.status)}</td>
-  </tr>`}function J(t){let n=q();if(G=n.map(e=>e.id+e.status).join(),he=n.map(e=>e.id).join(),[...B].forEach(e=>{n.some(t=>t.id===e)||B.delete(e)}),!n.length){U.innerHTML=ce(`No orders here`,z.q?`Nothing matches that search. Try an order number or a name.`:`Orders in this state will show up here.`,`cart`),H=null,t!==`none`&&j([U.firstElementChild],{y:8}),Z();return}let r=(e,t,n=``)=>`<th scope="col" class="${n}"${z.sort===e?` aria-sort="${z.dir<0?`descending`:`ascending`}"`:``}><button class="sort" type="button" data-sort="${e}">${t}${_(`chev-down`)}</button></th>`;U.innerHTML=`<div class="table-wrap"><table class="table ord-table">
-    <thead><tr>
-      <th scope="col" class="ord-cbox"><label class="ord-check"><input type="checkbox" data-all /><span class="sr-only">Select all shown orders</span></label></th>
-      <th scope="col">Order</th><th scope="col">Customer</th>${r(`placed`,`Placed`)}<th scope="col">Channel</th><th scope="col" class="num">Items</th>${r(`total`,`Total`,`num`)}<th scope="col" class="ord-col-pay">Payment</th><th scope="col">Status</th>
-    </tr></thead>
-    <tbody>${n.map(ve).join(``)}</tbody></table></div>`,H=O(`tbody`,U),E(`th[aria-sort] .sort .ico`,U).forEach(t=>e.set(t,{rotation:z.dir>0?180:0}));let i=E(`tr`,H);t===`first`||t===`later`?j(i.slice(0,18),{y:10,stagger:t===`first`?.035:.018,delay:t===`first`?.5:.12}):t===`reflow`&&te(i),Z()}function ye(){let e=q(),n=e.map(e=>e.id+e.status).join();if(n!==G){if(H&&e.map(e=>e.id).join()===he){e.forEach(e=>{let n=b(`tr[data-id="${L(e)}"] [data-f="status"]`,H);n&&n.textContent!==t[e.status]&&(n.innerHTML=a(e.status),o(n.firstElementChild,{from:.7}))}),G=n;return}J(`reflow`)}}function Y(){let e=ge();P.forEach(([t])=>{let n=O(`[data-tabn="${t}"]`,V),r=String(e.filter(e=>_e(e,t)).length);if(n.textContent!==r){let e=n.textContent!==``;n.textContent=r,e&&y(n)}})}function be(e,t=0,n=!1){let r=ue(),i=w.orders.filter(e=>e.status===`paid`||e.status===`packed`),a=w.orders.filter(e=>!I(e.status)),o=a.length?a.reduce((e,t)=>e+x(t),0)/a.length:0,s=new Date(ee);s.setDate(1),s.setHours(0,0,0,0);let c=w.orders.filter(e=>e.status===`refunded`&&(e.history.find(e=>e.status===`refunded`)?.at??e.placed)>=s.getTime()),l=c.reduce((e,t)=>e+x(t),0),u=e=>O(`[data-stat="${e}"]`,V),d=n?0:void 0;m(u(`open`),r.length,v,{duration:e,delay:t,from:d}),m(u(`ship`),i.length,v,{duration:e,delay:t+.05,from:d}),m(u(`aov`),o,T,{duration:e,delay:t+.1,from:d}),m(u(`refunds`),l,T,{duration:e,delay:t+.15,from:d});let f=r.filter(e=>e.status===`pending`).length,p=i.filter(e=>e.status===`packed`).length;O(`[data-meta="open"]`,V).textContent=f?`${f} awaiting payment`:`All paid`,O(`[data-meta="ship"]`,V).textContent=`${p} packed, ${i.length-p} to pack`,O(`[data-meta="aov"]`,V).textContent=`Across ${a.length} orders`,O(`[data-meta="refunds"]`,V).textContent=c.length?`${c.length} ${c.length===1?`refund`:`refunds`} since ${g(s.getTime())}`:`No refunds this month`}function xe(e,t){let n=N.indexOf(e.status),r=N.indexOf(t);if(n<0||r<=n)return!1;let i=Date.now();for(let t=n+1;t<=r;t++)e.history.push({status:N[t],at:i,by:u.name});return e.status=t,!0}function Se(e){let n=N.indexOf(e),r=w.orders.filter(e=>B.has(e.id)),i=r.filter(e=>{let t=N.indexOf(e.status);return t>=1&&t<n});i.forEach(t=>xe(t,e));let a=r.length-i.length;B.clear(),p(`orders`),l(i.length?`${i.length} ${i.length===1?`order`:`orders`} marked as ${t[e].toLowerCase()}${a?`, ${a} skipped`:``}`:`Nothing to change: those orders are unpaid, already ${t[e].toLowerCase()} or further along`,{ico:i.length?`check`:`info`})}var X=!1;function Z(){let t=B.size,n=H?b(`[data-all]`,U):null,r=H?E(`[data-sel]`,H).length:0;n&&(n.checked=t>0&&t===r,n.indeterminate=t>0&&t<r),H&&E(`tr[data-id]`,H).forEach(e=>{let t=B.has(`#${e.dataset.id}`);e.classList.toggle(`is-selected`,t);let n=O(`[data-sel]`,e);n.checked!==t&&(n.checked=t)});let i=O(`[data-bar-n]`,W);if(t){let e=`${t} selected`;i.textContent!==e&&(i.textContent=e,X&&y(i));let n=w.orders.filter(e=>B.has(e.id)),r=e=>n.some(t=>{let n=N.indexOf(t.status);return n>=1&&n<N.indexOf(e)});O(`[data-bulk="packed"]`,W).disabled=!r(`packed`),O(`[data-bulk="shipped"]`,W).disabled=!r(`shipped`)}t&&!X?(X=!0,W.hidden=!1,e.fromTo(W,{yPercent:160,opacity:0},{yPercent:0,opacity:1,duration:M(.6),ease:`expo.out`,overwrite:!0})):!t&&X&&(X=!1,e.to(W,{yPercent:160,opacity:0,duration:M(.35),ease:`power3.in`,overwrite:!0,onComplete:()=>{X||(W.hidden=!0)}}))}function Q(e){return I(e.status)?Math.max(0,...e.history.map(e=>N.indexOf(e.status))):N.indexOf(e.status)}function Ce(e){let n=Q(e);return N.map((r,i)=>{let a=[...e.history].reverse().find(e=>e.status===r);return`<li class="ord-step ${i<n||i===n&&r===`delivered`?`is-done`:i===n?I(e.status)?`is-done`:`is-current`:``}" data-step="${i}">
-      <span class="ord-step__dot">${_(`check`)}<i>${i+1}</i></span>
-      <b>${t[r]}</b>
-      <small>${a&&i<=n?`${g(a.at)}<br>${de(a.at)}`:`—`}</small>
-    </li>`}).join(``)}function we(e){if(!I(e.status))return``;let t=[...e.history].reverse().find(t=>t.status===e.status),n=t?` on ${C(t.at)} by ${h(t.by)}`:``;return e.status===`refunded`?`<div class="ord-banner ord-banner--refund">${_(`info`)}<p><b>Refunded${n}.</b> ${T(x(e))} went back to the customer by ${h(e.payment===`Cash`?`cash`:e.payment)}.</p></div>`:`<div class="ord-banner ord-banner--cancel">${_(`x`)}<p><b>Cancelled${n}.</b> Nothing was charged and no stock left the shelf.</p></div>`}function Te(e){let n=e=>e===`pending`?`Order placed`:`Marked as ${t[e].toLowerCase()}`;return[...e.history].reverse().map(e=>`<li><span class="ord-act__dot ord-act__dot--${e.status}"></span><span><b>${n(e.status)}</b><small><span>${C(e.at)}</span><span>${h(e.by)}</span></small></span></li>`).join(``)}function Ee(e){return e.status===`pending`?`Awaiting payment`:e.status===`cancelled`?`Not charged`:e.status===`refunded`?`Refunded`:`Paid`}function De(e){let n=N.indexOf(e.status),r=!I(e.status)&&n<N.length-1?N[n+1]:null;return`<div class="ord-foot">
-    <button class="btn btn--ghost" type="button" data-invoice aria-label="Download invoice">${_(`download`)}<span class="ord-foot__t">Invoice</span></button>
-    <span class="ord-foot__end">
-      ${e.status===`pending`?`<button class="btn btn--danger" type="button" data-cancel>Cancel order</button>`:``}
-      ${!I(e.status)&&e.status!==`pending`?`<button class="btn btn--danger" type="button" data-refund>Refund</button>`:``}
-      ${r?`<button class="btn btn--primary" type="button" data-next="${r}">Mark as ${t[r].toLowerCase()}</button>`:``}
-      ${r?``:`<button class="btn btn--primary" type="button" data-dismiss>Done</button>`}
-    </span>
-  </div>`}function Oe(e){let t=s(e.customerId);return`<div class="ord-sh">
-    <div class="ord-sh__meta"><span data-o="pill">${a(e.status)}</span><span>Placed ${C(e.placed)}</span><span class="ord-ch">${_(e.channel===`online`?`globe`:`store`)}${F[e.channel]}</span></div>
-    <div data-o="banner">${we(e)}</div>
-    <div class="ord-steps${I(e.status)?` is-closed`:``}" data-o="steps">
-      <span class="ord-steps__track" aria-hidden="true"><span class="ord-steps__fill"></span></span>
-      <ol aria-label="Fulfilment progress">${Ce(e)}</ol>
-    </div>
-
-    <section class="ord-sec" aria-labelledby="os-items">
-      <h3 id="os-items">Items <span>${v(A(e))}</span></h3>
-      <ul class="ord-lines">${e.lines.map(e=>{let t=ae(e.productId);return`<li>${r(t?.name??`?`,t?.hue??220,40)}<span class="ord-lines__name"><a href="#/products/${h(e.productId)}">${h(t?.name??`Removed product`)}</a><small>${e.qty} × ${T(e.price)}</small></span><b>${T(e.qty*e.price)}</b></li>`}).join(``)}</ul>
-      <dl class="ord-sum">
-        <div><dt>Subtotal</dt><dd>${T(R(e))}</dd></div>
-        <div><dt>Shipping</dt><dd>${e.shipping?T(e.shipping):e.channel===`store`?`Collected`:`Free`}</dd></div>
-        <div class="ord-sum__total"><dt>Total</dt><dd>${T(x(e))}</dd></div>
-      </dl>
-    </section>
-
-    <section class="ord-two">
-      <div class="ord-box"><h3>${e.channel===`store`?`Pickup`:`Ship to`}</h3><p>${h(t?.name??``)}<br>${h(e.address)}</p></div>
-      <div class="ord-box"><h3>Payment</h3><p>${h(e.payment)}<br><span data-o="pay">${Ee(e)}</span></p></div>
-    </section>
-
-    ${t?`<section class="ord-cust">
-      ${le(t.name,t.hue,`lg`)}
-      <span class="ord-cust__who"><b>${h(t.name)}</b><small>${h(t.email)}</small><small>${v(c(t.id))} orders, ${oe(se(t.id))} spent</small></span>
-      <a class="btn btn--sm" href="#/customers/${h(t.id)}">View customer</a>
-    </section>`:``}
-
-    <section class="ord-sec" aria-labelledby="os-act">
-      <h3 id="os-act">Activity</h3>
-      <ul class="ord-act" data-o="act">${Te(e)}</ul>
-    </section>
-  </div>`}function ke(t,n,r,i=0){let a=O(`.ord-steps__fill`,t),o=Q(n)/(N.length-1);if(!r){e.set(a,{scaleX:o});return}e.to(a,{scaleX:o,duration:M(1),delay:M(i),ease:`expo.inOut`,overwrite:!0})}function Ae(t,n=0){let r=D(t);if(!r){l(`Order #${t} could not be found.`,{ico:`alert`}),history.replaceState(null,``,`#/orders`);return}if(K?.id===r.id)return;let a=()=>{let t=O(`#sheet`),n=t.firstElementChild;n&&e.killTweensOf(n),t.open&&t.close();let i=d({title:`Order ${r.id}`,body:Oe(r),foot:De(r),onClose:()=>{K?.id===r.id&&(K=null),location.hash.startsWith(`#/orders/`)&&history.replaceState(null,``,`#/orders`)}});K={id:r.id,close:i.close,el:i.el},je(r,i.el)};n&&!i()?e.delayedCall(n,a):a()}function je(n,r){let a=O(`[data-o="steps"]`,r);e.set(O(`.ord-steps__fill`,a),{scaleX:0}),ke(a,n,!0,.3);let o=E(`.ord-step`,a).filter(e=>Number(e.dataset.step)<=Q(n));i()||e.fromTo(o.map(e=>O(`.ord-step__dot`,e)),{scale:.4,opacity:0},{scale:1,opacity:1,duration:.5,ease:`back.out(2.6)`,stagger:.18,delay:.3,clearProps:`transform,opacity`}),j(E(`.ord-sh > *:not([data-o="steps"])`,r),{y:14,stagger:.05,delay:.12}),r.addEventListener(`click`,async e=>{let r=e.target,i=D(n.id);if(!i)return;let a=r.closest(`[data-next]`);if(a){S(a),xe(i,a.dataset.next)&&(p(`orders`),l(`Order ${i.id} marked as ${t[i.status].toLowerCase()}`,{ico:i.status===`shipped`?`truck`:`check`}));return}if(r.closest(`[data-refund]`)){if(!await k(`Refund order ${i.id}?`,`${T(x(i))} goes back to ${s(i.customerId)?.name??`the customer`} by ${i.payment===`Cash`?`cash`:i.payment}. This can’t be undone.`,`Refund order`,!0))return;i.status=`refunded`,i.history.push({status:`refunded`,at:Date.now(),by:u.name}),p(`orders`),l(`Refunded ${T(x(i))} on ${i.id}`,{ico:`check`});return}if(r.closest(`[data-cancel]`)){if(!await k(`Cancel order ${i.id}?`,`The customer hasn’t paid yet, so nothing is charged. They get a cancellation email.`,`Cancel order`,!0))return;i.status=`cancelled`,i.history.push({status:`cancelled`,at:Date.now(),by:u.name}),p(`orders`),l(`Order ${i.id} cancelled`,{ico:`x`});return}r.closest(`[data-invoice]`)&&(ie(`nefertum-invoice-${L(i)}.txt`,Ne(i),`text/plain`),l(`Invoice for ${i.id} downloaded`,{ico:`download`}))})}function Me(){if(!K)return;let e=D(K.id),n=K.el;if(!e||!n.isConnected)return;let r=O(`[data-o="pill"]`,n);r.textContent!==t[e.status]&&(r.innerHTML=a(e.status),o(r.firstElementChild,{from:.7}));let i=O(`[data-o="banner"]`,n),s=we(e);i.innerHTML!==s&&(i.innerHTML=s,j([...i.children],{y:10}));let c=O(`[data-o="steps"]`,n),l=E(`.ord-step`,c).map(e=>e.className);O(`ol`,c).innerHTML=Ce(e),c.classList.toggle(`is-closed`,I(e.status)),E(`.ord-step`,c).forEach((e,t)=>{e.className!==l[t]&&/is-(done|current)/.test(e.className)&&o(O(`.ord-step__dot`,e),{from:.4,delay:.25})}),ke(c,e,!0),O(`[data-o="pay"]`,n).textContent=Ee(e);let u=O(`[data-o="act"]`,n),ee=u.children.length;u.innerHTML=Te(e),j([...u.children].slice(0,u.children.length-ee),{x:-8,y:0});let d=b(`.sheet__foot`,n);d&&(d.innerHTML=De(e),j(E(`.btn`,d),{y:6,stagger:.04}))}function Ne(e){let n=s(e.customerId),r=(e,t,n=58)=>`${e}${` `.repeat(Math.max(1,n-e.length-t.length))}${t}`,i=`-`.repeat(58);return[w.settings.store.toUpperCase(),`Homewares · online and at our Main St and Harbor shops`,``,r(`Invoice ${e.id}`,g(e.placed,!0)),i,`Bill to`,n?.name??`Guest`,n?.email??``,e.address,i,r(`Item`,`Amount`),...e.lines.map(e=>r(`${(ae(e.productId)?.name??`Item`).slice(0,34)}  ${e.qty} x ${T(e.price)}`,T(e.qty*e.price))),i,r(`Subtotal`,T(R(e))),r(`Shipping`,e.shipping?T(e.shipping):`Free`),r(`Total`,T(x(e))),i,`Paid by ${e.payment} · Status: ${t[e.status]}`,``,`Thank you for shopping with ${w.settings.store}.`,``].join(`
-`)}function Pe(e){S(e);let n=q();if(!n.length){l(`Nothing to export with these filters`,{ico:`info`});return}let r=[[`Order`,`Placed`,`Customer`,`Email`,`Channel`,`Items`,`Subtotal`,`Shipping`,`Total`,`Payment`,`Status`],...n.map(e=>{let n=s(e.customerId);return[e.id,new Date(e.placed).toISOString(),n?.name??``,n?.email??``,F[e.channel],A(e),R(e).toFixed(2),e.shipping.toFixed(2),x(e).toFixed(2),e.payment,t[e.status]]})],i=new Date;ie(`nefertum-orders-${z.tab}-${i.getFullYear()}-${String(i.getMonth()+1).padStart(2,`0`)}-${String(i.getDate()).padStart(2,`0`)}.csv`,re(r)),l(`Exported ${n.length} ${n.length===1?`order`:`orders`} to CSV`,{ico:`download`})}function $(e,t){return`<div class="stat ord-stat">
-    <p class="stat__label">${h(t)}</p>
-    <p class="stat__val" data-stat="${e}">0</p>
-    <p class="stat__meta" data-meta="${e}"></p>
-  </div>`}var Fe={title:`Orders`,mount(t){V=t,V.innerHTML=`
-      <section class="card statbar ord-stats" style="--n:4" aria-label="Order figures">
-        ${$(`open`,`Open orders`)}
-        ${$(`ship`,`To ship today`)}
-        ${$(`aov`,`Average order value`)}
-        ${$(`refunds`,`Refunds this month`)}
-      </section>
-      <div class="ord-bar">
-        <div class="ord-tabs-scroll">
-          <div class="seg ord-tabs" role="tablist" aria-label="Order status">${P.map(([e,t])=>`<button type="button" data-value="${e}" aria-controls="ord-panel"${e===`closed`?` title="Refunded and cancelled orders"`:``}>${t}<span class="ord-tabs__n" data-tabn="${e}"></span></button>`).join(``)}</div>
+const f=()=>window.__nefertumAdminApi;let o=null,g="all",E="",h=new Set,N=[],M=[],P=null;function U(t,a){const d=a.normalizeOrderStatus(t.status||"pending");return{id:t.orderId||t.id,orderRef:t.orderId||t.id,customerName:t.customerName||"Atelier Patron",phone:t.phone||"",city:t.city||"",address:t.address||"",zone:t.zone||"inside_dhaka",paymentMethod:t.paymentMethod||"cod",trxId:t.paymentDetails?.trxId||"",senderPhone:t.paymentDetails?.senderPhone||"",couponCode:t.couponCode||null,discount:Number(t.discount||t.couponDiscount||0),shipping:Number(t.deliveryCost||0),giftWrap:!!t.giftWrap,giftNote:t.giftNote||"",total:Number(t.finalTotal||0),lines:Array.isArray(t.items)?t.items:[],status:d,placed:new Date(t.placedAt||t.createdAt||Date.now()).getTime()||Date.now()}}async function x(){if(!window.__adminAuthenticated)return;const t=f();if(t)try{const a=await fetch("/api/orders");if(!a.ok)return;const d=await a.json();N=Array.isArray(d.orders)?d.orders.map(r=>U(r,t)):[],b()}catch{}}function O(){const t=f();return N.length>0?N:!t||!Array.isArray(t.$.orders)?[]:t.$.orders.map(a=>({id:a.orderRef||a.id,orderRef:a.orderRef||a.id,customerName:a.customerName||t.getCustomer(a.customerId)?.name||"Atelier Patron",phone:a.phone||"",city:a.city||"",address:a.address||"",zone:a.zone||"",paymentMethod:a.paymentMethod||(String(a.payment||"").toLowerCase().includes("bkash")?"bkash":String(a.payment||"").toLowerCase().includes("nagad")?"nagad":"cod"),trxId:a.trxId||"",senderPhone:a.senderPhone||"",couponCode:a.couponCode||null,discount:Number(a.discount||0),shipping:Number(a.shipping||0),giftWrap:!!a.giftWrap,giftNote:a.giftNote||"",total:t.orderTotal(a),lines:Array.isArray(a.lines)?a.lines:[],status:t.normalizeOrderStatus(a.status||"pending"),placed:Number(a.placed)||Date.now()}))}async function q(t,a){const d=f();try{const r=await fetch(`/api/orders/${encodeURIComponent(t)}/status`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:a})}),$=await r.json().catch(()=>({}));return r.ok?(d?.toast(`Order ${t} marked ${a.toUpperCase()}.`,{ico:"check"}),await x(),window.syncNefertumStore&&await window.syncNefertumStore(),!0):(d?.toast($.error||"Failed to update order status",{ico:"alert"}),!1)}catch{return d?.toast("Network error updating order status",{ico:"alert"}),!1}}function D(t){const a=f();if(!a||!t)return;const{escapeHtml:d,formatBDT:r,formatDateTime:$,statusPill:S,iconSvg:k,CANONICAL_STATUSES:C,STATUS_META:y,openSheet:w}=a,A=window.__adminRole==="worker",I=t.status==="delivered"||t.status==="cancelled",c=["pending","paid","packed","shipped","delivered"],l=t.status==="cancelled"?-1:Math.max(0,c.indexOf(t.status)),T=t.status==="cancelled"?0:Math.round(l/(c.length-1)*100),R=t.lines.length?t.lines.map(n=>{const p=Math.max(1,Number(n.qty)||1),m=Number(n.price)||0;return`<li>
+          <div class="ord-lines__name">
+            <b>${d(n.name||n.id||"Fragrance")}</b>
+            <small>${d(n.format||n.size||"Extrait")} \xB7 Qty ${p}</small>
+          </div>
+          <b>${r(m*p)}</b>
+        </li>`}).join(""):'<li><span class="ops-muted">No line items recorded</span></li>',_=C.map(n=>`<option value="${n}" ${t.status===n?"selected":""}>${d(y[n]?.label||n)}</option>`).join(""),u=w({title:`Order ${t.orderRef}`,wide:!0,body:`
+      <div class="ord-sh">
+        <div class="ord-sh__meta">
+          <span data-o="pill">${S(t.status)}</span>
+          <span>Placed ${d($(t.placed))}</span>
+          <span>${d(String(t.paymentMethod||"cod").toUpperCase())}${t.trxId?` \xB7 TrxID: ${d(t.trxId)}`:""}</span>
         </div>
-        <div class="toolbar">
-          <label class="input-icon ord-search">${_(`search`)}<span class="sr-only">Search orders</span><input class="input" type="search" placeholder="Order number or customer" data-q autocomplete="off" /></label>
-          <div class="chips" role="group" aria-label="Channel">${pe.map(([e,t])=>`<button class="chip" type="button" data-ch="${e}" aria-pressed="${e===`all`}">${t}</button>`).join(``)}</div>
-          <div class="toolbar__end"><button class="btn" type="button" data-export aria-label="Export CSV">${_(`download`)}<span class="ord-export__t">Export CSV</span></button></div>
+
+        <div data-o="banner">${t.status==="cancelled"?`<div class="ord-banner ord-banner--cancel">${k("alert")}<div><b>Order Cancelled</b><div>Stock for this order has been restored to the Atelier inventory.</div></div></div>`:""}</div>
+
+        <div class="ord-steps ${t.status==="cancelled"?"is-closed":""}">
+          <div class="ord-steps__track"><span class="ord-steps__fill" style="width:${T}%"></span></div>
+          <ol>
+            ${c.map((n,p)=>{const m=t.status!=="cancelled"&&p<l,e=t.status!=="cancelled"&&p===l;return`<li class="ord-step ${m?"is-done":""} ${e?"is-current":""}">
+                <span class="ord-step__dot">${k("check")}<i>${p+1}</i></span>
+                <b>${d(y[n]?.label||n)}</b>
+              </li>`}).join("")}
+          </ol>
+        </div>
+
+        <section class="ord-sec">
+          <h3>Items <span>${t.lines.length}</span></h3>
+          <ul class="ord-lines">${R}</ul>
+          <dl class="ord-sum">
+            <div><dt>Delivery</dt><dd>${r(t.shipping)}</dd></div>
+            ${t.discount>0?`<div><dt>Discount${t.couponCode?` (${d(t.couponCode)})`:""}</dt><dd>-${r(t.discount)}</dd></div>`:""}
+            ${t.giftWrap?`<div><dt>Gift Wrap</dt><dd>${d(t.giftNote||"Included (\u09F30)")}</dd></div>`:""}
+            <div class="ord-sum__total"><dt>Total</dt><dd>${r(t.total)}</dd></div>
+          </dl>
+        </section>
+
+        <div class="ord-two">
+          <div class="ord-box">
+            <h3>Patron &amp; Dispatch</h3>
+            <p><b>${d(t.customerName)}</b><br/>${d(t.phone||"N/A")}<br/>${d(t.address||"")} ${d(t.city||"")}</p>
+          </div>
+          <div class="ord-box">
+            <h3>Payment Details</h3>
+            <p data-o="pay">${d(String(t.paymentMethod||"cod").toUpperCase())}${t.trxId?`<br/>TrxID: ${d(t.trxId)}`:""}${t.senderPhone?`<br/>Sender: ${d(t.senderPhone)}`:""}</p>
+          </div>
         </div>
       </div>
-      <div class="card ord-card" id="ord-panel" role="tabpanel" aria-label="Orders"><div data-table></div></div>
-      <div class="ord-bulk" role="region" aria-label="Bulk actions" hidden>
-        <span class="ord-bulk__n" data-bar-n aria-live="polite"></span>
-        <button class="btn btn--sm ord-bulk__btn" type="button" data-bulk="packed">${_(`box`)}Mark as packed</button>
-        <button class="btn btn--sm ord-bulk__btn" type="button" data-bulk="shipped">${_(`truck`)}Mark as shipped</button>
-        <button class="btn btn--sm btn--ghost ord-bulk__clear" type="button" data-clear>${_(`x`)}<span>Clear</span></button>
-      </div>`,U=O(`[data-table]`,V),W=O(`.ord-bulk`,V),e.set(W,{yPercent:160,opacity:0}),me=n(O(`.ord-tabs`,V),e=>{z.tab=P[e][0],J(`reflow`)});let r=O(`[data-q]`,V);r.addEventListener(`input`,()=>{z.q=r.value,Y(),J(`reflow`)}),E(`[data-ch]`,V).forEach(e=>e.addEventListener(`click`,()=>{z.ch!==e.dataset.ch&&(z.ch=e.dataset.ch,E(`[data-ch]`,V).forEach(t=>t.setAttribute(`aria-pressed`,String(t===e))),Y(),J(`reflow`))})),O(`[data-export]`,V).addEventListener(`click`,e=>Pe(e.currentTarget)),U.addEventListener(`click`,e=>{let t=e.target,n=t.closest(`[data-sort]`);if(n){let e=n.dataset.sort;z.sort===e?z.dir*=-1:(z.sort=e,z.dir=-1),J(`reflow`),b(`[data-sort="${e}"]`,U)?.focus();return}if(t.closest(`.ord-check`))return;let r=t.closest(`tr[data-id]`);r&&(e.preventDefault(),location.hash=`#/orders/${r.dataset.id}`)}),U.addEventListener(`change`,e=>{let t=e.target;if(t.matches(`[data-all]`)){let e=E(`[data-sel]`,U).map(e=>e.dataset.sel);t.checked?e.forEach(e=>B.add(e)):B.clear()}else if(t.dataset.sel)t.checked?B.add(t.dataset.sel):B.delete(t.dataset.sel);else return;Z()}),U.addEventListener(`keydown`,e=>{let t=e.target.closest(`tr[data-id]`);!t||e.target!==t||(e.key===`Enter`?(e.preventDefault(),location.hash=`#/orders/${t.dataset.id}`):e.key===` `?(e.preventDefault(),O(`[data-sel]`,t).click()):(e.key===`ArrowDown`||e.key===`ArrowUp`)&&(e.preventDefault(),(e.key===`ArrowDown`?t.nextElementSibling:t.previousElementSibling)?.closest(`tr`)?.focus()))}),W.addEventListener(`click`,e=>{let t=e.target.closest(`button`);t&&(S(t),t.dataset.bulk?Se(t.dataset.bulk):t.dataset.clear!==void 0&&(B.clear(),Z()))}),ne(`orders`,()=>{be(.6),Y(),ye(),Z(),Me()})},enter({params:e,first:t,same:n}){n||(Y(),f([O(`.ord-stats`,V)],{y:t?24:12,delay:t?.15:.02}),j(E(`.ord-stat`,V),{y:8,stagger:t?.07:.04,delay:t?.25:.06}),j([O(`.ord-tabs-scroll`,V),O(`.ord-bar .toolbar`,V)],{y:10,stagger:.06,delay:t?.25:.06}),f([O(`.ord-card`,V)],{y:t?26:14,delay:t?.35:.1}),be(t?1.3:.7,t?.25:.05,!0),J(t?`first`:`later`),me.set(P.findIndex(([e])=>e===z.tab),!1));let r=e[0];r?Ae(r,n?0:t?.6:.3):K&&K.close()},leave(){K?.close(),B.size&&(B.clear(),Z())}};export{Fe as page};
+    `,foot:`
+      <div class="ord-foot">
+        <select class="select" id="ord-sheet-status" style="width:auto;min-width:160px" ${A&&I?'disabled title="Terminal orders can only be modified by an Admin"':""}>
+          ${_}
+        </select>
+        <div class="ord-foot__end">
+          <a class="btn btn--sm" href="/api/orders/${encodeURIComponent(t.orderRef)}/invoice" target="_blank" rel="noopener">Invoice \u2197</a>
+          <button class="btn btn--sm btn--primary" type="button" id="ord-sheet-save" ${A&&I?"disabled":""}>Update Status</button>
+        </div>
+      </div>
+    `});u.el.querySelector("#ord-sheet-save")?.addEventListener("click",async()=>{const p=u.el.querySelector("#ord-sheet-status")?.value;if(!p)return;await q(t.orderRef,p)&&u.close()})}function b(){if(!o)return;const t=f();if(!t)return;const{escapeHtml:a,formatBDT:d,formatNum:r,formatDateTime:$,iconSvg:S,statusPill:k,emptyState:C,CANONICAL_STATUSES:y,STATUS_META:w,exportCsv:A,csvEscape:I}=t,c=O(),l={all:c.length};for(const e of y)l[e]=0;for(const e of c)l[e.status]=(l[e.status]||0)+1;const T=c.filter(e=>e.status!=="cancelled").reduce((e,s)=>e+s.total,0),R=(l.pending||0)+(l.paid||0)+(l.packed||0),_=E.trim().toLowerCase(),u=c.filter(e=>g!=="all"&&e.status!==g?!1:_?`${e.orderRef} ${e.customerName} ${e.phone} ${e.city} ${e.trxId} ${e.paymentMethod}`.toLowerCase().includes(_):!0),n=u.length?`<div class="table-wrap"><table class="table ord-table">
+        <thead>
+          <tr>
+            <th class="ord-cbox"><label class="ord-check"><input type="checkbox" id="ord-check-all" aria-label="Select all orders" ${u.length&&u.every(e=>h.has(e.orderRef))?"checked":""}/></label></th>
+            <th>Order</th>
+            <th>Patron</th>
+            <th>Placed</th>
+            <th class="ord-col-pay">Payment</th>
+            <th>Items</th>
+            <th class="num">Total (\u09F3)</th>
+            <th>Invoice</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${u.map(e=>{const s=h.has(e.orderRef),i=e.lines.reduce((v,L)=>v+(Number(L.qty)||1),0);return`<tr data-order-id="${a(e.orderRef)}" class="${s?"is-selected":""}">
+              <td class="ord-cbox"><label class="ord-check"><input type="checkbox" class="ord-row-check" data-oid="${a(e.orderRef)}" ${s?"checked":""} aria-label="Select ${a(e.orderRef)}"/></label></td>
+              <td><button type="button" class="ord-id" data-open-order="${a(e.orderRef)}"><b>${a(e.orderRef)}</b></button></td>
+              <td><div class="cell-main"><div><b>${a(e.customerName)}</b><small>${a(e.phone||"")} \xB7 ${a(e.city||"Dhaka")}</small></div></div></td>
+              <td>${a($(e.placed))}</td>
+              <td class="ord-col-pay"><span class="ord-ch">${a(String(e.paymentMethod||"cod").toUpperCase())}${e.trxId?` \xB7 ${a(e.trxId)}`:""}</span></td>
+              <td>${r(i)} item${i===1?"":"s"}</td>
+              <td class="num ord-total">${d(e.total)}</td>
+              <td><a class="link-btn" href="/api/orders/${encodeURIComponent(e.orderRef)}/invoice" target="_blank" rel="noopener">Invoice \u2197</a></td>
+              <td>${k(e.status)}</td>
+            </tr>`}).join("")}
+        </tbody>
+      </table></div>`:C("No orders found",_?"Try a different order ID, phone number, or patron name.":"No orders recorded in this status yet.","cart"),p=h.size>0?`<div class="ord-bulk">
+        <span class="ord-bulk__n">${h.size} selected</span>
+        ${["paid","packed","shipped","delivered","cancelled"].map(e=>`<button type="button" class="btn btn--sm ord-bulk__btn" data-bulk-status="${e}">${a(w[e]?.label||e)}</button>`).join("")}
+        <button type="button" class="btn btn--sm ord-bulk__clear" data-bulk-clear><span>Clear</span></button>
+      </div>`:"";o.innerHTML=`
+    <div class="statbar">
+      <article class="card ord-stat">
+        <div class="stat__label">Total Orders</div>
+        <div class="stat__val">${r(c.length)}</div>
+        <div class="stat__meta">Across all 6 canonical stages</div>
+      </article>
+      <article class="card ord-stat">
+        <div class="stat__label">Gross Active Revenue</div>
+        <div class="stat__val">${d(T)}</div>
+        <div class="stat__meta">Excludes cancelled orders</div>
+      </article>
+      <article class="card ord-stat">
+        <div class="stat__label">In Fulfillment</div>
+        <div class="stat__val">${r(R)}</div>
+        <div class="stat__meta">Pending, paid &amp; packed</div>
+      </article>
+      <article class="card ord-stat">
+        <div class="stat__label">Delivered / Cancelled</div>
+        <div class="stat__val">${r(l.delivered||0)} / ${r(l.cancelled||0)}</div>
+        <div class="stat__meta">Completed &amp; restored</div>
+      </article>
+    </div>
+
+    <div class="ord-bar">
+      <div class="ord-tabs-scroll">
+        <div class="seg ord-tabs" role="tablist" aria-label="Filter orders by status">
+          <button type="button" data-status="all" aria-selected="${g==="all"}">All <span class="ord-tabs__n">${l.all}</span></button>
+          ${y.map(e=>`<button type="button" data-status="${e}" aria-selected="${g===e}">${a(w[e]?.label||e)} <span class="ord-tabs__n">${l[e]||0}</span></button>`).join("")}
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="input-icon ord-search">
+          ${S("search")}
+          <input class="input" type="search" value="${a(E)}" placeholder="Search order ID, patron, phone, TrxID\u2026" data-ord-q aria-label="Search orders" />
+        </div>
+        <div class="toolbar__end">
+          <button class="btn btn--sm" type="button" data-export>${S("download")}<span class="ord-export__t">Export CSV</span></button>
+          <button class="btn btn--sm" type="button" data-ord-refresh>Refresh</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card ord-card">${n}</div>
+    ${p}
+  `,o.querySelectorAll(".ord-tabs button[data-status]").forEach(e=>{e.addEventListener("click",()=>{g=e.dataset.status||"all",b()})});const m=o.querySelector("[data-ord-q]");m?.addEventListener("input",()=>{E=m.value;const e=m.selectionStart;b();const s=o.querySelector("[data-ord-q]");s&&(s.focus(),e!=null&&s.setSelectionRange(e,e))}),o.querySelector("[data-ord-refresh]")?.addEventListener("click",()=>{x(),window.syncNefertumStore?.()}),o.querySelector("[data-export]")?.addEventListener("click",()=>{const e=[["OrderID","Patron","Phone","City","Payment","TrxID","Status","Total_BDT","Placed"],...u.map(s=>[s.orderRef,s.customerName,s.phone,s.city,s.paymentMethod,s.trxId,s.status,s.total,new Date(s.placed).toISOString()])];A(`nefertum-orders-${new Date().toISOString().slice(0,10)}.csv`,I(e))}),o.querySelector("#ord-check-all")?.addEventListener("change",e=>{e.target.checked?u.forEach(s=>h.add(s.orderRef)):u.forEach(s=>h.delete(s.orderRef)),b()}),o.querySelectorAll(".ord-row-check").forEach(e=>{e.addEventListener("click",s=>s.stopPropagation()),e.addEventListener("change",s=>{const i=s.target.dataset.oid;s.target.checked?h.add(i):h.delete(i),b()})}),o.querySelectorAll("[data-open-order]").forEach(e=>{e.addEventListener("click",s=>{s.stopPropagation();const i=c.find(v=>v.orderRef===e.dataset.openOrder);i&&D(i)})}),o.querySelectorAll("tbody tr[data-order-id]").forEach(e=>{e.addEventListener("click",s=>{if(s.target.closest("a, input, label, button"))return;const i=c.find(v=>v.orderRef===e.dataset.orderId);i&&D(i)})}),o.querySelector("[data-bulk-clear]")?.addEventListener("click",()=>{h.clear(),b()}),o.querySelectorAll("[data-bulk-status]").forEach(e=>{e.addEventListener("click",async()=>{const s=e.dataset.bulkStatus,i=Array.from(h);for(const v of i)await q(v,s);h.clear(),b()})})}const j={title:"Orders",mount(t){o=t;const a=f();a&&M.push(a.subscribeStore("orders",()=>{N=[],b()})),P=()=>x(),window.addEventListener("nefertum:admin-auth",P)},enter({params:t}){b(),x().then(()=>{if(t&&t[0]){const a=O().find(d=>d.orderRef===t[0]||d.id===`#${t[0]}`);a&&D(a)}})},leave(){}};export{j as page};

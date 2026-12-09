@@ -1,100 +1,142 @@
-import{At as e,C as t,Dt as n,H as r,I as i,J as a,L as o,M as s,O as c,St as l,Tt as u,X as d,_ as f,_t as p,bt as m,d as h,ft as g,g as _,gt as v,h as y,i as b,k as x,kt as S,mt as C,o as w,p as T,pt as E,st as D,w as O,xt as k,yt as A}from"./index-CPU6Hf-a.js";var j=[`all`,`online`,`store`],M=[`Mon`,`Tue`,`Wed`,`Thu`,`Fri`,`Sat`,`Sun`],ee=[`12–8a`,`8a–12p`,`12–4p`,`4p–12a`],N=31,P,F=`all`,I=`cur`,L=i,R=i,z=!1,te={v:0},B=[0,1,2].map(()=>({start:0,len:0})),V=-1,H=e=>`<span class="db-info" tabindex="0" role="note" aria-label="${m(e)}" title="${m(e)}">${h(`info`)}</span>`;function ne(){let e=`M30 125 A90 90 0 0 1 210 125`,t=Array.from({length:N},(e,t)=>{let n=Math.PI-t/(N-1)*Math.PI,r=t%5==0?113:109,i=120+104*Math.cos(n),a=125-104*Math.sin(n),o=120+r*Math.cos(n),s=125-r*Math.sin(n);return`<line x1="${i.toFixed(1)}" y1="${a.toFixed(1)}" x2="${o.toFixed(1)}" y2="${s.toFixed(1)}"/>`}).join(``);return`
-  <div class="toolbar db-bar">
-    <div class="seg" role="tablist" aria-label="Sales channel">
-      <button data-value="all" aria-controls="db-board">Overview</button><button data-value="online" aria-controls="db-board">Online</button><button data-value="store" aria-controls="db-board">In store</button>
+const S=()=>window.__nefertumAdminApi;let c=null,v="30D",d=null,x=[],b=!1,D=[],O=null;function I(){return window.__adminAuthenticated&&window.__adminRole==="admin"}async function p(){if(!(!I()||b)){b=!0;try{const[a,t]=await Promise.all([fetch(`/api/analytics?range=${encodeURIComponent(v)}&channel=all`),fetch("/api/commissions")]);if(a.ok&&(d=await a.json()),t.ok){const i=await t.json();x=Array.isArray(i.commissions)?i.commissions:[]}}catch{}finally{b=!1,m()}}}function m(){if(!c)return;const a=S();if(!a)return;const{escapeHtml:t,formatBDT:i,formatCompactBDT:M,formatNum:s,formatDateTime:R,iconSvg:h,statusPill:N}=a;if(window.__adminAuthenticated&&window.__adminRole==="worker"){c.innerHTML=`<div class="card"><div class="empty">${h("alert")}<b>Operations Dashboard Restricted</b><span>Staff accounts operate in Orders, Products, and Messages.</span><a class="btn btn--primary" href="#/orders">Go to Orders</a></div></div>`;return}const n=Array.isArray(a.$.orders)?a.$.orders:[],_=Array.isArray(a.$.products)?a.$.products:[],u=Number(d?.totalRevenue??n.filter(e=>a.normalizeOrderStatus(e.status)!=="cancelled").reduce((e,r)=>e+a.orderTotal(r),0))||0,l=Number(d?.totalOrders??n.filter(e=>a.normalizeOrderStatus(e.status)!=="cancelled").length)||0,T=l>0?Math.round(Number(d?.aov??u/l)||0):0,C=Number(d?.cancelledOrders??n.filter(e=>a.normalizeOrderStatus(e.status)==="cancelled").length)||0,L=_.filter(e=>Number(e.stock||0)<=Number(e.reorderAt??5)).length,f=n.filter(e=>!["delivered","cancelled"].includes(a.normalizeOrderStatus(e.status))).length,g=n.filter(e=>a.normalizeOrderStatus(e.status)==="delivered").length,y=l>0?Math.round(g/l*100):0,o=Array.isArray(d?.series)?d.series:[],H=Math.max(1,...o.map(e=>Number(e.revenue)||0)),$=Array.isArray(d?.channels)?d.channels:[],k=Array.isArray(d?.weekdayHistogram)&&d.weekdayHistogram.length===7?d.weekdayHistogram:[0,0,0,0,0,0,0],w=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],P=Math.max(1,...k),j=x.filter(e=>!["completed","cancelled"].includes(String(e.status||"").toLowerCase())).length,B=Math.max(0,Math.min(100,y)),z=o.length?o.slice(-12).map(e=>{const r=Number(e.revenue)||0,A=Math.max(6,Math.round(r/H*100));return`
+          <div class="db-col is-on" title="${t(e.date)}: ${i(r)} (${s(e.orders)} orders)">
+            <div class="db-col__track">
+              <div class="db-col__fill" style="top:${100-A}%"></div>
+            </div>
+            <span class="db-col__x">${t(String(e.date||"").slice(-5))}</span>
+          </div>`}).join(""):`<div class="empty" style="grid-column:1/-1;padding:36px 12px">${h("chart")}<b>No orders recorded in ${t(v)}</b><span>Storefront revenue in BDT (\u09F3) appears here as orders arrive.</span></div>`,E=n.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Patron</th><th>Status</th><th class="num">Total (\u09F3)</th></tr></thead><tbody>${n.slice(0,6).map(e=>`
+        <tr data-href="#/orders/${encodeURIComponent(e.orderRef||String(e.id).replace(/^#/,""))}">
+          <td class="ord-id"><b>${t(e.orderRef||e.id)}</b></td>
+          <td>${t(e.customerName||"Atelier Patron")}</td>
+          <td>${N(e.status)}</td>
+          <td class="num"><b>${i(a.orderTotal(e))}</b></td>
+        </tr>`).join("")}</tbody></table></div>`:`<div class="empty">${h("cart")}<b>No orders yet</b><span>Completed checkouts from the storefront will appear here.</span></div>`,U=$.length?`<div class="db-legend">${$.map((e,r)=>`
+        <button type="button" data-ch="${t(e.channel)}">
+          <i style="--c:var(--c${r%5+1})"></i>
+          <span class="db-legend__l">${t(String(e.channel||"cod").toUpperCase())} (${s(e.orders)})</span>
+          <span class="db-legend__v">${i(e.revenue)}</span>
+        </button>`).join("")}</div>`:'<p class="card__sub">No payment channel activity recorded yet for this window.</p>';c.innerHTML=`
+    <div class="toolbar db-bar">
+      <div class="db-asof">${h("clock")}<span>Dhaka Atelier \xB7 Updated ${t(R(Date.now()))}</span></div>
+      <div class="seg" role="tablist" aria-label="Time window" data-db-range>
+        ${["7D","30D","90D","12M"].map(e=>`<button type="button" data-value="${e}" aria-selected="${e===v}">${e}</button>`).join("")}
+      </div>
+      <div class="toolbar__end">
+        <button class="btn btn--sm" type="button" data-db-refresh>Refresh</button>
+        <a class="btn btn--sm btn--primary" href="#/orders">Manage Orders</a>
+      </div>
     </div>
-    <p class="db-asof">${h(`clock`)}<span>${new Date().toLocaleString(`en-US`,{month:`long`})} ${r}, month to date</span></p>
-    <div class="toolbar__end">
-      <a class="btn" href="#/analytics">${h(`chart`)}Full analytics</a>
-      <button class="btn btn--dark" type="button" data-export>${h(`download`,`db-exp-ico`)}Export</button>
-    </div>
-  </div>
 
-  <div class="db" id="db-board" role="tabpanel" aria-label="Overview">
-    <section class="card db-kpis" aria-label="Key figures">
-      ${U(`active`,`Active sales`,`Value of orders placed but not yet delivered.`,`#/orders`,`See orders`,`<span class="db-mbars" aria-hidden="true">${`<span class="db-mt"><span class="db-mf"></span></span>`.repeat(3)}</span>`)}
-      ${U(`revenue`,`Revenue`,`Revenue this month across the channels shown.`,`#/analytics`,`See analytics`,`<svg class="db-spark" viewBox="0 0 84 40" aria-hidden="true"><defs><linearGradient id="db-spark-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--c1);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--c1);stop-opacity:0"/></linearGradient></defs><path class="db-spark__area" fill="url(#db-spark-g)"/><path class="db-spark__line" pathLength="100"/><circle class="db-spark__dot" r="3.2"/></svg>`)}
-      ${U(`units`,`Units sold`,`Items sold this month against the monthly target.`,`#/products`,`See products`,`<span class="db-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="db-ring__track" cx="22" cy="22" r="17"/><circle class="db-ring__fill" cx="22" cy="22" r="17" pathLength="100"/></svg><b class="db-ring__pct"></b></span>`)}
-      ${U(`conv`,`Conversion rate`,`Share of visits that end in an order.`,`#/analytics`,`See funnel`,`<span class="db-eq" aria-hidden="true">${`<span class="db-et"><span class="db-ef"></span></span>`.repeat(10)}</span>`)}
-    </section>
-
-    <section class="card tile--ocean db-perf" aria-labelledby="db-perf-h">
-      <header class="card__head"><h2 class="card__title" id="db-perf-h">Sales performance ${H(`A score out of 100 from revenue, orders and conversion against plan.`)}</h2></header>
-      <div class="db-gauge">
-        <svg viewBox="0 0 240 136" role="img" aria-labelledby="db-gauge-sr">
-          <title id="db-gauge-sr">Sales score</title>
-          <defs><linearGradient id="db-gauge-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--c2)"/><stop offset=".55" style="stop-color:var(--c1)"/><stop offset="1" style="stop-color:var(--c4)"/></linearGradient></defs>
-          <g class="db-ticks">${t}</g>
-          <path class="db-g-track" d="${e}" pathLength="100"/>
-          <path class="db-g-arc" d="${e}" pathLength="100"/>
-          <g class="db-g-knob"><circle cx="30" cy="125" r="10"/><circle cx="30" cy="125" r="4"/></g>
-        </svg>
-        <div class="db-gauge__c"><p><b data-score>0</b><span class="delta" data-score-d>${h(`arrow-up`,`delta__arrow`)}<span></span></span></p><small>of 100 points</small></div>
-      </div>
-      <div class="db-note" aria-live="polite"><h3 data-note-h></h3><p data-note-p></p></div>
-      <a class="more-link db-perf__more" href="#/analytics">Improve your score ${h(`arrow-right`)}</a>
-    </section>
-
-    <section class="card db-an" aria-labelledby="db-an-h">
-      <header class="card__head">
-        <h2 class="card__title" id="db-an-h">Revenue ${H(`Monthly revenue. November and December this year are the forecast.`)}</h2>
-        <span class="db-an__sum" data-sum></span>
-        <div class="card__actions">
-          <div class="seg seg--sm" role="group" aria-label="Year"><button data-value="prev">${r-1}</button><button data-value="cur">${r}</button></div>
-        </div>
-      </header>
-      <div class="db-chart">
-        <div class="db-plot">
-          <div class="db-grid" aria-hidden="true">${Array.from({length:5},()=>`<div class="db-gl"><span></span><i></i></div>`).join(``)}</div>
-          <div class="db-avg" aria-hidden="true"><span>avg</span></div>
-          <div class="db-cols" role="group" aria-label="Monthly revenue — use the arrow keys to read each month">
-            <div class="db-hl" aria-hidden="true"><span class="db-hl__fill"><span class="db-hl__cap"></span></span></div>
-            ${o.map((e,t)=>`<button class="db-col" type="button" data-i="${t}" tabindex="${t===i?0:-1}"><span class="db-col__track"><span class="db-col__fill"></span></span><span class="db-col__x">${e}</span></button>`).join(``)}
+    <div class="db">
+      <div class="db-kpis">
+        <article class="card db-kpi tile--sky">
+          <div class="stat__label">Net Revenue (${t(v)})</div>
+          <div class="db-kpi__row">
+            <div class="db-kpi__fig">
+              <div class="stat__val">${i(u)}</div>
+              <div class="stat__meta"><span>${s(l)} active orders</span></div>
+            </div>
           </div>
-          <div class="db-tip" aria-hidden="true">
-            <p class="db-tip__h"><span data-t-m></span><em data-t-fc>Forecast</em></p>
-            <dl><div><dt>Revenue</dt><dd data-t-rev></dd></div><div><dt>Orders</dt><dd data-t-ord></dd></div><div><dt>vs last year</dt><dd data-t-yoy></dd></div></dl>
+          <a class="more-link" href="#/analytics">Open Analytics \u2192</a>
+        </article>
+
+        <article class="card db-kpi">
+          <div class="stat__label">Average Order Value</div>
+          <div class="db-kpi__row">
+            <div class="db-kpi__fig">
+              <div class="stat__val">${i(T)}</div>
+              <div class="stat__meta"><span>${s(C)} cancelled</span></div>
+            </div>
           </div>
-        </div>
-        <p class="sr-only" aria-live="polite" data-chart-sr></p>
-      </div>
-    </section>
+          <a class="more-link" href="#/orders">View Order Ledger \u2192</a>
+        </article>
 
-    <section class="card db-heatc" aria-labelledby="db-heat-h">
-      <header class="card__head">
-        <h2 class="card__title" id="db-heat-h">Visits by time ${H(`When people visit the website and walk into the shops, last 4 weeks.`)}</h2>
-        <div class="card__actions db-scale" aria-hidden="true"><span>0</span>${[0,1,2,3,4].map(e=>`<i class="db-sw" style="--c:var(--heat-${e})"></i>`).join(``)}<span data-heat-max></span></div>
-      </header>
-      <div class="db-heat" role="img" aria-labelledby="db-heat-sr">
-        <span></span>${M.map(e=>`<span class="db-heat__d">${e}</span>`).join(``)}
-        ${s.map((e,t)=>`<span class="db-heat__p"><span class="db-long">${e}</span><span class="db-short">${ee[t]}</span></span>${M.map((e,n)=>`<span class="db-cell" data-r="${t}" data-c="${n}"><i></i></span>`).join(``)}`).join(``)}
-      </div>
-      <p class="sr-only" id="db-heat-sr" data-heat-sr></p>
-      <div class="db-htip" aria-hidden="true"><b data-h-v></b><span data-h-l></span></div>
-    </section>
+        <article class="card db-kpi">
+          <div class="stat__label">Active Dispatch Queue</div>
+          <div class="db-kpi__row">
+            <div class="db-kpi__fig">
+              <div class="stat__val">${s(f)}</div>
+              <div class="stat__meta"><span>${s(j)} atelier commissions</span></div>
+            </div>
+          </div>
+          <a class="more-link" href="#/automations">Commission Workflow \u2192</a>
+        </article>
 
-    <section class="card db-vis" aria-labelledby="db-vis-h">
-      <header class="card__head"><h2 class="card__title" id="db-vis-h"><span data-v-label>Total visits</span> ${H(`Visits this month and where they came from.`)}</h2></header>
-      <div class="db-vis__body">
-        <div class="db-vis__txt">
-          <p class="stat__val" data-v-total></p>
-          <p class="stat__meta">vs last month <span class="delta" data-v-d>${h(`arrow-up`,`delta__arrow`)}<span></span></span></p>
-          <ul class="db-legend">${[0,1,2].map(e=>`<li><button type="button" data-seg="${e}" style="--c:var(--c${e+1})"><i></i><span class="db-legend__l"></span><b class="db-legend__v"></b></button></li>`).join(``)}</ul>
-        </div>
-        <div class="db-donut">
-          <svg viewBox="0 0 160 160" role="img" aria-labelledby="db-donut-sr"><title id="db-donut-sr">Visits by source</title>
-            <circle class="db-donut__track" cx="80" cy="80" r="62"/>
-            ${[0,1,2].map(e=>`<circle class="db-seg" data-seg="${e}" cx="80" cy="80" r="62" pathLength="100" style="stroke:var(--c${e+1})"/>`).join(``)}
+        <article class="card db-kpi">
+          <div class="stat__label">Catalog &amp; Stock Alerts</div>
+          <div class="db-kpi__row">
+            <div class="db-kpi__fig">
+              <div class="stat__val">${s(_.length)}</div>
+              <div class="stat__meta"><span>${s(L)} low stock SKUs</span></div>
+            </div>
+          </div>
+          <a class="more-link" href="#/products">Inspect Inventory \u2192</a>
+        </article>
+      </div>
+
+      <article class="card db-perf">
+        <header class="card__head">
+          <h2 class="card__title">Fulfillment Rate</h2>
+          <span class="pill pill--blue">${s(g)} / ${s(l)} delivered</span>
+        </header>
+        <div class="db-gauge">
+          <svg viewBox="0 0 220 124" aria-hidden="true">
+            <defs>
+              <linearGradient id="db-gauge-g" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="var(--primary-2)"/>
+                <stop offset="100%" stop-color="var(--primary)"/>
+              </linearGradient>
+            </defs>
+            <path class="db-g-track" d="M 24 106 A 86 86 0 0 1 196 106" pathLength="100"/>
+            <path class="db-g-arc" d="M 24 106 A 86 86 0 0 1 196 106" pathLength="100" style="stroke-dasharray:${B} 100"/>
           </svg>
-          <div class="db-donut__c"><b data-d-pct></b><small data-d-lbl></small></div>
+          <div class="db-gauge__c">
+            <b>${y}%</b>
+            <small>Delivered share</small>
+          </div>
         </div>
-      </div>
-    </section>
-  </div>`}var re={active:`sky`,revenue:`mint`,units:`lemon`,conv:`coral`};function U(e,t,n,r,i,a){return`<article class="db-kpi tile--${re[e]??`sky`}" data-k="${e}">
-    <h2 class="stat__label">${m(t)} ${H(n)}</h2>
-    <div class="db-kpi__row">
-      <div class="db-kpi__fig"><p class="stat__val" data-v>0</p><p class="stat__meta"><span class="delta" data-d>${h(`arrow-up`,`delta__arrow`)}<span></span></span><span>vs last month</span></p></div>
-      <div class="db-kpi__mini">${a}</div>
+        <div class="db-note">
+          <h3>${l>0?"Dhaka Atelier Operations Active":"Ready for Storefront Orders"}</h3>
+          <p>${l>0?`${s(f)} active orders are progressing through verification, packing, and courier dispatch.`:"No orders placed yet. Storefront orders sync here in real time."}</p>
+        </div>
+      </article>
+
+      <article class="card db-an">
+        <header class="card__head">
+          <h2 class="card__title">Revenue Trend (BDT)</h2>
+          <span class="db-an__sum">${M(u)} across ${s(o.length)} period${o.length===1?"":"s"}</span>
+        </header>
+        <div class="db-chart">
+          <div class="db-plot">
+            <div class="db-cols" style="grid-template-columns:repeat(${Math.max(1,Math.min(12,o.length))},minmax(0,1fr))">
+              ${z}
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card db-heatc">
+        <header class="card__head">
+          <h2 class="card__title">Recent Storefront Orders</h2>
+          <div class="card__actions"><a class="link-btn" href="#/orders">All orders</a></div>
+        </header>
+        ${E}
+      </article>
+
+      <article class="card db-vis">
+        <header class="card__head">
+          <h2 class="card__title">Payment Channels &amp; Weekly Pace</h2>
+        </header>
+        ${U}
+        <div style="margin-top:16px">
+          <div class="stat__label" style="margin-bottom:8px">Orders by Day (Dhaka Time)</div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:72px">
+            ${k.map((e,r)=>`<div style="display:grid;gap:4px;justify-items:center;height:100%;align-content:end">
+                <div style="width:100%;height:${e>0?Math.max(14,Math.round(e/P*100)):6}%;background:${e>0?"var(--primary)":"var(--well)"};border-radius:6px" title="${w[r]}: ${e} orders"></div>
+                <small style="font-size:11px;color:var(--faint)">${w[r]}</small>
+              </div>`).join("")}
+          </div>
+        </div>
+      </article>
     </div>
-    <a class="more-link" href="${r}">${m(i)} ${h(`arrow-right`)}</a>
-  </article>`}var W=e=>E(e,P),G=e=>C(e,P);function ie(e){let t=Math.max(...D(e,`cur`),...D(e,`prev`))*1.04;return([5,10,15,20,25,30].find(e=>e*4>=t)??30)*4}var K=(e,t)=>(1-Math.min(1,e/t))*100,ae={all:5e3,online:3e3,store:2e3},oe={all:[.42,.55,.5,.68,.61,.74,.58,.82,.7,.9],online:[.35,.48,.44,.6,.56,.66,.5,.7,.62,.78],store:[.6,.72,.66,.8,.7,.88,.76,.9,.84,1]};function q(t,r=0){let a=d(F),o=t?1.3:0,s=e=>W(`.db-kpi[data-k="${e}"]`),c=(e,t,n,i,a=!1)=>{let c=s(e);p(E(`[data-v]`,c),t,n,{duration:o,delay:r}),O(E(`[data-d]`,c),i,a)};c(`active`,a.active,T,a.activeD),c(`revenue`,a.revenue,T,a.revenueD),c(`units`,a.units,_,a.unitsD),c(`conv`,a.conv,e=>f(e,1),a.convD,!0);let l=D(F,`cur`),u=[l[(i+10)%12],l[(i+11)%12],l[i]],m=Math.max(...u);e.to(C(`.db-mf`,s(`active`)),{yPercent:e=>K(u[e]*.92,m),duration:A(+!!t),ease:`expo.out`,stagger:A(.08),delay:r});let h=Array.from({length:8},(e,t)=>l[(i-7+t+12)%12]),g=Math.min(...h)*.9,v=Math.max(...h),y=h.map((e,t)=>[4+76/7*t,34-(e-g)/(v-g)*28]),b=y.map(([e,t],n)=>`${n?`L`:`M`}${e.toFixed(1)} ${t.toFixed(1)}`).join(` `),x=s(`revenue`);E(`.db-spark__line`,x).setAttribute(`d`,b),E(`.db-spark__area`,x).setAttribute(`d`,`${b} L80 40 L4 40 Z`);let S=y[y.length-1],w=E(`.db-spark__dot`,x);w.setAttribute(`cx`,String(S[0])),w.setAttribute(`cy`,String(S[1])),t&&!n()&&(e.fromTo(E(`.db-spark__line`,x),{strokeDasharray:`100 100`,strokeDashoffset:100},{strokeDashoffset:0,duration:1.3,ease:`power3.inOut`,delay:r}),e.fromTo(E(`.db-spark__area`,x),{opacity:0},{opacity:1,duration:.8,delay:r+.6}),e.fromTo(w,{scale:0,transformOrigin:`50% 50%`},{scale:1,duration:.5,ease:`back.out(3)`,delay:r+1.15}));let k=Math.min(1,a.units/ae[F]),j=s(`units`);e.to(E(`.db-ring__fill`,j),{strokeDasharray:`${k*100} 100`,duration:A(t?1.4:0),ease:`power3.inOut`,delay:r}),p(E(`.db-ring__pct`,j),k*100,e=>`${Math.round(e)}%`,{duration:t?1.4:0,delay:r}),e.to(C(`.db-ef`,s(`conv`)),{yPercent:e=>K(oe[F][e],1),duration:A(t?.9:0),ease:`expo.out`,stagger:A(.04),delay:r}),e.to(te,{v:a.score,duration:A(t?1.7:0),delay:r,ease:`power3.inOut`,onUpdate:se}),O(W(`[data-score-d]`),a.scoreD/100,!0),W(`[data-score-d] span`).textContent=`${a.scoreD>=0?`+`:`−`}${Math.abs(a.scoreD)}`;let M=W(`[data-note-h]`),ee=W(`[data-note-p]`);if(M.textContent!==a.scoreNote[0]){let r=()=>{M.textContent=a.scoreNote[0],ee.textContent=a.scoreNote[1]};!t||n()||!M.textContent?r():e.to(W(`.db-note`),{opacity:0,y:-6,duration:.2,onComplete:()=>{r(),e.fromTo(W(`.db-note`),{opacity:0,y:8},{opacity:1,y:0,duration:.5,ease:`power3.out`})}})}}var J=null;function se(){if(!J)return;let t=te.v;J.arc.style.strokeDasharray=`${t} 100`,e.set(J.knob,{rotation:t*1.8,svgOrigin:`120 125`}),J.score.textContent=String(Math.round(t));let n=Math.round(t/100*(N-1));n!==J.lit&&(J.ticks.forEach((e,r)=>e.classList.toggle(`is-lit`,r<=n&&t>.5)),J.lit=n)}var Y=[],X=[],ce,le,ue,de,fe=()=>D(F,I),Z=e=>I===`cur`&&e>i;function pe(){return W(`.db-cols`).getBoundingClientRect()}function me(e){return E(`.db-col__track`,Y[e]).getBoundingClientRect()}function Q(t,n=0,i=1,a=!0){let s=fe(),c=ie(F);Y.forEach((e,t)=>{e.classList.toggle(`is-fc`,Z(t));let n=s[t];e.setAttribute(`aria-label`,`${o[t]} ${I===`cur`?r:r-1}: ${y(n*1e3)}${Z(t)?` forecast`:``}`)}),e.to(X,{yPercent:e=>K(s[e],c),duration:A(t?1.1*i:0),ease:t?`expo.out`:`none`,stagger:A(t?.045*i:0),delay:A(n),overwrite:!0}),G(`.db-gl span`).forEach((e,r)=>p(e,c*(1-r/4),e=>e<.5?`$0`:`$${Math.round(e)}k`,{duration:t?.9:0,delay:n}));let l=s.filter((e,t)=>!Z(t)),u=l.reduce((e,t)=>e+t,0)/l.length;he=u/c,e.to(W(`.db-avg`),{y:W(`.db-cols`).clientHeight*(1-he),duration:A(+!!t),ease:`expo.out`,delay:A(n+.2*i)}),W(`.db-avg span`).textContent=`avg ${y(u*1e3)}`;let d=l.reduce((e,t)=>e+t,0)*1e3;W(`[data-sum]`).textContent=`${T(d)} ${I===`cur`?`so far this year`:`in ${r-1}`}`,a&&$(R,t,n+(t?.25:0))}var he=0;function ge(){e.set(W(`.db-avg`),{y:W(`.db-cols`).clientHeight*(1-he)}),$(R,!1)}function $(t,i=!0,a=0){R=t;let s=fe(),c=ie(F),l=D(F,`prev`),u=D(F,`cur`),d=pe(),f=me(t),m=W(`.db-plot`).getBoundingClientRect();if(!d.width)return;let h=d.left-m.left,g=d.top-m.top,v=f.left-d.left,y=W(`.db-hl`);y.style.width=`${f.width}px`;let b=K(s[t],c),S=d.height*b/100,C=W(`.db-tip`),w=C.offsetWidth,E=C.offsetHeight,O=Math.max(0,Math.min(m.width-w,h+v+f.width/2-w/2)),k=Math.max(-10,g+S-E-14);!i||n()?(e.set(y,{x:v}),e.set(W(`.db-hl__fill`),{yPercent:b}),e.set(C,{x:O,y:k})):a?(e.to(y,{x:v,duration:.7,ease:`expo.out`,delay:a}),e.to(W(`.db-hl__fill`),{yPercent:b,duration:.8,ease:`expo.out`,delay:a}),e.to(C,{x:O,y:k,duration:.7,ease:`expo.out`,delay:a})):(ce(v),le(b),ue(O),de(k)),y.classList.toggle(`is-fc`,Z(t)),Y.forEach((e,n)=>e.classList.toggle(`is-on`,n===t));let A=I===`cur`?r:r-1;W(`[data-t-m]`).textContent=`${o[t]} ${A}`,W(`[data-t-fc]`).hidden=!Z(t),p(W(`[data-t-rev]`),s[t]*1e3,T,{duration:i?.6:0,delay:a}),p(W(`[data-t-ord]`),s[t]*1e3/x[F],_,{duration:i?.6:0,delay:a});let j=W(`[data-t-yoy]`);if(I===`cur`){let e=(u[t]-l[t])/l[t];j.textContent=`${e>=0?`+`:`−`}${Math.abs(e*100).toFixed(1)}%`,j.className=e>=0?`up`:`down`}else j.textContent=`—`,j.className=``;W(`[data-chart-sr]`).textContent=`${o[t]} ${A}: ${T(s[t]*1e3)} revenue${Z(t)?` (forecast)`:``}.`}var _e=[];function ve(t,r=0){let i=a(F),o=Math.max(...i.flat()),c=e=>e<=0?0:Math.max(1,Math.ceil(e/o*4)),l=()=>_e.forEach(e=>{let t=i[Number(e.dataset.r)][Number(e.dataset.c)];e.dataset.v=String(t),e.style.setProperty(`--c`,`var(--heat-${c(t)})`)});W(`[data-heat-max]`).textContent=o>=1e3?`${Math.round(o/1e3)}k+`:String(o);let u=i.flatMap((e,t)=>e.map((e,n)=>({v:e,r:t,c:n}))).sort((e,t)=>t.v-e.v)[0];if(W(`[data-heat-sr]`).textContent=`Busiest: ${M[u.c]} ${s[u.r]} with ${_(u.v)} visits.`,!t||n()){l();return}let d=_e.map(e=>e.firstElementChild);z?e.to(d,{scale:.55,opacity:.4,duration:.22,ease:`power2.in`,stagger:{grid:[4,7],from:`center`,amount:.3},delay:r,onComplete:()=>{l(),e.to(d,{scale:1,opacity:1,duration:.6,ease:`back.out(2)`,stagger:{grid:[4,7],from:`center`,amount:.3}})}}):(l(),e.fromTo(d,{scale:.3,opacity:0},{scale:1,opacity:1,duration:.7,ease:`back.out(1.8)`,stagger:{grid:[4,7],from:`start`,amount:.75},delay:r}))}var ye=1.4;function be(){G(`.db-seg`).forEach((t,n)=>{let r=B[n],i=Math.max(0,r.len-ye);t.style.strokeDasharray=`${i} ${100-i}`,e.set(t,{rotation:-90+(r.start+ye/2)*3.6,svgOrigin:`80 80`})})}function xe(t,r=0){let i=g(F);W(`[data-v-label]`).textContent=i.label,p(W(`[data-v-total]`),i.total,_,{duration:t?1.3:0,delay:r}),O(W(`[data-v-d]`),i.delta);let a=0,o=i.parts.map(e=>{let t={start:a,len:e.value/i.total*100};return a+=t.len,t});G(`.db-legend button`).forEach((a,o)=>{let s=i.parts[o],c=E(`.db-legend__l`,a);c.textContent!==s.label&&(t&&!n()&&c.textContent&&e.fromTo(c,{opacity:0,y:6},{opacity:1,y:0,duration:.45,ease:`power3.out`,delay:r+o*.05}),c.textContent=s.label),p(E(`.db-legend__v`,a),s.value,_,{duration:t?1.1:0,delay:r}),a.setAttribute(`aria-label`,`${s.label}: ${_(s.value)} (${Math.round(s.value/i.total*100)}%)`)}),!t||n()?(o.forEach((e,t)=>Object.assign(B[t],e)),be()):z?o.forEach((t,n)=>e.to(B[n],{start:t.start,len:t.len,duration:.9,ease:`power3.inOut`,delay:r,onUpdate:be})):(B.forEach(e=>{e.start=0,e.len=0}),o.forEach((t,n)=>e.to(B[n],{start:t.start,len:t.len,duration:1.1,ease:`power3.inOut`,delay:r+n*.18,onUpdate:be}))),Se(V,t,r)}function Se(t,n=!0,r=0){let i=g(F),a=t<0?i.parts.reduce((e,t,n)=>t.value>i.parts[e].value?n:e,0):t,o=i.parts[a];p(W(`[data-d-pct]`),o.value/i.total*100,e=>`${Math.round(e)}%`,{duration:n?.6:0,delay:r}),W(`[data-d-lbl]`).textContent=o.label,G(`.db-seg`).forEach((n,r)=>e.to(n,{scale:r===t?1.06:1,opacity:t<0||r===t?1:.32,svgOrigin:`80 80`,duration:A(.45),ease:`power3.out`,overwrite:`auto`})),G(`.db-legend button`).forEach((e,n)=>e.classList.toggle(`is-dim`,t>=0&&n!==t))}function Ce(){t(W(`.db-bar .seg`),e=>{F=j[e],W(`#db-board`).setAttribute(`aria-label`,[`Overview`,`Online`,`In store`][e]),we()}),t(W(`.db-an .seg`),(e,t)=>{I=t===`prev`?`prev`:`cur`,W(`.db-cols`).setAttribute(`aria-label`,`Monthly revenue, ${I===`cur`?r:r-1}`),Q(!0,0,.7)},1),Y=G(`.db-col`),X=Y.map(e=>E(`.db-col__fill`,e));let i=W(`.db-hl`),a=W(`.db-tip`);ce=e.quickTo(i,`x`,{duration:.55,ease:`expo.out`}),le=e.quickTo(W(`.db-hl__fill`),`yPercent`,{duration:.6,ease:`expo.out`}),ue=e.quickTo(a,`x`,{duration:.55,ease:`expo.out`}),de=e.quickTo(a,`y`,{duration:.55,ease:`expo.out`});let o=W(`.db-cols`),c=e=>{let t=0,n=1/0;return Y.forEach((r,i)=>{let a=r.getBoundingClientRect(),o=Math.abs(a.left+a.width/2-e);o<n&&(n=o,t=i)}),t};o.addEventListener(`pointermove`,e=>{if(e.pointerType===`mouse`){let t=c(e.clientX);t!==R&&$(t)}}),o.addEventListener(`pointerleave`,e=>{e.pointerType===`mouse`&&R!==L&&!o.contains(document.activeElement)&&$(L)}),o.addEventListener(`click`,t=>{let r=c(t.clientX);L=r,$(r),Y.forEach((e,t)=>e.tabIndex=t===r?0:-1),n()||e.fromTo(W(`.db-hl__cap`),{scale:1.8},{scale:1,duration:.6,ease:`back.out(3)`})}),Y.forEach((e,t)=>{e.addEventListener(`focus`,()=>$(t)),e.addEventListener(`keydown`,n=>{let r=n.key===`ArrowRight`?t+1:n.key===`ArrowLeft`?t-1:n.key===`Home`?0:n.key===`End`?11:-1;r<0||r>11||(n.preventDefault(),e.tabIndex=-1,Y[r].tabIndex=0,Y[r].focus(),L=r)})}),o.addEventListener(`focusout`,e=>{o.contains(e.relatedTarget)||$(L)});let l=W(`.db-heatc`),u=W(`.db-htip`),d=e.quickTo(u,`x`,{duration:.35,ease:`power3.out`}),f=e.quickTo(u,`y`,{duration:.35,ease:`power3.out`}),p=null;W(`.db-heat`).addEventListener(`pointerover`,t=>{let r=t.target.closest(`.db-cell`);if(!r||r===p)return;p?.classList.remove(`is-hot`),p=r,r.classList.add(`is-hot`);let i=r.getBoundingClientRect(),a=l.getBoundingClientRect();W(`[data-h-v]`).textContent=`${_(Number(r.dataset.v))} visits`,W(`[data-h-l]`).textContent=`${M[Number(r.dataset.c)]}, ${s[Number(r.dataset.r)]}`;let o=Math.max(8,Math.min(a.width-u.offsetWidth-8,i.left-a.left+i.width/2-u.offsetWidth/2)),c=i.top-a.top-u.offsetHeight-8;u.dataset.on===`1`?(d(o),f(c)):(e.set(u,{x:o,y:c}),e.to(u,{opacity:1,scale:1,duration:A(.25),ease:`back.out(2)`}),u.dataset.on=`1`),n()||e.fromTo(r.firstElementChild,{scale:1.12},{scale:1,duration:.5,ease:`back.out(3)`})}),W(`.db-heat`).addEventListener(`pointerleave`,()=>{p?.classList.remove(`is-hot`),p=null,u.dataset.on=`0`,e.to(u,{opacity:0,scale:.94,duration:A(.2)})});let m=e=>{e!==V&&(V=e,Se(e))};G(`[data-seg]`).forEach(e=>{let t=Number(e.dataset.seg);e.addEventListener(`pointerenter`,()=>m(t)),e.addEventListener(`pointerleave`,()=>m(-1)),e.tagName===`BUTTON`&&(e.addEventListener(`focus`,()=>m(t)),e.addEventListener(`blur`,()=>m(-1)),e.addEventListener(`click`,()=>m(V===t?-1:t)))}),W(`[data-export]`).addEventListener(`click`,e=>Te(e.currentTarget));let h=0;new ResizeObserver(([e])=>{let t=Math.round(e.contentRect.width);if(t===h)return;let n=!h;h=t,!n&&t&&ge()}).observe(W(`.db-cols`))}function we(){q(!0),Q(!0,.05,.7),ve(!0,.1),xe(!0,.1),G(`.db-kpi [data-v]`).forEach(e=>v(e))}function Te(e){S(e);let t=d(F),n=D(F,I),l=a(F),u=g(F),p={all:`overview`,online:`online`,store:`in-store`}[F],m=I===`cur`?r:r-1,h=[[`Nefertum Atelier`,`Dashboard export (${p})`,new Date().toISOString().slice(0,10)],[],[`Key figure`,`Value`,`Change vs last month`],[`Active sales`,t.active,f(t.activeD)],[`Revenue`,t.revenue,f(t.revenueD)],[`Units sold`,t.units,f(t.unitsD)],[`Conversion rate`,f(t.conv),`${(t.convD*100).toFixed(1)} pt`],[`Sales score`,t.score,t.scoreD],[],[`Month`,`Revenue ${m} (USD)`],...o.map((e,t)=>[e+(m===r&&t>i?` (forecast)`:``),Math.round(n[t]*1e3)]),[],[`Visits`,...M],...s.map((e,t)=>[e,...l[t]]),[],[u.label,u.total],...u.parts.map(e=>[e.label,e.value])];w(`nefertum-${p}-${m}.csv`,b(h));let _=E(`.db-exp-ico use`,e);_.setAttribute(`href`,`#i-check`),setTimeout(()=>_.setAttribute(`href`,`#i-download`),1600),c(`Exported nefertum-${p}-${m}.csv`,{ico:`download`})}function Ee(t){let r=t?1:.6,i=t?.15:.05;if(n()){q(!1),Q(!1),ve(!1),xe(!1),z=!0;return}k(G(`.db-bar > *`),{y:8,stagger:.05,delay:i}),u(G(`.db > .card`),{stagger:.07*r,delay:i+.05}),k(G(`.db-kpi`),{y:14,stagger:.08*r,delay:i+.12}),e.set(X,{yPercent:100}),e.set(W(`.db-hl`),{opacity:0}),e.set(W(`.db-tip`),{opacity:0,scale:.9}),e.set(G(`.db-mf, .db-ef`),{yPercent:100}),e.set(G(`.db-ring__fill`),{strokeDasharray:`0 100`}),te.v=0,se(),G(`.db-kpi [data-v]`).forEach(e=>p(e,0,()=>e.textContent??``,{duration:0})),q(!0,i+.3*r),e.fromTo(G(`.db-gl i`),{scaleX:0},{scaleX:1,transformOrigin:`0 50%`,duration:1.1*r,ease:`expo.out`,stagger:.06*r,delay:i+.4*r}),e.fromTo(G(`.db-gl span`),{opacity:0,x:-6},{opacity:1,x:0,duration:.6,stagger:.05*r,delay:i+.45*r,clearProps:`transform`}),e.fromTo(W(`.db-avg`),{opacity:0},{opacity:1,duration:.6,delay:i+1.3*r}),e.fromTo(G(`.db-col__x`),{opacity:0,y:6},{opacity:1,y:0,duration:.5,stagger:.03*r,delay:i+.5*r,clearProps:`transform`}),R=L,Q(!0,i+.55*r,r,!1);let a=i+1.35*r;e.delayedCall(a,()=>{$(0,!1),e.to(W(`.db-hl`),{opacity:1,duration:.3}),e.delayedCall(.12,()=>$(L,!0,.01)),e.to(W(`.db-tip`),{opacity:1,scale:1,duration:.5,ease:`back.out(2)`,delay:.55})}),ve(!0,i+.6*r),xe(!0,i+.7*r),z=!0}var De={title:`Dashboard`,mount(e){P=e,P.innerHTML=ne(),J={arc:W(`.db-g-arc`),knob:W(`.db-g-knob`),ticks:G(`.db-ticks line`),score:W(`[data-score]`),lit:-1},_e=G(`.db-cell`),Ce(),l.matches||W(`.db-cols`).setAttribute(`aria-label`,`Monthly revenue — tap a month to read it`)},enter({first:e,same:t}){t||(z=!1,Ee(e))}};export{De as page};
+  `,c.querySelectorAll("[data-db-range] button").forEach(e=>{e.addEventListener("click",()=>{const r=e.dataset.value||"30D";r!==v&&(v=r,p())})}),c.querySelector("[data-db-refresh]")?.addEventListener("click",()=>{window.syncNefertumStore?.(),p()}),c.querySelectorAll("tr[data-href]").forEach(e=>{e.addEventListener("click",()=>{location.hash=e.dataset.href})})}const q={title:"Dashboard",mount(a){c=a;const t=S();t&&(D.push(t.subscribeStore("orders",m)),D.push(t.subscribeStore("products",m))),O=()=>p(),window.addEventListener("nefertum:admin-auth",O)},enter(){m(),p()},leave(){}};export{q as page};

@@ -1152,16 +1152,16 @@ function renderCartDrawer() {
           phone,
           address,
           city,
-          zone: STATE.deliveryZone,
-          paymentMethod: STATE.paymentMethod,
-          couponCode: STATE.appliedCoupon ? STATE.appliedCoupon.code : '',
-          giftWrap: STATE.giftWrap,
-          giftNote: STATE.giftNote,
+          zone: placedOrder.zone || STATE.deliveryZone,
+          paymentMethod: placedOrder.paymentMethod || STATE.paymentMethod,
+          couponCode: placedOrder.couponCode || '',
+          giftWrap: Boolean(placedOrder.giftWrap),
+          giftNote: placedOrder.giftNote || '',
           subtotal: placedOrder.rawSubtotal ?? totals.rawSubtotal,
           discount: placedOrder.discount ?? totals.couponDiscount ?? 0,
-          deliveryCost: placedOrder.deliveryCost ?? totals.deliveryCost ?? 0,
+          deliveryCost: placedOrder.deliveryCost ?? 0,
           finalTotal: placedOrder.finalTotal ?? totals.finalTotal,
-          items: STATE.cart
+          items: placedOrder.items || STATE.cart
         }).catch(() => {});
         window.NefertumFirebase.updateUserProfilePreferences?.({
           phone,
@@ -2457,19 +2457,23 @@ function bootstrapStorefront() {
         return;
       }
       const ord = data.order || data.tracking;
-      const stages = ['pending', 'paid', 'packed', 'shipped'];
-      const curIdx = Math.max(0, stages.indexOf(ord.status || 'pending'));
+      const stages = ['pending', 'paid', 'packed', 'shipped', 'delivered'];
+      const normStatus = String(ord.status || 'pending').toLowerCase();
+      const isCancelled = normStatus === 'cancelled' || Boolean(ord.cancelled);
+      const curIdx = isCancelled ? -1 : Math.max(0, stages.indexOf(normStatus));
       const invoiceUrl = `/api/orders/${encodeURIComponent(ord.orderId)}/invoice?phone=${encodeURIComponent(phone)}`;
       if (out) {
         out.innerHTML = `
-          <div class="s-alert s-alert--ok">
-            <strong>${escapeHtml(ord.orderId)}</strong> · Status: <strong>${escapeHtml((ord.status || 'pending').toUpperCase())}</strong>
+          <div class="s-alert ${isCancelled ? 's-alert--error' : 's-alert--ok'}">
+            <strong>${escapeHtml(ord.orderId)}</strong> · Status: <strong>${escapeHtml(normStatus.toUpperCase())}</strong>
+            ${ord.statusLabel ? `<div style="margin-top:4px;font-size:12.5px">${escapeHtml(ord.statusLabel)}</div>` : ''}
           </div>
           <div class="s-steps">
-            <div class="s-step ${curIdx >= 0 ? 'is-done' : ''}">Placed</div>
-            <div class="s-step ${curIdx >= 1 ? 'is-done' : ''}">Verified</div>
-            <div class="s-step ${curIdx >= 2 ? 'is-done' : ''}">Wax-Sealed</div>
-            <div class="s-step ${curIdx >= 3 ? 'is-done' : ''}">Dispatched</div>
+            <div class="s-step ${!isCancelled && curIdx >= 0 ? 'is-done' : ''}">Placed</div>
+            <div class="s-step ${!isCancelled && curIdx >= 1 ? 'is-done' : ''}">Verified</div>
+            <div class="s-step ${!isCancelled && curIdx >= 2 ? 'is-done' : ''}">Wax-Sealed</div>
+            <div class="s-step ${!isCancelled && curIdx >= 3 ? 'is-done' : ''}">Dispatched</div>
+            <div class="s-step ${!isCancelled && curIdx >= 4 ? 'is-done' : ''}">Delivered</div>
           </div>
           <div class="s-totals">
             <div class="s-totals__row"><span>Recipient</span><strong>${escapeHtml(ord.customerName)}</strong></div>

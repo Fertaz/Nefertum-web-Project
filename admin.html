@@ -28,191 +28,150 @@
     window.$ = $;
     window.notifyStore = notifyStore;
 
+    function normalizeStatusLocal(status) {
+      if (window.__nefertumAdminApi?.normalizeOrderStatus) {
+        return window.__nefertumAdminApi.normalizeOrderStatus(status);
+      }
+      const k = String(status || 'pending').trim().toLowerCase();
+      if (k === 'confirmed' || k === 'macerating') return 'paid';
+      if (k === 'dispatched') return 'shipped';
+      if (k === 'refunded' || k === 'closed' || k === 'canceled') return 'cancelled';
+      return ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'].includes(k) ? k : 'pending';
+    }
+
     async function syncNefertumStore() {
       window.syncNefertumStore = syncNefertumStore;
-      if (!window.$) return;
+      if (!window.$ || !window.__adminAuthenticated) return;
+      const role = window.__adminRole || 'worker';
       try {
-        // Hydrate and synchronize all 2,078 catalog products into $.products
-        if (!window._catalogProductsLoaded) {
-          let catalogItems = [];
+        // 1. Hydrate products from real /api/products (worker + admin)
+        try {
+          const prodRes = await fetch('/api/products');
+          if (prodRes.ok) {
+            const prodData = await prodRes.json();
+            if (prodData.ok && Array.isArray(prodData.products)) {
+              window.$.products = prodData.products.map(item => ({
+                id: item.id,
+                sku: item.sku || item.id,
+                name: item.name || item.rawName || item.id,
+                brand: item.brand || 'Nefertum Atelier',
+                range: item.range || 'curated',
+                category: item.category || (item.range === 'expressions' ? 'Expressions' : item.range === 'atelier' ? 'Atelier' : 'Curated'),
+                price: Number(item.sellPriceBdt ?? item.price ?? item.startingPrice ?? 0),
+                cost: Number(item.costStorePriceBdt ?? item.costPrice100mlBdt ?? 0),
+                stock: Number(item.stock ?? 0),
+                reorderAt: Number(item.reorderAt ?? 5),
+                sold30: Number(item.sold30 ?? 0),
+                rating: Number(item.rating ?? 0),
+                reviews: Number(item.reviews ?? 0),
+                hue: item.range === 'atelier' ? 45 : (item.range === 'expressions' ? 215 : 165),
+                status: item.status || 'active',
+                desc: item.description || (item.brand ? `${item.brand} · ${item.concentration || 'Extrait de Parfum'}` : 'Handcrafted formulation'),
+                format: item.size || (item.bottleSizeMl ? `${item.bottleSizeMl}ml Flacon` : '50ml Extrait'),
+                family: item.family || 'Woody'
+              }));
+              window.notifyStore?.('products');
+            }
+          }
+        } catch (_) {}
+
+        // 2. Hydrate orders strictly from /api/orders (worker + admin)
+        try {
+          const ordRes = await fetch('/api/orders');
+          if (ordRes.ok) {
+            const ordData = await ordRes.json();
+            const apiOrders = Array.isArray(ordData.orders) ? ordData.orders : [];
+            window.$.orders = apiOrders.map(ord => {
+              const pd = ord.paymentDetails || {};
+              const status = normalizeStatusLocal(ord.status || 'pending');
+              return {
+                id: ord.orderId || ord.id,
+                orderRef: ord.orderId || ord.id,
+                customerId: ord.userId && ord.userId !== 'guest' ? ord.userId : (ord.phone || 'guest'),
+                lines: (ord.items || []).map(i => ({ productId: i.id, name: i.name || i.id, qty: Number(i.qty || 1), price: Number(i.price || 0) })),
+                shipping: Number(ord.deliveryCost || 0),
+                discount: Number(ord.discount || ord.couponDiscount || 0),
+                total: Number(ord.finalTotal || 0),
+                status,
+                channel: ord.channel || 'online',
+                paymentMethod: ord.paymentMethod || 'cod',
+                trxId: pd.trxId || '',
+                senderPhone: pd.senderPhone || '',
+                couponCode: ord.couponCode || null,
+                giftWrap: Boolean(ord.giftWrap),
+                giftNote: ord.giftNote || '',
+                payment: ord.paymentMethod === 'cod'
+                  ? 'Cash on Delivery (COD)'
+                  : `${String(ord.paymentMethod || '').toUpperCase()}${pd.trxId ? ` · TrxID: ${pd.trxId}` : ''}`,
+                placed: new Date(ord.placedAt || ord.createdAt || Date.now()).getTime() || Date.now(),
+                address: `${ord.address || ''}${ord.city ? ', ' + ord.city : ''}`,
+                city: ord.city || '',
+                phone: ord.phone || '',
+                customerName: ord.customerName || 'Atelier Patron'
+              };
+            });
+            window.notifyStore?.('orders');
+          }
+        } catch (_) {}
+
+        // 3. Hydrate Atelier Commissions Kanban from /api/commissions (worker + admin)
+        try {
+          const cmRes = await fetch('/api/commissions');
+          if (cmRes.ok) {
+            const cmData = await cmRes.json();
+            const comms = Array.isArray(cmData.commissions) ? cmData.commissions : [];
+            const cols = [
+              { id: 'submitted', name: 'Submitted', cards: [] },
+              { id: 'consulting', name: 'Consulting', cards: [] },
+              { id: 'compounding', name: 'Compounding', cards: [] },
+              { id: 'completed', name: 'Completed', cards: [] },
+              { id: 'cancelled', name: 'Cancelled', cards: [] }
+            ];
+            const colMap = new Map(cols.map(c => [c.id, c]));
+            for (const c of comms) {
+              const st = String(c.status || 'submitted').toLowerCase();
+              const target = colMap.get(st) || cols[0];
+              target.cards.push({
+                id: c.id,
+                title: `${c.patronName || 'Patron'} — ${c.accordFamily || 'Signature Accord'}`,
+                tag: c.occasion || 'Atelier',
+                status: st,
+                phone: c.phone || '',
+                desc: c.notes || '',
+                createdAt: c.createdAt
+              });
+            }
+            window.$.boards = [{
+              id: 'atelier-workflow',
+              name: 'Atelier Custom Commissions',
+              cols
+            }];
+            window.notifyStore?.('boards');
+          }
+        } catch (_) {}
+
+        // 4. Admin-only datasets (strictly role-gated to avoid 403 for workers)
+        if (role === 'admin') {
           try {
-            const catRes = await fetch('/api/catalog?limit=3000');
-            if (catRes.ok) {
-              const catData = await catRes.json();
-              if (catData.ok && Array.isArray(catData.items) && catData.items.length > 0) {
-                catalogItems = catData.items;
+            const [cusRes, setRes] = await Promise.all([
+              fetch('/api/customers'),
+              fetch('/api/admin/settings')
+            ]);
+            if (cusRes.ok) {
+              const cusData = await cusRes.json();
+              if (Array.isArray(cusData.customers)) {
+                window.$.customers = cusData.customers;
+                window.notifyStore?.('customers');
+              }
+            }
+            if (setRes.ok) {
+              const setData = await setRes.json();
+              if (setData.settings) {
+                window.$.settings = { ...window.$.settings, ...setData.settings };
+                window.notifyStore?.('settings');
               }
             }
           } catch (_) {}
-
-          if (!catalogItems.length) {
-            try {
-              const staticRes = await fetch('./assets/publicCatalog.json');
-              if (staticRes.ok) {
-                const sData = await staticRes.json();
-                catalogItems = [
-                  ...(sData.atelier || []),
-                  ...(sData.expressions || []),
-                  ...(sData.curated || [])
-                ];
-              }
-            } catch (_) {}
-          }
-
-          if (catalogItems.length > 0 && window.$ && Array.isArray(window.$.products)) {
-            window._catalogProductsLoaded = true;
-            let liveStockMap = {};
-            try {
-              const stockRes = await fetch('/api/products/stock');
-              if (stockRes.ok) {
-                const sJson = await stockRes.json();
-                if (sJson && sJson.stock) liveStockMap = sJson.stock;
-              }
-            } catch (_) {}
-
-            const existingIds = new Set(window.$.products.map(p => p.id));
-            const mapped = catalogItems.map(item => {
-              const category = item.range === 'expressions' ? 'Expressions'
-                : (item.range === 'atelier' ? 'Atelier' : 'Curated');
-              const sellPrice = item.sellPriceBdt || item.startingPrice || 1200;
-              const costPrice = item.costStorePriceBdt
-                || item.costPrice100mlBdt
-                || item.costPrice50mlBdt
-                || item.costPrice6mlBdt
-                || Math.round(sellPrice * (item.range === 'curated' ? 0.85 : 0.50));
-              const idSum = (item.id || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-              const stock = liveStockMap[item.id] !== undefined ? liveStockMap[item.id] : ((idSum % 25) + 6);
-              const reorderAt = item.range === 'curated' ? 4 : 15;
-              const sold30 = Math.floor(stock * 1.6);
-              const rating = Number(item.stats?.metrics?.rating || 4.8);
-              const reviews = Math.floor(stock * 2.8);
-              const hue = item.range === 'atelier' ? 45 : (item.range === 'expressions' ? 215 : 165);
-              const family = item.family || (item.stats?.accords?.[0]?.name ? item.stats.accords[0].name.replace(/(?:^|\s)\b\w/g, c => c.toUpperCase()) : 'Woody');
-              const format = item.bottleSizeMl ? `${item.bottleSizeMl}ml Flacon` : (item.concentration || '50ml Extrait');
-              const notes = item.stats?.pyramid || { top: 'Citrus Sparkle', heart: 'Resinous Woods', base: 'Amber Musk' };
-              const desc = item.brand ? `${item.brand} · ${item.concentration || 'Extrait de Parfum'}` : 'Handcrafted formulation';
-
-              return {
-                id: item.id,
-                sku: item.catalog_id || item.id,
-                name: item.name || item.rawName || item.id,
-                category,
-                price: sellPrice,
-                cost: costPrice,
-                stock,
-                reorderAt,
-                sold30,
-                rating,
-                reviews,
-                hue,
-                status: 'active',
-                desc,
-                range: item.range === 'expressions' ? 'Inspired' : (item.range === 'atelier' ? 'Custom' : 'Authentic'),
-                format,
-                family,
-                notes
-              };
-            });
-
-            // Set strictly to authentic 2,078 catalog products (demo p1-p16 purged)
-            window.$.products = mapped;
-            if (window.notifyStore) window.notifyStore('products');
-
-            // If user is currently looking at #/products, re-render view
-            if (location.hash.startsWith('#/products')) {
-              const qInput = document.querySelector('[data-q]');
-              if (qInput) {
-                qInput.dispatchEvent(new Event('input', { bubbles: true }));
-              }
-            }
-          }
-        }
-        // Hydrate from localStorage
-        const localOrders = JSON.parse(localStorage.getItem('nefertum:orders') || '[]');
-        
-        // Also fetch from backend API if available
-        let apiOrders = [];
-        try {
-          const res = await fetch('/api/orders');
-          if (res.ok) {
-            const data = await res.json();
-            apiOrders = data.orders || [];
-          }
-        } catch (e) {}
-
-        const allOrders = [...localOrders];
-        for (const ao of apiOrders) {
-          if (!allOrders.some(o => o.orderId === ao.orderId)) {
-            allOrders.push(ao);
-          }
-        }
-
-        allOrders.forEach(ord => {
-          const orderNum = ord.orderId.replace(/[^0-9]/g, '').slice(-5) || '10483';
-          const orderId = `#${orderNum}`;
-          const trxSuffix = ord.paymentDetails && ord.paymentDetails.trxId ? ` · TrxID: ${ord.paymentDetails.trxId}` : '';
-          const couponSuffix = ord.couponCode ? ` · Promo: ${ord.couponCode} (-৳${Number(ord.discountAmount || 0).toLocaleString()})` : '';
-          const giftSuffix = ord.giftWrap ? ` · Gift Wrap${ord.giftNote ? ': ' + ord.giftNote : ''}` : '';
-          if (!window.$.orders.some(o => o.id === orderId || o.id === ord.orderId)) {
-            window.$.orders.unshift({
-              id: orderId,
-              orderRef: ord.orderId,
-              customerId: 'c1',
-              lines: (ord.items || []).map(i => ({ productId: i.id, qty: i.qty, price: i.price })),
-              shipping: ord.deliveryCost,
-              status: ord.paymentMethod === 'cod' ? 'pending' : (ord.status || 'paid'),
-              channel: 'online',
-              payment: ord.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : `${(ord.paymentMethod || '').toUpperCase()}${trxSuffix}`,
-              placed: new Date(ord.placedAt).getTime() || Date.now(),
-              address: `${ord.address}, ${ord.city} (Phone: ${ord.phone})${couponSuffix}${giftSuffix}`,
-              customerName: ord.customerName,
-              history: [{ status: 'pending', at: Date.now(), by: 'Storefront' }]
-            });
-            if (window.$.notices) {
-              window.$.notices.unshift({
-                id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                ico: 'cart',
-                text: `New order ${ord.orderId} (৳${Number(ord.finalTotal || 0).toLocaleString()}) from ${ord.customerName}`,
-                at: Date.now(),
-                unread: true,
-                href: '#/orders'
-              });
-            }
-          }
-        });
-
-        const briefs = JSON.parse(localStorage.getItem('nefertum:atelier_briefs') || '[]');
-        if (window.$.boards && window.$.boards[0] && window.$.boards[0].cols && window.$.boards[0].cols[0]) {
-          const enquiryCol = window.$.boards[0].cols[0];
-          briefs.forEach(b => {
-            if (!enquiryCol.cards.some(c => c.id === b.id || (c.desc && c.desc.includes(b.phone)))) {
-              enquiryCol.cards.unshift({
-                id: b.id,
-                title: `In-House Custom Formulation: ${b.name} (${b.occasion || 'Signature'})`,
-                tag: 'Atelier',
-                who: 'NF',
-                av: 'NF',
-                due: Date.now() + 14 * 86400000,
-                days: 14,
-                files: 1,
-                tasks: 4,
-                total: 4,
-                done: 0,
-                comments: 1,
-                desc: `Client: ${b.name}. Phone: ${b.phone}. Email: ${b.email || 'N/A'}. Accord: ${b.family}. Inscription: ${b.inscription || 'N/A'}. Direction: ${b.notesPref || 'None'}. Compounding: In-House Dhaka Atelier Series.`
-              });
-              if (window.$.notices) {
-                window.$.notices.unshift({
-                  id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                  ico: 'spark',
-                  text: `New In-House Custom Batch Request from ${b.name} (${b.phone})`,
-                  at: Date.now(),
-                  unread: true,
-                  href: '#/orders'
-                });
-              }
-            }
-          });
         }
       } catch (e) {
         console.warn('Nefertum sync error:', e);
@@ -221,6 +180,7 @@
 
     // Expose for post-authentication sync (called by applyRolePermissions)
     window.syncNefertumStore = syncNefertumStore;
+    if (window.__adminAuthenticated) syncNefertumStore();
 
     if (typeof BroadcastChannel !== 'undefined') {
       const channel = new BroadcastChannel('nefertum-sync');
@@ -228,12 +188,6 @@
         if (window.__adminAuthenticated) syncNefertumStore();
       };
     }
-
-    window.addEventListener('storage', (e) => {
-      if (window.__adminAuthenticated && (e.key === 'nefertum:orders' || e.key === 'nefertum:atelier_briefs')) {
-        syncNefertumStore();
-      }
-    });
   </script>
   <link rel="stylesheet" crossorigin href="./assets/index-RTUh9KzA.css">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
@@ -1069,6 +1023,20 @@
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
       <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5 11.5V20h14v-8.5M10 20v-5h4v5"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></symbol>
+      <symbol id="i-chev-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
     </defs>
   </svg>
 
@@ -1090,6 +1058,9 @@
           <a class="tab" href="#/messages" data-route="messages">Messages<span class="tab__count" data-count="messages"></span></a>
           <a class="tab" href="#/analytics" data-route="analytics">Analytics</a>
           <a class="tab" href="#/automations" data-route="automations">Automations</a>
+          <a class="tab" href="#/email" data-route="email">Email</a>
+          <a class="tab" href="#/integrations" data-route="integrations">Integrations</a>
+          <a class="tab" href="#/settings" data-route="settings">Settings</a>
           <span class="tabs__pill" aria-hidden="true"></span>
         </div>
       </nav>
@@ -1101,9 +1072,7 @@
         <button class="ibtn ibtn--glass" type="button" id="bell-btn" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false">
           <svg class="ico"><use href="#i-bell"/></svg><span class="bell__dot" hidden></span>
         </button>
-        <div class="team" aria-label="Team online: 4 people">
-          <span class="av av--sm" style="--h:42">NF</span><span class="av av--sm" style="--h:215">ZT</span><span class="av av--sm" style="--h:165">TA</span><span class="av av--sm av--more">+2</span>
-        </div>
+        <div class="team" id="admin-team-stack" aria-label="Staff directory"></div>
         <a class="me" href="#/settings" aria-label="Your profile: Nefertum Concierge"><span class="av" style="--h:42">NF</span></a>
       </div>
     </header>
@@ -1192,6 +1161,7 @@
             </label>
             <button type="submit" class="ops-btn" id="btn-save-coupon">Save Coupon</button>
           </form>
+          <div id="admin-coupon-feedback" role="alert" aria-live="polite" style="min-height:20px;margin:0 0 10px;font-size:12px;font-weight:600"></div>
           <div id="admin-coupons-list">Loading promo coupons…</div>
         </article>
 
@@ -1329,9 +1299,11 @@
           const roleLabel = user.role === 'admin' ? 'Admin' : (user.role === 'worker' ? 'Worker' : 'Patron');
           statusBar.innerHTML = `
             <span class="role-badge ${roleClass}" title="${escapeHtml(user.name)}">${roleLabel}</span>
-            <button id="admin-signout-btn" style="background:transparent;border:1px solid rgba(27,49,87,0.28);padding:4px 8px;border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;color:inherit;white-space:nowrap">Sign Out</button>
+            <button id="admin-signout-btn" style="background:var(--surface);border:1px solid var(--line-2);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text);white-space:nowrap">Sign Out</button>
           `;
           document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
+            window.__adminAuthenticated = false;
+            window.__adminRole = null;
             await fetch('/api/auth/logout', { method: 'POST' });
             location.href = '/';
           });
@@ -1340,11 +1312,15 @@
         if (user.role === 'customer') {
           // Strictly barred from admin views
           window.__adminAuthenticated = false;
+          window.__adminRole = 'customer';
           promptLogin('Access Restricted: You are signed in as a Customer. The Operations Dashboard requires Worker or Admin credentials.');
           return;
         }
 
         window.__adminAuthenticated = true;
+        window.__adminRole = user.role;
+        window.dispatchEvent(new CustomEvent('nefertum:admin-auth', { detail: { role: user.role } }));
+        loadAdminStaffHeader(user);
         if (window.syncNefertumStore) window.syncNefertumStore();
 
         if (user.role === 'worker') {
@@ -1383,10 +1359,38 @@
         }
 
         // Initialize Big Native Messages Sync for Worker and Admin
-        if (window.syncNefertumStore) window.syncNefertumStore();
         initAtelierOperationsDock(user);
         loadDashboardThreads();
         initBigMessagesSync();
+      }
+
+      async function loadAdminStaffHeader(user) {
+        const teamEl = document.getElementById('admin-team-stack');
+        const meAv = document.querySelector('.me .av');
+        if (meAv && user?.name) {
+          const parts = String(user.name).trim().split(/\s+/).filter(Boolean);
+          meAv.textContent = parts.length >= 2
+            ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+            : String(parts[0] || 'NF').slice(0, 2).toUpperCase();
+        }
+        if (!teamEl) return;
+        try {
+          const res = await fetch('/api/admin/staff');
+          if (!res.ok) return;
+          const data = await res.json();
+          const staff = Array.isArray(data.staff) ? data.staff : [];
+          if (!staff.length) {
+            teamEl.innerHTML = '';
+            return;
+          }
+          const shown = staff.slice(0, 3);
+          const extra = staff.length - shown.length;
+          teamEl.setAttribute('aria-label', `Active staff: ${staff.length}`);
+          teamEl.innerHTML = shown.map((m, idx) => {
+            const hue = m.role === 'admin' ? 42 : (idx === 1 ? 215 : 165);
+            return `<span class="av av--sm" style="--h:${hue}" title="${escapeHtml(m.name)} (${escapeHtml(m.role)})">${escapeHtml(m.initials || 'ST')}</span>`;
+          }).join('') + (extra > 0 ? `<span class="av av--sm av--more">+${extra}</span>` : '');
+        } catch (_) {}
       }
 
       let lastThreadsSig = '';
@@ -1680,6 +1684,7 @@
             const maxDiscount = maxRaw ? Number(maxRaw) : null;
             const label = document.getElementById('coupon-form-label').value.trim();
 
+            const fb = document.getElementById('admin-coupon-feedback');
             try {
               const res = await fetch('/api/admin/coupons', {
                 method: 'POST',
@@ -1688,14 +1693,24 @@
               });
               const data = await res.json();
               if (!res.ok) {
-                showAdminToast(data.error || 'Failed to save coupon', true);
+                const msg = data.error || 'Failed to save coupon';
+                if (fb) {
+                  fb.style.color = 'var(--down)';
+                  fb.textContent = msg;
+                }
+                showAdminToast(msg, true);
                 return;
               }
+              if (fb) fb.textContent = '';
               document.getElementById('admin-coupon-form').reset();
               document.getElementById('coupon-form-min').value = '3499';
               showAdminToast(`Coupon ${code} saved.`);
               loadAdminCoupons();
             } catch (err) {
+              if (fb) {
+                fb.style.color = 'var(--down)';
+                fb.textContent = 'Network error saving coupon';
+              }
               showAdminToast('Network error saving coupon', true);
             }
           });
@@ -1734,7 +1749,9 @@
               ? `<div class="ops-accent" style="margin-top:4px;font-size:11px;font-weight:600">Gift Wrap (৳0)${ord.giftNote ? ': “' + escapeHtml(ord.giftNote) + '”' : ''}</div>`
               : '';
             const invoiceUrl = `/api/orders/${encodeURIComponent(ord.orderId)}/invoice`;
-            const statusVal = ord.status || 'pending';
+            const statusVal = window.__nefertumAdminApi?.normalizeOrderStatus
+              ? window.__nefertumAdminApi.normalizeOrderStatus(ord.status || 'pending')
+              : (ord.status || 'pending');
             html += `
               <tr data-order-row="${escapeHtml(ord.orderId)}">
                 <td><strong class="tabular">${escapeHtml(ord.orderId)}</strong><div class="ops-muted" style="font-size:11px">${escapeHtml(statusVal.toUpperCase())}</div></td>
@@ -1747,9 +1764,11 @@
                     <option value="paid" ${statusVal === 'paid' ? 'selected' : ''}>Paid</option>
                     <option value="packed" ${statusVal === 'packed' ? 'selected' : ''}>Packed</option>
                     <option value="shipped" ${statusVal === 'shipped' ? 'selected' : ''}>Shipped</option>
+                    <option value="delivered" ${statusVal === 'delivered' ? 'selected' : ''}>Delivered</option>
+                    <option value="cancelled" ${statusVal === 'cancelled' ? 'selected' : ''}>Cancelled</option>
                   </select>
                 </td>
-                <td class="num"><strong>৳${Number(ord.finalTotal || 0).toLocaleString()}</strong></td>
+                <td class="num"><strong>৳${Number(ord.finalTotal || 0).toLocaleString('en-BD')}</strong></td>
                 <td><a class="ops-invoice-link" href="${invoiceUrl}" target="_blank" rel="noopener">Invoice ↗</a></td>
               </tr>
             `;
@@ -1771,6 +1790,7 @@
                 if (resp.ok) {
                   showAdminToast(`Order ${oid} marked ${nextStatus.toUpperCase()}.`);
                   loadLiveOrdersLedger();
+                  window.syncNefertumStore?.();
                 } else {
                   showAdminToast(out.error || 'Failed to update status', true);
                   loadLiveOrdersLedger();

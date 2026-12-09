@@ -162,6 +162,22 @@ const DEFAULT_DB = {
     'F1': 20, 'F2': 25, 'F3': 16, 'F4': 18, 'F5': 14, 'F6': 22,
     'V1': 24, 'V2': 20, 'V3': 22, 'V4': 18, 'V5': 14, 'V6': 16, 'V7': 15, 'V8': 18, 'V9': 25, 'V10': 30,
     'S1': 30
+  },
+  customerMeta: {},
+  settings: {
+    storeName: 'Nefertum Atelier',
+    tagline: 'The god of fragrance, reborn',
+    currency: 'BDT',
+    timezone: 'Asia/Dhaka',
+    salonAddress: 'Road 45, Gulshan 2, Dhaka 1212',
+    contactEmail: 'concierge@nefertum.com.bd',
+    contactPhone: '+880 1712-345678',
+    deliveryDhaka: 80,
+    deliveryOutside: 150,
+    freeDeliveryThreshold: 5000,
+    notifyNewOrder: true,
+    notifyLowStock: true,
+    notifyCommission: true
   }
 };
 
@@ -252,6 +268,36 @@ function ensureBootstrapUsers(targetDb) {
   return changed;
 }
 
+function ensureCatalogStockInitialized(targetDb) {
+  if (!targetDb.stock || typeof targetDb.stock !== 'object' || Array.isArray(targetDb.stock)) {
+    targetDb.stock = {};
+  }
+  let changed = false;
+  for (const k of Object.keys(DEFAULT_DB.stock)) {
+    if (targetDb.stock[k] === undefined || targetDb.stock[k] === null) {
+      targetDb.stock[k] = DEFAULT_DB.stock[k];
+      changed = true;
+    }
+  }
+  if (catalogService) {
+    const items = catalogService.queryCatalog({ limit: 5000 }).items || [];
+    for (const item of items) {
+      if (item && item.id && (targetDb.stock[item.id] === undefined || targetDb.stock[item.id] === null)) {
+        targetDb.stock[item.id] = 20;
+        changed = true;
+      }
+    }
+  }
+  for (const p of (targetDb.products || [])) {
+    if (p && p.status !== 'archived' && p.id && (targetDb.stock[p.id] === undefined || targetDb.stock[p.id] === null)) {
+      const n = Number(p.stock);
+      targetDb.stock[p.id] = Number.isFinite(n) && n >= 0 ? Math.round(n) : 20;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 function loadDb() {
   if (db) return db;
   try {
@@ -262,19 +308,15 @@ function loadDb() {
       const content = fs.readFileSync(DB_FILE, 'utf8');
       db = JSON.parse(content);
       const usersSeeded = ensureBootstrapUsers(db);
-      if (!db.stock) {
-        db.stock = { ...DEFAULT_DB.stock };
+      if (!Array.isArray(db.products)) db.products = [];
+      const stockInitialized = ensureCatalogStockInitialized(db);
+      if (!db.customerMeta || typeof db.customerMeta !== 'object' || Array.isArray(db.customerMeta)) {
+        db.customerMeta = {};
+      }
+      if (!db.settings || typeof db.settings !== 'object' || Array.isArray(db.settings)) {
+        db.settings = { ...DEFAULT_DB.settings };
       } else {
-        for (const k of Object.keys(DEFAULT_DB.stock)) {
-          if (db.stock[k] === undefined || db.stock[k] < 5) {
-            db.stock[k] = DEFAULT_DB.stock[k];
-          }
-        }
-        for (const k of Object.keys(db.stock)) {
-          if (db.stock[k] < 5) {
-            db.stock[k] = 20;
-          }
-        }
+        db.settings = { ...DEFAULT_DB.settings, ...db.settings };
       }
       if (!Array.isArray(db.coupons)) {
         db.coupons = JSON.parse(JSON.stringify(DEFAULT_DB.coupons));
@@ -304,7 +346,6 @@ function loadDb() {
       if (!db.sessions) db.sessions = {};
       if (!Array.isArray(db.newsletter)) db.newsletter = [];
       if (!Array.isArray(db.commissions)) db.commissions = [];
-      if (!Array.isArray(db.products)) db.products = [];
       // Evict expired sessions on load
       const now = Date.now();
       for (const token of Object.keys(db.sessions)) {
@@ -312,20 +353,31 @@ function loadDb() {
           delete db.sessions[token];
         }
       }
-      if (usersSeeded) {
+      if (usersSeeded || stockInitialized) {
         saveDb();
       }
     } else {
       db = JSON.parse(JSON.stringify(DEFAULT_DB));
       ensureBootstrapUsers(db);
+      ensureCatalogStockInitialized(db);
       saveDb();
     }
   } catch (err) {
     console.error('Failed to load DB, falling back to in-memory default:', err);
     db = JSON.parse(JSON.stringify(DEFAULT_DB));
     ensureBootstrapUsers(db);
+    ensureCatalogStockInitialized(db);
   }
   return db;
+}
+
+function sleepSyncBrief(ms) {
+  try {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+  } catch (_) {
+    const until = Date.now() + ms;
+    while (Date.now() < until) {}
+  }
 }
 
 function saveDb() {
@@ -336,8 +388,21 @@ function saveDb() {
     }
     // Atomic disk write: write to temp file then rename to avoid partial writes or corruption
     const payload = JSON.stringify(db);
-    fs.writeFileSync(DB_TEMP_FILE, payload, 'utf8');
-    fs.renameSync(DB_TEMP_FILE, DB_FILE);
+    const maxRetries = 10;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        fs.writeFileSync(DB_TEMP_FILE, payload, 'utf8');
+        fs.renameSync(DB_TEMP_FILE, DB_FILE);
+        return true;
+      } catch (fsErr) {
+        const isTransient = fsErr && (fsErr.code === 'EPERM' || fsErr.code === 'EBUSY' || fsErr.code === 'EACCES');
+        if (isTransient && attempt < maxRetries) {
+          sleepSyncBrief(20);
+          continue;
+        }
+        throw fsErr;
+      }
+    }
     return true;
   } catch (err) {
     console.error('Failed to save DB file:', err);
@@ -467,23 +532,31 @@ function updateUserRole(adminUserId, targetUserId, newRole) {
   const currentDb = loadDb();
   const adminUser = currentDb.users.find(u => u.id === adminUserId);
   if (!adminUser || adminUser.role !== 'admin') {
-    throw new Error('Unauthorized: Administrative access required to modify roles');
+    const err = new Error('Unauthorized: Administrative access required to modify roles');
+    err.statusCode = 403;
+    throw err;
   }
 
   if (!['customer', 'worker'].includes(newRole)) {
-    throw new Error('Invalid role: Can only assign worker or customer roles');
+    const err = new Error('Invalid role: Can only assign worker or customer roles');
+    err.statusCode = 400;
+    throw err;
   }
 
   const target = currentDb.users.find(u => u.id === targetUserId);
   if (!target) {
-    throw new Error('Target user not found');
+    const err = new Error('Target user not found');
+    err.statusCode = 404;
+    throw err;
   }
 
-  // Prevent demoting the primary admin
+  // Prevent demoting the primary/last remaining admin
   if (target.role === 'admin') {
     const adminCount = currentDb.users.filter(u => u.role === 'admin').length;
     if (adminCount <= 1) {
-      throw new Error('Cannot change role: At least one administrator must remain');
+      const err = new Error('Cannot change role: At least one administrator must remain');
+      err.statusCode = 400;
+      throw err;
     }
   }
 
@@ -601,6 +674,36 @@ function getAuthoritativePrice(fragId, format) {
   const lookupId = isBlend ? rawId.replace(/-blend$/i, '') : rawId;
   const roundBlend = (baseP) => (isBlend ? Math.round((baseP + 250) / 50) * 50 : baseP);
 
+  // 1. Check admin-managed db.products overrides/custom SKUs first (archival or price overrides take immediate effect)
+  const currentDb = loadDb();
+  const dbProd = (currentDb.products || []).find(
+    p => p && (p.id === lookupId || p.sku === lookupId)
+  );
+  if (dbProd) {
+    if (dbProd.status === 'archived') return null;
+    const f = String(format || '').toLowerCase();
+    let baseP = null;
+    if (f.includes('decant') || f.includes('atomizer') || f.includes('sample')) {
+      if (f.includes('2ml') || f.includes('sample')) baseP = dbProd.prices?.sample || dbProd.decantPrices?.['2ml'];
+      else if (f.includes('5ml')) baseP = dbProd.decantPrices?.['5ml'] || dbProd.prices?.decant5;
+      else if (f.includes('8ml')) baseP = dbProd.prices?.decant8;
+      else if (f.includes('10ml')) baseP = dbProd.decantPrices?.['10ml'] || dbProd.prices?.decant;
+      else if (f.includes('6ml')) baseP = dbProd.sellPrices?.['6ml'];
+      baseP = baseP || dbProd.decantPrices?.['10ml'] || dbProd.decantPrices?.['5ml'] || dbProd.prices?.decant || dbProd.sellPrices?.['6ml'] || dbProd.startingPrice || dbProd.sellPriceBdt || dbProd.price || null;
+    } else {
+      if (f.includes('6ml') && dbProd.sellPrices?.['6ml']) baseP = dbProd.sellPrices['6ml'];
+      else if (f.includes('15ml') && dbProd.prices?.flacon15) baseP = dbProd.prices.flacon15;
+      else if (f.includes('30ml') && (dbProd.sellPrices?.['30ml'] || dbProd.prices?.flacon30)) baseP = dbProd.sellPrices?.['30ml'] || dbProd.prices?.flacon30;
+      else if (f.includes('50ml') && (dbProd.sellPrices?.['50ml'] || dbProd.prices?.flacon50 || dbProd.prices?.bottle)) baseP = dbProd.sellPrices?.['50ml'] || dbProd.prices?.flacon50 || dbProd.prices?.bottle;
+      else if (f.includes('100ml') && dbProd.sellPrices?.['100ml']) baseP = dbProd.sellPrices['100ml'];
+      else baseP = dbProd.sellPrices?.['50ml'] || dbProd.sellPriceBdt || dbProd.startingPrice || dbProd.prices?.flacon50 || dbProd.prices?.bottle || dbProd.price || null;
+    }
+    const numBase = Number(baseP);
+    if (Number.isFinite(numBase) && numBase > 0) {
+      return roundBlend(Math.round(numBase));
+    }
+  }
+
   const cat = CATALOG_PRICES[lookupId];
   if (cat) {
     const f = String(format || '').trim().toLowerCase();
@@ -665,34 +768,6 @@ function getAuthoritativePrice(fragId, format) {
       const fallbackP = prod.startingPrice || prod.sellPriceBdt || null;
       return fallbackP ? roundBlend(fallbackP) : null;
     }
-  }
-
-  // Authoritative pricing for admin-managed non-archived products in db.products
-  const currentDb = loadDb();
-  const dbProd = (currentDb.products || []).find(
-    p => p && p.status !== 'archived' && (p.id === lookupId || p.sku === lookupId)
-  );
-  if (dbProd) {
-    const f = String(format || '').toLowerCase();
-    let baseP = null;
-    if (f.includes('decant') || f.includes('atomizer') || f.includes('sample')) {
-      if (f.includes('2ml') || f.includes('sample')) baseP = dbProd.prices?.sample || dbProd.decantPrices?.['2ml'];
-      else if (f.includes('5ml')) baseP = dbProd.decantPrices?.['5ml'] || dbProd.prices?.decant5;
-      else if (f.includes('8ml')) baseP = dbProd.prices?.decant8;
-      else if (f.includes('10ml')) baseP = dbProd.decantPrices?.['10ml'] || dbProd.prices?.decant;
-      else if (f.includes('6ml')) baseP = dbProd.sellPrices?.['6ml'];
-      baseP = baseP || dbProd.decantPrices?.['10ml'] || dbProd.decantPrices?.['5ml'] || dbProd.prices?.decant || dbProd.sellPrices?.['6ml'] || dbProd.startingPrice || dbProd.sellPriceBdt || dbProd.price || null;
-    } else {
-      if (f.includes('6ml') && dbProd.sellPrices?.['6ml']) baseP = dbProd.sellPrices['6ml'];
-      else if (f.includes('15ml') && dbProd.prices?.flacon15) baseP = dbProd.prices.flacon15;
-      else if (f.includes('30ml') && (dbProd.sellPrices?.['30ml'] || dbProd.prices?.flacon30)) baseP = dbProd.sellPrices?.['30ml'] || dbProd.prices?.flacon30;
-      else if (f.includes('50ml') && (dbProd.sellPrices?.['50ml'] || dbProd.prices?.flacon50 || dbProd.prices?.bottle)) baseP = dbProd.sellPrices?.['50ml'] || dbProd.prices?.flacon50 || dbProd.prices?.bottle;
-      else if (f.includes('100ml') && dbProd.sellPrices?.['100ml']) baseP = dbProd.sellPrices['100ml'];
-      else baseP = dbProd.sellPrices?.['50ml'] || dbProd.sellPriceBdt || dbProd.startingPrice || dbProd.prices?.flacon50 || dbProd.prices?.bottle || dbProd.price || null;
-    }
-    const numBase = Number(baseP);
-    if (!Number.isFinite(numBase) || numBase <= 0) return null;
-    return roundBlend(Math.round(numBase));
   }
 
   return null;
@@ -988,18 +1063,22 @@ function createOrder(userId, orderPayload) {
   function resolveBundleComponent(cid, mode) {
     const cleanCid = String(cid || '').trim();
     if (!cleanCid || /-blend$/i.test(cleanCid)) return null;
+    if (!isValidCatalogProductId(cleanCid)) return null;
+    const dbProdOverride = (currentDb.products || []).find(pr => pr && pr.status !== 'archived' && (pr.id === cleanCid || pr.sku === cleanCid));
+    if (dbProdOverride) {
+      const p = getAuthoritativePrice(cleanCid, mode === 'duo' ? '50ml Flacon' : '10ml Travel Decant');
+      if (p && p > 0) return { id: cleanCid, price: p, name: dbProdOverride.name || CATALOG_PRICES[cleanCid]?.name || cleanCid };
+    }
     if (CATALOG_PRICES[cleanCid]) {
       const p = mode === 'duo'
         ? (CATALOG_PRICES[cleanCid].flacon50 || CATALOG_PRICES[cleanCid].bottle)
         : CATALOG_PRICES[cleanCid].decant;
       return (p && p > 0) ? { id: cleanCid, price: p, name: CATALOG_PRICES[cleanCid].name } : null;
     }
-    if (!isValidCatalogProductId(cleanCid)) return null;
     const p = getAuthoritativePrice(cleanCid, mode === 'duo' ? '50ml Flacon' : '10ml Travel Decant');
     if (p === null || !Number.isFinite(p) || p <= 0) return null;
     const meta = catalogService ? catalogService.getProductById(cleanCid) : null;
-    const dbProd = !meta ? (currentDb.products || []).find(pr => pr && pr.status !== 'archived' && (pr.id === cleanCid || pr.sku === cleanCid)) : null;
-    return { id: cleanCid, price: p, name: meta?.name || dbProd?.name || cleanCid };
+    return { id: cleanCid, price: p, name: meta?.name || cleanCid };
   }
 
   for (const item of items) {
@@ -1209,20 +1288,91 @@ function getOrderById(orderId, userId, role) {
   return order;
 }
 
+const CANONICAL_ORDER_STATUSES = ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'];
+const ORDER_STATUS_ALIASES = {
+  pending: 'pending',
+  paid: 'paid',
+  confirmed: 'paid',
+  macerating: 'paid',
+  packed: 'packed',
+  shipped: 'shipped',
+  dispatched: 'shipped',
+  delivered: 'delivered',
+  cancelled: 'cancelled',
+  canceled: 'cancelled',
+  refunded: 'cancelled',
+  closed: 'cancelled'
+};
+
+function normalizeOrderStatus(status) {
+  const key = String(status || '').trim().toLowerCase();
+  return ORDER_STATUS_ALIASES[key] || null;
+}
+
 function updateOrderStatus(orderId, status, actorRole) {
   if (!['worker', 'admin'].includes(actorRole)) {
-    throw new Error('Unauthorized: Only staff and administrators can update order status');
+    const err = new Error('Unauthorized: Only staff and administrators can update order status');
+    err.statusCode = 403;
+    throw err;
   }
-  const validStatuses = ['pending', 'paid', 'packed', 'shipped'];
-  if (!validStatuses.includes(status)) {
-    throw new Error(`Invalid status: Must be one of ${validStatuses.join(', ')}`);
+  const nextStatus = normalizeOrderStatus(status);
+  if (!nextStatus) {
+    const err = new Error(`Invalid status: Must be one of ${CANONICAL_ORDER_STATUSES.join(', ')}`);
+    err.statusCode = 400;
+    throw err;
   }
 
   const currentDb = loadDb();
   const order = currentDb.orders.find(o => o.orderId === orderId || o.id === orderId);
-  if (!order) throw new Error('Order not found');
+  if (!order) {
+    const err = new Error('Order not found');
+    err.statusCode = 404;
+    throw err;
+  }
 
-  order.status = status;
+  const curStatus = normalizeOrderStatus(order.status) || 'pending';
+  if ((curStatus === 'delivered' || curStatus === 'cancelled') && actorRole === 'worker') {
+    const err = new Error(`Terminal order status '${curStatus}' cannot be modified by worker`);
+    err.statusCode = 403;
+    throw err;
+  }
+
+  if (nextStatus === 'cancelled' && !order.stockRestored) {
+    if (!currentDb.stock || typeof currentDb.stock !== 'object') {
+      currentDb.stock = {};
+    }
+    for (const item of (order.items || [])) {
+      const qty = Math.max(1, parseInt(item.qty, 10) || 1);
+      if (Array.isArray(item.blendOilIds) && item.blendOilIds.length > 0) {
+        for (const oid of item.blendOilIds) {
+          const cleanOid = String(oid || '').trim().replace(/-blend$/i, '');
+          if (cleanOid) {
+            const cur = currentDb.stock[cleanOid] !== undefined ? Number(currentDb.stock[cleanOid]) : 20;
+            currentDb.stock[cleanOid] = (Number.isFinite(cur) ? cur : 20) + qty;
+          }
+        }
+      } else if (Array.isArray(item.comboIds) && item.comboIds.length > 0) {
+        for (const cid of item.comboIds) {
+          const cleanCid = String(cid || '').trim();
+          if (cleanCid) {
+            const cur = currentDb.stock[cleanCid] !== undefined ? Number(currentDb.stock[cleanCid]) : 20;
+            currentDb.stock[cleanCid] = (Number.isFinite(cur) ? cur : 20) + qty;
+          }
+        }
+      } else {
+        const cleanId = String(item.id || '').trim().replace(/-blend$/i, '');
+        if (cleanId) {
+          const cur = currentDb.stock[cleanId] !== undefined ? Number(currentDb.stock[cleanId]) : 20;
+          currentDb.stock[cleanId] = (Number.isFinite(cur) ? cur : 20) + qty;
+        }
+      }
+    }
+    order.stockRestored = true;
+    order.stockRestoredAt = new Date().toISOString();
+  }
+
+  order.status = nextStatus;
+  order.updatedAt = new Date().toISOString();
   saveDb();
   return order;
 }
@@ -1413,11 +1563,23 @@ function getStock() {
 }
 
 function setStock(skuId, qty) {
+  const cleanId = String(skuId || '').trim();
+  if (!cleanId) {
+    const err = new Error('SKU ID is required');
+    err.statusCode = 400;
+    throw err;
+  }
+  const num = Number(qty);
+  if (!Number.isFinite(num) || num < 0) {
+    const err = new Error('Stock quantity must be a non-negative finite number');
+    err.statusCode = 400;
+    throw err;
+  }
   const currentDb = loadDb();
   if (!currentDb.stock) currentDb.stock = {};
-  currentDb.stock[skuId] = Number(qty);
-  saveDb(currentDb);
-  return currentDb.stock[skuId];
+  currentDb.stock[cleanId] = Math.round(num);
+  saveDb();
+  return currentDb.stock[cleanId];
 }
 
 // Patron Reviews & 5-Star Histogram Engine
@@ -1457,12 +1619,15 @@ function isValidCatalogProductId(pid) {
   if (!raw) return false;
   const cleanPid = raw.replace(/-blend$/i, '');
   if (!cleanPid) return false;
+  const currentDb = loadDb();
+  const dbProd = (currentDb.products || []).find(
+    p => p && (p.id === cleanPid || p.sku === cleanPid)
+  );
+  if (dbProd) {
+    return dbProd.status !== 'archived';
+  }
   if (CATALOG_PRICES[cleanPid]) return true;
   if (catalogService && catalogService.getProductById(cleanPid)) return true;
-  const currentDb = loadDb();
-  if ((currentDb.products || []).some(p => p && p.status !== 'archived' && (p.id === cleanPid || p.sku === cleanPid))) {
-    return true;
-  }
   if (!ALL_CATALOG_IDS) {
     try {
       const p = path.join(__dirname, 'assets', 'publicCatalog.json');
@@ -1591,14 +1756,18 @@ function trackOrderPublic(orderId, phone) {
     throw new Error('No matching order found for this Order ID and phone number');
   }
 
-  const stageOrder = ['pending', 'paid', 'packed', 'shipped'];
+  const stageOrder = ['pending', 'paid', 'packed', 'shipped', 'delivered'];
   const stageLabels = {
-    pending: 'Order Placed · Awaiting COD Dispatch',
-    paid: 'Payment Recorded · Compounding in Gulshan Atelier',
+    pending: 'Order Placed · Awaiting Confirmation',
+    paid: 'Payment Verified · Compounding in Gulshan Atelier',
     packed: 'Wax-Sealed & Packed · Ready for Courier Hand-off',
-    shipped: 'Dispatched · In Transit Across Bangladesh'
+    shipped: 'Dispatched · In Transit Across Bangladesh',
+    delivered: 'Delivered · Received by Patron',
+    cancelled: 'Order Cancelled · Stock Restored to Atelier'
   };
-  const currentIdx = Math.max(0, stageOrder.indexOf(order.status || 'pending'));
+  const normStatus = normalizeOrderStatus(order.status) || 'pending';
+  const isCancelled = normStatus === 'cancelled';
+  const currentIdx = isCancelled ? -1 : Math.max(0, stageOrder.indexOf(normStatus));
 
   return {
     id: order.orderId,
@@ -1606,14 +1775,16 @@ function trackOrderPublic(orderId, phone) {
     customerName: order.customerName,
     city: order.city,
     zone: order.zone,
-    status: order.status,
-    statusLabel: stageLabels[order.status] || stageLabels.pending,
+    status: normStatus,
+    cancelled: isCancelled,
+    statusLabel: stageLabels[normStatus] || stageLabels.pending,
     stageIndex: currentIdx,
     stages: [
-      { key: 'pending', label: 'Order Placed', done: currentIdx >= 0 },
-      { key: 'paid', label: 'Verified & Compounding', done: currentIdx >= 1 },
-      { key: 'packed', label: 'Atelier Packed', done: currentIdx >= 2 },
-      { key: 'shipped', label: 'Dispatched', done: currentIdx >= 3 }
+      { key: 'pending', label: 'Order Placed', done: !isCancelled && currentIdx >= 0 },
+      { key: 'paid', label: 'Verified & Compounding', done: !isCancelled && currentIdx >= 1 },
+      { key: 'packed', label: 'Atelier Packed', done: !isCancelled && currentIdx >= 2 },
+      { key: 'shipped', label: 'Dispatched', done: !isCancelled && currentIdx >= 3 },
+      { key: 'delivered', label: 'Delivered', done: !isCancelled && currentIdx >= 4 }
     ],
     items: order.items || [],
     rawSubtotal: order.rawSubtotal || (order.subtotal + (order.discount || 0)),
@@ -1678,10 +1849,15 @@ function subscribeNewsletter(payload = {}) {
   }
 
   const nowIso = new Date().toISOString();
+  const cleanSource = String((payload && payload.source) || 'footer')
+    .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')
+    .trim()
+    .slice(0, 40) || 'footer';
   const subscriber = {
     id: `news_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     email: cleanEmail,
-    source: String((payload && payload.source) || 'footer').trim().slice(0, 40) || 'footer',
+    source: cleanSource,
     consentedAt: nowIso,
     createdAt: nowIso
   };
@@ -1792,6 +1968,927 @@ function updateCommissionStatus(commissionId, status, actorRole) {
   return comm;
 }
 
+// ============================================================================
+// Admin Products, Stock, Customers, Analytics, Settings & Staff (M3)
+// ============================================================================
+function stripProductInternalCosts(prod, actorRole) {
+  if (!prod || actorRole === 'admin') return prod;
+  const { costs: _c, costStorePriceBdt: _cs, costRegularPriceBdt: _cr, costPerMlBdt: _cpm, ...safe } = prod;
+  return safe;
+}
+
+function getCustomProductById(id) {
+  const cleanId = String(id || '').trim();
+  if (!cleanId) return null;
+  const currentDb = loadDb();
+  const found = (currentDb.products || []).find(
+    p => p && (p.id === cleanId || p.sku === cleanId)
+  );
+  if (found && found.status === 'archived') return null;
+
+  const entry = CATALOG_PRICES[cleanId];
+  let base = null;
+  if (entry) {
+    const isCuratedVault = cleanId.startsWith('V');
+    base = {
+      id: cleanId,
+      sku: cleanId,
+      name: entry.name,
+      brand: isCuratedVault ? 'Curated Vault' : 'Nefertum Atelier',
+      range: isCuratedVault ? 'curated' : 'atelier',
+      concentration: isCuratedVault ? 'Eau de Parfum' : 'Extrait de Parfum',
+      size: isCuratedVault ? '100ML' : '50ML',
+      sellPriceBdt: entry.flacon50 || entry.bottle || 0,
+      startingPrice: entry.sample || entry.decant5 || entry.decant || entry.bottle || 0,
+      ...(isCuratedVault
+        ? {
+            decantPrices: {
+              ...(entry.decant5 ? { '5ml': entry.decant5 } : {}),
+              ...(entry.decant ? { '10ml': entry.decant } : {})
+            }
+          }
+        : {
+            sellPrices: {
+              ...(entry.decant5 ? { '6ml': entry.decant5 } : {}),
+              ...(entry.flacon30 ? { '30ml': entry.flacon30 } : {}),
+              ...(entry.flacon50 || entry.bottle ? { '50ml': entry.flacon50 || entry.bottle } : {})
+            }
+          }),
+      prices: { ...entry },
+      status: 'active'
+    };
+  }
+
+  if (!found && !base) return null;
+  return stripProductInternalCosts({ ...(base || {}), ...(found || {}) }, 'customer');
+}
+
+function computeSold30AndReviewMaps(currentDb) {
+  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const sold30Map = new Map();
+  for (const ord of (currentDb.orders || [])) {
+    if (!ord) continue;
+    if (normalizeOrderStatus(ord.status) === 'cancelled') continue;
+    const ts = new Date(ord.placedAt || ord.createdAt || 0).getTime();
+    if (Number.isFinite(ts) && ts > 0 && ts < cutoff) continue;
+    for (const item of (ord.items || [])) {
+      const q = Math.max(1, parseInt(item.qty, 10) || 1);
+      if (Array.isArray(item.blendOilIds) && item.blendOilIds.length > 0) {
+        for (const oid of item.blendOilIds) {
+          const cleanOid = String(oid || '').trim().replace(/-blend$/i, '');
+          if (cleanOid) sold30Map.set(cleanOid, (sold30Map.get(cleanOid) || 0) + q);
+        }
+      } else if (Array.isArray(item.comboIds) && item.comboIds.length > 0) {
+        for (const cid of item.comboIds) {
+          const cleanCid = String(cid || '').trim();
+          if (cleanCid) sold30Map.set(cleanCid, (sold30Map.get(cleanCid) || 0) + q);
+        }
+      } else {
+        const baseId = String(item.id || '').trim().replace(/-blend$/i, '');
+        if (baseId) sold30Map.set(baseId, (sold30Map.get(baseId) || 0) + q);
+      }
+    }
+  }
+
+  const revMap = new Map();
+  for (const rev of (currentDb.reviews || [])) {
+    if (!rev || !rev.productId) continue;
+    const basePid = String(rev.productId).trim().replace(/-blend$/i, '');
+    const cur = revMap.get(basePid) || { count: 0, sum: 0 };
+    cur.count += 1;
+    cur.sum += Math.min(5, Math.max(1, Math.round(Number(rev.rating) || 5)));
+    revMap.set(basePid, cur);
+  }
+  return { sold30Map, revMap };
+}
+
+function listAdminProducts(actorRole) {
+  if (!['worker', 'admin'].includes(actorRole)) {
+    const err = new Error('Unauthorized: Staff access required');
+    err.statusCode = 403;
+    throw err;
+  }
+  const currentDb = loadDb();
+  const { sold30Map, revMap } = computeSold30AndReviewMaps(currentDb);
+  const prodMap = new Map();
+
+  for (const [id, entry] of Object.entries(CATALOG_PRICES)) {
+    const range = id.startsWith('V') ? 'curated' : 'atelier';
+    prodMap.set(id, {
+      id,
+      sku: id,
+      name: entry.name,
+      brand: id.startsWith('V') ? 'Curated Vault' : 'Nefertum Atelier',
+      range,
+      category: range === 'curated' ? 'Curated' : 'Atelier',
+      sellPriceBdt: entry.flacon50 || entry.bottle || 0,
+      startingPrice: entry.sample || entry.decant || entry.bottle || 0,
+      prices: { ...entry },
+      reorderAt: 5,
+      status: 'active'
+    });
+  }
+
+  if (catalogService) {
+    const items = catalogService.queryCatalog({ limit: 5000 }).items || [];
+    for (const item of items) {
+      if (!item || !item.id) continue;
+      const cleanItem = stripProductInternalCosts({
+        ...item,
+        sku: item.sku || item.id,
+        category: item.rangeLabel || item.range || 'Curated',
+        sellPriceBdt: item.sellPriceBdt || item.sellPrices?.['50ml'] || item.startingPrice || 0,
+        reorderAt: 5,
+        status: 'active'
+      }, actorRole);
+      prodMap.set(item.id, cleanItem);
+    }
+  }
+
+  for (const override of (currentDb.products || [])) {
+    if (!override || !override.id) continue;
+    if (override.status === 'archived') {
+      prodMap.delete(override.id);
+      if (override.sku) prodMap.delete(override.sku);
+      continue;
+    }
+    const existing = prodMap.get(override.id) || {};
+    prodMap.set(override.id, stripProductInternalCosts({
+      ...existing,
+      ...override,
+      sku: override.sku || existing.sku || override.id
+    }, actorRole));
+  }
+
+  const results = [];
+  for (const [id, prod] of prodMap.entries()) {
+    const stockVal = currentDb.stock && currentDb.stock[id] !== undefined ? Number(currentDb.stock[id]) : 20;
+    const revStat = revMap.get(id);
+    results.push({
+      ...prod,
+      stock: Number.isFinite(stockVal) ? stockVal : 20,
+      reorderAt: Number.isFinite(Number(prod.reorderAt)) ? Number(prod.reorderAt) : 5,
+      sold30: sold30Map.get(id) || 0,
+      reviews: revStat ? revStat.count : 0,
+      rating: revStat && revStat.count > 0 ? Number((revStat.sum / revStat.count).toFixed(1)) : (prod.stats?.metrics?.rating || 0)
+    });
+  }
+  return results;
+}
+
+function createAdminProduct(actorRole, payload = {}) {
+  if (actorRole !== 'admin') {
+    const err = new Error('Unauthorized: Administrative access required to create products');
+    err.statusCode = 403;
+    throw err;
+  }
+  const currentDb = loadDb();
+  const id = String(payload.id || payload.sku || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,64}$/.test(id)) {
+    const err = new Error('Valid SKU/ID (2–64 alphanumeric, hyphen, or underscore characters) is required');
+    err.statusCode = 400;
+    throw err;
+  }
+  const name = String(payload.name || '').trim().slice(0, 140);
+  if (!name) {
+    const err = new Error('Product name is required');
+    err.statusCode = 400;
+    throw err;
+  }
+  const rawPrice = Number(payload.sellPriceBdt ?? payload.price ?? payload.startingPrice);
+  if (!Number.isFinite(rawPrice) || rawPrice <= 0) {
+    const err = new Error('A positive sellPriceBdt is required');
+    err.statusCode = 400;
+    throw err;
+  }
+  const existsActive = Boolean(CATALOG_PRICES[id]) ||
+    Boolean(catalogService && catalogService.getProductById(id)) ||
+    (currentDb.products || []).some(p => p && p.status !== 'archived' && (p.id === id || p.sku === id));
+  if (existsActive) {
+    const err = new Error(`Product SKU '${id}' already exists`);
+    err.statusCode = 400;
+    throw err;
+  }
+
+  let stockVal = 20;
+  if (payload.stock !== undefined && payload.stock !== null && String(payload.stock).trim() !== '') {
+    const s = Number(payload.stock);
+    if (!Number.isFinite(s) || s < 0) {
+      const err = new Error('Stock must be a non-negative finite number');
+      err.statusCode = 400;
+      throw err;
+    }
+    stockVal = Math.round(s);
+  }
+  const reorderAt = (payload.reorderAt !== undefined && payload.reorderAt !== null && String(payload.reorderAt).trim() !== '')
+    ? Math.max(0, Math.round(Number(payload.reorderAt) || 0))
+    : 5;
+  const rawRange = String(payload.range || 'curated').trim().toLowerCase();
+  const range = ['curated', 'expressions', 'atelier'].includes(rawRange) ? rawRange : 'curated';
+  const nowIso = new Date().toISOString();
+
+  const record = {
+    id,
+    sku: id,
+    name,
+    brand: String(payload.brand || 'Nefertum Atelier').trim().slice(0, 100) || 'Nefertum Atelier',
+    range,
+    category: String(payload.category || (range === 'atelier' ? 'Atelier' : range === 'expressions' ? 'Expressions' : 'Curated')).trim().slice(0, 60),
+    gender: String(payload.gender || 'Unisex').trim().slice(0, 30),
+    concentration: String(payload.concentration || 'Extrait de Parfum').trim().slice(0, 80),
+    size: String(payload.size || '50ML').trim().slice(0, 40),
+    sellPriceBdt: Math.round(rawPrice),
+    startingPrice: (Number.isFinite(Number(payload.startingPrice)) && Number(payload.startingPrice) > 0)
+      ? Math.round(Number(payload.startingPrice))
+      : Math.round(rawPrice),
+    ...(payload.sellPrices && typeof payload.sellPrices === 'object' ? { sellPrices: payload.sellPrices } : {}),
+    ...(payload.decantPrices && typeof payload.decantPrices === 'object' ? { decantPrices: payload.decantPrices } : {}),
+    reorderAt,
+    status: 'active',
+    description: String(payload.description || '').trim().slice(0, 500),
+    createdAt: nowIso,
+    updatedAt: nowIso
+  };
+
+  if (!Array.isArray(currentDb.products)) currentDb.products = [];
+  currentDb.products = currentDb.products.filter(p => p && p.id !== id && p.sku !== id);
+  currentDb.products.push(record);
+  if (!currentDb.stock) currentDb.stock = {};
+  currentDb.stock[id] = stockVal;
+  saveDb();
+
+  return {
+    ...record,
+    stock: stockVal,
+    sold30: 0,
+    reviews: 0,
+    rating: 0
+  };
+}
+
+function updateAdminProduct(actorRole, productId, payload = {}) {
+  if (!['worker', 'admin'].includes(actorRole)) {
+    const err = new Error('Unauthorized: Staff access required');
+    err.statusCode = 403;
+    throw err;
+  }
+  const cleanId = String(productId || '').trim();
+  if (!cleanId) {
+    const err = new Error('Product ID is required');
+    err.statusCode = 400;
+    throw err;
+  }
+  const currentDb = loadDb();
+  const existingOverride = (currentDb.products || []).find(p => p && (p.id === cleanId || p.sku === cleanId));
+  const baseCatalog = catalogService ? catalogService.getProductById(cleanId) : null;
+  const basePriceEntry = CATALOG_PRICES[cleanId] || null;
+  if (!existingOverride && !baseCatalog && !basePriceEntry) {
+    const err = new Error(`Product '${cleanId}' not found`);
+    err.statusCode = 404;
+    throw err;
+  }
+  if (existingOverride && existingOverride.status === 'archived' && actorRole !== 'admin') {
+    const err = new Error(`Product '${cleanId}' is archived`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (actorRole === 'worker') {
+    const allowedWorkerKeys = new Set(['stock', 'delta', 'reorderAt']);
+    for (const k of Object.keys(payload || {})) {
+      if (!allowedWorkerKeys.has(k)) {
+        const err = new Error(`Workers may only update stock, delta, or reorderAt (forbidden field: ${k})`);
+        err.statusCode = 403;
+        throw err;
+      }
+    }
+  }
+
+  const patch = {};
+  if (payload.name !== undefined) {
+    const nm = String(payload.name || '').trim().slice(0, 140);
+    if (!nm) {
+      const err = new Error('Product name cannot be empty');
+      err.statusCode = 400;
+      throw err;
+    }
+    patch.name = nm;
+  }
+  if (payload.brand !== undefined) patch.brand = String(payload.brand || '').trim().slice(0, 100);
+  if (payload.category !== undefined) patch.category = String(payload.category || '').trim().slice(0, 60);
+  if (payload.range !== undefined) {
+    const r = String(payload.range || '').trim().toLowerCase();
+    if (['curated', 'expressions', 'atelier'].includes(r)) patch.range = r;
+  }
+  if (payload.concentration !== undefined) patch.concentration = String(payload.concentration || '').trim().slice(0, 80);
+  if (payload.size !== undefined) patch.size = String(payload.size || '').trim().slice(0, 40);
+  if (payload.description !== undefined) patch.description = String(payload.description || '').trim().slice(0, 500);
+  if (payload.sellPriceBdt !== undefined || payload.price !== undefined) {
+    const pVal = Number(payload.sellPriceBdt ?? payload.price);
+    if (!Number.isFinite(pVal) || pVal <= 0) {
+      const err = new Error('Price must be a positive finite number');
+      err.statusCode = 400;
+      throw err;
+    }
+    patch.sellPriceBdt = Math.round(pVal);
+    if (payload.startingPrice === undefined) patch.startingPrice = Math.round(pVal);
+  }
+  if (payload.startingPrice !== undefined) {
+    const sp = Number(payload.startingPrice);
+    if (!Number.isFinite(sp) || sp <= 0) {
+      const err = new Error('startingPrice must be a positive finite number');
+      err.statusCode = 400;
+      throw err;
+    }
+    patch.startingPrice = Math.round(sp);
+  }
+  if (payload.sellPrices && typeof payload.sellPrices === 'object') patch.sellPrices = payload.sellPrices;
+  if (payload.decantPrices && typeof payload.decantPrices === 'object') patch.decantPrices = payload.decantPrices;
+  if (payload.reorderAt !== undefined) {
+    const ra = Number(payload.reorderAt);
+    if (!Number.isFinite(ra) || ra < 0) {
+      const err = new Error('reorderAt must be a non-negative finite number');
+      err.statusCode = 400;
+      throw err;
+    }
+    patch.reorderAt = Math.round(ra);
+  }
+  if (payload.status !== undefined && ['active', 'draft', 'archived'].includes(String(payload.status))) {
+    patch.status = String(payload.status);
+  }
+
+  let nextStock = currentDb.stock && currentDb.stock[cleanId] !== undefined ? Number(currentDb.stock[cleanId]) : 20;
+  if (payload.stock !== undefined && payload.stock !== null && String(payload.stock).trim() !== '') {
+    const s = Number(payload.stock);
+    if (!Number.isFinite(s) || s < 0) {
+      const err = new Error('Stock must be a non-negative finite number');
+      err.statusCode = 400;
+      throw err;
+    }
+    nextStock = Math.round(s);
+    if (!currentDb.stock) currentDb.stock = {};
+    currentDb.stock[cleanId] = nextStock;
+  } else if (payload.delta !== undefined && payload.delta !== null && String(payload.delta).trim() !== '') {
+    const d = Number(payload.delta);
+    if (!Number.isFinite(d) || nextStock + d < 0) {
+      const err = new Error('Resulting stock cannot be negative or non-numeric');
+      err.statusCode = 400;
+      throw err;
+    }
+    nextStock = Math.round(nextStock + d);
+    if (!currentDb.stock) currentDb.stock = {};
+    currentDb.stock[cleanId] = nextStock;
+  }
+
+  const baseObj = existingOverride || {
+    id: cleanId,
+    sku: cleanId,
+    name: baseCatalog?.name || basePriceEntry?.name || cleanId,
+    brand: baseCatalog?.brand || 'Nefertum Atelier',
+    range: baseCatalog?.range || (cleanId.startsWith('V') ? 'curated' : 'atelier'),
+    status: 'active'
+  };
+  const updated = {
+    ...baseObj,
+    ...patch,
+    id: cleanId,
+    sku: cleanId,
+    updatedAt: new Date().toISOString()
+  };
+
+  if (!Array.isArray(currentDb.products)) currentDb.products = [];
+  const idx = currentDb.products.findIndex(p => p && (p.id === cleanId || p.sku === cleanId));
+  if (idx >= 0) currentDb.products[idx] = updated;
+  else currentDb.products.push(updated);
+
+  saveDb();
+  return stripProductInternalCosts({ ...updated, stock: nextStock }, actorRole);
+}
+
+function updateProductStock(actorRole, skuId, payload = {}) {
+  if (!['worker', 'admin'].includes(actorRole)) {
+    const err = new Error('Unauthorized: Staff access required');
+    err.statusCode = 403;
+    throw err;
+  }
+  const cleanId = String(skuId || '').trim();
+  if (!cleanId) {
+    const err = new Error('SKU ID is required');
+    err.statusCode = 400;
+    throw err;
+  }
+  const hasStock = payload && Object.prototype.hasOwnProperty.call(payload, 'stock') &&
+    payload.stock !== undefined && payload.stock !== null && String(payload.stock).trim() !== '';
+  const hasDelta = payload && Object.prototype.hasOwnProperty.call(payload, 'delta') &&
+    payload.delta !== undefined && payload.delta !== null && String(payload.delta).trim() !== '';
+  if (!hasStock && !hasDelta) {
+    const err = new Error('Provide numeric stock or delta');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const currentDb = loadDb();
+  if (!currentDb.stock) currentDb.stock = {};
+  if (!isValidCatalogProductId(cleanId) && currentDb.stock[cleanId] === undefined) {
+    const err = new Error(`Unknown product SKU: ${cleanId}`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  let nextQty;
+  if (hasStock) {
+    const n = Number(payload.stock);
+    if (!Number.isFinite(n) || n < 0) {
+      const err = new Error('Stock must be a non-negative finite number');
+      err.statusCode = 400;
+      throw err;
+    }
+    nextQty = Math.round(n);
+  } else {
+    const d = Number(payload.delta);
+    if (!Number.isFinite(d)) {
+      const err = new Error('Delta must be a finite number');
+      err.statusCode = 400;
+      throw err;
+    }
+    const cur = currentDb.stock[cleanId] !== undefined ? Number(currentDb.stock[cleanId]) : 20;
+    nextQty = Math.round((Number.isFinite(cur) ? cur : 20) + d);
+    if (nextQty < 0) {
+      const err = new Error(`Resulting stock for ${cleanId} cannot be negative`);
+      err.statusCode = 400;
+      throw err;
+    }
+  }
+
+  currentDb.stock[cleanId] = nextQty;
+  saveDb();
+  return { id: cleanId, stock: nextQty };
+}
+
+function archiveAdminProduct(actorRole, productId) {
+  if (actorRole !== 'admin') {
+    const err = new Error('Unauthorized: Administrative access required to archive products');
+    err.statusCode = 403;
+    throw err;
+  }
+  const cleanId = String(productId || '').trim();
+  if (!cleanId) {
+    const err = new Error('Product ID is required');
+    err.statusCode = 400;
+    throw err;
+  }
+  const currentDb = loadDb();
+  const existingOverride = (currentDb.products || []).find(p => p && (p.id === cleanId || p.sku === cleanId));
+  const baseCatalog = catalogService ? catalogService.getProductById(cleanId) : null;
+  const basePriceEntry = CATALOG_PRICES[cleanId] || null;
+  if (!existingOverride && !baseCatalog && !basePriceEntry) {
+    const err = new Error(`Product '${cleanId}' not found`);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const archivedRecord = {
+    ...(existingOverride || {
+      id: cleanId,
+      sku: cleanId,
+      name: baseCatalog?.name || basePriceEntry?.name || cleanId
+    }),
+    id: cleanId,
+    sku: cleanId,
+    status: 'archived',
+    archivedAt: new Date().toISOString()
+  };
+
+  if (!Array.isArray(currentDb.products)) currentDb.products = [];
+  const idx = currentDb.products.findIndex(p => p && (p.id === cleanId || p.sku === cleanId));
+  if (idx >= 0) currentDb.products[idx] = archivedRecord;
+  else currentDb.products.push(archivedRecord);
+  saveDb();
+  return archivedRecord;
+}
+
+function getCustomers(actorRole) {
+  if (actorRole !== 'admin') {
+    const err = new Error('Unauthorized: Administrative access required to view customers');
+    err.statusCode = 403;
+    throw err;
+  }
+  const currentDb = loadDb();
+  const byKey = new Map();
+  const keyById = new Map();
+  const keyByPhone = new Map();
+
+  function upsertRecord(primaryKey, patch) {
+    const existing = byKey.get(primaryKey) || {
+      id: patch.id || primaryKey,
+      name: '',
+      email: '',
+      phone: '',
+      city: '',
+      ordersCount: 0,
+      totalSpent: 0,
+      lastOrderAt: null,
+      subscribed: false,
+      consentedAt: null,
+      notes: '',
+      tags: [],
+      source: patch.source || 'patron',
+      createdAt: patch.createdAt || null
+    };
+    const mergedTags = Array.from(new Set([...(existing.tags || []), ...(patch.tags || [])].filter(Boolean)));
+    const next = {
+      ...existing,
+      ...patch,
+      id: existing.id && !String(existing.id).startsWith('phone:') && !String(existing.id).startsWith('guest:') ? existing.id : (patch.id || existing.id),
+      name: patch.name || existing.name || 'Atelier Patron',
+      email: patch.email || existing.email || '',
+      phone: patch.phone || existing.phone || '',
+      city: patch.city || existing.city || '',
+      notes: patch.notes !== undefined ? patch.notes : existing.notes,
+      tags: mergedTags,
+      subscribed: Boolean(existing.subscribed || patch.subscribed),
+      consentedAt: patch.consentedAt || existing.consentedAt || null,
+      ordersCount: existing.ordersCount,
+      totalSpent: existing.totalSpent,
+      lastOrderAt: existing.lastOrderAt
+    };
+    byKey.set(primaryKey, next);
+    if (next.id) keyById.set(next.id, primaryKey);
+    const normPh = normalizeBdPhone(next.phone);
+    if (normPh.length >= 8) keyByPhone.set(normPh, primaryKey);
+    return next;
+  }
+
+  for (const u of (currentDb.users || [])) {
+    if (!u || u.role !== 'customer') continue;
+    const email = String(u.email || '').trim().toLowerCase();
+    const key = email || `id:${u.id}`;
+    const city = u.addresses?.insideDhaka?.city || u.addresses?.outsideDhaka?.city || '';
+    upsertRecord(key, {
+      id: u.id,
+      name: u.name || 'Patron',
+      email,
+      phone: u.phone || '',
+      city,
+      source: 'registered',
+      createdAt: u.createdAt || null
+    });
+  }
+
+  for (const sub of (currentDb.newsletter || [])) {
+    if (!sub || !sub.email) continue;
+    const email = String(sub.email).trim().toLowerCase();
+    const existing = byKey.get(email);
+    upsertRecord(email, {
+      id: existing?.id || sub.id,
+      name: existing?.name || email.split('@')[0],
+      email,
+      subscribed: true,
+      consentedAt: sub.consentedAt || sub.createdAt || null,
+      source: existing?.source || 'newsletter',
+      createdAt: existing?.createdAt || sub.createdAt || null
+    });
+  }
+
+  for (const [metaId, meta] of Object.entries(currentDb.customerMeta || {})) {
+    if (!meta || typeof meta !== 'object') continue;
+    const email = String(meta.email || '').trim().toLowerCase();
+    const normPh = normalizeBdPhone(meta.phone);
+    let targetKey = null;
+    if (email && byKey.has(email)) targetKey = email;
+    else if (keyById.has(metaId)) targetKey = keyById.get(metaId);
+    else if (normPh.length >= 8 && keyByPhone.has(normPh)) targetKey = keyByPhone.get(normPh);
+    else targetKey = email || `id:${metaId}`;
+
+    const existing = byKey.get(targetKey);
+    upsertRecord(targetKey, {
+      id: existing?.id || meta.id || metaId,
+      ...(meta.name ? { name: meta.name } : {}),
+      ...(email ? { email } : {}),
+      ...(meta.phone ? { phone: meta.phone } : {}),
+      ...(meta.city ? { city: meta.city } : {}),
+      notes: meta.notes !== undefined ? meta.notes : (existing?.notes || ''),
+      tags: Array.isArray(meta.tags) ? meta.tags : (existing?.tags || []),
+      source: existing?.source || meta.source || 'manual',
+      createdAt: existing?.createdAt || meta.createdAt || null
+    });
+    keyById.set(metaId, targetKey);
+  }
+
+  for (const ord of (currentDb.orders || [])) {
+    if (!ord) continue;
+    const ordEmail = String(ord.email || ord.customerEmail || '').trim().toLowerCase();
+    const normPh = normalizeBdPhone(ord.phone);
+    let targetKey = null;
+    if (ord.userId && ord.userId !== 'guest' && keyById.has(ord.userId)) {
+      targetKey = keyById.get(ord.userId);
+    } else if (ordEmail && byKey.has(ordEmail)) {
+      targetKey = ordEmail;
+    } else if (normPh.length >= 8 && keyByPhone.has(normPh)) {
+      targetKey = keyByPhone.get(normPh);
+    } else {
+      targetKey = ordEmail || (normPh.length >= 8 ? `phone:${normPh}` : `guest:${ord.orderId}`);
+    }
+
+    const rec = upsertRecord(targetKey, {
+      id: byKey.get(targetKey)?.id || (ord.userId && ord.userId !== 'guest' ? ord.userId : `guest_${normPh || ord.orderId}`),
+      name: byKey.get(targetKey)?.name || ord.customerName || 'Guest Patron',
+      email: byKey.get(targetKey)?.email || ordEmail,
+      phone: byKey.get(targetKey)?.phone || ord.phone || '',
+      city: byKey.get(targetKey)?.city || ord.city || '',
+      source: byKey.get(targetKey)?.source || 'guest_order',
+      createdAt: byKey.get(targetKey)?.createdAt || ord.placedAt || null
+    });
+
+    rec.ordersCount += 1;
+    if (normalizeOrderStatus(ord.status) !== 'cancelled') {
+      rec.totalSpent += Number(ord.finalTotal) || 0;
+    }
+    const ordTs = ord.placedAt || ord.createdAt || null;
+    if (ordTs && (!rec.lastOrderAt || new Date(ordTs) > new Date(rec.lastOrderAt))) {
+      rec.lastOrderAt = ordTs;
+    }
+  }
+
+  return Array.from(byKey.values()).sort((a, b) => {
+    const tb = new Date(b.lastOrderAt || b.createdAt || 0).getTime() || 0;
+    const ta = new Date(a.lastOrderAt || a.createdAt || 0).getTime() || 0;
+    return tb - ta;
+  });
+}
+
+function createCustomer(actorRole, payload = {}) {
+  if (actorRole !== 'admin') {
+    const err = new Error('Unauthorized: Administrative access required to create customers');
+    err.statusCode = 403;
+    throw err;
+  }
+  const name = String(payload.name || '').trim().slice(0, 120);
+  const email = String(payload.email || '').trim().toLowerCase().slice(0, 160);
+  const phone = String(payload.phone || '').trim().slice(0, 30);
+  if (!name && !email && !phone) {
+    const err = new Error('Customer name, email, or phone is required');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    const err = new Error('Invalid email address');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const currentDb = loadDb();
+  if (!currentDb.customerMeta || typeof currentDb.customerMeta !== 'object') currentDb.customerMeta = {};
+  const existing = getCustomers(actorRole).find(c => (email && c.email === email));
+  const id = existing?.id || `cust_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const tags = Array.isArray(payload.tags)
+    ? payload.tags.map(t => String(t || '').trim().slice(0, 40)).filter(Boolean).slice(0, 12)
+    : [];
+
+  currentDb.customerMeta[id] = {
+    ...(currentDb.customerMeta[id] || {}),
+    id,
+    name: name || existing?.name || 'Atelier Patron',
+    email: email || existing?.email || '',
+    phone: phone || existing?.phone || '',
+    city: String(payload.city || existing?.city || '').trim().slice(0, 80),
+    notes: String(payload.notes || '').trim().slice(0, 1000),
+    tags,
+    source: existing?.source || 'manual',
+    createdAt: existing?.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  saveDb();
+  return getCustomers(actorRole).find(c => c.id === id) || currentDb.customerMeta[id];
+}
+
+function updateCustomer(actorRole, customerId, payload = {}) {
+  if (actorRole !== 'admin') {
+    const err = new Error('Unauthorized: Administrative access required to update customers');
+    err.statusCode = 403;
+    throw err;
+  }
+  const cleanId = String(customerId || '').trim();
+  if (!cleanId) {
+    const err = new Error('Customer ID is required');
+    err.statusCode = 400;
+    throw err;
+  }
+  const currentDb = loadDb();
+  if (!currentDb.customerMeta || typeof currentDb.customerMeta !== 'object') currentDb.customerMeta = {};
+  const existing = getCustomers(actorRole).find(c => c.id === cleanId || (c.email && c.email === cleanId.toLowerCase()));
+  if (!existing && !currentDb.customerMeta[cleanId]) {
+    const err = new Error('Customer not found');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const targetId = existing?.id || cleanId;
+  const prevMeta = currentDb.customerMeta[targetId] || {};
+  const nextMeta = {
+    ...prevMeta,
+    id: targetId,
+    ...(payload.name !== undefined ? { name: String(payload.name || '').trim().slice(0, 120) } : (existing?.name ? { name: existing.name } : {})),
+    ...(payload.email !== undefined ? { email: String(payload.email || '').trim().toLowerCase().slice(0, 160) } : (existing?.email ? { email: existing.email } : {})),
+    ...(payload.phone !== undefined ? { phone: String(payload.phone || '').trim().slice(0, 30) } : (existing?.phone ? { phone: existing.phone } : {})),
+    ...(payload.city !== undefined ? { city: String(payload.city || '').trim().slice(0, 80) } : (existing?.city ? { city: existing.city } : {})),
+    ...(payload.notes !== undefined ? { notes: String(payload.notes || '').trim().slice(0, 1000) } : {}),
+    ...(Array.isArray(payload.tags) ? { tags: payload.tags.map(t => String(t || '').trim().slice(0, 40)).filter(Boolean).slice(0, 12) } : {}),
+    updatedAt: new Date().toISOString()
+  };
+
+  currentDb.customerMeta[targetId] = nextMeta;
+  saveDb();
+  return getCustomers(actorRole).find(c => c.id === targetId) || nextMeta;
+}
+
+function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
+  if (actorRole !== 'admin') {
+    const err = new Error('Unauthorized: Administrative access required to view analytics');
+    err.statusCode = 403;
+    throw err;
+  }
+  const rawRange = String(range || '30D').trim().toUpperCase();
+  const normRange = ['7D', '30D', '90D', '12M'].includes(rawRange) ? rawRange : '30D';
+  const daysWindow = normRange === '7D' ? 7 : normRange === '90D' ? 90 : normRange === '12M' ? 365 : 30;
+
+  const rawChan = String(channel || 'all').trim().toLowerCase();
+  const normChannel = ['all', 'online', 'store', 'cod', 'bkash', 'nagad'].includes(rawChan) ? rawChan : 'all';
+
+  const currentDb = loadDb();
+  const nowMs = Date.now();
+  const cutoffMs = nowMs - daysWindow * 24 * 60 * 60 * 1000;
+
+  const windowOrders = (currentDb.orders || []).filter(o => {
+    if (!o) return false;
+    const ts = new Date(o.placedAt || o.createdAt || 0).getTime();
+    if (Number.isFinite(ts) && ts > 0 && ts < cutoffMs) return false;
+    if (normChannel === 'all') return true;
+    if (normChannel === 'online' || normChannel === 'store') {
+      return String(o.channel || 'online').toLowerCase() === normChannel;
+    }
+    return String(o.paymentMethod || 'cod').toLowerCase() === normChannel;
+  });
+
+  let cancelledOrders = 0;
+  const activeOrders = [];
+  for (const o of windowOrders) {
+    if (normalizeOrderStatus(o.status) === 'cancelled') {
+      cancelledOrders += 1;
+    } else {
+      activeOrders.push(o);
+    }
+  }
+
+  const totalOrders = activeOrders.length;
+  const totalRevenue = activeOrders.reduce((s, o) => s + (Number(o.finalTotal) || 0), 0);
+  const aov = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
+
+  const seriesMap = new Map();
+  const channelsMap = new Map();
+  const productTotals = new Map();
+  const weekdayHistogram = [0, 0, 0, 0, 0, 0, 0];
+  const hourHistogram = Array.from({ length: 24 }, () => 0);
+
+  for (const o of activeOrders) {
+    const dt = new Date(o.placedAt || o.createdAt || nowMs);
+    const dhakaMs = dt.getTime() + 6 * 60 * 60 * 1000;
+    const dhakaDate = new Date(dhakaMs);
+    const bucketKey = normRange === '12M'
+      ? dhakaDate.toISOString().slice(0, 7)
+      : dhakaDate.toISOString().slice(0, 10);
+
+    const sb = seriesMap.get(bucketKey) || { date: bucketKey, revenue: 0, orders: 0 };
+    sb.revenue += Number(o.finalTotal) || 0;
+    sb.orders += 1;
+    seriesMap.set(bucketKey, sb);
+
+    weekdayHistogram[dhakaDate.getUTCDay()] += 1;
+    hourHistogram[dhakaDate.getUTCHours()] += 1;
+
+    const pm = String(o.paymentMethod || 'cod').toLowerCase();
+    const cb = channelsMap.get(pm) || { channel: pm, orders: 0, revenue: 0 };
+    cb.orders += 1;
+    cb.revenue += Number(o.finalTotal) || 0;
+    channelsMap.set(pm, cb);
+
+    for (const item of (o.items || [])) {
+      const pid = String(item.id || '').trim();
+      if (!pid) continue;
+      const qty = Math.max(1, parseInt(item.qty, 10) || 1);
+      const rev = (Number(item.price) || 0) * qty;
+      const pb = productTotals.get(pid) || { id: pid, name: item.name || pid, units: 0, revenue: 0 };
+      pb.units += qty;
+      pb.revenue += rev;
+      productTotals.set(pid, pb);
+    }
+  }
+
+  const series = Array.from(seriesMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+  const channels = Array.from(channelsMap.values()).sort((a, b) => b.revenue - a.revenue);
+  const topProducts = Array.from(productTotals.values()).sort((a, b) => b.revenue - a.revenue || b.units - a.units).slice(0, 10);
+
+  return {
+    range: normRange,
+    channel: normChannel,
+    totalRevenue,
+    revenue: totalRevenue,
+    totalOrders,
+    ordersCount: totalOrders,
+    orderCount: totalOrders,
+    averageOrderValue: aov,
+    aov,
+    cancelledOrders,
+    kpis: {
+      revenue: totalRevenue,
+      orders: totalOrders,
+      aov
+    },
+    series,
+    channels,
+    topProducts,
+    weekdayHistogram,
+    hourHistogram
+  };
+}
+
+function getSettings(actorRole) {
+  if (actorRole !== 'admin') {
+    const err = new Error('Unauthorized: Administrative access required to view settings');
+    err.statusCode = 403;
+    throw err;
+  }
+  const currentDb = loadDb();
+  return { ...DEFAULT_DB.settings, ...(currentDb.settings || {}) };
+}
+
+function updateSettings(actorRole, payload = {}) {
+  if (actorRole !== 'admin') {
+    const err = new Error('Unauthorized: Administrative access required to update settings');
+    err.statusCode = 403;
+    throw err;
+  }
+  const currentDb = loadDb();
+  const base = { ...DEFAULT_DB.settings, ...(currentDb.settings || {}) };
+  const next = { ...base };
+
+  const stringFields = {
+    storeName: 120,
+    tagline: 180,
+    currency: 12,
+    timezone: 64,
+    salonAddress: 240,
+    contactEmail: 160,
+    contactPhone: 40
+  };
+  for (const [k, maxLen] of Object.entries(stringFields)) {
+    if (payload[k] !== undefined) {
+      next[k] = String(payload[k] || '').trim().slice(0, maxLen) || base[k];
+    }
+  }
+  for (const numKey of ['deliveryDhaka', 'deliveryOutside', 'freeDeliveryThreshold']) {
+    if (payload[numKey] !== undefined) {
+      const n = Number(payload[numKey]);
+      if (Number.isFinite(n) && n >= 0) next[numKey] = Math.round(n);
+    }
+  }
+  for (const boolKey of ['notifyNewOrder', 'notifyLowStock', 'notifyCommission']) {
+    if (payload[boolKey] !== undefined) {
+      next[boolKey] = Boolean(payload[boolKey]);
+    }
+  }
+
+  currentDb.settings = next;
+  saveDb();
+  return { ...currentDb.settings };
+}
+
+function getStaffMembers(actorRole) {
+  if (!['worker', 'admin'].includes(actorRole)) {
+    const err = new Error('Unauthorized: Staff access required');
+    err.statusCode = 403;
+    throw err;
+  }
+  const currentDb = loadDb();
+  return (currentDb.users || [])
+    .filter(u => u && (u.role === 'admin' || u.role === 'worker'))
+    .map(u => {
+      const parts = String(u.name || u.email || 'ST').trim().split(/\s+/).filter(Boolean);
+      const initials = parts.length >= 2
+        ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+        : String(parts[0] || 'ST').slice(0, 2).toUpperCase();
+      return {
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        role: u.role,
+        phone: u.phone || '',
+        initials,
+        createdAt: u.createdAt || null
+      };
+    });
+}
+
 // Background TTL cleanup for dead sessions
 if (typeof setInterval !== 'undefined') {
   const sessionCleanupTimer = setInterval(() => {
@@ -1828,6 +2925,8 @@ module.exports = {
   getOrders,
   getOrderById,
   updateOrderStatus,
+  CANONICAL_ORDER_STATUSES,
+  normalizeOrderStatus,
   getOrderChat,
   addOrderChatMessage,
   getCustomerChat,
@@ -1836,6 +2935,19 @@ module.exports = {
   getAllChats,
   getStock,
   setStock,
+  listAdminProducts,
+  createAdminProduct,
+  updateAdminProduct,
+  updateProductStock,
+  archiveAdminProduct,
+  getCustomProductById,
+  getCustomers,
+  createCustomer,
+  updateCustomer,
+  getAnalytics,
+  getSettings,
+  updateSettings,
+  getStaffMembers,
   calculateDeliveryCost,
   resolveDeliveryZone,
   DHAKA_METRO_AREAS,

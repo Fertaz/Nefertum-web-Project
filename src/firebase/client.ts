@@ -1,9 +1,8 @@
 /**
  * NEFERTUM Firebase Client (Auth + Firestore)
  * Uses client-side Firebase SDK with Google Sign-In (signInWithPopup),
- * startup connection check (getDocFromServer), structured error reporting
- * (OperationType / FirestoreErrorInfo / handleFirestoreError), and strict
- * blueprint-aligned payload sanitization.
+ * structured error reporting (OperationType / FirestoreErrorInfo /
+ * handleFirestoreError), and strict blueprint-aligned payload sanitization.
  */
 import { initializeApp } from 'firebase/app';
 import {
@@ -18,7 +17,6 @@ import {
   getFirestore,
   doc,
   getDoc,
-  getDocFromServer,
   getDocs,
   setDoc,
   updateDoc,
@@ -158,20 +156,6 @@ export function handleFirestoreError(
   console.error('Firestore Error: ', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
 }
-
-// ============================================================================
-// STARTUP CONNECTION VALIDATION (MANDATORY)
-// ============================================================================
-async function testConnection(): Promise<void> {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-    }
-  }
-}
-void testConnection();
 
 // ============================================================================
 // AUTH STATE & USER PROFILE SYNC
@@ -636,10 +620,15 @@ export async function createCloudOrder(order: {
   const phone = normalizeBdPhone(order.phone);
   if (!phone) return;
 
-  const subtotal = clampNumber(order.subtotal || order.finalTotal, 1, 5000000, 100);
-  const discount = clampNumber(order.discount || 0, 0, subtotal, 0);
-  const deliveryCost = clampNumber(order.deliveryCost || 0, 0, 2000, 0);
-  const finalTotal = clampNumber(order.finalTotal || subtotal - discount + deliveryCost, 1, 5002000, subtotal);
+  const subtotal = clampNumber(order.subtotal ?? order.finalTotal, 1, 5000000, 100);
+  const discount = clampNumber(order.discount ?? 0, 0, subtotal, 0);
+  const rawDelivery = Number(order.deliveryCost ?? 0);
+  const deliveryCost = rawDelivery === 80 || rawDelivery === 150 ? rawDelivery : 0;
+  const expectedFinal = subtotal - discount + deliveryCost;
+  const candidateFinal = order.finalTotal !== undefined && order.finalTotal !== null ? Number(order.finalTotal) : expectedFinal;
+  const finalTotal = Number.isFinite(candidateFinal) && candidateFinal === expectedFinal && candidateFinal >= 0 && candidateFinal <= 5002000
+    ? candidateFinal
+    : Math.max(0, Math.min(5002000, expectedFinal));
   const itemNames = sanitizeOrderItemsList(order.items);
   const itemCount = Math.round(
     clampNumber(

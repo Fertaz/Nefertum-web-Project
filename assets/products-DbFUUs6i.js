@@ -1,119 +1,219 @@
-import{A as e,At as t,C as n,Ct as r,D as i,Dt as a,Et as o,O as s,Q as c,R as l,S as u,T as d,Tt as f,W as p,_ as m,_t as h,b as g,bt as _,c as v,d as y,et as ee,f as te,g as b,gt as x,ht as S,j as C,kt as ne,lt as w,m as T,mt as E,ot as D,p as re,pt as O,s as ie,ut as k,v as A,vt as ae,wt as oe,xt as j,yt as M}from"./index-CPU6Hf-a.js";var se=[[`best`,`Best-selling`],[`price-desc`,`Price: high to low`],[`price-asc`,`Price: low to high`],[`stock`,`Stock: lowest first`],[`name`,`Name: A to Z`]],ce=[`all`,`active`,`draft`,`archived`],N={active:`Active`,draft:`Draft`,archived:`Archived`},le={ok:`In stock`,low:`Low stock`,out:`Out of stock`},ue={ok:`mint`,low:`amber`,out:`coral`},de={Expressions:215,Atelier:45,Curated:165,Discovery:285},P=e=>e.stock<=0?0:Math.min(1,e.stock/Math.max(1,e.reorderAt*3)),fe=e=>Math.max(10,Math.round(e.reorderAt*2/5)*5);function pe(e){if(e.stock<=0)return`none left to sell`;if(!e.sold30)return`no recent sales`;let t=Math.round(e.stock/(e.sold30/30));return t<1?`less than a day of cover`:`about ${t} ${t===1?`day`:`days`} of cover`}var me=e=>{let t=pe(e);return t[0].toUpperCase()+t.slice(1)},he=e=>e.reviews?`${e.rating.toFixed(1)}`:`—`;function ge(){try{return localStorage.getItem(`nefertum:products:view`)===`"table"`?`table`:`grid`}catch{return`grid`}}function _e(e){try{localStorage.setItem(`nefertum:products:view`,JSON.stringify(e))}catch{}}var F={q:``,cat:`All`,status:`all`,sort:`best`,view:ge()},I,L,ve,ye,be=``,R=``,z=null;function B(){let e=F.q.trim().toLowerCase();return w.products.filter(t=>(F.cat===`All`||t.category===F.cat)&&(F.status===`all`||t.status===F.status)&&(!e||`${t.name} ${t.sku}`.toLowerCase().includes(e))).sort({best:(e,t)=>t.sold30-e.sold30,"price-desc":(e,t)=>t.price-e.price,"price-asc":(e,t)=>e.price-t.price,stock:(e,t)=>e.stock-t.stock,name:(e,t)=>e.name.localeCompare(t.name)}[F.sort])}var V=e=>A(le[k(e)],ue[k(e)]),H=e=>`${e.status===`active`?``:A(N[e.status],e.status===`draft`?`sea`:`gray`)}${e.status===`draft`&&e.stock<=0?``:V(e)}`,U=e=>`${e.status===`active`?``:A(N[e.status],e.status===`draft`?`sea`:`gray`)}${k(e)!==`ok`&&!(e.status===`draft`&&e.stock<=0)?V(e):``}`,W=e=>e.status===`active`?``:A(N[e.status],e.status===`draft`?`sea`:`gray`),G=(e,t=``)=>`<div class="meter prd-meter ${t}" data-state="${k(e)}" role="img" aria-label="${e.stock} in stock, reorder at ${e.reorderAt}"><div class="meter__fill"></div></div>`,K=e=>e.reviews?`<span class="prd-rating">${y(`star`)}<b>${he(e)}</b><small>(${b(e.reviews)})</small></span>`:`<span class="prd-rating"><small>No reviews yet</small></span>`;function xe(e){return`<article class="prd-card" data-id="${e.id}" data-lift="inner">
-    <a class="prd-card__in" href="#/products/${e.id}">
-      <span class="prd-card__ring" aria-hidden="true"></span>
-      <span class="prd-card__top">${i(e.name,e.hue,44)}<span class="prd-card__pills" data-f="flags">${U(e)}</span></span>
-      <span class="prd-card__name"><b>${_(e.name)}</b><span class="mono">${_(e.sku)}</span></span>
-      <span class="prd-card__price"><b data-f="price">${T(e.price)}</b><span><span data-f="margin">${m(c(e),0)}</span> margin</span></span>
-      <span class="prd-card__stock">
-        <span class="prd-card__stockrow"><span><b data-f="stock">${b(e.stock)}</b> in stock</span><span>reorder at ${b(e.reorderAt)}</span></span>
-        ${G(e)}
-      </span>
-      <span class="prd-card__foot">${K(e)}<span><b>${b(e.sold30)}</b> sold, 30 days</span></span>
-    </a>
-  </article>`}function Se(e){return`<tr data-id="${e.id}" tabindex="0" aria-label="${_(e.name)}, open details">
-    <td><span class="cell-main">${i(e.name,e.hue,36)}<span><b>${_(e.name)}</b><small class="mono">${_(e.sku)}</small></span></span></td>
-    <td>${_(e.category)}</td>
-    <td class="num" data-f="price">${T(e.price)}</td>
-    <td class="num prd-col-cost">${T(e.cost)}</td>
-    <td class="num" data-f="margin">${m(c(e),0)}</td>
-    <td><span class="prd-tstock"><b data-f="stock">${b(e.stock)}</b>${G(e,`prd-meter--sm`)}</span></td>
-    <td class="num">${b(e.sold30)}</td>
-    <td>${K(e)}</td>
-    <td><span class="prd-tpills" data-f="pills">${H(e)}</span></td>
-  </tr>`}function q(e){let n=B();if(be=n.map(e=>e.id).join(),ve.textContent=`${n.length} ${n.length===1?`product`:`products`}`,!n.length){L.className=`prd-list`,L.innerHTML=`<div class="card">${ie(`No products match`,`Try another category or clear the search.`,`box`)}</div>`,e!==`none`&&j([L.firstElementChild],{y:8});return}let total=n.length,pageSize=48,maxPage=Math.ceil(total/pageSize)||1;(!window._adminPage||window._adminPage<1)&&(window._adminPage=1),window._adminPage>maxPage&&(window._adminPage=maxPage);let curPage=window._adminPage,startIdx=(curPage-1)*pageSize,pageItems=n.slice(startIdx,startIdx+pageSize);window._changeAdminProductPage=function(p){window._adminPage=p,q(`reflow`),window.scrollTo({top:0,behavior:`smooth`})};let pagHtml=total>pageSize?`<div class="prd-pag" style="grid-column:1/-1;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;margin-top:16px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-sm);"><span style="font-size:12.5px;color:var(--muted)">Showing <b>${startIdx+1}–${Math.min(startIdx+pageSize,total)}</b> of <b>${total}</b> products</span><div style="display:flex;align-items:center;gap:8px"><button type="button" class="btn btn--sm" ${curPage<=1?`disabled style="opacity:0.5;pointer-events:none"`:``} onclick="window._changeAdminProductPage(${curPage-1})">← Prev</button><span style="font-size:12.5px;font-family:var(--mono);font-weight:600;padding:4px 8px">Page ${curPage} of ${maxPage}</span><button type="button" class="btn btn--sm" ${curPage>=maxPage?`disabled style="opacity:0.5;pointer-events:none"`:``} onclick="window._changeAdminProductPage(${curPage+1})">Next →</button></div></div>`:``;F.view===`grid`?(L.className=`prd-list prd-grid`,L.innerHTML=pageItems.map(xe).join(``)+pagHtml):(L.className=`prd-list`,L.innerHTML=`<div class="card prd-tablecard"><div class="table-wrap"><table class="table prd-table">
-      <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col" class="num">Price</th><th scope="col" class="num prd-col-cost">Cost</th><th scope="col" class="num">Margin</th><th scope="col">Stock</th><th scope="col" class="num">Sold, 30 days</th><th scope="col">Rating</th><th scope="col">Status</th></tr></thead>
-      <tbody>${pageItems.map(Se).join(``)}</tbody></table></div>${pagHtml}</div>`);let r=F.view===`grid`?E(`.prd-card`,L):E(`tbody tr`,L),i=E(`.prd-meter`,L);if(i.forEach(e=>{let n=D(e.closest(`[data-id]`).dataset.id);n&&t.set(O(`.meter__fill`,e),{scaleX:P(n)})}),e===`first`||e===`later`){let t=e===`first`;F.view===`grid`?f(r.slice(0,32),{y:t?30:16,stagger:t?.05:.025,delay:t?.35:.1}):(f([L.firstElementChild],{delay:t?.3:.08}),j(r.slice(0,20),{y:8,stagger:.025,delay:t?.45:.15})),Ce(i,t?.6:.2)}else e===`reflow`&&(g(r),Ce(i,.08));oe(L)}function Ce(e,n){let r=e.map(e=>O(`.meter__fill`,e));r.length&&t.from(r,{scaleX:0,duration:M(1.1),ease:`expo.out`,stagger:M(.03),delay:M(n)})}function we(e){E(`[data-id="${e.id}"]`,L).forEach(n=>{let r=(e,t)=>{let r=S(`[data-f="${e}"]`,n);r&&r.textContent!==t&&(r.textContent=t,x(r))};r(`price`,T(e.price)),r(`margin`,m(c(e),0)),r(`stock`,b(e.stock));let i=S(`[data-f="pills"]`,n);i&&i.innerHTML!==H(e)&&(i.innerHTML=H(e),o(E(`.pill`,i),{from:.8}));let a=S(`[data-f="flags"]`,n);a&&a.innerHTML!==U(e)&&(a.innerHTML=U(e),o(E(`.pill`,a),{from:.8}));let s=S(`.prd-meter`,n);s&&(s.dataset.state=k(e),s.setAttribute(`aria-label`,`${e.stock} in stock, reorder at ${e.reorderAt}`),t.to(O(`.meter__fill`,s),{scaleX:P(e),duration:M(.8),ease:`expo.out`,overwrite:!0}))})}function Te(){let e=B().map(e=>e.id).join();if(R){let e=R;R=``,q(`none`);let n=S(`[data-id="${e}"]`,L);if(n){n.scrollIntoView({block:`center`,behavior:a()?`auto`:`smooth`}),o(n,{from:.7,delay:.15});let e=S(`.prd-card__ring`,n);e&&!a()&&t.fromTo(e,{opacity:1},{opacity:0,duration:1.6,delay:.9,ease:`power2.inOut`})}return}e===be?w.products.forEach(we):q(`reflow`)}function Ee(){let e=w.products.filter(e=>e.status===`active`),t=w.products.filter(e=>e.status!==`archived`);return{value:t.reduce((e,t)=>e+Math.max(0,t.stock)*t.cost,0),units:t.reduce((e,t)=>e+Math.max(0,t.stock),0),low:e.filter(e=>k(e)===`low`),out:e.filter(e=>k(e)===`out`),avg:e.length?e.reduce((e,t)=>e+c(t),0)/e.length:0,live:e.length}}var De=e=>e.length===1?e[0].name:`${e[0].name} and ${e.length-1} more`;function Oe(e,n=0,r=!1){let i=Ee(),a=e=>O(`[data-stat="${e}"]`,I),o=r?0:void 0;h(a(`value`),i.value,re,{duration:e,delay:n,from:o}),h(a(`low`),i.low.length,b,{duration:e,delay:n+.05,from:o}),h(a(`out`),i.out.length,b,{duration:e,delay:n+.1,from:o}),h(a(`margin`),i.avg,e=>m(e,1),{duration:e,delay:n+.15,from:o}),O(`[data-meta="value"]`,I).textContent=`${b(i.units)} units on hand`,O(`[data-meta="low"]`,I).textContent=i.low.length?De(i.low):`All above reorder point`,O(`[data-meta="out"]`,I).textContent=i.out.length?De(i.out):`Everything is in stock`,O(`[data-meta="margin"]`,I).textContent=`Across ${i.live} active products`,t.to(O(`[data-stat-fill="margin"]`,I),{scaleX:i.avg,duration:M(e||.6),delay:M(n+.15),ease:`expo.out`})}function ke(n){ne(n);let r=te({title:`Add product`,body:`<form class="prd-form" id="prd-add" novalidate>
-    <div class="field prd-form__wide"><label class="label" for="pa-name">Name</label><input class="input" id="pa-name" name="name" autocomplete="off" placeholder="Product name" autofocus aria-describedby="pa-name-err" /><small class="prd-err" id="pa-name-err" hidden></small></div>
-    <div class="field"><label class="label" for="pa-cat">Category</label><select class="select" id="pa-cat" name="cat">${e.map(e=>`<option>${e}</option>`).join(``)}</select></div>
-    <div class="field"><label class="label" for="pa-status">Status</label><select class="select" id="pa-status" name="status"><option value="active">Active, on sale now</option><option value="draft">Draft, not on sale</option></select></div>
-    <div class="field"><label class="label" for="pa-price">Price</label><span class="prd-cur"><span aria-hidden="true">$</span><input class="input" id="pa-price" name="price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" aria-describedby="pa-price-err" /></span><small class="prd-err" id="pa-price-err" hidden></small></div>
-    <div class="field"><label class="label" for="pa-cost">Unit cost</label><span class="prd-cur"><span aria-hidden="true">$</span><input class="input" id="pa-cost" name="cost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" aria-describedby="pa-cost-err" /></span><small class="prd-err" id="pa-cost-err" hidden></small></div>
-    <div class="field"><label class="label" for="pa-stock">Stock on hand</label><input class="input" id="pa-stock" name="stock" type="number" inputmode="numeric" min="0" step="1" value="0" aria-describedby="pa-stock-err" /><small class="prd-err" id="pa-stock-err" hidden></small></div>
-    <div class="field"><label class="label" for="pa-reorder">Reorder point</label><input class="input" id="pa-reorder" name="reorder" type="number" inputmode="numeric" min="0" step="1" value="20" aria-describedby="pa-reorder-err" /><small class="prd-err" id="pa-reorder-err" hidden></small></div>
-    <div class="field prd-form__wide"><label class="label" for="pa-desc">Description</label><textarea class="textarea" id="pa-desc" name="desc" rows="3" placeholder="What it is made of, its size, and why people love it."></textarea></div>
-    <p class="prd-form__margin prd-form__wide" aria-live="polite"><span>Margin</span><b data-pa="margin">—</b><span data-pa="unit"></span></p>
-  </form>`,foot:`<button class="btn" type="button" data-dismiss>Cancel</button><button class="btn btn--primary" type="submit" form="prd-add">${y(`plus`)}Add product</button>`}),i=O(`#prd-add`,r.el),c=e=>i.elements.namedItem(e),l=e=>parseFloat(c(e).value),u=()=>{let e=l(`price`),t=l(`cost`),n=e>0&&t>=0&&t<e;O(`[data-pa="margin"]`,i).textContent=n?m((e-t)/e,0):`—`,O(`[data-pa="unit"]`,i).textContent=n?`${T(e-t)} per unit`:`Enter a price and a cost`};i.addEventListener(`input`,e=>{u();let t=e.target;t.getAttribute(`aria-invalid`)===`true`&&d(t.name,``)}),u();let d=(e,t)=>{let n=O(`#pa-${e}-err`,i);if(c(e).setAttribute(`aria-invalid`,String(!!t)),!t){n.hidden=!0;return}n.textContent=t,n.hidden&&(n.hidden=!1,o(n,{from:.9}))};i.addEventListener(`submit`,e=>{e.preventDefault();let n=c(`name`).value.trim(),o=l(`price`),u=l(`cost`),f=l(`stock`),m=l(`reorder`),h=[];if(n.length<2?h.push([`name`,`Give the product a name.`]):w.products.some(e=>e.name.toLowerCase()===n.toLowerCase())&&h.push([`name`,`A product with this name already exists.`]),o>0||h.push([`price`,`Enter a price above $0.`]),u>=0?o>0&&u>=o&&h.push([`cost`,`Cost should be below the price.`]):h.push([`cost`,`Enter what one unit costs you.`]),(!(f>=0)||!Number.isInteger(f))&&h.push([`stock`,`Use a whole number, 0 or more.`]),(!(m>=0)||!Number.isInteger(m))&&h.push([`reorder`,`Use a whole number, 0 or more.`]),[`name`,`price`,`cost`,`stock`,`reorder`].forEach(e=>d(e,h.find(t=>t[0]===e)?.[1]??``)),h.length){let e=c(h[0][0]);e.focus(),a()||t.fromTo(e.closest(`.field`),{x:0},{keyframes:{x:[-7,6,-4,3,0]},duration:.4,ease:`power1.out`,clearProps:`transform`});return}let g=c(`cat`).value,_=Math.max(...w.products.map(e=>parseInt(e.id.slice(1),10)||0))+1,v=`p${_}`,y={id:v,sku:`HS-${g.slice(0,3).toUpperCase()}-${String(_).padStart(3,`0`)}`,name:n,category:g,price:Math.round(o*100)/100,cost:Math.round(u*100)/100,stock:f,reorderAt:m,sold30:0,rating:0,reviews:0,hue:(de[g]+n.length*9)%360,status:c(`status`).value,desc:i.elements.namedItem(`desc`).value.trim()||`No description yet.`};w.products.push(y),Ae(y)||je(),R=v,r.close(),p(`products`),s(`${n} added to the catalogue`,{ico:`box`,action:`Open`,onAction:()=>{location.hash=`#/products/${v}`}})})}function Ae(e){return B().some(t=>t.id===e.id)}function je(){window._adminPage=1,F.q=``,F.cat=`All`,F.status=`all`,O(`[data-q]`,I).value=``,E(`[data-cat]`,I).forEach(e=>e.setAttribute(`aria-pressed`,String(e.dataset.cat===`All`))),ye.set(0)}function Me(e){return()=>{e|=0,e=e+1831565813|0;let t=Math.imul(e^e>>>15,1|e);return t=t+Math.imul(t^t>>>7,61|t)^t,((t^t>>>14)>>>0)/4294967296}}function J(e){let t=[...e.id,...e.name].reduce((e,t)=>e*31+t.charCodeAt(0)|0,7),n=Me(t),r=Math.abs(t)%7,i=Array.from({length:30},(e,t)=>(1+.3*Math.sin((t+r)*2*Math.PI/7))*(.75+n()*.5)*(.8+t/30*.45)),a=i.map((e,t)=>((i[t-1]??i[t])+i[t]*2+(i[t+1]??i[t]))/4),o=a.reduce((e,t)=>e+t,0),s=a.map(t=>Math.round(t/o*e.sold30));return s[29]=Math.max(0,s[29]+e.sold30-s.reduce((e,t)=>e+t,0)),s}var Y=400,X=112,Z=12;function Q(e){let t=Math.max(1,...e);return e.map((n,r)=>[r/(e.length-1)*Y,X-Z-n/t*(X-Z*2)])}function Ne(e){let t=`M${e[0][0].toFixed(1)},${e[0][1].toFixed(1)}`;for(let n=0;n<e.length-1;n++){let r=e[n-1]??e[n],i=e[n],a=e[n+1],o=e[n+2]??a,s=[i[0]+(a[0]-r[0])/6,i[1]+(a[1]-r[1])/6],c=[a[0]-(o[0]-i[0])/6,a[1]-(o[1]-i[1])/6];t+=`C${s[0].toFixed(1)},${Math.min(X-Z,s[1]).toFixed(1)} ${c[0].toFixed(1)},${Math.min(X-Z,c[1]).toFixed(1)} ${a[0].toFixed(1)},${a[1].toFixed(1)}`}return t}function Pe(e){let t=J(e),n=Ne(Q(t)),r=t.indexOf(Math.max(...t)),a=e=>v(l-(29-e)*C);return`<div class="prd-sh">
-    <div class="prd-sh__hero">
-      <span class="prd-sh__thumb">${i(e.name,e.hue,84)}</span>
-      <div class="prd-sh__id">
-        <span class="mono">${_(e.sku)}</span>
-        <span class="prd-sh__meta"><span>${_(e.category)}</span>${K(e)}</span>
-        <span class="prd-sh__pills" data-s="pills">${W(e)}</span>
-      </div>
-    </div>
-    <p class="prd-sh__desc">${_(e.desc)}</p>
-
-    <section class="prd-sh__money" aria-label="Pricing">
-      <div class="prd-tile">
-        <label class="label" for="ps-price">Price</label>
-        <span class="prd-cur prd-cur--lg"><span aria-hidden="true">$</span><input class="input" id="ps-price" type="number" inputmode="decimal" min="0.01" step="0.01" value="${e.price.toFixed(2)}" aria-describedby="ps-price-hint" /></span>
-        <small class="prd-tile__hint" id="ps-price-hint">Press Enter to save</small>
-      </div>
-      <div class="prd-tile"><span class="label">Unit cost</span><b class="prd-tile__v">${T(e.cost)}</b><small class="prd-tile__hint">From supplier</small></div>
-      <div class="prd-tile"><span class="label">Margin</span><b class="prd-tile__v" data-s="margin">${m(c(e),1)}</b><small class="prd-tile__hint" data-s="unit">${T(e.price-e.cost)} per unit</small></div>
-    </section>
-
-    <section class="prd-sh__block" aria-labelledby="ps-stock-h">
-      <div class="prd-sh__bhead"><h3 id="ps-stock-h">Stock</h3><span data-s="stockpill">${V(e)}</span></div>
-      <div class="prd-sh__stock">
-        <div><b class="prd-sh__big" data-s="stock">${b(e.stock)}</b><span class="prd-sh__unit">units on hand</span></div>
-        <div class="prd-step" role="group" aria-label="Adjust stock">
-          <button class="icon-btn" type="button" data-step="-1" aria-label="Remove one unit"><svg class="ico" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-          <span class="prd-step__n" aria-live="polite" data-s="stepn">${b(e.stock)}</span>
-          <button class="icon-btn" type="button" data-step="1" aria-label="Add one unit">${y(`plus`)}</button>
-        </div>
-      </div>
-      ${G(e,`prd-meter--lg`)}
-      <div class="prd-sh__stockfoot"><span class="prd-sh__cover"><span data-s="cover">${me(e)}</span><small>Reorder point ${b(e.reorderAt)} units</small></span>
-        <button class="btn btn--sm" type="button" data-restock>${y(`truck`)}Restock +${b(fe(e))}</button></div>
-    </section>
-
-    <section class="prd-sh__block" aria-labelledby="ps-sales-h">
-      <div class="prd-sh__bhead"><h3 id="ps-sales-h">Sales, last 30 days</h3><span class="prd-sh__total"><b>${b(e.sold30)}</b> units, ${re(e.sold30*e.price)}</span></div>
-      ${e.sold30?`<div class="prd-spark" data-spark>
-        <svg viewBox="0 0 ${Y} ${X}" preserveAspectRatio="none" aria-hidden="true">
-          <defs><linearGradient id="ps-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--primary);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--primary);stop-opacity:0"/></linearGradient></defs>
-          <path class="prd-spark__area" d="${n} L${Y},${X} L0,${X} Z" fill="url(#ps-grad)"/>
-          <path class="prd-spark__line" d="${n}" pathLength="100" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <span class="prd-spark__guide" aria-hidden="true"></span>
-        <span class="prd-spark__dot" aria-hidden="true"></span>
-        <span class="prd-spark__tip" aria-hidden="true"></span>
-        <p class="sr-only">${b(e.sold30)} units sold in the last 30 days. Best day ${a(r)} with ${t[r]} sold.</p>
-      </div>
-      <div class="prd-spark__axis" aria-hidden="true"><span>${a(0)}</span><span>Best day ${a(r)}, ${t[r]} sold</span><span>Today</span></div>`:ie(`No sales yet`,e.status===`draft`?`Publish the product to start selling it.`:`Sales will show here once it sells.`,`chart`)}
-    </section>
-
-    <section class="prd-sh__block" aria-labelledby="ps-status-h">
-      <div class="prd-sh__bhead"><h3 id="ps-status-h">Status</h3></div>
-      <label class="field"><span class="sr-only">Product status</span>
-        <select class="select" data-status>${[`active`,`draft`,`archived`].map(t=>`<option value="${t}"${t===e.status?` selected`:``}>${{active:`Active, on sale online and in shops`,draft:`Draft, hidden from customers`,archived:`Archived, no longer sold`}[t]}</option>`).join(``)}</select>
-      </label>
-    </section>
-  </div>`}function Fe(e,n=0){let r=D(e);if(!r){s(`That product could not be found.`,{ico:`alert`}),history.replaceState(null,``,`#/products`);return}if(z?.id===e)return;let i=()=>{let n=O(`#sheet`),i=n.firstElementChild;i&&t.killTweensOf(i),n.open&&n.close();let a=d({title:r.name,body:Pe(r),foot:`<button class="btn btn--primary" type="button" data-dismiss>Done</button>`,onClose:()=>{z?.id===e&&(z=null),location.hash.startsWith(`#/products/`)&&history.replaceState(null,``,`#/products`)}});z={id:e,close:a.close,el:a.el},Ie(r,a.el)};n&&!a()?t.delayedCall(n,i):i()}function Ie(e,n){let i=O(`.prd-meter`,n);t.fromTo(O(`.meter__fill`,i),{scaleX:0},{scaleX:P(e),duration:M(1),ease:`expo.out`,delay:M(.3)}),j(E(`.prd-sh > *`,n),{y:14,stagger:.05,delay:.12}),o(S(`.prd-sh__thumb`,n),{from:.7,delay:.1}),n.addEventListener(`click`,t=>{let i=t.target.closest(`[data-step], [data-restock]`);if(!i)return;ne(i);let a=D(e.id);if(a){if(i.dataset.restock!==void 0){let e=fe(a);a.stock=Math.max(0,a.stock)+e,r(O(`[data-s="stock"]`,n),`+${b(e)}`),s(`Restocked ${a.name}: +${b(e)} units`,{ico:`truck`})}else{let e=Number(i.dataset.step);if(e<0&&a.stock<=0){x(O(`[data-s="stock"]`,n));return}a.stock=Math.max(0,a.stock+e)}p(`products`)}});let a=O(`#ps-price`,n),c=O(`#ps-price-hint`,n),u=()=>{let t=D(e.id);if(!t)return;let n=Math.round(parseFloat(a.value)*100)/100;if(!(n>0)){a.setAttribute(`aria-invalid`,`true`),c.textContent=`Enter a price above $0`,c.classList.add(`is-err`);return}if(a.removeAttribute(`aria-invalid`),c.classList.remove(`is-err`),n===t.price){c.textContent=`Press Enter to save`;return}let r=t.price;t.price=n,a.value=n.toFixed(2),c.textContent=`Saved, was ${T(r)}`,p(`products`),n<=t.cost&&s(`${t.name} now sells at or below cost`,{ico:`alert`})};a.addEventListener(`keydown`,e=>{e.key===`Enter`&&(e.preventDefault(),u())}),a.addEventListener(`change`,u),a.addEventListener(`input`,()=>{let t=parseFloat(a.value),r=D(e.id);r&&t>0&&(O(`[data-s="margin"]`,n).textContent=m((t-r.cost)/t,1),O(`[data-s="unit"]`,n).textContent=`${T(t-r.cost)} per unit`)}),O(`[data-status]`,n).addEventListener(`change`,t=>{let n=D(e.id);n&&(n.status=t.target.value,p(`products`),s({active:`${n.name} is on sale`,draft:`${n.name} moved to drafts`,archived:`${n.name} archived`}[n.status],{ico:n.status===`archived`?`trash`:`check`}))});let d=S(`[data-spark]`,n);if(d){ae(O(`.prd-spark__line`,d),{duration:1.3,delay:.35}),t.fromTo(O(`.prd-spark__area`,d),{opacity:0},{opacity:1,duration:M(.9),delay:M(.9),ease:`power2.out`});let n=J(e),r=Q(n),i=O(`.prd-spark__dot`,d),a=O(`.prd-spark__tip`,d),o=O(`.prd-spark__guide`,d),s=[i,o,a].map(e=>t.quickTo(e,`x`,{duration:.35,ease:`power3.out`})),c=t.quickTo(i,`y`,{duration:.35,ease:`power3.out`});t.set([i,a,o],{opacity:0}),t.set(i,{xPercent:-50,yPercent:-50}),t.set(a,{xPercent:-50});let u=!1,f=e=>{let f=d.getBoundingClientRect(),[p,m]=r[e],h=p/Y*f.width,g=m/X*f.height;a.textContent=`${n[e]} sold on ${v(l-(29-e)*C)}`;let _=Math.min(f.width-a.offsetWidth/2,Math.max(a.offsetWidth/2,h));u||=(t.set([i,o],{x:h}),t.set(a,{x:_}),t.set(i,{y:g}),t.to([i,a,o],{opacity:1,duration:M(.2)}),!0),s[0](h),s[1](h),s[2](_),c(g)};d.addEventListener(`pointermove`,e=>{let t=d.getBoundingClientRect();f(Math.max(0,Math.min(29,Math.round((e.clientX-t.left)/t.width*29))))}),d.addEventListener(`pointerleave`,()=>{u=!1,t.to([i,a,o],{opacity:0,duration:M(.25)})})}}function Le(){if(!z)return;let e=D(z.id),n=z.el;if(!e||!n.isConnected)return;let r=O(`[data-s="stock"]`,n),i=parseInt(r.textContent.replace(/\D/g,``),10)||0;h(r,e.stock,b,{duration:.6,from:i}),i!==e.stock&&x(r),O(`[data-s="stepn"]`,n).textContent=b(e.stock),O(`[data-s="cover"]`,n).textContent=me(e);let a=O(`[data-s="stockpill"]`,n);a.innerHTML!==V(e)&&(a.innerHTML=V(e),o(E(`.pill`,a),{from:.8}));let s=O(`[data-s="pills"]`,n);s.innerHTML!==W(e)&&(s.innerHTML=W(e),o(E(`.pill`,s),{from:.8}));let l=O(`[data-s="margin"]`,n);l.textContent!==m(c(e),1)&&(l.textContent=m(c(e),1),x(l)),O(`[data-s="unit"]`,n).textContent=`${T(e.price-e.cost)} per unit`;let u=O(`.prd-meter`,n);u.dataset.state=k(e),t.to(O(`.meter__fill`,u),{scaleX:P(e),duration:M(.8),ease:`expo.out`,overwrite:!0});let d=O(`[data-status]`,n);d.value!==e.status&&(d.value=e.status)}function $(e,t,n=``){return`<div class="stat prd-stat">
-    <p class="stat__label">${_(t)}</p>
-    <p class="stat__val" data-stat="${e}">0</p>
-    <p class="stat__meta" data-meta="${e}"></p>${n}
-  </div>`}var Re={title:`Products`,mount(t){I=t,I.innerHTML=`
-      <section class="card statbar prd-stats" style="--n:4" aria-label="Catalogue figures">
-        ${$(`value`,`Stock value at cost`)}
-        ${$(`low`,`Low stock`)}
-        ${$(`out`,`Out of stock`)}
-        ${$(`margin`,`Average margin`,`<div class="meter prd-stat__meter" aria-hidden="true"><div class="meter__fill" data-stat-fill="margin"></div></div>`)}
-      </section>
-      <div class="prd-bar">
-        <div class="toolbar">
-          <label class="input-icon prd-search">${y(`search`)}<span class="sr-only">Search products</span><input class="input" type="search" placeholder="Search name or SKU" data-q autocomplete="off" /></label>
-          <span class="card__sub prd-count" data-count aria-live="polite"></span>
-          <div class="toolbar__end">
-            <label class="prd-sort"><span class="sr-only">Sort by</span><select class="select" data-sort>${se.map(([e,t])=>`<option value="${e}">${t}</option>`).join(``)}</select></label>
-            ${u([`Grid`,`Table`],`View`,!1,`prd-view`)}
-            <button class="btn btn--primary" type="button" data-add>${y(`plus`)}Add product</button>
+const g=()=>window.__nefertumAdminApi;let u=null,C="",w="all",b="default",x="table",o=0;const U=24;let q=[],j=[],T=null;function M(e){return{id:e.id,sku:e.sku||e.id,name:e.name||e.rawName||e.id,brand:e.brand||"Nefertum Atelier",range:e.range||"curated",category:e.category||(e.range==="atelier"?"Atelier":e.range==="expressions"?"Expressions":"Curated"),price:Number(e.sellPriceBdt??e.price??e.startingPrice??0),startingPrice:Number(e.startingPrice??e.sellPriceBdt??e.price??0),stock:Number(e.stock??0),reorderAt:Number(e.reorderAt??5),sold30:Number(e.sold30??0),reviews:Number(e.reviews??0),rating:Number(e.rating??0),concentration:e.concentration||"Extrait de Parfum",size:e.size||(e.bottleSizeMl?`${e.bottleSizeMl}ml`:"50ML"),description:e.description||e.desc||"",status:e.status||"active",hue:e.range==="atelier"?45:e.range==="expressions"?215:165}}async function S(){if(window.__adminAuthenticated)try{const e=await fetch("/api/products");if(!e.ok)return;const a=await e.json();if(Array.isArray(a.products)){q=a.products.map(M);const d=g();d&&d.$&&(d.$.products=q,d.notifyStore("products")),m()}}catch{}}function I(){if(q.length>0)return q;const e=g();return e&&Array.isArray(e.$.products)?e.$.products.map(M):[]}function B(){const e=g();if(!e||window.__adminRole!=="admin")return;const{openModal:a,toast:d}=e,r=a({title:"Add New Fragrance SKU",body:`
+      <form class="prd-form" id="prd-add-form">
+        <label class="field">
+          <span class="label">SKU / Product ID</span>
+          <input class="input" id="prd-new-id" required pattern="[A-Za-z0-9_-]{2,64}" placeholder="NF-AT-099" autofocus />
+        </label>
+        <label class="field">
+          <span class="label">Range</span>
+          <select class="select" id="prd-new-range">
+            <option value="curated">Curated</option>
+            <option value="expressions">Expressions</option>
+            <option value="atelier">Atelier</option>
+          </select>
+        </label>
+        <label class="field prd-form__wide">
+          <span class="label">Fragrance Name</span>
+          <input class="input" id="prd-new-name" required placeholder="Gulshan Lotus Extrait" />
+        </label>
+        <label class="field">
+          <span class="label">Brand / House</span>
+          <input class="input" id="prd-new-brand" value="Nefertum Atelier" />
+        </label>
+        <label class="field">
+          <span class="label">Sell Price (BDT)</span>
+          <div class="prd-cur"><span aria-hidden="true">\u09F3</span><input class="input" id="prd-new-price" type="number" min="1" required placeholder="2450" /></div>
+        </label>
+        <label class="field">
+          <span class="label">Initial Stock</span>
+          <input class="input" id="prd-new-stock" type="number" min="0" value="20" required />
+        </label>
+        <label class="field">
+          <span class="label">Reorder Threshold</span>
+          <input class="input" id="prd-new-reorder" type="number" min="0" value="5" />
+        </label>
+        <p class="prd-err prd-form__wide" id="prd-new-err" hidden></p>
+      </form>
+    `,foot:`
+      <button class="btn" type="button" data-dismiss>Cancel</button>
+      <button class="btn btn--primary" type="submit" form="prd-add-form">Create SKU</button>
+    `});r.el.querySelector("#prd-add-form")?.addEventListener("submit",async p=>{p.preventDefault();const l=r.el.querySelector("#prd-new-err"),h={id:r.el.querySelector("#prd-new-id").value.trim(),range:r.el.querySelector("#prd-new-range").value,name:r.el.querySelector("#prd-new-name").value.trim(),brand:r.el.querySelector("#prd-new-brand").value.trim()||"Nefertum Atelier",sellPriceBdt:Number(r.el.querySelector("#prd-new-price").value),stock:Number(r.el.querySelector("#prd-new-stock").value||0),reorderAt:Number(r.el.querySelector("#prd-new-reorder").value||5)};if(!Number.isFinite(h.sellPriceBdt)||h.sellPriceBdt<=0){l.textContent="Enter a sell price above \u09F30.",l.hidden=!1;return}try{const n=await fetch("/api/products",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(h)}),k=await n.json().catch(()=>({}));if(!n.ok){l.textContent=k.error||"Unable to create product.",l.hidden=!1;return}d(`Created SKU ${h.id}.`,{ico:"check"}),r.close(),await S()}catch{l.textContent="Network error creating SKU.",l.hidden=!1}})}function D(e){const a=g();if(!a||!e)return;const{escapeHtml:d,formatBDT:r,formatNum:p,openSheet:l,confirmDialog:h,toast:n,thumb:k,iconSvg:f}=a,N=window.__adminRole==="admin",c=l({title:e.name,wide:!0,body:`
+      <div class="prd-sh">
+        <div class="prd-sh__hero">
+          ${k(e.name,e.hue,56)}
+          <div class="prd-sh__id">
+            <span class="mono">${d(e.sku)} \xB7 ${d(e.category)}</span>
+            <div class="prd-sh__meta">
+              <span>${d(e.brand)}</span>
+              <span>${d(e.concentration)}</span>
+              <span>${d(e.size)}</span>
+            </div>
           </div>
         </div>
-        <div class="toolbar prd-filters">
-          <div class="chips" role="group" aria-label="Category">${[`All`,...e].map(e=>`<button class="chip" type="button" data-cat="${e}" aria-pressed="${e===`All`}">${e}</button>`).join(``)}</div>
-          <div class="toolbar__end">${u([`All`,`Active`,`Draft`,`Archived`],`Status`,!1,`seg--sm prd-status`)}</div>
+
+        <div class="prd-sh__money">
+          <div class="prd-tile">
+            <span class="label">Selling Price</span>
+            <div class="prd-tile__v">${r(e.price)}</div>
+          </div>
+          <div class="prd-tile">
+            <span class="label">30d Units Sold</span>
+            <div class="prd-tile__v">${p(e.sold30)}</div>
+          </div>
+          <div class="prd-tile">
+            <span class="label">Patron Reviews</span>
+            <div class="prd-tile__v">${p(e.reviews)} (${e.rating?e.rating.toFixed(1):"\u2014"}\u2605)</div>
+          </div>
+        </div>
+
+        <div class="prd-sh__block">
+          <div class="prd-sh__bhead">
+            <h3>Inventory Stock</h3>
+            <span class="prd-sh__total">Reorder at <b>${p(e.reorderAt)}</b></span>
+          </div>
+          <div class="prd-sh__stock">
+            <div>
+              <b class="prd-sh__big" id="prd-sh-stock-val">${p(e.stock)}</b>
+              <span class="prd-sh__unit">units in vault</span>
+            </div>
+            <div class="prd-step">
+              <button type="button" class="icon-btn" id="prd-stock-dec" aria-label="Decrease stock">\u2212</button>
+              <input class="input prd-step__n" id="prd-stock-input" type="number" min="0" value="${e.stock}" style="width:76px;height:32px;text-align:center" />
+              <button type="button" class="icon-btn" id="prd-stock-inc" aria-label="Increase stock">+</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" class="btn btn--sm btn--primary" id="prd-save-stock">Save Stock</button>
+          </div>
+        </div>
+
+        ${N?`
+        <form class="prd-sh__block prd-form" id="prd-edit-form">
+          <div class="prd-sh__bhead prd-form__wide">
+            <h3>Catalog Details (Admin)</h3>
+          </div>
+          <label class="field prd-form__wide">
+            <span class="label">Display Name</span>
+            <input class="input" id="prd-edit-name" value="${d(e.name)}" required />
+          </label>
+          <label class="field">
+            <span class="label">Sell Price (BDT)</span>
+            <div class="prd-cur"><span aria-hidden="true">\u09F3</span><input class="input" id="prd-edit-price" type="number" min="1" value="${e.price}" required /></div>
+          </label>
+          <label class="field">
+            <span class="label">Reorder Threshold</span>
+            <input class="input" id="prd-edit-reorder" type="number" min="0" value="${e.reorderAt}" />
+          </label>
+          <div class="prd-form__wide" style="display:flex;justify-content:space-between;gap:8px;margin-top:6px">
+            <button type="button" class="btn btn--sm btn--danger" id="prd-archive-btn">Archive SKU</button>
+            <button type="submit" class="btn btn--sm btn--primary">Save Details</button>
+          </div>
+        </form>`:""}
+      </div>
+    `}),_=c.el.querySelector("#prd-stock-input");c.el.querySelector("#prd-stock-dec")?.addEventListener("click",()=>{_.value=String(Math.max(0,Number(_.value||0)-1))}),c.el.querySelector("#prd-stock-inc")?.addEventListener("click",()=>{_.value=String(Math.max(0,Number(_.value||0)+1))}),c.el.querySelector("#prd-save-stock")?.addEventListener("click",async()=>{const y=Number(_.value);if(!Number.isFinite(y)||y<0){n("Enter a non-negative stock quantity.",{ico:"alert"});return}const v=await fetch(`/api/products/${encodeURIComponent(e.id)}/stock`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({stock:Math.round(y)})}),i=await v.json().catch(()=>({}));if(!v.ok){n(i.error||"Failed to update stock",{ico:"alert"});return}c.el.querySelector("#prd-sh-stock-val").textContent=p(i.stock),n(`Stock for ${e.sku} set to ${i.stock}.`,{ico:"check"}),await S()}),c.el.querySelector("#prd-edit-form")?.addEventListener("submit",async y=>{y.preventDefault();const v={name:c.el.querySelector("#prd-edit-name").value.trim(),sellPriceBdt:Number(c.el.querySelector("#prd-edit-price").value),reorderAt:Number(c.el.querySelector("#prd-edit-reorder").value||5)},i=await fetch(`/api/products/${encodeURIComponent(e.id)}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)}),$=await i.json().catch(()=>({}));if(!i.ok){n($.error||"Failed to save product",{ico:"alert"});return}n(`Updated ${e.sku}.`,{ico:"check"}),c.close(),await S()}),c.el.querySelector("#prd-archive-btn")?.addEventListener("click",async()=>{if(!await h("Archive SKU?",`Archive ${e.name} (${e.sku})? It will no longer appear in active catalog or checkout.`,"Archive",!0))return;const v=await fetch(`/api/products/${encodeURIComponent(e.id)}`,{method:"DELETE"});if(v.ok)n(`Archived ${e.sku}.`,{ico:"check"}),c.close(),await S();else{const i=await v.json().catch(()=>({}));n(i.error||"Failed to archive product",{ico:"alert"})}})}function m(){if(!u)return;const e=g();if(!e)return;const{escapeHtml:a,formatBDT:d,formatNum:r,iconSvg:p,pillHtml:l,emptyState:h,getStockState:n,thumb:k}=e,f=I(),N=window.__adminRole==="admin",c=f.filter(t=>t.stock>0&&t.stock<=t.reorderAt).length,_=f.filter(t=>t.stock<=0).length,y=f.reduce((t,s)=>t+Math.max(0,Number(s.stock)||0),0),v=C.trim().toLowerCase();let i=f.filter(t=>w==="low"&&!(t.stock>0&&t.stock<=t.reorderAt)||w==="out"&&t.stock>0||["curated","expressions","atelier"].includes(w)&&t.range!==w?!1:v?`${t.id} ${t.sku} ${t.name} ${t.brand} ${t.category}`.toLowerCase().includes(v):!0);b==="stock-asc"?i=[...i].sort((t,s)=>t.stock-s.stock):b==="price-asc"?i=[...i].sort((t,s)=>t.price-s.price):b==="price-desc"?i=[...i].sort((t,s)=>s.price-t.price):b==="name"&&(i=[...i].sort((t,s)=>t.name.localeCompare(s.name)));const $=Math.max(1,Math.ceil(i.length/U));o>=$&&(o=0);const P=i.slice(o*U,(o+1)*U),R=P.length?x==="grid"?`<div class="prd-grid">${P.map(t=>{const s=n(t),A=s==="out"?l("Out of stock","coral"):s==="low"?l("Low stock","amber"):l("In stock","mint"),L=Math.min(100,Math.round(t.stock/Math.max(1,t.reorderAt*4)*100));return`<article class="prd-card" data-pid="${a(t.id)}">
+            <div class="prd-card__in" tabindex="0">
+              <div class="prd-card__top">
+                ${k(t.name,t.hue,44)}
+                <div class="prd-card__pills">${A}</div>
+              </div>
+              <div class="prd-card__name">
+                <b>${a(t.name)}</b>
+                <span class="mono">${a(t.sku)} \xB7 ${a(t.category)}</span>
+              </div>
+              <div class="prd-card__price">
+                <b>${d(t.price)}</b>
+                <span>${a(t.size)}</span>
+              </div>
+              <div class="prd-card__stock">
+                <div class="prd-card__stockrow"><span>Stock</span><b>${r(t.stock)}</b></div>
+                <div class="meter prd-meter" data-state="${s}"><div class="meter__fill" style="width:${L}%"></div></div>
+              </div>
+              <div class="prd-card__foot">
+                <span>30d sold: <b>${r(t.sold30)}</b></span>
+                <span class="prd-rating">${p("star")}<b>${t.rating?t.rating.toFixed(1):"\u2014"}</b> <small>(${r(t.reviews)})</small></span>
+              </div>
+            </div>
+          </article>`}).join("")}</div>`:`<div class="card prd-tablecard"><div class="table-wrap"><table class="table prd-table">
+          <thead>
+            <tr>
+              <th>Fragrance &amp; SKU</th>
+              <th>Range</th>
+              <th class="num">Price (\u09F3)</th>
+              <th class="num">Stock</th>
+              <th class="num">30d Sold</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${P.map(t=>{const s=n(t),A=s==="out"?l("Out","coral"):s==="low"?l("Low","amber"):l("In stock","mint"),L=Math.min(100,Math.round(t.stock/Math.max(1,t.reorderAt*4)*100));return`<tr data-pid="${a(t.id)}">
+                <td><div class="cell-main">${k(t.name,t.hue,36)}<div><b>${a(t.name)}</b><small class="mono">${a(t.sku)} \xB7 ${a(t.brand)}</small></div></div></td>
+                <td>${a(t.category)}</td>
+                <td class="num"><b>${d(t.price)}</b></td>
+                <td class="num"><div class="prd-tstock"><b>${r(t.stock)}</b><div class="meter prd-meter prd-meter--sm" data-state="${s}"><div class="meter__fill" style="width:${L}%"></div></div></div></td>
+                <td class="num">${r(t.sold30)}</td>
+                <td><div class="prd-tpills">${A}</div></td>
+              </tr>`}).join("")}
+          </tbody>
+        </table></div></div>`:h("No matching fragrances","Try clearing filters or searching another SKU.","box");u.innerHTML=`
+    <div class="statbar">
+      <article class="card prd-stat">
+        <div class="stat__label">Active SKUs</div>
+        <div class="stat__val">${r(f.length)}</div>
+        <div class="stat__meta">Synced with /api/products</div>
+      </article>
+      <article class="card prd-stat">
+        <div class="stat__label">Total Stock Units</div>
+        <div class="stat__val">${r(y)}</div>
+        <div class="stat__meta">Persistent vault inventory</div>
+      </article>
+      <article class="card prd-stat">
+        <div class="stat__label">Low Stock</div>
+        <div class="stat__val">${r(c)}</div>
+        <div class="stat__meta">At or below reorder threshold</div>
+      </article>
+      <article class="card prd-stat">
+        <div class="stat__label">Out of Stock</div>
+        <div class="stat__val">${r(_)}</div>
+        <div class="stat__meta">Requires replenishment</div>
+      </article>
+    </div>
+
+    <div class="prd-bar">
+      <div class="toolbar">
+        <div class="input-icon prd-search">
+          ${p("search")}
+          <input class="input" type="search" value="${a(C)}" placeholder="Search fragrance, SKU, brand\u2026" data-q aria-label="Search products" />
+        </div>
+        <span class="prd-count card__sub">${r(i.length)} of ${r(f.length)} SKUs</span>
+        <div class="toolbar__end">
+          <div class="prd-sort">
+            <select class="select" data-prd-sort aria-label="Sort products">
+              <option value="default" ${b==="default"?"selected":""}>Default order</option>
+              <option value="stock-asc" ${b==="stock-asc"?"selected":""}>Stock: Low to High</option>
+              <option value="price-asc" ${b==="price-asc"?"selected":""}>Price: Low to High</option>
+              <option value="price-desc" ${b==="price-desc"?"selected":""}>Price: High to Low</option>
+              <option value="name" ${b==="name"?"selected":""}>Name A\u2013Z</option>
+            </select>
+          </div>
+          <div class="seg prd-view" role="group" aria-label="Layout">
+            <button type="button" data-view-mode="table" aria-pressed="${x==="table"}">Table</button>
+            <button type="button" data-view-mode="grid" aria-pressed="${x==="grid"}">Grid</button>
+          </div>
+          ${N?`<button class="btn btn--sm btn--primary" type="button" data-prd-add>${p("plus")}Add Product</button>`:""}
         </div>
       </div>
-      <div class="prd-list" data-list></div>`,L=O(`[data-list]`,I),ve=O(`[data-count]`,I);let r=O(`[data-q]`,I);r.addEventListener(`input`,()=>{window._adminPage=1,F.q=r.value,q(`reflow`)}),E(`[data-cat]`,I).forEach(e=>e.addEventListener(`click`,()=>{F.cat!==e.dataset.cat&&(window._adminPage=1,F.cat=e.dataset.cat,E(`[data-cat]`,I).forEach(t=>t.setAttribute(`aria-pressed`,String(t===e))),q(`reflow`))})),ye=n(O(`.prd-status`,I),e=>{window._adminPage=1,F.status=ce[e],q(`reflow`)});let i=O(`[data-sort]`,I);i.addEventListener(`change`,()=>{window._adminPage=1,F.sort=i.value,q(`reflow`)}),n(O(`.prd-view`,I),e=>{F.view=e?`table`:`grid`,_e(F.view),q(`later`)},+(F.view===`table`)),O(`[data-add]`,I).addEventListener(`click`,e=>ke(e.currentTarget)),L.addEventListener(`click`,e=>{let t=e.target.closest(`tr[data-id]`);t&&(location.hash=`#/products/${t.dataset.id}`)}),L.addEventListener(`keydown`,e=>{let t=e.target.closest(`tr[data-id]`);t&&(e.key===`Enter`||e.key===` `)&&(e.preventDefault(),location.hash=`#/products/${t.dataset.id}`)}),ee(`products`,()=>{Oe(.7),Te(),Le()})},enter({params:e,first:n,same:r}){r||(q(n?`first`:`later`),f([O(`.prd-stats`,I)],{y:n?24:12,delay:n?.15:.02}),j(E(`.prd-stat`,I),{y:8,stagger:n?.07:.04,delay:n?.25:.06}),j(E(`.prd-bar .toolbar`,I),{y:10,stagger:.06,delay:n?.25:.06}),t.set(O(`[data-stat-fill="margin"]`,I),{scaleX:0}),Oe(n?1.3:.7,n?.25:.05,!0));let i=e[0];i?Fe(i,r?0:n?.6:.3):z&&z.close()},leave(){z?.close()}};export{Re as page};
+
+      <div class="toolbar prd-filters">
+        <div class="chips">
+          ${[["all","All"],["curated","Curated"],["expressions","Expressions"],["atelier","Atelier"],["low","Low stock"],["out","Out of stock"]].map(([t,s])=>`<button type="button" class="chip" data-rf="${t}" aria-pressed="${w===t}">${s}</button>`).join("")}
+        </div>
+        <div class="toolbar__end" style="gap:6px">
+          <button type="button" class="btn btn--sm" data-page-prev ${o<=0?"disabled":""}>Prev</button>
+          <span class="card__sub">Page ${o+1} / ${$}</span>
+          <button type="button" class="btn btn--sm" data-page-next ${o>=$-1?"disabled":""}>Next</button>
+        </div>
+      </div>
+    </div>
+
+    ${R}
+  `;const E=u.querySelector("[data-q]");E?.addEventListener("input",()=>{C=E.value,o=0;const t=E.selectionStart;m();const s=u.querySelector("[data-q]");s&&(s.focus(),t!=null&&s.setSelectionRange(t,t))}),u.querySelector("[data-prd-sort]")?.addEventListener("change",t=>{b=t.target.value,o=0,m()}),u.querySelectorAll("[data-view-mode]").forEach(t=>{t.addEventListener("click",()=>{x=t.dataset.viewMode||"table",m()})}),u.querySelectorAll("[data-rf]").forEach(t=>{t.addEventListener("click",()=>{w=t.dataset.rf||"all",o=0,m()})}),u.querySelector("[data-page-prev]")?.addEventListener("click",()=>{o>0&&(o-=1,m())}),u.querySelector("[data-page-next]")?.addEventListener("click",()=>{o<$-1&&(o+=1,m())}),u.querySelector("[data-prd-add]")?.addEventListener("click",B),u.querySelectorAll("[data-pid]").forEach(t=>{t.addEventListener("click",()=>{const s=f.find(A=>A.id===t.dataset.pid);s&&D(s)})})}const F={title:"Products",mount(e){u=e;const a=g();a&&j.push(a.subscribeStore("products",()=>{Array.isArray(a.$.products)&&a.$.products.length&&(q=a.$.products.map(M)),m()})),T=()=>S(),window.addEventListener("nefertum:admin-auth",T)},enter({params:e}){m(),S().then(()=>{if(e&&e[0]){const a=I().find(d=>d.id===e[0]||d.sku===e[0]);a&&D(a)}})},leave(){}};export{F as page};

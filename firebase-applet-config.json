@@ -7,5 +7,6 @@
   "messagingSenderId": "284128515962",
   "measurementId": "",
   "oAuthClientId": "284128515962-qbj5cb09goo4vjn4dcl6umtui5bfbq6t.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "recaptchaSiteKey": "",
+  "firestoreDatabaseId": "ai-studio-nerfertum-91db7763-faeb-4364-94f7-6580914789eb"
 }

@@ -655,8 +655,8 @@ const server = http.createServer(async (req, res) => {
 
       // 0b. Single Product Details API
       if (req.method === 'GET' && cleanUrl.startsWith('/api/catalog/')) {
-        const id = cleanUrl.slice('/api/catalog/'.length);
-        const product = catalogService.getProductById(id);
+        const id = decodeURIComponent(cleanUrl.slice('/api/catalog/'.length));
+        const product = catalogService.getProductById(id) || db.getCustomProductById(id);
         if (!product) {
           return sendJson(res, 404, { ok: false, error: 'Product not found' });
         }
@@ -668,7 +668,7 @@ const server = http.createServer(async (req, res) => {
         if (wantInternal) {
           return sendJson(res, 200, { ok: true, product });
         }
-        const { costs, costStorePriceBdt, costRegularPriceBdt, ...safeProduct } = product;
+        const { costs, costStorePriceBdt, costRegularPriceBdt, costPerMlBdt, ...safeProduct } = product;
         return sendJson(res, 200, { ok: true, product: safeProduct });
       }
 
@@ -1049,12 +1049,108 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { user: updated });
       }
 
-      // 13. Products Stock (Worker & Admin only)
+      // 13. Products Stock & Admin Catalog / Customers / Analytics / Settings / Staff (M3)
       if (cleanUrl === '/api/products/stock' && req.method === 'GET') {
         const session = requireRole(req, res, ['worker', 'admin']);
         if (!session) return;
         const stock = db.getStock();
         return sendJson(res, 200, { stock });
+      }
+
+      const productStockMatch = cleanUrl.match(/^\/api\/products\/([^/]+)\/stock$/);
+      if (productStockMatch && req.method === 'PUT') {
+        const session = requireRole(req, res, ['worker', 'admin']);
+        if (!session) return;
+        const skuId = decodeURIComponent(productStockMatch[1]);
+        const body = await readBody(req);
+        const updated = db.updateProductStock(session.role, skuId, body);
+        return sendJson(res, 200, { ok: true, id: updated.id, stock: updated.stock });
+      }
+
+      if (cleanUrl === '/api/products') {
+        if (req.method === 'GET') {
+          const session = requireRole(req, res, ['worker', 'admin']);
+          if (!session) return;
+          const products = db.listAdminProducts(session.role);
+          return sendJson(res, 200, { ok: true, products });
+        }
+        if (req.method === 'POST') {
+          const session = requireRole(req, res, ['admin']);
+          if (!session) return;
+          const body = await readBody(req);
+          const product = db.createAdminProduct(session.role, body);
+          return sendJson(res, 201, { ok: true, product });
+        }
+      }
+
+      const productItemMatch = cleanUrl.match(/^\/api\/products\/([^/]+)$/);
+      if (productItemMatch) {
+        const productId = decodeURIComponent(productItemMatch[1]);
+        if (req.method === 'PUT') {
+          const session = requireRole(req, res, ['worker', 'admin']);
+          if (!session) return;
+          const body = await readBody(req);
+          const product = db.updateAdminProduct(session.role, productId, body);
+          return sendJson(res, 200, { ok: true, product });
+        }
+        if (req.method === 'DELETE') {
+          const session = requireRole(req, res, ['admin']);
+          if (!session) return;
+          const product = db.archiveAdminProduct(session.role, productId);
+          return sendJson(res, 200, { ok: true, product });
+        }
+      }
+
+      if (cleanUrl === '/api/customers') {
+        const session = requireRole(req, res, ['admin']);
+        if (!session) return;
+        if (req.method === 'GET') {
+          const customers = db.getCustomers(session.role);
+          return sendJson(res, 200, { ok: true, customers });
+        }
+        if (req.method === 'POST') {
+          const body = await readBody(req);
+          const customer = db.createCustomer(session.role, body);
+          return sendJson(res, 201, { ok: true, customer });
+        }
+      }
+
+      const customerItemMatch = cleanUrl.match(/^\/api\/customers\/([^/]+)$/);
+      if (customerItemMatch && req.method === 'PUT') {
+        const session = requireRole(req, res, ['admin']);
+        if (!session) return;
+        const customerId = decodeURIComponent(customerItemMatch[1]);
+        const body = await readBody(req);
+        const customer = db.updateCustomer(session.role, customerId, body);
+        return sendJson(res, 200, { ok: true, customer });
+      }
+
+      if (cleanUrl === '/api/analytics' && req.method === 'GET') {
+        const session = requireRole(req, res, ['admin']);
+        if (!session) return;
+        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const range = urlObj.searchParams.get('range') || '30D';
+        const channel = urlObj.searchParams.get('channel') || 'all';
+        const analytics = db.getAnalytics(session.role, { range, channel });
+        return sendJson(res, 200, { ok: true, ...analytics, analytics });
+      }
+
+      if (cleanUrl === '/api/admin/settings') {
+        const session = requireRole(req, res, ['admin']);
+        if (!session) return;
+        if (req.method === 'GET') {
+          return sendJson(res, 200, { ok: true, settings: db.getSettings(session.role) });
+        }
+        if (req.method === 'PUT') {
+          const body = await readBody(req);
+          return sendJson(res, 200, { ok: true, settings: db.updateSettings(session.role, body) });
+        }
+      }
+
+      if (cleanUrl === '/api/admin/staff' && req.method === 'GET') {
+        const session = requireRole(req, res, ['worker', 'admin']);
+        if (!session) return;
+        return sendJson(res, 200, { ok: true, staff: db.getStaffMembers(session.role) });
       }
 
       // 14. Promotional Coupon Validation (Public) & Admin Coupon Ledger

@@ -10,6 +10,31 @@ const ROOT = __dirname;
 console.log('--- NEFERTUM LUXURY FRAGRANCE HOUSE INTEGRITY SUITE ---\n');
 
 async function runTests() {
+  const dbPath = path.join(ROOT, 'data', 'db.json');
+  const dbTmpPath = path.join(ROOT, 'data', 'db.json.tmp');
+  const hadDbBefore = fs.existsSync(dbPath);
+  const dbBackupBytes = hadDbBefore ? fs.readFileSync(dbPath) : null;
+
+  function restoreDbSnapshot() {
+    for (let attempt = 0; attempt <= 8; attempt++) {
+      try {
+        if (fs.existsSync(dbTmpPath)) fs.unlinkSync(dbTmpPath);
+        if (hadDbBefore && dbBackupBytes) {
+          fs.writeFileSync(dbTmpPath, dbBackupBytes);
+          fs.renameSync(dbTmpPath, dbPath);
+        } else if (fs.existsSync(dbPath)) {
+          fs.unlinkSync(dbPath);
+        }
+        return;
+      } catch (err) {
+        const transient = err && (err.code === 'EPERM' || err.code === 'EBUSY' || err.code === 'EACCES');
+        if (!transient || attempt === 8) throw err;
+        const until = Date.now() + 25;
+        while (Date.now() < until) {}
+      }
+    }
+  }
+
   // 1. DOM Scaffolding & Brand Requirements in index.html
   const indexHtmlPath = path.join(ROOT, 'index.html');
   assert(fs.existsSync(indexHtmlPath), 'index.html must exist');
@@ -950,7 +975,7 @@ async function runTests() {
         assert.strictEqual(trackOk.json.tracking.giftWrap, true);
         assert.strictEqual(trackOk.json.tracking.trxId, 'BK982734AX');
         assert.strictEqual(trackOk.json.order.id, pillarOrd.orderId, 'Storefront order alias must include id');
-        assert(Array.isArray(trackOk.json.tracking.stages) && trackOk.json.tracking.stages.length === 4, 'Tracker must return 4 timeline stages');
+        assert(Array.isArray(trackOk.json.tracking.stages) && trackOk.json.tracking.stages.length === 5, 'Tracker must return 5 timeline stages');
         assert(!JSON.stringify(trackOk.json.tracking).includes('House 12'), 'Public tracker must not leak street address');
         console.log('✔ Public Order Tracker & Bangladesh phone normalization (+880 vs 01X) verified');
 
@@ -1389,12 +1414,200 @@ async function runTests() {
         }
         console.log('✔ M2 Storefront, Explore, Commerce Integrity, New APIs & Frontend DOM invariants verified');
 
+        // 9. M3 Backend APIs, Stock Persistence, Order Taxonomy, 5-Stage Tracker, Newsletter XSS & Firestore Config
+        const stockAll = await request('GET', '/api/products/stock', null, { Cookie: workerCookie });
+        assert.strictEqual(stockAll.status, 200);
+        assert.strictEqual(typeof stockAll.json.stock['NAT-234'], 'number', 'Catalog SKU NAT-234 stock must be pre-initialized');
+        assert.strictEqual(typeof stockAll.json.stock['NAT-235'], 'number', 'Catalog SKU NAT-235 stock must be pre-initialized');
+
+        // Low stock (< 5) persistence across DB reload
+        const prevNat235 = stockAll.json.stock['NAT-235'];
+        const lowSetRes = await request('PUT', '/api/products/NAT-235/stock', { stock: 2 }, { Cookie: workerCookie });
+        assert.strictEqual(lowSetRes.status, 200);
+        assert.strictEqual(lowSetRes.json.stock, 2);
+        const rawDbAfterLow = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'db.json'), 'utf8'));
+        assert.strictEqual(rawDbAfterLow.stock['NAT-235'], 2, 'Low stock (< 5) must persist in data/db.json');
+        // Verify loadDb() does NOT clobber < 5 stock
+        db.loadDb();
+        assert.strictEqual(db.getStock()['NAT-235'], 2, 'loadDb() must preserve legitimate < 5 stock');
+        // Invalid stock mutations -> 400
+        assert.strictEqual((await request('PUT', '/api/products/NAT-235/stock', { stock: -1 }, { Cookie: workerCookie })).status, 400);
+        assert.strictEqual((await request('PUT', '/api/products/NAT-235/stock', { delta: -99 }, { Cookie: workerCookie })).status, 400);
+        assert.strictEqual((await request('PUT', '/api/products/NAT-235/stock', { stock: 'abc' }, { Cookie: workerCookie })).status, 400);
+        assert.strictEqual((await request('PUT', '/api/products/NAT-235/stock', {}, { Cookie: workerCookie })).status, 400);
+        // Restore NAT-235 stock
+        await request('PUT', '/api/products/NAT-235/stock', { stock: prevNat235 }, { Cookie: workerCookie });
+
+        // Admin Products CRUD & RBAC
+        assert.strictEqual((await request('GET', '/api/products')).status, 401);
+        assert.strictEqual((await request('GET', '/api/products', null, { Cookie: customerCookie })).status, 403);
+        const adminProdsRes = await request('GET', '/api/products', null, { Cookie: adminCookie });
+        assert.strictEqual(adminProdsRes.status, 200);
+        assert(adminProdsRes.json.products.length >= 2000, 'GET /api/products must merge CATALOG_PRICES + catalogService');
+        const workerProdsRes = await request('GET', '/api/products', null, { Cookie: workerCookie });
+        assert.strictEqual(workerProdsRes.status, 200);
+        assert(!workerProdsRes.json.products.some(p => p.costStorePriceBdt !== undefined), 'Worker /api/products must strip supplier cost fields');
+
+        const customSku = `NCU-M3-${Date.now()}`;
+        assert.strictEqual((await request('POST', '/api/products', { id: customSku, name: 'Blocked', sellPriceBdt: 1000 }, { Cookie: workerCookie })).status, 403);
+        const createdProd = await request('POST', '/api/products', {
+          id: customSku,
+          name: 'M3 Custom Amber',
+          range: 'curated',
+          sellPriceBdt: 3600,
+          stock: 6
+        }, { Cookie: adminCookie });
+        assert.strictEqual(createdProd.status, 201);
+        const customCatGet = await request('GET', `/api/catalog/${encodeURIComponent(customSku)}`);
+        assert.strictEqual(customCatGet.status, 200, 'Custom product must be readable via GET /api/catalog/:id');
+        assert.strictEqual(customCatGet.json.product.sellPriceBdt, 3600);
+        const archiveRes = await request('DELETE', `/api/products/${encodeURIComponent(customSku)}`, null, { Cookie: adminCookie });
+        assert.strictEqual(archiveRes.status, 200);
+        const archivedOrder = await request('POST', '/api/orders', {
+          customerName: 'Archived Check',
+          phone: '01712345678',
+          address: 'Gulshan 2',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          items: [{ id: customSku, format: '50ml Flacon', price: 3600, qty: 1 }]
+        });
+        assert.strictEqual(archivedOrder.status, 400, 'Archived custom SKU must be rejected at checkout');
+
+        // Legacy/House CATALOG_PRICES PDP lookup (A1, V1) & archival 404 + zero cost fields
+        const a1CatalogGet = await request('GET', '/api/catalog/A1');
+        assert.strictEqual(a1CatalogGet.status, 200, 'GET /api/catalog/A1 must return 200');
+        assert.strictEqual(a1CatalogGet.json.product.id, 'A1');
+        assert.strictEqual(a1CatalogGet.json.product.range, 'atelier');
+        assert(a1CatalogGet.json.product.sellPrices && a1CatalogGet.json.product.sellPrices['50ml'] > 0, 'A1 must expose atelier sellPrices');
+        for (const costField of ['costs', 'costStorePriceBdt', 'costRegularPriceBdt', 'costPerMlBdt']) {
+          assert.strictEqual(a1CatalogGet.json.product[costField], undefined, `GET /api/catalog/A1 must not leak ${costField}`);
+        }
+        const v1CatalogGet = await request('GET', '/api/catalog/V1');
+        assert.strictEqual(v1CatalogGet.status, 200, 'GET /api/catalog/V1 must return 200');
+        assert.strictEqual(v1CatalogGet.json.product.range, 'curated');
+        assert(v1CatalogGet.json.product.decantPrices && v1CatalogGet.json.product.decantPrices['10ml'] > 0, 'V1 must expose curated decantPrices');
+        const archiveA1Res = await request('DELETE', '/api/products/A1', null, { Cookie: adminCookie });
+        assert.strictEqual(archiveA1Res.status, 200);
+        const archivedA1Get = await request('GET', '/api/catalog/A1');
+        assert.strictEqual(archivedA1Get.status, 404, 'Archived A1 must return 404 on GET /api/catalog/A1');
+        const restoreA1Res = await request('PUT', '/api/products/A1', { status: 'active' }, { Cookie: adminCookie });
+        assert.strictEqual(restoreA1Res.status, 200);
+        assert.strictEqual((await request('GET', '/api/catalog/A1')).status, 200);
+
+        // 6-status order taxonomy, legacy aliases, terminal lock & idempotent stock restoration
+        const b234Before = db.getStock()['NAT-234'];
+        const bA1Before = db.getStock().A1;
+        const cancelOrdRes = await request('POST', '/api/orders', {
+          customerName: 'Cancel Taxonomy Patron',
+          phone: '01799887766',
+          address: 'Banani',
+          city: 'Dhaka',
+          zone: 'inside_dhaka',
+          paymentMethod: 'cod',
+          items: [
+            { id: 'NAT-234-blend', blendOilIds: ['NAT-234'], format: 'Flacon (50ml)', qty: 2 },
+            { id: 'COMBO-DUO-M3', comboType: 'duo', comboIds: ['A1', 'A2'], isCombo: true, format: '2x 50ml Flacons', qty: 1 }
+          ]
+        });
+        assert.strictEqual(cancelOrdRes.status, 201);
+        const cancelOrdId = cancelOrdRes.json.order.orderId;
+        assert.strictEqual(db.getStock()['NAT-234'], b234Before - 2);
+        assert.strictEqual(db.getStock().A1, bA1Before - 1);
+
+        const legConfirm = await request('PUT', `/api/orders/${cancelOrdId}/status`, { status: 'confirmed' }, { Cookie: workerCookie });
+        assert.strictEqual(legConfirm.status, 200);
+        assert.strictEqual(legConfirm.json.order.status, 'paid');
+
+        const cancelPut = await request('PUT', `/api/orders/${cancelOrdId}/status`, { status: 'cancelled' }, { Cookie: workerCookie });
+        assert.strictEqual(cancelPut.status, 200);
+        assert.strictEqual(cancelPut.json.order.status, 'cancelled');
+        assert.strictEqual(cancelPut.json.order.stockRestored, true);
+        assert.strictEqual(db.getStock()['NAT-234'], b234Before);
+        assert.strictEqual(db.getStock().A1, bA1Before);
+
+        // Worker terminal lock & admin idempotent re-cancel
+        const workerLocked = await request('PUT', `/api/orders/${cancelOrdId}/status`, { status: 'paid' }, { Cookie: workerCookie });
+        assert.strictEqual(workerLocked.status, 403, 'Worker must not mutate terminal cancelled order');
+        await request('PUT', `/api/orders/${cancelOrdId}/status`, { status: 'refunded' }, { Cookie: adminCookie });
+        assert.strictEqual(db.getStock()['NAT-234'], b234Before, 'Repeat cancellation must never double-restore stock');
+
+        const trackCancelled = await request('GET', `/api/orders/track?orderId=${encodeURIComponent(cancelOrdId)}&phone=01799887766`);
+        assert.strictEqual(trackCancelled.status, 200);
+        assert.strictEqual(trackCancelled.json.tracking.status, 'cancelled');
+        assert.strictEqual(trackCancelled.json.tracking.stages.length, 5);
+        assert(/cancel/i.test(trackCancelled.json.tracking.statusLabel));
+
+        // Customers, Analytics, Settings & Staff
+        assert.strictEqual((await request('GET', '/api/customers', null, { Cookie: workerCookie })).status, 403);
+        const custList = await request('GET', '/api/customers', null, { Cookie: adminCookie });
+        assert.strictEqual(custList.status, 200);
+        assert(Array.isArray(custList.json.customers) && custList.json.customers.length > 0);
+        const newCust = await request('POST', '/api/customers', {
+          name: 'M3 Collector',
+          email: `m3.collector.${Date.now()}@example.com`,
+          phone: '01755001122',
+          notes: 'Initial note',
+          tags: ['VIP']
+        }, { Cookie: adminCookie });
+        assert.strictEqual(newCust.status, 201);
+        const updCust = await request('PUT', `/api/customers/${encodeURIComponent(newCust.json.customer.id)}`, {
+          notes: 'Updated M3 note',
+          tags: ['VIP', 'Oud']
+        }, { Cookie: adminCookie });
+        assert.strictEqual(updCust.status, 200);
+        assert.strictEqual(updCust.json.customer.notes, 'Updated M3 note');
+
+        const analyticsOk = await request('GET', '/api/analytics?range=30D&channel=all', null, { Cookie: adminCookie });
+        assert.strictEqual(analyticsOk.status, 200);
+        assert.strictEqual(typeof analyticsOk.json.totalRevenue, 'number');
+        assert.strictEqual(typeof analyticsOk.json.totalOrders, 'number');
+        assert(!JSON.stringify(analyticsOk.json).includes('Beacon, NY'));
+        const analyticsWeird = await request('GET', '/api/analytics?range=BOGUS&channel=weird', null, { Cookie: adminCookie });
+        assert.strictEqual(analyticsWeird.status, 200);
+
+        const settingsGet = await request('GET', '/api/admin/settings', null, { Cookie: adminCookie });
+        assert.strictEqual(settingsGet.status, 200);
+        assert.strictEqual(settingsGet.json.settings.currency, 'BDT');
+        assert.strictEqual(settingsGet.json.settings.timezone, 'Asia/Dhaka');
+        const settingsPut = await request('PUT', '/api/admin/settings', { storeName: 'Nefertum Atelier Gulshan' }, { Cookie: adminCookie });
+        assert.strictEqual(settingsPut.status, 200);
+        assert.strictEqual(settingsPut.json.settings.storeName, 'Nefertum Atelier Gulshan');
+
+        const staffRes = await request('GET', '/api/admin/staff', null, { Cookie: workerCookie });
+        assert.strictEqual(staffRes.status, 200);
+        assert(staffRes.json.staff.some(s => s.role === 'admin') && staffRes.json.staff.some(s => s.role === 'worker'));
+
+        // [F5-T2-02] Newsletter source XSS sanitization
+        const xssNewsEmail = `xss.m3.${Date.now()}@example.com`;
+        const xssNews = await request('POST', '/api/newsletter', {
+          email: xssNewsEmail,
+          source: '<script>alert(1)</script>footer',
+          consent: true
+        });
+        assert.strictEqual(xssNews.status, 201);
+        assert(!String(xssNews.json.subscriber.source || '').includes('<script>'), 'Newsletter source must strip HTML tags');
+
+        // M3 Frontend tracker & Firebase config assertions
+        assert(editorialJsText.includes("'delivered'") && editorialJsText.includes("normStatus === 'cancelled'"), 'editorial.js tracker must support 5 stages + cancelled');
+        const editorialCssText = fs.readFileSync(path.join(ROOT, 'assets', 'editorial.css'), 'utf8');
+        assert(editorialCssText.includes('repeat(5, 1fr)'), 'editorial.css .s-steps must use 5 columns');
+        const fbCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase-applet-config.json'), 'utf8'));
+        assert.strictEqual(fbCfg.firestoreDatabaseId, 'ai-studio-nerfertum-91db7763-faeb-4364-94f7-6580914789eb');
+        const fbBlueprint = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase-blueprint.json'), 'utf8'));
+        assert.deepStrictEqual(fbBlueprint.entities.Order.properties.status.enum, ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled']);
+        const fbClientTs = fs.readFileSync(path.join(ROOT, 'src', 'firebase', 'client.ts'), 'utf8');
+        assert(!fbClientTs.includes("'test', 'connection'"), 'src/firebase/client.ts must remove test/connection probe');
+        console.log('✔ M3 Backend APIs, Stock Persistence, Order Taxonomy, 5-Stage Tracker, Newsletter XSS & Firestore Config verified');
+
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();
       } catch (err) {
         reject(err);
       } finally {
+        server.closeAllConnections?.();
         server.close();
+        restoreDbSnapshot();
       }
     });
   });
