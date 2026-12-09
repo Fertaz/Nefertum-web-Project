@@ -17,7 +17,7 @@ function escapeHtml(str) {
 function formatBdtSimple(val) {
   const n = Number(val);
   if (!Number.isFinite(n) || n <= 0) return '—';
-  return `৳${Math.round(n).toLocaleString('en-IN')}`;
+  return `৳${Math.round(n).toLocaleString('en-BD')}`;
 }
 
 export function renderOfficialGoogleButtonHtml({ id = 'btn-google-signin', label = 'Sign in with Google' } = {}) {
@@ -331,7 +331,7 @@ export function createGoogleSheetsManager({ openOverlay, closeOverlays, showToas
           </tbody>
         </table>
       </div>
-      ${parsedItems.length > 25 ? `<p style="margin:6px 0 0;font-size:12px;color:var(--muted)">Showing first 25 of ${parsedItems.length.toLocaleString('en-IN')} parsed perfumes.</p>` : ''}
+      ${parsedItems.length > 25 ? `<p style="margin:6px 0 0;font-size:12px;color:var(--muted)">Showing first 25 of ${parsedItems.length.toLocaleString('en-BD')} parsed perfumes.</p>` : ''}
     ` : (ui.metadata && !ui.busyMessage
       ? '<p style="margin:8px 0 0;font-size:13px;color:var(--muted)">This tab has no perfume rows yet. Add a perfume row or export your current catalog below.</p>'
       : '');
@@ -340,7 +340,7 @@ export function createGoogleSheetsManager({ openOverlay, closeOverlays, showToas
       <div class="s-sheets-drive-list">
         ${ui.driveFiles.map(file => {
           const isSelected = ui.metadata?.spreadsheetId === file.id;
-          const mod = file.modifiedTime ? new Date(file.modifiedTime).toLocaleDateString() : '';
+          const mod = file.modifiedTime ? new Date(file.modifiedTime).toLocaleDateString('en-BD', { timeZone: 'Asia/Dhaka' }) : '';
           return `
             <button type="button" class="s-sheets-file-btn ${isSelected ? 'is-active' : ''}" data-drive-sheet-id="${escapeHtml(file.id)}">
               <span class="s-sheets-file-btn__name">${escapeHtml(file.name)}</span>
@@ -538,9 +538,9 @@ export function createGoogleSheetsManager({ openOverlay, closeOverlays, showToas
             <div class="s-form-group">
               <label for="sh-exp-scope">Perfumes to Include</label>
               <select class="s-input" id="sh-exp-scope">
-                <option value="current" ${ui.exportScope === 'current' ? 'selected' : ''}>Current Active Perfume List (${currentCount.toLocaleString('en-IN')} perfumes)</option>
+                <option value="current" ${ui.exportScope === 'current' ? 'selected' : ''}>Current Active Perfume List (${currentCount.toLocaleString('en-BD')} perfumes)</option>
                 <option value="default_100" ${ui.exportScope === 'default_100' ? 'selected' : ''}>Starter Showcase — First ${top100Count} Perfumes</option>
-                <option value="default_all" ${ui.exportScope === 'default_all' ? 'selected' : ''}>Full NEFERTUM Catalog (${defaultAllCount.toLocaleString('en-IN')} perfumes)</option>
+                <option value="default_all" ${ui.exportScope === 'default_all' ? 'selected' : ''}>Full NEFERTUM Catalog (${defaultAllCount.toLocaleString('en-BD')} perfumes)</option>
               </select>
             </div>
             <div class="s-sheets-actions-row">
@@ -743,19 +743,19 @@ export function createGoogleSheetsManager({ openOverlay, closeOverlays, showToas
       ui.errorMessage = '';
       ui.pendingConfirm = {
         title: 'Create New Google Spreadsheet',
-        summary: `This will create a new Google Sheet in your Google Drive and write ${items.length.toLocaleString('en-IN')} perfumes (plus 1 header row).`,
+        summary: `This will create a new Google Sheet in your Google Drive and write ${items.length.toLocaleString('en-BD')} perfumes (plus 1 header row).`,
         bullets: [
           `Spreadsheet Title: "${ui.exportTitle}"`,
           `Worksheet Tab: "${ui.exportTab}"`,
-          `Total Rows Written: ${rows.length.toLocaleString('en-IN')} rows × ${sdk.SHEET_HEADERS.length} columns`
+          `Total Rows Written: ${rows.length.toLocaleString('en-BD')} rows × ${sdk.SHEET_HEADERS.length} columns`
         ],
         confirmText: 'Confirm & Create Sheet',
         execute: async () => {
-          ui.busyMessage = `Creating "${ui.exportTitle}" and writing ${items.length.toLocaleString('en-IN')} perfumes…`;
+          ui.busyMessage = `Creating "${ui.exportTitle}" and writing ${items.length.toLocaleString('en-BD')} perfumes…`;
           render();
           try {
             const created = await sdk.createPerfumeSpreadsheet(getToken(), ui.exportTitle, ui.exportTab, rows);
-            ui.statusMessage = `Created "${created.title}" with ${created.updatedRows.toLocaleString('en-IN')} rows in tab "${created.tabTitle}".`;
+            ui.statusMessage = `Created "${created.title}" with ${created.updatedRows.toLocaleString('en-BD')} rows in tab "${created.tabTitle}".`;
             showToast?.(`Created Google Sheet "${created.title}"`);
             ui.activeSection = 'browse';
             await loadDriveFiles('');
@@ -781,19 +781,19 @@ export function createGoogleSheetsManager({ openOverlay, closeOverlays, showToas
       ui.errorMessage = '';
       ui.pendingConfirm = {
         title: 'Overwrite Existing Sheet Tab',
-        summary: `WARNING: This will clear all existing data in tab "${targetTab}" of "${targetTitle}" and replace it with ${items.length.toLocaleString('en-IN')} perfumes.`,
+        summary: `WARNING: This will clear all existing data in tab "${targetTab}" of "${targetTitle}" and replace it with ${items.length.toLocaleString('en-BD')} perfumes.`,
         bullets: [
           `Target Spreadsheet: "${targetTitle}"`,
           `Target Tab: "${targetTab}"`,
-          `Replacement Payload: ${rows.length.toLocaleString('en-IN')} rows (1 header + ${items.length.toLocaleString('en-IN')} perfumes)`
+          `Replacement Payload: ${rows.length.toLocaleString('en-BD')} rows (1 header + ${items.length.toLocaleString('en-BD')} perfumes)`
         ],
         confirmText: 'Confirm & Overwrite Tab',
         execute: async () => {
-          ui.busyMessage = `Writing ${rows.length.toLocaleString('en-IN')} rows to "${targetTab}"…`;
+          ui.busyMessage = `Writing ${rows.length.toLocaleString('en-BD')} rows to "${targetTab}"…`;
           render();
           try {
             const res = await sdk.overwriteSheetTabValues(getToken(), targetId, targetTab, rows);
-            ui.statusMessage = `Updated "${targetTitle}" (${targetTab}) with ${res.updatedRows.toLocaleString('en-IN')} rows.`;
+            ui.statusMessage = `Updated "${targetTitle}" (${targetTab}) with ${res.updatedRows.toLocaleString('en-BD')} rows.`;
             showToast?.(`Synced ${items.length} perfumes to Google Sheets`);
             ui.activeSection = 'browse';
             await loadTabRows(targetId, targetTab);

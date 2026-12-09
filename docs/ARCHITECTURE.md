@@ -9,7 +9,7 @@
 
 NEFERTUM is an atmospheric, high-craft luxury perfume house headquartered in Gulshan, Dhaka, Bangladesh. The digital flagship is architected to deliver a sensory, editorial-grade e-commerce experience fused with the operational power of an enterprise operations dashboard.
 
-This document articulates the complete technical architecture, component topologies, data models, state machines, and synthesis of UX patterns originating from the connected storefront (`assets/storefront.js`) and the editorial flagship engine (`assets/nefertum.js`).
+This document articulates the complete technical architecture, component topologies, data models, state machines, and synthesis of UX patterns originating from the connected storefront (`assets/storefront.js`) and the editorial flagship modules (`assets/editorial.js` and `assets/explore.js`).
 
 ```
 +-----------------------------------------------------------------------------------------+
@@ -40,7 +40,7 @@ This document articulates the complete technical architecture, component topolog
 
 ## 2. Dual-Flagship Topology
 
-The Nefertum repository unifies two high-craft web experiences under a single, cohesive codebase with zero runtime npm dependencies:
+The Nefertum repository unifies two high-craft web experiences under a single, cohesive codebase with zero Node.js server runtime frameworks (client bundles and verification scripts are managed via `package.json`):
 
 ### 2.1 Public Editorial Flagship (`/` or `index.html`)
 - **Visual Standard:** High-editorial luxury design system featuring fluid typography, warm papyrus surfaces (`#f4f1ea`), deep midnight ink (`#17140f`), and royal Egyptian gold accents (`#c59b27`).
@@ -55,9 +55,9 @@ The Nefertum repository unifies two high-craft web experiences under a single, c
 
 ## 3. Synthesis: Ideas from the Connected Storefront
 
-The evolution of Nefertum synthesizes the functional strengths of the connected storefront (`assets/storefront.js`) with the editorial visual craftsmanship of the flagship architecture (`assets/nefertum.js`):
+The evolution of Nefertum synthesizes the functional strengths of the connected storefront (`assets/storefront.js`) with the editorial visual craftsmanship of the flagship architecture (`assets/editorial.js` & `assets/explore.js`):
 
-| Feature / Domain | Connected Storefront (`storefront.js`) | Editorial Flagship (`nefertum.js`) | Impeccable Unified Architecture |
+| Feature / Domain | Connected Storefront (`storefront.js`) | Editorial Flagship (`editorial.js` / `explore.js`) | Impeccable Unified Architecture |
 | :--- | :--- | :--- | :--- |
 | **Brand Ranges** | 3 Ranges: Expressions, Atelier, Curated | Visual tabs in Vision section | Fully integrated across Fan Wall, Cascade, Vision tabs, and Modal inspection |
 | **Olfactory Families** | 6 Filter pills (Woody, Oriental, Floral, Fresh, Amber, Gourmand) | Mentioned in notes copy | Live reactive filter pills in `#vision-family-filters` with dynamic catalog reflow |
@@ -158,8 +158,9 @@ To guarantee instant load times and zero network image requests, all flacon visu
 
 ## 7. Performance & Zero-Dependency Model
 
-1. **Zero Runtime Dependencies:** The entire application runs directly in modern evergreen browsers using native web standards (ES6 Modules, CSS Custom Properties, IntersectionObserver, Canvas API, LocalStorage).
+1. **Zero Server Runtime Dependencies:** The public storefront and operations surface run on native web standards and bundled ES modules (`npm run build`), while `server.js` and `db.js` use zero external server frameworks.
 2. **Native Node.js HTTP Server (`server.js`):** Built strictly with `http`, `fs`, `path`, and `url` standard libraries. No Express, Fastify, or external middleware.
 3. **Automated Verification Harness:**
-   - Unit & Integrity Suite (`test.js`): Validates brand spellings, currency symbols, delivery math, catalog integrity, gradient syntax, and HTTP routes.
-   - Headless Edge/Chromium E2E Suite (`test-e2e.js`): Uses Chrome DevTools Protocol (CDP) to drive actual headless browser sessions, verifying DOM rendering, click physics, drawer animations, modal interactions, and admin routing.
+   - Build, Lint & Typecheck (`npm run build`, `npm run lint`, `npm run typecheck`): Compiles client/admin bundles and validates syntax, Firestore rules, and TypeScript types.
+   - Unit & Integrity Suite (`test.js`, `npm test`, `npm run test:all`): Validates brand spellings, currency symbols, delivery math, catalog integrity, gradient syntax, and HTTP routes.
+   - Playwright Chromium E2E Suite (`node test/e2e/run-e2e.mjs --tier=all`): Drives headless Chromium browser sessions across tiers, verifying DOM rendering, interactive flows, drawer animations, modal interactions, and admin routing.

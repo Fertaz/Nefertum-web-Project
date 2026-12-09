@@ -4,7 +4,7 @@ Dhaka, Bangladesh · Luxury Perfume House & In-House Atelier
 > *"The god of fragrance, reborn."*  
 > **Brand Wordmark:** `NEFERTUM` (Exact spelling: `N-E-F-E-R-T-U-M`)  
 > **Operating Hub:** Dhaka, Bangladesh (`Asia/Dhaka` timezone) · **Primary Currency:** Bangladeshi Taka (`৳` or `BDT`)  
-> **GitHub Repository:** [https://github.com/Fertaz/Nerfertum-web-Project](https://github.com/Fertaz/Nerfertum-web-Project)
+> **GitHub Repository:** [https://github.com/Fertaz/Nefertum-web-Project](https://github.com/Fertaz/Nefertum-web-Project)
 
 ---
 
@@ -103,15 +103,26 @@ Explore our in-depth architectural and operational guides in the `/docs` directo
 
 ## 🛠️ Running & Verification
 
-Zero runtime npm dependencies (built strictly with standard Node.js built-ins and modern vanilla web standards).
+Zero Node.js server runtime frameworks (`server.js` and `db.js` use standard Node.js built-ins), with client bundling and quality gates managed via `package.json` (`esbuild`, `eslint`, `typescript`, `firebase`, `react`, `motion`).
 
 ```bash
+# Install build & verification dependencies
+npm install
+
+# Bundle client/admin modules and verify syntax, lint, and types
+npm run build
+npm run lint
+npm run typecheck
+
 # Start local server (port 3000)
 node server.js
 
 # Run unit & brand integrity tests
-node test.js
+npm test
 
-# Run full Edge/Chromium headless browser E2E test via CDP
-node test-e2e.js
+# Run full unit + pricing + module test suite
+npm run test:all
+
+# Run full Playwright Chromium headless browser E2E test suite
+node test/e2e/run-e2e.mjs --tier=all
 ```

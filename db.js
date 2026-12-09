@@ -192,7 +192,7 @@ function ensureBootstrapUsers(targetDb) {
     if (!hasAdmin) {
       const adminEmail = String(process.env.NEFERTUM_ADMIN_EMAIL || '').trim().toLowerCase();
       const adminPassword = String(process.env.NEFERTUM_ADMIN_PASSWORD || '');
-      const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail);
+      const isValidEmail = /^[^\s@<>"'`\\]+@[^\s@<>"'`\\]+\.[^\s@<>"'`\\]{2,}$/.test(adminEmail);
       if (isValidEmail && adminPassword.length >= 12) {
         const salt = generateSalt();
         targetDb.users.push({
@@ -837,7 +837,7 @@ function validateCoupon(code, subtotal) {
   const cleanSubtotal = Math.max(0, Number(subtotal) || 0);
   const minOrder = Math.max(0, Number(coupon.minOrder ?? coupon.minSubtotal) || 0);
   if (cleanSubtotal < minOrder) {
-    throw new Error(`Order subtotal must be at least ৳${minOrder.toLocaleString('en-IN')} to apply ${coupon.code}`);
+    throw new Error(`Order subtotal must be at least ৳${minOrder.toLocaleString('en-BD')} to apply ${coupon.code}`);
   }
   let discountAmount = 0;
   if (coupon.type === 'percent') {
@@ -904,7 +904,7 @@ function upsertCoupon(adminUserId, payload = {}) {
     : (type === 'fixed' ? value : 0);
   const active = payload.active !== undefined ? Boolean(payload.active) : true;
   const description = String(payload.description || payload.label || '').trim().slice(0, 140) ||
-    (type === 'percent' ? `${value}% off orders ৳${minOrder.toLocaleString('en-IN')}+` : `Flat ৳${value} off orders ৳${minOrder.toLocaleString('en-IN')}+`);
+    (type === 'percent' ? `${value}% off orders ৳${minOrder.toLocaleString('en-BD')}+` : `Flat ৳${value} off orders ৳${minOrder.toLocaleString('en-BD')}+`);
 
   if (!Array.isArray(currentDb.coupons)) currentDb.coupons = [];
   const existingIdx = currentDb.coupons.findIndex(c => String(c.code || '').toUpperCase() === code);
@@ -1831,7 +1831,7 @@ function subscribeNewsletter(payload = {}) {
   const currentDb = loadDb();
   const rawEmail = typeof payload === 'string' ? payload : payload?.email;
   const cleanEmail = String(rawEmail || '').trim().toLowerCase();
-  if (!cleanEmail || cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+  if (!cleanEmail || cleanEmail.length > 254 || !/^[^\s@<>"'`\\]+@[^\s@<>"'`\\]+\.[^\s@<>"'`\\]{2,}$/.test(cleanEmail)) {
     const err = new Error('Please enter a valid email address');
     err.statusCode = 400;
     throw err;
@@ -1893,7 +1893,7 @@ function createCommission(userId, payload = {}) {
     throw err;
   }
   const cleanEmail = String(payload.email || '').trim().toLowerCase();
-  if (cleanEmail && (cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail))) {
+  if (cleanEmail && (cleanEmail.length > 254 || !/^[^\s@<>"'`\\]+@[^\s@<>"'`\\]+\.[^\s@<>"'`\\]{2,}$/.test(cleanEmail))) {
     const err = new Error('Invalid email address format');
     err.statusCode = 400;
     throw err;
@@ -1977,6 +1977,15 @@ function stripProductInternalCosts(prod, actorRole) {
   return safe;
 }
 
+function getCatalogProductOverride(id, canonicalId = null) {
+  const keys = [String(id || '').trim(), String(canonicalId || '').trim()].filter(Boolean);
+  if (keys.length === 0) return null;
+  const currentDb = loadDb();
+  return (currentDb.products || []).find(
+    p => p && keys.some(k => p.id === k || p.sku === k)
+  ) || null;
+}
+
 function getCustomProductById(id) {
   const cleanId = String(id || '').trim();
   if (!cleanId) return null;
@@ -2020,7 +2029,22 @@ function getCustomProductById(id) {
   }
 
   if (!found && !base) return null;
-  return stripProductInternalCosts({ ...(base || {}), ...(found || {}) }, 'customer');
+  const merged = { ...(base || {}), ...(found || {}) };
+  if (base && found && Number.isFinite(Number(found.sellPriceBdt)) && Number(found.sellPriceBdt) > 0) {
+    const overridden50 = Math.round(Number(found.sellPriceBdt));
+    if (base.sellPrices) {
+      merged.sellPrices = { ...base.sellPrices, ...(found.sellPrices || {}) };
+      if (!found.sellPrices?.['50ml']) {
+        merged.sellPrices['50ml'] = overridden50;
+      }
+    }
+    if (base.prices) {
+      merged.prices = { ...base.prices, ...(found.prices || {}) };
+      if (!found.prices?.flacon50 && base.prices.flacon50 !== undefined) merged.prices.flacon50 = overridden50;
+      if (!found.prices?.bottle && base.prices.bottle !== undefined) merged.prices.bottle = overridden50;
+    }
+  }
+  return stripProductInternalCosts(merged, 'customer');
 }
 
 function computeSold30AndReviewMaps(currentDb) {
@@ -2631,7 +2655,7 @@ function createCustomer(actorRole, payload = {}) {
     err.statusCode = 400;
     throw err;
   }
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email && !/^[^\s@<>"'`\\]+@[^\s@<>"'`\\]+\.[^\s@<>"'`\\]{2,}$/.test(email)) {
     const err = new Error('Invalid email address');
     err.statusCode = 400;
     throw err;
@@ -2940,6 +2964,7 @@ module.exports = {
   updateAdminProduct,
   updateProductStock,
   archiveAdminProduct,
+  getCatalogProductOverride,
   getCustomProductById,
   getCustomers,
   createCustomer,

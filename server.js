@@ -185,13 +185,13 @@ function escapeHtml(val) {
 }
 
 function formatBdt(n) {
-  return '৳' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+  return '৳' + Math.round(Number(n) || 0).toLocaleString('en-BD');
 }
 
 function renderInvoiceHtml(order) {
   const placedDate = order.placedAt
-    ? new Date(order.placedAt).toLocaleString('en-GB', {
-        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    ? new Date(order.placedAt).toLocaleString('en-BD', {
+        timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
       })
     : '—';
   const rawSub = order.rawSubtotal !== undefined
@@ -231,6 +231,9 @@ function renderInvoiceHtml(order) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Invoice ${escapeHtml(order.orderId)} — NEFERTUM Dhaka Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f4f1ea;
@@ -240,7 +243,7 @@ function renderInvoiceHtml(order) {
       --gold: #785904;
       --line: rgba(23, 20, 15, 0.14);
       --sans: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --serif: 'Newsreader', Georgia, serif;
+      --serif: 'Cormorant Garamond', Georgia, serif;
       --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     * { box-sizing: border-box; }
@@ -656,7 +659,27 @@ const server = http.createServer(async (req, res) => {
       // 0b. Single Product Details API
       if (req.method === 'GET' && cleanUrl.startsWith('/api/catalog/')) {
         const id = decodeURIComponent(cleanUrl.slice('/api/catalog/'.length));
-        const product = catalogService.getProductById(id) || db.getCustomProductById(id);
+        const catalogProd = catalogService.getProductById(id);
+        const override = db.getCatalogProductOverride(id, catalogProd?.id);
+        let product = null;
+        if (override && override.status === 'archived') {
+          product = null;
+        } else if (catalogProd) {
+          product = override ? { ...catalogProd, ...override } : catalogProd;
+          if (override && Number.isFinite(Number(override.sellPriceBdt)) && Number(override.sellPriceBdt) > 0) {
+            if (catalogProd.range === 'expressions' || catalogProd.range === 'atelier') {
+              product.sellPrices = { ...(catalogProd.sellPrices || {}), ...(override.sellPrices || {}) };
+              if (!override.sellPrices?.['50ml']) {
+                product.sellPrices['50ml'] = Math.round(Number(override.sellPriceBdt));
+              }
+            }
+            if (!override.startingPrice) {
+              product.startingPrice = catalogProd.decantPrices?.['5ml'] || product.sellPrices?.['6ml'] || Math.round(Number(override.sellPriceBdt));
+            }
+          }
+        } else {
+          product = db.getCustomProductById(id);
+        }
         if (!product) {
           return sendJson(res, 404, { ok: false, error: 'Product not found' });
         }

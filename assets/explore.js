@@ -123,7 +123,7 @@ export function formatBDT(value, { perMl = false, fallback = 'Price TBA' } = {})
   if (perMl) {
     return `৳${num.toFixed(2)}/ml`;
   }
-  return `৳${Math.round(num).toLocaleString('en-IN')}`;
+  return `৳${Math.round(num).toLocaleString('en-BD')}`;
 }
 
 function formatBdt(n) {
@@ -311,11 +311,11 @@ function populateCatalogs(items, { isDefault = true } = {}) {
   const countAt = document.getElementById('nf-count-atelier');
   const countCu = document.getElementById('nf-count-curated');
   const countVault = document.getElementById('nf-count-vault');
-  if (countAll) countAll.textContent = `(${CATALOG_DATA.all.length})`;
-  if (countExp) countExp.textContent = `(${CATALOG_DATA.expressions.length})`;
-  if (countAt) countAt.textContent = `(${CATALOG_DATA.atelier.length})`;
-  if (countCu) countCu.textContent = `(${CATALOG_DATA.curated.length})`;
-  if (countVault) countVault.textContent = `(${CATALOG_DATA.vault.length})`;
+  if (countAll) countAll.textContent = `(${CATALOG_DATA.all.length.toLocaleString('en-BD')})`;
+  if (countExp) countExp.textContent = `(${CATALOG_DATA.expressions.length.toLocaleString('en-BD')})`;
+  if (countAt) countAt.textContent = `(${CATALOG_DATA.atelier.length.toLocaleString('en-BD')})`;
+  if (countCu) countCu.textContent = `(${CATALOG_DATA.curated.length.toLocaleString('en-BD')})`;
+  if (countVault) countVault.textContent = `(${CATALOG_DATA.vault.length.toLocaleString('en-BD')})`;
 
   // Populate brand list and accords in filter drawer & sidebar
   renderBrandFilterOptions();
@@ -691,7 +691,7 @@ function renderExploreView() {
   // Results count
   const resultsCountEl = document.getElementById('nf-results-count');
   if (resultsCountEl) {
-    resultsCountEl.textContent = `${total.toLocaleString('en-IN')} flacons available`;
+    resultsCountEl.textContent = `${total.toLocaleString('en-BD')} flacons available`;
   }
 
   // Active filter tags
@@ -854,7 +854,7 @@ function renderActiveFilterTags() {
   }
   if (EXPLORE_STATE.isSellFilterActive || (EXPLORE_STATE.maxPrice && EXPLORE_STATE.maxPrice < 35000)) {
     const sMax = EXPLORE_STATE.sellMax !== null ? EXPLORE_STATE.sellMax : EXPLORE_STATE.maxPrice;
-    const sLabel = (EXPLORE_STATE.sellMin ? `৳${EXPLORE_STATE.sellMin.toLocaleString('en-IN')} – ` : '≤ ') + `৳${(sMax || 0).toLocaleString('en-IN')}`;
+    const sLabel = (EXPLORE_STATE.sellMin ? `৳${EXPLORE_STATE.sellMin.toLocaleString('en-BD')} – ` : '≤ ') + `৳${(sMax || 0).toLocaleString('en-BD')}`;
     tags.push({
       label: `Price (${EXPLORE_STATE.pricingTier}): ${sLabel}`,
       clear: () => {
@@ -1310,11 +1310,28 @@ window.selectNfImage = function(index) {
   });
 };
 
+function wirePdpWishBtn(p) {
+  const wishBtn = document.getElementById('nf-pdp-wish-btn');
+  if (!wishBtn || !p) return;
+  const syncWishState = wished => {
+    wishBtn.classList.toggle('is-wished', wished);
+    wishBtn.setAttribute('aria-pressed', wished ? 'true' : 'false');
+    wishBtn.innerHTML = wished ? '♥' : '♡';
+  };
+  syncWishState(EXPLORE_STATE.wishlist.has(p.id));
+  wishBtn.onclick = () => {
+    toggleWishlist(p.id);
+    syncWishState(EXPLORE_STATE.wishlist.has(p.id));
+  };
+}
+
 function updatePDPPriceDisplay() {
   const p = PDP_STATE.product;
   const priceEl = document.getElementById('nf-pdp-price');
   const regEl = document.getElementById('nf-pdp-regular-price');
   const ctaBtn = document.getElementById('nf-pdp-add-btn');
+
+  wirePdpWishBtn(p);
 
   if (p.priceOnRequest && PDP_STATE.format !== 'decant') {
     if (priceEl) priceEl.textContent = 'Price on Request';
@@ -1341,20 +1358,6 @@ function updatePDPPriceDisplay() {
   if (ctaBtn) {
     ctaBtn.innerHTML = `Add to Scent Bag — ${priceFormatted}`;
     ctaBtn.onclick = handlePDPAddToBag;
-  }
-
-  // Wire PDP wishlist button
-  const wishBtn = document.getElementById('nf-pdp-wish-btn');
-  if (wishBtn) {
-    const isWished = EXPLORE_STATE.wishlist.has(p.id);
-    wishBtn.classList.toggle('is-wished', isWished);
-    wishBtn.innerHTML = isWished ? '♥' : '♡';
-    wishBtn.onclick = () => {
-      toggleWishlist(p.id);
-      const nowWished = EXPLORE_STATE.wishlist.has(p.id);
-      wishBtn.classList.toggle('is-wished', nowWished);
-      wishBtn.innerHTML = nowWished ? '♥' : '♡';
-    };
   }
 }
 
@@ -1438,7 +1441,7 @@ function renderPDPSelectors() {
       </div>
     `;
   } else if (p.range === 'atelier') {
-    // Atelier: 50ml, 30ml, 6ml, 100ml matching flagship priority + Bespoke Blend Feature
+    // Atelier: 50ml, 30ml, 6ml, 100ml matching flagship priority + Custom Blend Feature
     const sizes = ['50ml', '30ml', '6ml', '100ml'];
     cardsHtml = sizes.map(s => {
       const pr = p.sellPrices?.[s] || (s === '50ml' ? p.startingPrice : Math.round((p.startingPrice || 750) * (s === '100ml' ? 1.73 : s === '30ml' ? 0.73 : 0.27)));
@@ -1452,7 +1455,7 @@ function renderPDPSelectors() {
       `;
     }).join('');
 
-    // Bespoke blending candidates: signature Atelier house formulations
+    // Custom blending candidates: signature Atelier house formulations
     const blendCandidates = CATALOG_DATA.atelier.filter(o => o.id !== p.id).slice(0, 16);
     const blendNotesHtml = blendCandidates.map(o => {
       const isSelected = EXPLORE_STATE.activeBlendOils.some(b => b.id === o.id);
@@ -1468,7 +1471,7 @@ function renderPDPSelectors() {
       </div>
       <details class="nf-blend-box" style="grid-column: 1 / -1; margin-top: 10px">
         <summary class="nf-blend-title" style="cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center">
-          <span>Desire a Bespoke Formulation? (+৳ 250)</span>
+          <span>Desire a Custom Formulation? (+৳ 250)</span>
           <span style="font-size:12px;color:var(--gold-text, #785904);font-weight:600">Select Notes ▾</span>
         </summary>
         <p style="font-size:12px;margin:8px 0 0;opacity:0.85">Combine this note with 1–2 other signature Atelier extracts for a personalized Dhaka-blended flacon:</p>
@@ -2029,7 +2032,7 @@ async function loadProductReviews(productId) {
       const body = escapeHtml(r.body || r.comment || '');
       const rating = Math.min(5, Math.max(1, Number(r.rating) || 5));
       const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
-      const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Verified Archive';
+      const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric' }) : 'Verified Archive';
 
       const fmtBadge = (r.format || r.formatPurchased)
         ? `<span class="nf-review-item__format s-mono">${escapeHtml(r.format || r.formatPurchased)}</span>`
@@ -2520,7 +2523,7 @@ async function bootstrapExplore() {
     if (draftAvail === 'decant') list = list.filter(i => Boolean(i.decantPrices));
     else if (draftAvail === 'tester') list = list.filter(itemHasTester);
 
-    applyBtn.textContent = `Apply Filters (${list.length.toLocaleString()} Flacons)`;
+    applyBtn.textContent = `Apply Filters (${list.length.toLocaleString('en-BD')} Flacons)`;
   }
 
   // Inspiration pills interactive synchronization
@@ -2647,7 +2650,7 @@ async function bootstrapExplore() {
       document.documentElement.removeAttribute('data-theme');
     }
     try {
-      localStorage.setItem('nefertum:theme', nextDark ? 'dark' : 'light');
+      sessionStorage.setItem('nefertum:theme', nextDark ? 'dark' : 'light');
     } catch (_) {}
     syncThemeControls(nextDark);
     if (window.NefertumFirebase?.getCurrentPatron?.()) {
@@ -2720,10 +2723,10 @@ async function bootstrapExplore() {
     syncFirebaseExploreState(window.NefertumFirebase.getCurrentPatron());
   }
 
-  // Initial theme check
+  // Initial theme check (tab-scoped so new tabs always boot in canonical Light theme)
   let savedTheme = 'light';
   try {
-    savedTheme = localStorage.getItem('nefertum:theme') || 'light';
+    savedTheme = sessionStorage.getItem('nefertum:theme') || 'light';
   } catch (_) {}
   if (savedTheme === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');

@@ -9,7 +9,7 @@
 
 In earlier iterations of the Nefertum web presence:
 - **Turn 3 (`assets/storefront.js`):** Developed a functional, connected luxury e-commerce storefront linked to the operations dashboard. Its core strengths were pragmatic taxonomy (6 olfactory family filter pills, 3 distinct ranges, multi-step custom fragrance briefs, Bangladesh courier calculations, and live invoice receipts).
-- **Turn 4 (`assets/nefertum.js` / `index.html`):** Transformed the public experience into an editorial digital flagship, featuring a 3D Hero Fan Wall, an HTML5 Canvas maceration simulator, layered marketplace cascades, split typography statements, and an interactive Scent Notes pyramid modal.
+- **Turn 4 (`assets/editorial.js` & `assets/explore.js` / `index.html`):** Transformed the public experience into an editorial digital flagship, featuring a 3D Hero Fan Wall, an HTML5 Canvas maceration simulator, layered marketplace cascades, split typography statements, and an interactive Scent Notes pyramid modal.
 
 The objective of this synthesis is to combine the best UX patterns, functional ideas, and tactical commerce features from the previous store page into the editorial flagship canvas—creating an impeccably documented, unified luxury digital flagship.
 

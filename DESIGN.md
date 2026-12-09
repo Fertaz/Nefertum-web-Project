@@ -269,7 +269,7 @@ The geometric vocabulary balances the timeless discipline of classical architect
 - **Quick Decant Popover:** Micro-popover attached to "+ Bag" action offering 2ml, 5ml, 10ml, 30ml, 50ml, 100ml options.
 
 ### bKash & Nagad Official Merchant Card
-- **Style:** Distinct sand card (`#eae4d8`) inside checkout drawer with official merchant numbers (`01711000000` / `01811000000`).
+- **Style:** Distinct sand card (`#eae4d8`) inside checkout drawer with official merchant numbers (`01712-345678` / `01912-876543`).
 - **Interactive Action:** 1-click "Copy Number" button with robust clipboard fallback (`document.execCommand`), QR indicator, and 3-step payment guide.
 
 ### Navigation & Command Center
@@ -296,4 +296,4 @@ The geometric vocabulary balances the timeless discipline of classical architect
 - **Don't** use garish neon checkout buttons, flash-sale countdown timers, or fake social proof notification popups.
 - **Don't** use Solar Crown Gold for generic long-form body text or large background fills (violates The Rarity of Gold Rule).
 - **Don't** expose internal merchant cost prices or B2B drum wholesale quotes in the consumer catalog filter drawer.
-- **Don't** introduce external npm runtime dependencies or heavy third-party UI component frameworks.
+- **Don't** introduce Node.js server runtime frameworks or heavy third-party UI component libraries beyond the lightweight `package.json` build/lint/typecheck/test tooling (`npm run build`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:all`).

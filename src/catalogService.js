@@ -94,7 +94,9 @@ function getItemEvaluatedSell(item, tier = 'starting') {
 
 function loadCatalogs() {
   try {
-    const csvPath = path.join(__dirname, '..', 'data', 'nerfertum_catalog_2026_unified.csv');
+    const primaryCsvPath = path.join(__dirname, '..', 'data', 'nefertum_catalog_2026_unified.csv');
+    const legacyCsvPath = path.join(__dirname, '..', 'data', 'nerfertum_catalog_2026_unified.csv');
+    const csvPath = fs.existsSync(primaryCsvPath) ? primaryCsvPath : legacyCsvPath;
     if (!fs.existsSync(csvPath)) {
       const jsonPath = path.join(__dirname, '..', 'assets', 'publicCatalog.json');
       if (fs.existsSync(jsonPath)) {

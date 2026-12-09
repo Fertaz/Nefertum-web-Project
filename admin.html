@@ -830,7 +830,8 @@
       gap: 4px;
       padding: 2px 9px;
       border-radius: 999px;
-      font-family: "IBM Plex Mono", monospace;
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums lining-nums;
       font-size: 11px;
       font-weight: 600;
       border: 1px solid var(--line);
@@ -1743,7 +1744,7 @@
               : `<span class="ops-pill ops-pill--navy">${escapeHtml((ord.paymentMethod || '').toUpperCase())}${pd.trxId ? ' · ' + escapeHtml(pd.trxId) : ' · PENDING TRX'}</span>`;
             const promoAmt = Number(ord.couponDiscount ?? ord.discountAmount ?? 0);
             const promoHtml = ord.couponCode
-              ? `<span class="ops-pill ops-pill--gold">${escapeHtml(ord.couponCode)} (-৳${promoAmt.toLocaleString()})</span>`
+              ? `<span class="ops-pill ops-pill--gold">${escapeHtml(ord.couponCode)} (-৳${promoAmt.toLocaleString('en-BD')})</span>`
               : '<span class="ops-muted" style="font-size:12px">—</span>';
             const giftHtml = ord.giftWrap
               ? `<div class="ops-accent" style="margin-top:4px;font-size:11px;font-weight:600">Gift Wrap (৳0)${ord.giftNote ? ': “' + escapeHtml(ord.giftNote) + '”' : ''}</div>`
@@ -1819,13 +1820,13 @@
           }
           let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Code</th><th>Privilege</th><th class="num">Min Order</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
           coupons.forEach(c => {
-            const valLabel = c.type === 'percent' ? `${c.value}% OFF` : `৳${Number(c.value).toLocaleString()} OFF`;
-            const capLabel = c.maxDiscount ? ` (cap ৳${Number(c.maxDiscount).toLocaleString()})` : '';
+            const valLabel = c.type === 'percent' ? `${c.value}% OFF` : `৳${Number(c.value).toLocaleString('en-BD')} OFF`;
+            const capLabel = c.maxDiscount ? ` (cap ৳${Number(c.maxDiscount).toLocaleString('en-BD')})` : '';
             html += `
               <tr data-coupon-row="${escapeHtml(c.code)}">
                 <td><span class="ops-pill ops-pill--gold">${escapeHtml(c.code)}</span></td>
                 <td><strong>${escapeHtml(valLabel)}${escapeHtml(capLabel)}</strong><div class="ops-muted" style="font-size:12px">${escapeHtml(c.label || '')}</div></td>
-                <td class="num">৳${Number(c.minSubtotal || 0).toLocaleString()}</td>
+                <td class="num">৳${Number(c.minSubtotal || 0).toLocaleString('en-BD')}</td>
                 <td><span class="ops-pill">${c.active ? 'ACTIVE' : 'PAUSED'}</span></td>
                 <td style="display:flex;gap:6px">
                   <button type="button" class="ops-btn ops-btn--ghost btn-toggle-coupon" data-code="${escapeHtml(c.code)}" data-next-active="${c.active ? 'false' : 'true'}" data-type="${escapeHtml(c.type)}" data-value="${escapeHtml(c.value)}" data-min="${escapeHtml(c.minSubtotal || 0)}" data-max="${escapeHtml(c.maxDiscount || '')}" data-label="${escapeHtml(c.label || '')}">${c.active ? 'Pause' : 'Activate'}</button>

@@ -21,9 +21,7 @@ import {
   easeOutExpo,
   easeInOutExpo,
   easeOutPower3,
-  easeOutBack,
-  computeScrollProgress,
-  computeMarqueeStep
+  computeScrollProgress
 } from './editorial-motion-math.js';
 
 function prefersReducedMotion() {
@@ -646,71 +644,7 @@ function initPromiseScrollEngine() {
 }
 
 // ============================================================================
-// 7. VELOCITY-REACTIVE PATRON REVIEWS MARQUEE (EXACT PHYSICS)
-// ============================================================================
-function initVelocityMarquee() {
-  const wrap = document.querySelector('.s-marquee');
-  const track = document.getElementById('reviews-marquee-track');
-  if (!wrap || !track || prefersReducedMotion()) return;
-
-  // Hand off transform animation from static CSS to rAF physics engine
-  track.classList.add('is-js-driven');
-
-  let x = 0;
-  let dir = -1;
-  let velocityBoost = 0;
-  let hoverTarget = 1;
-  let hoverScale = 1;
-  let lastScrollY = window.scrollY;
-  let lastTime = performance.now();
-
-  wrap.addEventListener('pointerenter', () => {
-    hoverTarget = 0.14;
-  });
-  wrap.addEventListener('pointerleave', () => {
-    hoverTarget = 1;
-  });
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      const delta = window.scrollY - lastScrollY;
-      lastScrollY = window.scrollY;
-      if (Math.abs(delta) > 0.5) {
-        dir = delta > 0 ? -1 : 1;
-        velocityBoost = Math.min(Math.abs(delta) * 0.32, 11);
-      }
-    },
-    { passive: true }
-  );
-
-  function frame(now) {
-    const dt = now - lastTime;
-    lastTime = now;
-    hoverScale = lerp(hoverScale, hoverTarget, 0.09);
-
-    const halfWidth = track.scrollWidth / 2;
-    if (halfWidth > 50) {
-      const next = computeMarqueeStep({
-        x,
-        halfWidth,
-        dir,
-        velocityBoost,
-        hoverScale,
-        dtMs: dt,
-        baseSpeed: 0.62
-      });
-      x = next.x;
-      velocityBoost = next.velocityBoost;
-      track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
-    }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
-
-// ============================================================================
-// 8. MONUMENTAL FOOTER WORDMARK LETTER RISE
+// 7. MONUMENTAL FOOTER WORDMARK LETTER RISE
 // ============================================================================
 function initFooterWordmark() {
   const wordmark = document.querySelector('.s-footer__wordmark');

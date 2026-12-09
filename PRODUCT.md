@@ -36,7 +36,7 @@ Unlike mass-market perfume retailers or opaque clone sellers, NEFERTUM positions
 ## Capabilities and Constraints
 
 - **Dual-Surface Architecture:** Single unified repository serving the public editorial luxury flagship (at `/`) and the operations administration dashboard (at `/admin`).
-- **Zero Runtime Dependencies:** Built strictly with standard Node.js built-ins and vanilla web standards (HTML5 Canvas, CSS custom properties, ES modules).
+- **Zero Server Runtime Dependencies:** The Node.js server (`server.js`, `db.js`) runs strictly on standard built-ins without Express or middleware frameworks; client bundles and verification gates use `package.json` tooling (`esbuild`, `eslint`, `typescript`, `react`, `firebase`, `motion`) via `npm run build`.
 - **Olfactory Taxonomy:** 3-tier scent pyramid (Top Notes: 0–15m, Heart Notes: 15m–4h, Base Notes: 4–24h+), concentration descriptors, format options (Full Flacon Bottle, 10ml Travel Decant, 2ml Discovery Sample), and 6 olfactory families (`Woody`, `Oriental`, `Floral`, `Fresh`, `Amber`, `Gourmand`).
 - **Form & Contact Validation:** Bangladesh phone number regex enforcement (`^(?:\+?880|0)?1[3-9]\d{8}$`).
 - **Order Security:** Tamper-proof alphanumeric receipt generation (`NF-DHAKA-XXXXXX`).
@@ -53,19 +53,19 @@ Unlike mass-market perfume retailers or opaque clone sellers, NEFERTUM positions
 
 ## Evidence on Hand
 
-- **Production Codebase:** Zero-dependency Node.js server in [`server.js`](file:///C:/Users/Fertaz.LAPTOP-0SRSTV72/.gemini/antigravity/scratch/nefertum/server.js).
-- **Catalog Dataset:** 25 structured luxury fragrance profiles with full scent pyramids in [`assets/art.js`](file:///C:/Users/Fertaz.LAPTOP-0SRSTV72/.gemini/antigravity/scratch/nefertum/assets/art.js).
-- **Editorial Storefront:** 20 interactive architectural sections in [`index.html`](file:///C:/Users/Fertaz.LAPTOP-0SRSTV72/.gemini/antigravity/scratch/nefertum/index.html).
-- **Operations Dashboard:** Enterprise operations dashboard in [`admin.html`](file:///C:/Users/Fertaz.LAPTOP-0SRSTV72/.gemini/antigravity/scratch/nefertum/admin.html).
-- **Automated Verification:** 100% passing unit integrity suite [`test.js`](file:///C:/Users/Fertaz.LAPTOP-0SRSTV72/.gemini/antigravity/scratch/nefertum/test.js) and headless Edge browser CDP suite [`test-e2e.js`](file:///C:/Users/Fertaz.LAPTOP-0SRSTV72/.gemini/antigravity/scratch/nefertum/test-e2e.js).
-- **Remote Source:** Version-controlled private GitHub repository at [https://github.com/Fertaz/Nerfertum-web-Project](https://github.com/Fertaz/Nerfertum-web-Project).
+- **Production Codebase:** Zero-framework Node.js server in [`server.js`](server.js).
+- **Catalog Dataset:** 2,078 structured luxury fragrance SKUs in [`assets/publicCatalog.json`](assets/publicCatalog.json) with curated fallback profiles in [`assets/art.js`](assets/art.js).
+- **Editorial Storefront:** Interactive architectural sections and full Explore/PDP overlay in [`index.html`](index.html).
+- **Operations Dashboard:** Enterprise operations dashboard in [`admin.html`](admin.html).
+- **Automated Verification:** Passing unit integrity suite [`test.js`](test.js) (`npm test` / `npm run test:all`) and Playwright Chromium E2E suite [`test/e2e/run-e2e.mjs`](test/e2e/run-e2e.mjs) (`node test/e2e/run-e2e.mjs --tier=all`).
+- **Remote Source:** Version-controlled GitHub repository at [https://github.com/Fertaz/Nefertum-web-Project](https://github.com/Fertaz/Nefertum-web-Project).
 
 ## Product Principles
 
 1. **Radical Transparency & Provenance:** Never obfuscate or mislead on product origins. Third-party niche bottles, inspired tribute formulations, and in-house custom series orders remain distinctly identified across every view.
 2. **Atmospheric Sensory Immersion:** Visual, tactile, and typographic design must honor the sacred ritual of scent—utilizing natural papyrus textures, midnight inks, warm golds, and deliberate motion.
 3. **Frictionless Bangladesh Operations:** Remove friction for Bangladeshi patrons through native BDT (`৳`) pricing, local courier calculations, familiar mobile payment options (bKash, Nagad), and real-time order confirmation receipts.
-4. **Architectural Purity & Zero Bloat:** Maintain peak speed, resilience, and maintainability by using clean web standards and zero external npm runtime dependencies.
+4. **Architectural Purity & Zero Server Bloat:** Maintain peak speed, resilience, and maintainability by using clean web standards, zero Node.js server runtime frameworks, and deterministic `npm run build` client bundles.
 
 ## Accessibility & Inclusion
 

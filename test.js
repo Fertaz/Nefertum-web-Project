@@ -75,7 +75,7 @@ async function runTests() {
   assert(html.includes('Extrait') && html.includes('Eau de Parfum'), 'Concentrations Extrait and Eau de Parfum must be present');
   assert(html.includes('Flacon') || html.includes('Bottle'), 'Bottle format must be supported');
   assert(html.includes('Decant'), 'Decant format must be supported');
-  assert(html.includes('Sample'), 'Sample format must be supported');
+  assert(html.includes('2ml') && html.includes('Decant'), 'Sample / Decant atomizer format (2ml–10ml) must be supported');
   console.log('✔ Scent notes pyramid (Top, Heart, Base), concentrations, and formats verified');
 
   // Delivery & Payments
@@ -86,47 +86,42 @@ async function runTests() {
   assert(html.includes('Nagad'), 'Payment: Nagad must be present');
   console.log('✔ Bangladesh delivery rates (৳80 / ৳150) and payment gateways (COD, bKash, Nagad) verified');
 
-  // Architectural Structural Sections
+  // Architectural Structural Sections (Live Editorial + Explore/PDP DOM)
   const architecturalSections = [
-    'class="hero"',
-    'class="fan"',
-    'class="market wrap"',
-    'class="cascade"',
-    'class="studio wrap"',
-    'class="trust wrap"',
-    'class="marquee"',
-    'class="journey"',
-    'class="people"',
-    'class="stories wrap"',
-    'class="bento"',
-    'class="collection wrap"',
-    'class="rail"',
-    'class="gallery"',
-    'class="wall wrap"',
-    'class="membership wrap"',
-    'class="plans"',
-    'class="band wrap"',
-    'class="closing wrap"',
-    'class="footer wrap"'
+    'class="s-hero"',
+    'id="shop"',
+    'id="about"',
+    'class="s-values"',
+    'class="s-cats"',
+    'id="best"',
+    'id="atelier-feature"',
+    'id="gallery"',
+    'class="s-reviews"',
+    'class="s-promise"',
+    'class="s-footer"',
+    'id="nf-explore-overlay"',
+    'id="nf-pdp-overlay"'
   ];
   for (const sec of architecturalSections) {
     assert(html.includes(sec), `Architectural structural element missing: ${sec}`);
   }
   console.log(`✔ All ${architecturalSections.length} architectural sections verified in Nefertum DOM`);
 
-  // Section 11: The Scent Sizes (15ml, 30ml, 50ml without /mo)
-  assert(html.includes('The Scent Sizes'), 'Section 11 title must be The Scent Sizes');
-  assert(html.includes('data-size="15ml"'), '15ml flacon size must be present in Section 11');
-  assert(html.includes('data-size="30ml"'), '30ml flacon size must be present in Section 11');
-  assert(html.includes('data-size="50ml"'), '50ml flacon size must be present in Section 11');
-  assert(html.includes('btn-select-size'), 'Section 11 must provide size selection actions');
-  assert(!html.includes('/mo'), 'Subscription /mo pricing must be completely removed from Section 11');
+  // Storefront Atelier Custom Series & PDP Vessel Sizes (6ml, 30ml, 50ml, 100ml without /mo)
+  const exploreJsEarly = fs.readFileSync(path.join(ROOT, 'assets/explore.js'), 'utf8');
+  assert(html.includes('id="atelier-feature"'), 'Storefront must contain #atelier-feature section');
+  assert(html.includes('id="modal-atelier"'), 'Storefront must contain #modal-atelier commission modal');
+  assert(html.includes('id="nf-pdp-selectors"'), 'PDP must contain #nf-pdp-selectors vessel grid');
+  for (const sz of ['6ml', '30ml', '50ml', '100ml']) {
+    assert(exploreJsEarly.includes(`'${sz}'`), `Explore PDP must support ${sz} flacon/oil vessel size`);
+  }
+  assert(!html.includes('/mo'), 'Subscription /mo pricing must be completely removed from storefront');
   assert(!html.includes('Fragverse BD Reference'), 'Fragverse BD reference must be completely removed');
   assert(!html.includes('Gesso'), 'Gesso references must be completely removed from index.html');
-  assert(!html.includes('The Atelier Bespoke Journey'), 'Bespoke journey must be replaced with in-house custom series');
-  assert(html.includes('In-House Atelier Custom Series'), 'In-House Atelier Custom Series must be present in index.html');
-  assert(!html.toLowerCase().includes('bespoke'), 'Term bespoke must be completely eliminated from customer-facing index.html');
-  console.log('✔ The Scent Sizes (15ml, 30ml Popular, 50ml Grand Extrait), in-house custom series, and reference removal verified');
+  assert(!html.includes('The Atelier Bespoke Journey'), 'Custom journey must not use deprecated wording');
+  assert(html.includes('Atelier <em>Custom Series</em>') && html.includes('In-House Dhaka Custom Series'), 'Atelier Custom Series must be present in index.html');
+  assert(!/bespoke/i.test(html), 'Term bespoke must be completely eliminated from customer-facing index.html');
+  console.log('✔ Atelier Custom Series, vessel sizes (6ml, 30ml, 50ml, 100ml), and reference removal verified');
 
   // 2. Asset Integrity Checks
   const requiredAssets = [
@@ -216,33 +211,30 @@ async function runTests() {
   assert.strictEqual(atelierIds.length, uniqueAtelierIds.size, 'Atelier range must have unique IDs without collisions');
   console.log('✔ Vision panel range datasets and olfactory family taxonomy verified with zero ID collisions');
 
-  // Verify Olfactory Family Filters & Atelier Brief DOM scaffolding
-  assert(html.includes('id="vision-family-filters"'), 'DOM must contain olfactory family filters bar');
+  // Verify Olfactory Family Filters & Atelier Brief live DOM
+  assert(html.includes('id="family-filter-select"'), 'DOM must contain #family-filter-select');
   for (const fam of validFamilies) {
-    assert(html.includes(`data-family="${fam}"`), `DOM must contain family filter pill for ${fam}`);
+    assert(html.includes(`value="${fam}"`), `DOM must contain family filter option for ${fam}`);
   }
   assert(html.includes('id="atelier-occasion"'), 'Atelier form must include occasion selector');
-  assert(html.includes('id="atelier-notes-pref"'), 'Atelier form must include notes preference input');
+  assert(html.includes('id="atelier-notes"'), 'Atelier form must include notes preference textarea');
   assert(html.includes('id="atelier-email"'), 'Atelier form must include email input');
-  console.log('✔ Olfactory family filter pills and enriched Atelier consultation brief DOM verified');
+  console.log('✔ Olfactory family filter options and enriched Atelier consultation brief DOM verified');
 
   // Olfactory Ritual Engine & Scent Matcher Tests
   const { matchFragrances, RITUAL_VIBE_KEYWORDS } = await import('./assets/editorial-logic.js');
 
-  // DOM Scaffolding for Olfactory Ritual Modal & Triggers
-  assert(html.includes('id="modal-ritual"'), 'index.html must contain #modal-ritual');
+  // Live DOM & Renderer for Olfactory Ritual Modal & Triggers
+  const editorialJsContentEarly = fs.readFileSync(path.join(ROOT, 'assets/editorial.js'), 'utf8');
+  assert.strictEqual(html.split('id="modal-ritual"').length - 1, 1, 'index.html must contain unique #modal-ritual');
+  assert(html.includes('id="hero-open-ritual"'), 'index.html must contain #hero-open-ritual trigger');
   assert(html.includes('id="btn-open-ritual"'), 'index.html must contain #btn-open-ritual trigger in collection');
-  assert(html.includes('data-open-ritual'), 'index.html must contain data-open-ritual triggers');
-  assert(html.includes('id="ritual-title"'), 'Ritual modal must contain ritual title');
-  assert(html.includes('data-vibe="sovereign"'), 'Ritual must contain sovereign vibe option');
-  assert(html.includes('data-vibe="radiant"'), 'Ritual must contain radiant vibe option');
-  assert(html.includes('data-vibe="meditative"'), 'Ritual must contain meditative vibe option');
-  assert(html.includes('data-vibe="enigmatic"'), 'Ritual must contain enigmatic vibe option');
-  assert(html.includes('data-occasion="evening"'), 'Ritual must contain evening occasion option');
-  assert(html.includes('data-occasion="daily"'), 'Ritual must contain daily occasion option');
-  assert(html.includes('data-format="bottle"'), 'Ritual must contain bottle format option');
-  assert(html.includes('data-format="decant"'), 'Ritual must contain decant format option');
-  assert(html.includes('id="ritual-results-grid"'), 'Ritual must contain results grid');
+  assert(html.includes('id="footer-open-ritual"'), 'index.html must contain #footer-open-ritual trigger in footer');
+  assert(html.includes('id="ritual-modal-title"'), 'Ritual modal must contain #ritual-modal-title');
+  assert(html.includes('id="ritual-body"'), 'Ritual modal must contain #ritual-body');
+  for (const token of ['data-rvibe="sovereign"', 'data-rvibe="radiant"', 'data-rvibe="meditative"', 'data-rvibe="enigmatic"', 'data-rocc="evening"', 'data-rocc="daily"', 'data-rfmt="bottle"', 'data-rfmt="decant"']) {
+    assert(editorialJsContentEarly.includes(token), `editorial.js must render ritual option ${token}`);
+  }
 
   // Tag Intersection Matcher Unit Tests
   const sovereignEveningBottle = matchFragrances({ vibe: 'sovereign', occasion: 'evening', format: 'bottle' });
@@ -302,16 +294,18 @@ async function runTests() {
   assert(profileHtmlF1.includes('data-metric="sillage"'), 'Profile markup must include data-metric=sillage');
   assert(profileHtmlF1.includes('data-metric="longevity"'), 'Profile markup must include data-metric=longevity');
 
-  // 3. Collection Rail Cards DOM Scaffolding in index.html
-  const railCardIds = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'];
-  for (const id of railCardIds) {
-    assert(html.includes(`data-fragrance-id="${id}"`), `Collection rail must contain profile for fragrance ${id}`);
+  // 3. Live PDP Dual Progress Bars in index.html & Profile HTML Generator
+  for (const id of ['F1', 'F2', 'F3', 'F4', 'F5', 'F6']) {
+    const pHtml = createFragranceProfileHTML(id, FRAGRANCES[id]);
+    assert(pHtml.includes(`data-fragrance-id="${id}"`), `createFragranceProfileHTML must render profile for ${id}`);
+    assert(pHtml.includes('class="work__meter-fill"'), `createFragranceProfileHTML must render .work__meter-fill for ${id}`);
   }
-  assert(html.includes('Sillage Projection'), 'Collection rail must display Sillage Projection header/title');
-  assert(html.includes('Longevity Profile'), 'Collection rail must display Longevity Profile header/title');
-  assert(html.includes('aria-label="Sillage Projection:'), 'Collection rail must contain accessible sillage ARIA labels');
-  assert(html.includes('aria-label="Longevity Profile:'), 'Collection rail must contain accessible longevity ARIA labels');
-  assert(html.includes('class="work__meter-fill'), 'Collection rail must contain progress meter fill bars');
+  assert(html.includes('id="nf-metric-sill-bar"'), 'PDP must contain #nf-metric-sill-bar progressbar');
+  assert(html.includes('id="nf-metric-long-bar"'), 'PDP must contain #nf-metric-long-bar progressbar');
+  assert(html.includes('Sillage Projection'), 'PDP must display Sillage Projection label');
+  assert(html.includes('Longevity Profile'), 'PDP must display Longevity Profile label');
+  assert(html.includes('aria-label="Sillage Projection"'), 'PDP must contain accessible sillage ARIA label');
+  assert(html.includes('aria-label="Longevity Profile"'), 'PDP must contain accessible longevity ARIA label');
 
   // 4. CSS Styling Verification in assets/editorial.css
   const editorialCssContent = fs.readFileSync(path.join(ROOT, 'assets/editorial.css'), 'utf8');
@@ -419,14 +413,13 @@ async function runTests() {
         assert(!bundleJs.includes('dock__upgrade'), 'index bundle must not contain active dock__upgrade');
         console.log('✔ Complete absence of Planning & Billing verified across admin.html, settings, help, and index bundles');
 
-        // 7. Storefront Auth & Account Modals in index.html
-        assert(html.includes('id="auth-modal"'), 'index.html must contain auth-modal');
-        assert(html.includes('id="account-portal-modal"'), 'index.html must contain account-portal-modal');
-        assert(html.includes('id="order-chat-modal"'), 'index.html must contain order-chat-modal');
+        // 7. Storefront Auth & Account Modal, Stock Status & Patron Impressions in Live DOM
+        assert(html.includes('id="modal-auth"'), 'index.html must contain #modal-auth');
+        assert(html.includes('id="auth-modal-body"'), 'index.html must contain #auth-modal-body');
         assert(html.includes('id="nav-auth-btn"'), 'index.html must contain nav-auth-btn in header');
-        assert(html.includes('In Stock · Dhaka Atelier Reserve'), 'Notes modal or script must state stock availability');
-        assert(html.includes('verified patron reviews'), 'Notes modal or script must state patron ratings');
-        console.log('✔ Storefront login modal, account portal, order chat, stock status, and ratings verified');
+        assert(exploreJsEarly.includes('In Stock (Dhaka Reserve)'), 'explore.js PDP must state In Stock (Dhaka Reserve)');
+        assert(html.includes('id="nf-pdp-reviews-section"'), 'index.html PDP must contain #nf-pdp-reviews-section');
+        console.log('✔ Storefront auth/account modal, stock status, and patron impressions section verified');
 
         // 8. REST API & RBAC Security Integrity Suite
         function request(method, urlPath, payload = null, headers = {}) {
@@ -727,18 +720,18 @@ async function runTests() {
         console.log('✔ Authoritative Delivery Zone Engine & Anti-Tamper Cross-Validation verified');
 
         // 8l. Olfactory Note Search DOM & Quick Accords Verification
-        assert(html.includes('id="olfactory-search-input"'), 'Olfactory note search input must be present in Section 5');
-        assert(html.includes('id="btn-clear-note-search"'), 'Clear search button must be present in Section 5');
-        assert(html.includes('data-accord="Oud"'), 'Sylhet Oud quick accord chip must be present');
-        assert(html.includes('data-accord="Blue Lotus"'), 'Blue Lotus quick accord chip must be present');
-        assert(html.includes('data-accord="Rose"'), 'Taif Rose quick accord chip must be present');
-        console.log('✔ Olfactory Note Search & Quick Accord Presets verified in Section 5 DOM');
+        assert(html.includes('id="header-search-input"'), 'Storefront header search input must be present');
+        assert(html.includes('id="nf-search-input"'), 'Explore search input must be present');
+        assert(html.includes('id="nf-search-clear"'), 'Explore clear search button must be present');
+        assert(html.includes('id="nf-sidebar-accords"'), 'Explore sidebar accords cloud must be present');
+        assert(html.includes("filterByAccord('Oud')"), 'Oud quick accord chip must be present');
+        assert(html.includes("filterByAccord('Rose')"), 'Rose quick accord chip must be present');
+        console.log('✔ Olfactory Note Search & Quick Accord Presets verified in live DOM');
 
-        // 8m. The Collector\'s Duet Haute Parfumerie Presentation
-        assert(html.includes("The Collector's Duet"), "Section 10 and Modal must feature 'The Collector's Duet'");
-        assert(html.includes("Atelier Duet Courtesy"), "Modal must feature Atelier Duet Courtesy phrasing");
-        assert(html.includes('id="combo-visual-preview"'), 'Modal must feature side-by-side dual flacon visual preview');
-        console.log("✔ The Collector's Duet Haute Parfumerie Presentation verified");
+        // 8m. Signature Duet / Triptych & Custom Blend Presentation
+        assert(editorialJsContent.includes('Signature Duet / Triptych'), 'editorial.js must feature Signature Duet / Triptych savings');
+        assert(exploreJsEarly.includes('nf-blend-box'), 'explore.js PDP must feature custom blend pairing box');
+        console.log('✔ Signature Duet / Triptych & Custom Blend Presentation verified');
 
         // 8n. Concierge Chat Distillation & Bidirectional Atelier Messaging
         // Verify complete removal of small white floating chat box from admin.html
@@ -879,12 +872,12 @@ async function runTests() {
         }
 
         const latestIndexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-        assert(latestIndexHtml.includes('id="promo-ribbon"') && latestIndexHtml.includes('DECANT8'), 'Storefront must feature DECANT8 promo ribbon');
+        assert(latestIndexHtml.includes('DECANT8'), 'Storefront must feature DECANT8 promo privilege');
         assert(latestIndexHtml.includes('id="tab-vault"'), 'Storefront must include Decant Vault & Houses tab');
-        assert(latestIndexHtml.includes('id="modal-search"'), 'Storefront must include Instant Search modal');
-        assert(latestIndexHtml.includes('id="modal-brands"'), 'Storefront must include A-Z Brand Directory modal');
-        assert(latestIndexHtml.includes('id="wardrobe-drawer"'), 'Storefront must include Persistent Scent Wardrobe drawer');
-        assert(latestIndexHtml.includes('id="modal-order-track"'), 'Storefront must include Public Order Tracker modal');
+        assert(latestIndexHtml.includes('id="header-search-input"'), 'Storefront must include Instant Header Search');
+        assert(latestIndexHtml.includes('id="nf-brand-list-scroll"'), 'Explore drawer must include A-Z Brand Directory');
+        assert(latestIndexHtml.includes('id="nf-nav-wishlist"'), 'Explore sidebar must include Persistent Wishlist / Wardrobe');
+        assert(latestIndexHtml.includes('id="modal-track"'), 'Storefront must include Public Order Tracker modal');
         assert(!latestIndexHtml.includes('id="theme-btn"') && !latestIndexHtml.includes('data-theme="dark"'), 'Storefront must strictly retain Hallmark Atelier Light default theme without dark toggle');
         console.log('✔ 7-Step Decant Size Ladder (2ml/5ml/8ml/10ml/15ml/30ml/50ml+), V1-V10 Vault SKUs & Hallmark Light theme lock verified');
 
@@ -1599,6 +1592,59 @@ async function runTests() {
         const fbClientTs = fs.readFileSync(path.join(ROOT, 'src', 'firebase', 'client.ts'), 'utf8');
         assert(!fbClientTs.includes("'test', 'connection'"), 'src/firebase/client.ts must remove test/connection probe');
         console.log('✔ M3 Backend APIs, Stock Persistence, Order Taxonomy, 5-Stage Tracker, Newsletter XSS & Firestore Config verified');
+
+        // 10. M4 Design Tokens, Accessibility, Brand Consistency, Repo Hygiene & M3-Follow-up Regressions
+        const idMatches = [...latestIndexHtml.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+        const seenIds = new Set();
+        const duplicateIds = [];
+        for (const idVal of idMatches) {
+          if (seenIds.has(idVal)) duplicateIds.push(idVal);
+          seenIds.add(idVal);
+        }
+        assert.deepStrictEqual(duplicateIds, [], `index.html must have zero duplicate DOM IDs, found: ${duplicateIds.join(', ')}`);
+        assert(!latestIndexHtml.includes('hidden style="display:none"'), 'index.html must not contain hidden continuity scaffolding blocks');
+
+        const publicCatalogRaw = fs.readFileSync(path.join(ROOT, 'assets', 'publicCatalog.json'), 'utf8');
+        const exploreCssText = fs.readFileSync(path.join(ROOT, 'assets', 'explore.css'), 'utf8');
+        const fragranceStatsText = fs.readFileSync(path.join(ROOT, 'src', 'data', 'fragranceStats.js'), 'utf8');
+        assert(!/nerfertum/i.test(latestIndexHtml), 'index.html must contain zero Nerfertum brand typos');
+        assert(!/nerfertum/i.test(publicCatalogRaw), 'publicCatalog.json must contain zero Nerfertum brand typos');
+        assert(!/nerfertum/i.test(exploreCssText), 'explore.css must contain zero Nerfertum brand typos');
+        assert(!/nerfertum/i.test(fragranceStatsText), 'fragranceStats.js must contain zero Nerfertum brand typos');
+        assert(!/bespoke/i.test(latestIndexHtml), 'index.html must contain zero bespoke occurrences');
+        assert(!/bespoke/i.test(exploreJsText), 'explore.js must contain zero bespoke occurrences');
+
+        assert(/Schibsted\+Grotesk/.test(latestIndexHtml), 'index.html must load Schibsted Grotesk font');
+        assert(!/var\(--font-mono/.test(latestIndexHtml), 'index.html must not use undefined var(--font-mono)');
+        assert(/--sans:\s*'Schibsted Grotesk'/.test(editorialCssText), 'editorial.css --sans must prioritize Schibsted Grotesk');
+        assert(!/\.s-pdp-/.test(editorialCssText), 'editorial.css must remove dead .s-pdp-* rules');
+        assert(!/var\(--mono,\s*monospace\)/.test(exploreCssText), 'explore.css must not use var(--mono, monospace)');
+        assert(!/#b08d57/i.test(exploreCssText), 'explore.css must not use #b08d57');
+        assert(!/\.nf-cost-|\.nf-pdp-cost-box/.test(exploreCssText), 'explore.css must remove dead cost CSS rules');
+        const editorialMotionText = fs.readFileSync(path.join(ROOT, 'assets', 'editorial-motion.js'), 'utf8');
+        assert(!/initVelocityMarquee|easeOutBack/.test(editorialMotionText), 'editorial-motion.js must remove dead initVelocityMarquee and unused easeOutBack');
+        assert(!/'en-IN'|'en-GB'/.test(exploreJsText), 'explore.js must use en-BD instead of en-IN/en-GB');
+        assert(!/'en-IN'/.test(fs.readFileSync(path.join(ROOT, 'assets', 'sheets-manager.js'), 'utf8')), 'sheets-manager.js must use en-BD');
+        assert(editorialJsText.includes("document.addEventListener('nefertum:intro-complete', syncBodyScrollLock)"), 'editorial.js must clear scroll lock on intro completion');
+
+        // M3 follow-up API regressions
+        const archNcuRes = await request('DELETE', '/api/products/NCU-0001', null, { Cookie: adminCookie });
+        assert.strictEqual(archNcuRes.status, 200);
+        assert.strictEqual((await request('GET', '/api/catalog/NCU-0001')).status, 404, 'Archived NCU-0001 must return 404 on GET /api/catalog/NCU-0001');
+        const restNcuRes = await request('PUT', '/api/products/NCU-0001', { status: 'active' }, { Cookie: adminCookie });
+        assert.strictEqual(restNcuRes.status, 200);
+        assert.strictEqual((await request('GET', '/api/catalog/NCU-0001')).status, 200, 'Restored NCU-0001 must return 200 on GET /api/catalog/NCU-0001');
+
+        const updA1Price = await request('PUT', '/api/products/A1', { sellPriceBdt: 3100 }, { Cookie: adminCookie });
+        assert.strictEqual(updA1Price.status, 200);
+        const a1AfterPrice = await request('GET', '/api/catalog/A1');
+        assert.strictEqual(a1AfterPrice.status, 200);
+        assert.strictEqual(a1AfterPrice.json.product.sellPrices['50ml'], 3100, "Updating A1 sellPriceBdt must sync sellPrices['50ml']");
+        await request('PUT', '/api/products/A1', { sellPriceBdt: 2450 }, { Cookie: adminCookie });
+
+        const xssEmailRes = await request('POST', '/api/newsletter', { email: '<xss>@example.com', consent: true });
+        assert.strictEqual(xssEmailRes.status, 400, 'Newsletter email with angle brackets must return 400');
+        console.log('✔ M4 Design Tokens, Accessibility, Brand Hygiene & M3-Follow-up API Regressions verified');
 
         console.log('\n--- ALL VERIFICATION TESTS PASSED SUCCESSFULLY! ---\n');
         resolve();

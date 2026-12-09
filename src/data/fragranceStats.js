@@ -318,7 +318,7 @@ export const FLAGSHIP_PROFILES = {
   },
 
   'nefertum-black-oud': {
-    brand: 'Nerfertum Atelier',
+    brand: 'Nefertum Atelier',
     perfumeName: 'Black Oud',
     accords: [
       { name: 'oud', weight: 100, color: '#3e2723', textColor: '#ffffff' },
@@ -343,7 +343,7 @@ export const FLAGSHIP_PROFILES = {
   },
 
   'nefertum-geeli-mitti': {
-    brand: 'Nerfertum Atelier',
+    brand: 'Nefertum Atelier',
     perfumeName: 'Geeli Mitti',
     accords: [
       { name: 'earthy', weight: 100, color: '#795548', textColor: '#ffffff' },
@@ -367,7 +367,7 @@ export const FLAGSHIP_PROFILES = {
   },
 
   'nefertum-white-musk': {
-    brand: 'Nerfertum Atelier',
+    brand: 'Nefertum Atelier',
     perfumeName: 'White Musk',
     accords: [
       { name: 'musky', weight: 100, color: '#9fa8da', textColor: '#ffffff' },

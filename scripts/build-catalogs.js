@@ -12,6 +12,7 @@ const {
 const { deriveStatsFromMetadata } = require('../src/data/fragranceStats.js');
 const { parseCSV } = require('../src/catalogService.js');
 
+const PRIMARY_CSV_PATH = path.join(__dirname, '..', 'data', 'nefertum_catalog_2026_unified.csv');
 const UNIFIED_CSV_PATH = path.join(__dirname, '..', 'data', 'nerfertum_catalog_2026_unified.csv');
 
 function classifyOriginTier(brand, rawCategory = '') {
@@ -53,11 +54,12 @@ function classifyOriginTier(brand, rawCategory = '') {
 async function buildAllCatalogs() {
   console.log('--- INGESTING SINGLE UNIFIED 2026 CATALOG CSV ---');
 
-  if (!fs.existsSync(UNIFIED_CSV_PATH)) {
-    throw new Error(`Master catalog CSV not found at: ${UNIFIED_CSV_PATH}`);
+  const csvPath = fs.existsSync(PRIMARY_CSV_PATH) ? PRIMARY_CSV_PATH : UNIFIED_CSV_PATH;
+  if (!fs.existsSync(csvPath)) {
+    throw new Error(`Master catalog CSV not found at: ${csvPath}`);
   }
 
-  const csvContent = fs.readFileSync(UNIFIED_CSV_PATH, 'utf8');
+  const csvContent = fs.readFileSync(csvPath, 'utf8');
   const allRows = parseCSV(csvContent, { asObjects: true });
   console.log(`Loaded ${allRows.length} rows from unified CSV`);
 
@@ -86,7 +88,7 @@ async function buildAllCatalogs() {
 
       const stats = deriveStatsFromMetadata({
         name: r.product_name,
-        brand: 'Nerfertum Atelier',
+        brand: 'Nefertum Atelier',
         range: 'atelier',
         concentration: r.concentration,
         mainAccords: r.main_accords
@@ -96,7 +98,7 @@ async function buildAllCatalogs() {
         id: r.catalog_id,
         sl,
         name: r.product_name,
-        brand: 'Nerfertum Atelier',
+        brand: 'Nefertum Atelier',
         range: 'atelier',
         rangeLabel: 'Atelier (Custom)',
         isInspired: false,
@@ -104,7 +106,7 @@ async function buildAllCatalogs() {
         originRegion: 'Bangladesh',
         gender: r.gender || 'Unisex',
         concentration: r.concentration || 'Pure Perfume Oil / Attar',
-        originTier: 'Nerfertum Atelier',
+        originTier: 'Nefertum Atelier',
         costs: {
           '6ml': cost6ml,
           '30ml': cost30ml,

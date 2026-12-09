@@ -302,6 +302,7 @@ function syncBodyScrollLock() {
   const introLocked = document.body.classList.contains('is-intro-locked');
   document.body.style.overflow = (editorialOpen || exploreOpen || introLocked) ? 'hidden' : '';
 }
+document.addEventListener('nefertum:intro-complete', syncBodyScrollLock);
 
 function getFocusableDescendants(container) {
   if (!container) return [];
@@ -592,7 +593,7 @@ function renderCatalog() {
   });
 
   if (countLabel) {
-    countLabel.textContent = `${filtered.length} featured · ${LIVE_CATALOG.length.toLocaleString('en-IN')} in Live Catalog`;
+    countLabel.textContent = `${filtered.length} featured · ${LIVE_CATALOG.length.toLocaleString('en-BD')} in Live Catalog`;
   }
 
   if (!filtered.length) {

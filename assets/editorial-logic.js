@@ -47,7 +47,7 @@ export const OUTSIDE_DHAKA_DISTRICTS = [
 
 export function formatBdt(amount) {
   const n = Math.round(Number(amount) || 0);
-  return '৳' + n.toLocaleString('en-IN');
+  return '৳' + n.toLocaleString('en-BD');
 }
 
 export function predictDeliveryZone(cityInput) {

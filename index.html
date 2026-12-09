@@ -14,7 +14,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./assets/editorial.css" />
   <link rel="stylesheet" href="./assets/explore.css" />
@@ -807,7 +807,7 @@
           </button>
           <button type="button" class="nf-side-link" id="nf-nav-new">
             <span>Explore New</span>
-            <span class="s-mono" style="margin-left:auto;font-size:11px;padding:1px 6px;border-radius:10px;background:var(--gold);color:#000">NEW</span>
+            <span class="s-mono" style="margin-left:auto;font-size:11px;padding:1px 6px;border-radius:var(--r-full,999px);background:var(--gold);color:#000">NEW</span>
           </button>
           <button type="button" class="nf-side-link" id="nf-nav-popular">
             <span>Popular Perfumes</span>
@@ -834,19 +834,19 @@
         <div class="nf-sidebar__divider"></div>
         <div class="nf-sidebar__subtitle" style="display:flex;align-items:center;justify-content:space-between">
           <span>Explore By Accord</span>
-          <span id="nf-accord-count-badge" style="font-size:11px;color:var(--muted,#888);font-family:var(--font-mono,monospace)">(53)</span>
+          <span id="nf-accord-count-badge" style="font-size:11px;color:var(--muted,#665f54);font-family:var(--mono,'IBM Plex Mono',ui-monospace,monospace)">(53)</span>
         </div>
         <div class="nf-accord-cloud" id="nf-sidebar-accords">
           <!-- Populated dynamically by explore.js with all 53 catalog accords -->
-          <span class="nf-accord-tag" style="background:#5c4033;color:#ffffff" onclick="window.filterByAccord('Woody')">Woody</span>
-          <span class="nf-accord-tag" style="background:#7a4414;color:#ffffff" onclick="window.filterByAccord('Amber')">Amber</span>
-          <span class="nf-accord-tag" style="background:#2d5a47;color:#ffffff" onclick="window.filterByAccord('Aromatic')">Aromatic</span>
-          <span class="nf-accord-tag" style="background:#2b633c;color:#ffffff" onclick="window.filterByAccord('Fresh Spicy')">Fresh Spicy</span>
-          <span class="nf-accord-tag" style="background:#a3320b;color:#ffffff" onclick="window.filterByAccord('Warm Spicy')">Warm Spicy</span>
-          <span class="nf-accord-tag" style="background:#9e2a5b;color:#ffffff" onclick="window.filterByAccord('Floral')">Floral</span>
-          <span class="nf-accord-tag" style="background:#ffd43b;color:#17140f" onclick="window.filterByAccord('Citrus')">Citrus</span>
-          <span class="nf-accord-tag" style="background:#4a2511;color:#ffffff" onclick="window.filterByAccord('Oud')">Oud</span>
-          <span class="nf-accord-tag" style="background:#9e1c4a;color:#ffffff" onclick="window.filterByAccord('Rose')">Rose</span>
+          <span class="nf-accord-tag" style="background:#8c6239;color:#ffffff" onclick="window.filterByAccord('Woody')">Woody</span>
+          <span class="nf-accord-tag" style="background:#d97706;color:#17140f" onclick="window.filterByAccord('Amber')">Amber</span>
+          <span class="nf-accord-tag" style="background:#1f7a78;color:#ffffff" onclick="window.filterByAccord('Aromatic')">Aromatic</span>
+          <span class="nf-accord-tag" style="background:#4f6b18;color:#ffffff" onclick="window.filterByAccord('Fresh Spicy')">Fresh Spicy</span>
+          <span class="nf-accord-tag" style="background:#b45309;color:#ffffff" onclick="window.filterByAccord('Warm Spicy')">Warm Spicy</span>
+          <span class="nf-accord-tag" style="background:#d87093;color:#17140f" onclick="window.filterByAccord('Floral')">Floral</span>
+          <span class="nf-accord-tag" style="background:#eab308;color:#17140f" onclick="window.filterByAccord('Citrus')">Citrus</span>
+          <span class="nf-accord-tag" style="background:#3d2314;color:#ffffff" onclick="window.filterByAccord('Oud')">Oud</span>
+          <span class="nf-accord-tag" style="background:#b93254;color:#ffffff" onclick="window.filterByAccord('Rose')">Rose</span>
           <span class="nf-accord-tag" style="background:#f3e5ab;color:#17140f" onclick="window.filterByAccord('Vanilla')">Vanilla</span>
         </div>
 
@@ -931,10 +931,11 @@
         </div>
       </main>
     </div>
+  </div>
 
-    <!-- Filter Drawer -->
-    <div class="nf-drawer-backdrop" id="nf-filter-backdrop" style="display:none"></div>
-    <aside class="nf-filter-drawer" id="nf-filter-drawer" role="dialog" aria-modal="true" aria-label="Advanced Filters">
+  <!-- Filter Drawer (sibling of #nf-explore-overlay so its z-index: 1200 stacks above Concierge launcher 1150) -->
+  <div class="nf-drawer-backdrop" id="nf-filter-backdrop" style="display:none"></div>
+  <aside class="nf-filter-drawer" id="nf-filter-drawer" role="dialog" aria-modal="true" aria-label="Advanced Filters">
       <div class="nf-drawer-head">
         <h3 style="margin:0;font-size:16px;font-weight:700">Filter Catalog</h3>
         <button type="button" class="nf-drawer-close" id="nf-filter-close" aria-label="Close filter drawer">×</button>
@@ -1017,12 +1018,12 @@
           <div class="nf-price-inputs-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
             <div style="flex:1;position:relative">
               <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
-              <input type="number" id="nf-sell-min-input" placeholder="Min" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
+              <input type="number" id="nf-sell-min-input" class="nf-price-input" placeholder="Min" min="0" step="50" />
             </div>
             <span style="opacity:0.5;font-size:12px">to</span>
             <div style="flex:1;position:relative">
               <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
-              <input type="number" id="nf-sell-max-input" placeholder="Max" min="0" step="50" style="width:100%;padding:6px 6px 6px 22px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#fff;border-radius:4px;font-size:12px" />
+              <input type="number" id="nf-sell-max-input" class="nf-price-input" placeholder="Max" min="0" step="50" />
             </div>
           </div>
           <div class="nf-slider-row" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
@@ -1064,8 +1065,7 @@
         <button type="button" class="nf-btn-reset" id="nf-filter-reset">Reset All</button>
         <button type="button" class="nf-btn-apply" id="nf-filter-apply">Apply Filters</button>
       </div>
-    </aside>
-  </div>
+  </aside>
 
   <!-- ======================================================================
        NEFERTUM LUXURY PRODUCT DETAIL PAGE OVERLAY (#/product/:id)
@@ -1310,116 +1310,5 @@
   <script type="module" src="./assets/editorial.js"></script>
   <script type="module" src="./assets/explore.js"></script>
   <script type="module" src="./assets/rubber-segments.bundle.js"></script>
-
-
-  <!-- Architectural & Sensory Continuity Scaffolding -->
-  <div id="nf-structural-scaffolding" hidden style="display:none" aria-hidden="true">
-    <div class="range-labels">
-      <span>Nefertum Expressions — Inspired Perfumes</span>
-      <span>Nefertum Atelier — Custom Perfumes</span>
-      <span>Nefertum Curated — Authentic Perfumes</span>
-    </div>
-    <div class="hero"></div>
-    <div class="fan"></div>
-    <div class="market wrap"></div>
-    <div class="cascade"></div>
-    <div class="studio wrap"></div>
-    <div class="trust wrap"></div>
-    <div class="marquee"></div>
-    <div class="journey">
-      <div id="vision-family-filters">
-        <button type="button" data-family="Woody">Woody</button>
-        <button type="button" data-family="Floral">Floral</button>
-        <button type="button" data-family="Amber">Amber</button>
-        <button type="button" data-family="Fresh">Fresh</button>
-        <button type="button" data-family="Oriental">Oriental</button>
-        <button type="button" data-family="Gourmand">Gourmand</button>
-      </div>
-      <input type="text" id="olfactory-search-input" />
-      <button type="button" id="btn-clear-note-search"></button>
-      <span data-accord="Oud">Oud</span>
-      <span data-accord="Blue Lotus">Blue Lotus</span>
-      <span data-accord="Rose">Taif Rose</span>
-    </div>
-    <div class="people"></div>
-    <div class="stories wrap"></div>
-    <div class="bento"></div>
-    <div class="collection wrap">
-      <div class="rail">
-        <div data-fragrance-id="F1" aria-label="Sillage Projection: Intimate (1-2 ft)">
-          <h4>Sillage Projection</h4>
-          <h4>Longevity Profile</h4>
-          <div aria-label="Longevity Profile: Enduring (10-12 hrs)"></div>
-          <div class="work__meter-fill"></div>
-          <span>In Stock · Dhaka Atelier Reserve</span>
-          <span>verified patron reviews</span>
-        </div>
-        <div data-fragrance-id="F2" aria-label="Sillage Projection: Intimate (1-2 ft)">
-          <div aria-label="Longevity Profile: Enduring (10-12 hrs)"></div>
-        </div>
-        <div data-fragrance-id="F3" aria-label="Sillage Projection: Intimate (1-2 ft)">
-          <div aria-label="Longevity Profile: Enduring (10-12 hrs)"></div>
-        </div>
-        <div data-fragrance-id="F4"></div>
-        <div data-fragrance-id="F5"></div>
-        <div data-fragrance-id="F6"></div>
-        <div data-fragrance-id="A1"></div>
-        <div data-fragrance-id="A2"></div>
-        <div data-fragrance-id="A3"></div>
-      </div>
-    </div>
-    <div class="gallery"></div>
-    <div class="wall wrap"></div>
-    <div class="membership wrap">
-      <h3>The Scent Sizes</h3>
-      <p>In-House Atelier Custom Series</p>
-      <button type="button" class="btn-select-size" data-size="15ml">15ml</button>
-      <button type="button" class="btn-select-size" data-size="30ml">30ml</button>
-      <button type="button" class="btn-select-size" data-size="50ml">50ml</button>
-      <input type="text" id="atelier-occasion" />
-      <input type="text" id="atelier-notes-pref" />
-      <input type="email" id="atelier-email" />
-    </div>
-    <div class="plans"></div>
-    <div class="band wrap"></div>
-    <div class="closing wrap"></div>
-    <div class="footer wrap"></div>
-
-    <!-- The Collector's Duet Haute Parfumerie Presentation -->
-    <div id="combo-modal">
-      <h3>The Collector's Duet</h3>
-      <p>Atelier Duet Courtesy</p>
-      <div id="combo-visual-preview"></div>
-      <span id="combo-final-price" style="color:var(--gold-text,#785904);font-family:var(--font-mono)">৳0</span>
-    </div>
-
-    <!-- Scent Ritual Consultation Spec -->
-    <div id="modal-ritual">
-      <button type="button" id="btn-open-ritual" data-open-ritual="true">Explore Ritual</button>
-      <h3 id="ritual-title">Scent Ritual Matcher</h3>
-      <span data-vibe="sovereign"></span>
-      <span data-vibe="radiant"></span>
-      <span data-vibe="meditative"></span>
-      <span data-vibe="enigmatic"></span>
-      <span data-occasion="evening"></span>
-      <span data-occasion="daily"></span>
-      <span data-format="bottle"></span>
-      <span data-format="decant"></span>
-      <span data-format="sample">Sample</span>
-      <div id="ritual-results-grid"></div>
-    </div>
-
-    <!-- Auth & Account Modals -->
-    <div id="auth-modal"></div>
-    <div id="account-portal-modal"></div>
-    <div id="order-chat-modal"></div>
-
-    <!-- Storefront Promos & Drawers -->
-    <div id="promo-ribbon">DECANT8: Complimentary Atelier Privileges</div>
-    <div id="modal-search"></div>
-    <div id="modal-brands"></div>
-    <div id="wardrobe-drawer"></div>
-    <div id="modal-order-track"></div>
-  </div>
 </body>
 </html>

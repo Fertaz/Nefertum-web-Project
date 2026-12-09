@@ -117,7 +117,7 @@ The internal operations flagship provides real-time luxury house management:
 | Section           | Core Functions                                                      |
 +-------------------+---------------------------------------------------------------------+
 | Dashboard         | Revenue overview in BDT (৳), active volume, average order value     |
-| Orders            | Real-time fulfillment: Pending -> Paid -> Packed -> Shipped         |
+| Orders            | Real-time fulfillment: Pending -> Paid -> Packed -> Shipped -> Delivered / Cancelled |
 | Products          | Catalog management across Inspired, Custom & Authentic ranges       |
 | Customers         | Patron CRM, purchase history, and private Scent Wardrobe profiles   |
 | Messages          | Concierge customer communications and custom brief inquiries        |
@@ -155,14 +155,18 @@ node server.js
 # Serves Operations Dashboard at http://localhost:3000/admin
 ```
 
-### Run Unit & Integrity Test Suite
+### Build, Lint, Typecheck & Unit Test Suite
 ```bash
-node test.js
+npm run build
+npm run lint
+npm run typecheck
+npm test
+npm run test:all
 ```
-*Validates brand spelling, Dhaka hub, BDT currency, 5 pillars, 3 ranges, olfactory notes pyramid, delivery charges, phone validation regex, SVG gradients, and HTTP server endpoints.*
+*Validates client/admin bundling, syntax/lint/types, brand spelling, Dhaka hub, BDT currency, 5 pillars, 3 ranges, olfactory notes pyramid, delivery charges, phone validation regex, SVG gradients, and HTTP server endpoints.*
 
-### Run Headless Edge/Chromium E2E Suite
+### Run Playwright Chromium E2E Suite
 ```bash
-node test-e2e.js
+node test/e2e/run-e2e.mjs --tier=all
 ```
-*Spawns headless browser with Chrome DevTools Protocol (CDP) to execute full automated interaction: hero fan wall inspection, range switching, olfactory filtering, cart drawer checkout, phone validation rejection, order receipt confirmation, and admin dashboard mounting.*
+*Spawns headless Chromium via Playwright to execute full automated verification across tiers: hero fan wall inspection, range switching, olfactory filtering, cart drawer checkout, phone validation rejection, order receipt confirmation, and admin dashboard mounting.*
