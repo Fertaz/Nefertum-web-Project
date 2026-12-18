@@ -121,8 +121,8 @@ function openAddProductModal() {
       stock: Number(modal.el.querySelector('#prd-new-stock').value || 0),
       reorderAt: Number(modal.el.querySelector('#prd-new-reorder').value || 5)
     };
-    if (!Number.isFinite(payload.sellPriceBdt) || payload.sellPriceBdt <= 0) {
-      errEl.textContent = 'Enter a sell price above ৳0.';
+    if (!Number.isFinite(payload.sellPriceBdt) || Math.round(payload.sellPriceBdt) < 1) {
+      errEl.textContent = 'Enter a sell price of at least ৳1.';
       errEl.hidden = false;
       return;
     }
@@ -269,6 +269,10 @@ function openProductSheet(prod) {
       sellPriceBdt: Number(sheet.el.querySelector('#prd-edit-price').value),
       reorderAt: Number(sheet.el.querySelector('#prd-edit-reorder').value || 5)
     };
+    if (!Number.isFinite(payload.sellPriceBdt) || Math.round(payload.sellPriceBdt) < 1) {
+      toast('Enter a sell price of at least ৳1.', { ico: 'alert' });
+      return;
+    }
     const res = await fetch(`/api/products/${encodeURIComponent(prod.id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -305,6 +309,10 @@ function render() {
   if (!A) return;
   const { escapeHtml, formatBDT, formatNum, iconSvg, pillHtml, emptyState, getStockState, thumb } = A;
 
+  const prevFocusPid = root.contains(document.activeElement)
+    ? document.activeElement.closest?.('[data-pid]')?.dataset?.pid || ''
+    : '';
+  const prevWasGridCard = Boolean(root.contains(document.activeElement) && document.activeElement.classList?.contains('prd-card__in'));
   const products = getProductsList();
   const isAdmin = window.__adminRole === 'admin';
   const lowCount = products.filter(p => p.stock > 0 && p.stock <= p.reorderAt).length;
@@ -337,7 +345,7 @@ function render() {
           const pill = st === 'out' ? pillHtml('Out of stock', 'coral') : st === 'low' ? pillHtml('Low stock', 'amber') : pillHtml('In stock', 'mint');
           const pct = Math.min(100, Math.round((p.stock / Math.max(1, p.reorderAt * 4)) * 100));
           return `<article class="prd-card" data-pid="${escapeHtml(p.id)}">
-            <div class="prd-card__in" tabindex="0">
+            <div class="prd-card__in" role="button" tabindex="0" aria-label="Edit ${escapeHtml(p.name)} (${escapeHtml(p.sku)})">
               <div class="prd-card__top">
                 ${thumb(p.name, p.hue, 44)}
                 <div class="prd-card__pills">${pill}</div>
@@ -377,7 +385,7 @@ function render() {
               const st = getStockState(p);
               const pill = st === 'out' ? pillHtml('Out', 'coral') : st === 'low' ? pillHtml('Low', 'amber') : pillHtml('In stock', 'mint');
               const pct = Math.min(100, Math.round((p.stock / Math.max(1, p.reorderAt * 4)) * 100));
-              return `<tr data-pid="${escapeHtml(p.id)}">
+              return `<tr data-pid="${escapeHtml(p.id)}" role="button" tabindex="0" aria-label="Edit ${escapeHtml(p.name)} (${escapeHtml(p.sku)})">
                 <td><div class="cell-main">${thumb(p.name, p.hue, 36)}<div><b>${escapeHtml(p.name)}</b><small class="mono">${escapeHtml(p.sku)} · ${escapeHtml(p.brand)}</small></div></div></td>
                 <td>${escapeHtml(p.category)}</td>
                 <td class="num"><b>${formatBDT(p.price)}</b></td>
@@ -510,11 +518,25 @@ function render() {
   root.querySelector('[data-prd-add]')?.addEventListener('click', openAddProductModal);
 
   root.querySelectorAll('[data-pid]').forEach(el => {
-    el.addEventListener('click', () => {
+    const openProd = () => {
       const prod = products.find(p => p.id === el.dataset.pid);
       if (prod) openProductSheet(prod);
+    };
+    el.addEventListener('click', openProd);
+    const keyTarget = el.querySelector('.prd-card__in') || el;
+    keyTarget.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openProd();
+      }
     });
   });
+
+  if (prevFocusPid) {
+    const matchEl = Array.from(root.querySelectorAll('[data-pid]')).find(node => node.dataset.pid === prevFocusPid);
+    const focusNode = prevWasGridCard ? matchEl?.querySelector('.prd-card__in') : matchEl;
+    focusNode?.focus?.();
+  }
 }
 
 export const page = {

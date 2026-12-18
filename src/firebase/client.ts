@@ -622,8 +622,7 @@ export async function createCloudOrder(order: {
 
   const subtotal = clampNumber(order.subtotal ?? order.finalTotal, 1, 5000000, 100);
   const discount = clampNumber(order.discount ?? 0, 0, subtotal, 0);
-  const rawDelivery = Number(order.deliveryCost ?? 0);
-  const deliveryCost = rawDelivery === 80 || rawDelivery === 150 ? rawDelivery : 0;
+  const deliveryCost = Math.round(clampNumber(order.deliveryCost ?? 0, 0, 2000, 0));
   const expectedFinal = subtotal - discount + deliveryCost;
   const candidateFinal = order.finalTotal !== undefined && order.finalTotal !== null ? Number(order.finalTotal) : expectedFinal;
   const finalTotal = Number.isFinite(candidateFinal) && candidateFinal === expectedFinal && candidateFinal >= 0 && candidateFinal <= 5002000

@@ -2,6 +2,7 @@ import http from 'node:http';
 import net from 'node:net';
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -10,7 +11,7 @@ export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const DB_FILE = path.join(ROOT, 'data', 'db.json');
 export const DB_TEMP_FILE = path.join(ROOT, 'data', 'db.json.tmp');
 export const SCRATCH_TMP_DIR =
-  'C:\\Users\\ahnaf\\.gemini\\antigravity\\brain\\999545d5-7e01-47da-a0e8-c6435e4fb416\\scratch\\teamwork_tmp';
+  process.env.NEFERTUM_E2E_TMP || path.join(os.tmpdir(), 'nefertum-e2e-tmp');
 
 const DEFAULT_DEMO_CREDENTIALS = {
   admin: { email: 'admin@nefertum.com.bd', password: 'Admin@2026' },

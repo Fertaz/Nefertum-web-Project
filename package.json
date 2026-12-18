@@ -13,7 +13,8 @@
     "test": "node test.js && node test/nf-interactions.test.js && node --test firestore.rules.test.ts test/firebase-validators.test.mjs test/rubber-segment.test.mjs",
     "test:pricing": "node test/pricing-config.test.mjs",
     "test:interactions": "node test/nf-interactions.test.js",
-    "test:all": "node test/pricing-config.test.mjs && node test.js && node test/nf-interactions.test.js && node --test firestore.rules.test.ts test/firebase-validators.test.mjs test/rubber-segment.test.mjs test/remediation-unit.test.mjs test/sheets-parser.test.mjs assets/editorial-logic.test.mjs assets/editorial-motion-math.test.mjs"
+    "test:all": "node test/pricing-config.test.mjs && node test.js && node test/nf-interactions.test.js && node --test firestore.rules.test.ts test/firebase-validators.test.mjs test/rubber-segment.test.mjs test/remediation-unit.test.mjs test/sheets-parser.test.mjs assets/editorial-logic.test.mjs assets/editorial-motion-math.test.mjs",
+    "test:tier5": "node test/e2e/run-e2e.mjs --tier=5"
   },
   "keywords": [
     "nefertum",

@@ -97,10 +97,11 @@ async function transitionOrder(orderId, nextStatus) {
   }
 }
 
-function openOrderSheet(order) {
+function openOrderSheet(order, triggerEl = null) {
   const A = api();
   if (!A || !order) return;
   const { escapeHtml, formatBDT, formatDateTime, statusPill, iconSvg, CANONICAL_STATUSES, STATUS_META, openSheet } = A;
+  const returnFocusEl = triggerEl || document.activeElement;
   const isWorker = window.__adminRole === 'worker';
   const isTerminal = order.status === 'delivered' || order.status === 'cancelled';
   const stageKeys = ['pending', 'paid', 'packed', 'shipped', 'delivered'];
@@ -187,7 +188,15 @@ function openOrderSheet(order) {
           <button class="btn btn--sm btn--primary" type="button" id="ord-sheet-save" ${isWorker && isTerminal ? 'disabled' : ''}>Update Status</button>
         </div>
       </div>
-    `
+    `,
+    onClose() {
+      if (returnFocusEl && document.contains(returnFocusEl) && typeof returnFocusEl.focus === 'function') {
+        try { returnFocusEl.focus(); } catch (_) {}
+      } else if (root && order?.orderRef) {
+        const matchRow = Array.from(root.querySelectorAll('tbody tr[data-order-id]')).find(node => node.dataset.orderId === order.orderRef);
+        try { matchRow?.focus?.(); } catch (_) {}
+      }
+    }
   });
 
   sheet.el.querySelector('#ord-sheet-save')?.addEventListener('click', async () => {
@@ -204,6 +213,11 @@ function render() {
   const A = api();
   if (!A) return;
   const { escapeHtml, formatBDT, formatNum, formatDateTime, iconSvg, statusPill, emptyState, CANONICAL_STATUSES, STATUS_META, exportCsv, csvEscape } = A;
+
+  const prevFocusOid = root.contains(document.activeElement)
+    ? document.activeElement.closest?.('tbody tr[data-order-id]')?.dataset?.orderId || ''
+    : '';
+  const prevFocusOpenBtn = Boolean(root.contains(document.activeElement) && document.activeElement.matches?.('[data-open-order]'));
 
   const orders = getOrdersList();
   const counts = { all: orders.length };
@@ -242,7 +256,7 @@ function render() {
           ${filtered.map(o => {
             const isSel = selectedIds.has(o.orderRef);
             const itemCount = o.lines.reduce((s, l) => s + (Number(l.qty) || 1), 0);
-            return `<tr data-order-id="${escapeHtml(o.orderRef)}" class="${isSel ? 'is-selected' : ''}">
+            return `<tr data-order-id="${escapeHtml(o.orderRef)}" class="${isSel ? 'is-selected' : ''}" role="button" tabindex="0" aria-label="Inspect order ${escapeHtml(o.orderRef)} for ${escapeHtml(o.customerName)}">
               <td class="ord-cbox"><label class="ord-check"><input type="checkbox" class="ord-row-check" data-oid="${escapeHtml(o.orderRef)}" ${isSel ? 'checked' : ''} aria-label="Select ${escapeHtml(o.orderRef)}"/></label></td>
               <td><button type="button" class="ord-id" data-open-order="${escapeHtml(o.orderRef)}"><b>${escapeHtml(o.orderRef)}</b></button></td>
               <td><div class="cell-main"><div><b>${escapeHtml(o.customerName)}</b><small>${escapeHtml(o.phone || '')} · ${escapeHtml(o.city || 'Dhaka')}</small></div></div></td>
@@ -367,17 +381,31 @@ function render() {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const ord = orders.find(o => o.orderRef === btn.dataset.openOrder);
-      if (ord) openOrderSheet(ord);
+      if (ord) openOrderSheet(ord, btn);
     });
   });
 
   root.querySelectorAll('tbody tr[data-order-id]').forEach(tr => {
-    tr.addEventListener('click', (e) => {
+    const activateRow = (e) => {
       if (e.target.closest('a, input, label, button')) return;
       const ord = orders.find(o => o.orderRef === tr.dataset.orderId);
-      if (ord) openOrderSheet(ord);
+      if (ord) openOrderSheet(ord, tr);
+    };
+    tr.addEventListener('click', activateRow);
+    tr.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target.closest('a, input, label, button')) return;
+        e.preventDefault();
+        activateRow(e);
+      }
     });
   });
+
+  if (prevFocusOid && !document.querySelector('dialog.sheet[open]')) {
+    const matchRow = Array.from(root.querySelectorAll('tbody tr[data-order-id]')).find(node => node.dataset.orderId === prevFocusOid);
+    const focusNode = prevFocusOpenBtn ? matchRow?.querySelector('[data-open-order]') : matchRow;
+    focusNode?.focus?.();
+  }
 
   root.querySelector('[data-bulk-clear]')?.addEventListener('click', () => {
     selectedIds.clear();

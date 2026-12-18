@@ -127,6 +127,7 @@ const STATE = {
   activeProductId: null,
   activeProductFormat: 'bottle',
   merchantNumbers: { bkash: '01712-345678', nagad: '01912-876543' },
+  deliverySettings: { deliveryDhaka: 80, deliveryOutside: 150, freeDeliveryThreshold: 5000 },
   senderPhone: '',
   trxId: ''
 };
@@ -200,6 +201,11 @@ function loadCart() {
 window.NefertumStore = {
   STATE,
   addToBag(item) {
+    const unitPrice = Number(item?.price);
+    if (!item || !item.id || !Number.isFinite(unitPrice) || unitPrice <= 0) {
+      showToast('This fragrance is available by inquiry only.');
+      return false;
+    }
     const fmt = item.formatKey || 'bottle';
     const formatLabel = item.format || `${item.sizeMl || 50}ml Flacon`;
     const blendKey = Array.isArray(item.blendOilIds) && item.blendOilIds.length
@@ -249,8 +255,15 @@ window.NefertumStore = {
     showToast(`Added ${item.name} (${formatLabel}) to your Scent Bag`);
   },
   openBag() {
+    const triggerEl = document.activeElement && document.activeElement !== document.body
+      ? document.activeElement
+      : (document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')
+          ? document.getElementById('nf-btn-bag-pdp')
+          : (document.getElementById('nf-explore-overlay')?.classList.contains('is-active')
+              ? document.getElementById('nf-btn-bag')
+              : document.getElementById('nav-bag-btn')));
     renderCartDrawer();
-    openOverlay(document.getElementById('cart-drawer'));
+    openOverlay(document.getElementById('cart-drawer'), triggerEl);
   },
   openSheetsManager() {
     sheetsManager.open();
@@ -303,6 +316,38 @@ function syncBodyScrollLock() {
   document.body.style.overflow = (editorialOpen || exploreOpen || introLocked) ? 'hidden' : '';
 }
 document.addEventListener('nefertum:intro-complete', syncBodyScrollLock);
+document.addEventListener('nefertum:intro-complete', () => {
+  if (document.querySelector('.s-modal.is-open, .s-drawer.is-open, .s-mobile-drawer.is-open')) return;
+  const wsEl = document.getElementById('nf-wholesale-modal');
+  if (wsEl && ((wsEl.style.display && wsEl.style.display !== 'none') || window.getComputedStyle(wsEl).display !== 'none')) return;
+  const pickVisible = (container, selectors) => {
+    for (const sel of selectors) {
+      const nodes = container.querySelectorAll(sel);
+      for (const el of nodes) {
+        if (
+          el &&
+          typeof el.focus === 'function' &&
+          !el.disabled &&
+          !el.closest('[hidden], [inert]') &&
+          window.getComputedStyle(el).display !== 'none' &&
+          window.getComputedStyle(el).visibility !== 'hidden'
+        ) {
+          return el;
+        }
+      }
+    }
+    return getFocusableDescendants(container)[0] || container;
+  };
+  const pdpEl = document.getElementById('nf-pdp-overlay');
+  if (pdpEl?.classList.contains('is-active') && !pdpEl.contains(document.activeElement)) {
+    pickVisible(pdpEl, ['.nf-back-btn', '.nf-drawer-close', 'button', 'a[href]'])?.focus?.();
+    return;
+  }
+  const exploreEl = document.getElementById('nf-explore-overlay');
+  if (exploreEl?.classList.contains('is-active') && !exploreEl.contains(document.activeElement)) {
+    pickVisible(exploreEl, ['.nf-back-btn', '#nf-search-input'])?.focus?.();
+  }
+});
 
 function getFocusableDescendants(container) {
   if (!container) return [];
@@ -315,23 +360,41 @@ function getFocusableDescendants(container) {
     '[tabindex]:not([tabindex="-1"])'
   ].join(', ');
   return Array.from(container.querySelectorAll(selector)).filter(el => {
-    if (el.closest('[hidden]')) return false;
+    if (el.closest('[hidden], [inert]')) return false;
     const style = window.getComputedStyle(el);
     return style.display !== 'none' && style.visibility !== 'hidden';
   });
 }
 
-function activateModalA11y(container, { initialFocus } = {}) {
+const modalA11yStack = [];
+
+function activateModalA11y(container, { initialFocus, isTopmost } = {}) {
   if (!container) {
     return () => {};
   }
   const previousFocus = document.activeElement;
   let active = true;
+  const stackEntry = { container };
+  modalA11yStack.push(stackEntry);
+  const checkTopmost = () => {
+    if (!active) return false;
+    if (modalA11yStack.length > 0 && modalA11yStack[modalA11yStack.length - 1] !== stackEntry) {
+      return false;
+    }
+    return typeof isTopmost === 'function' ? isTopmost() : true;
+  };
 
-  const focusTimer = setTimeout(() => {
-    if (!active) return;
+  const focusInitial = () => {
+    if (!active || !checkTopmost()) return;
     let target = typeof initialFocus === 'function' ? initialFocus() : initialFocus;
-    if (!target || typeof target.focus !== 'function') {
+    if (
+      !target ||
+      typeof target.focus !== 'function' ||
+      target.disabled ||
+      target.closest('[hidden], [inert]') ||
+      window.getComputedStyle(target).display === 'none' ||
+      window.getComputedStyle(target).visibility === 'hidden'
+    ) {
       target = getFocusableDescendants(container)[0] || container;
     }
     if (target === container && !container.hasAttribute('tabindex')) {
@@ -340,10 +403,18 @@ function activateModalA11y(container, { initialFocus } = {}) {
     if (target && typeof target.focus === 'function') {
       try { target.focus(); } catch (_) {}
     }
+  };
+
+  focusInitial();
+  const focusTimer = setTimeout(() => {
+    if (!active || !checkTopmost()) return;
+    if (!container.contains(document.activeElement)) {
+      focusInitial();
+    }
   }, 40);
 
   const onKeyDown = e => {
-    if (!active || e.key !== 'Tab') return;
+    if (!active || e.key !== 'Tab' || !checkTopmost()) return;
     const focusables = getFocusableDescendants(container);
     if (!focusables.length) {
       e.preventDefault();
@@ -370,6 +441,8 @@ function activateModalA11y(container, { initialFocus } = {}) {
   return function deactivate({ restoreFocus = true } = {}) {
     if (!active) return;
     active = false;
+    const stackIdx = modalA11yStack.indexOf(stackEntry);
+    if (stackIdx !== -1) modalA11yStack.splice(stackIdx, 1);
     clearTimeout(focusTimer);
     document.removeEventListener('keydown', onKeyDown, true);
     if (restoreFocus && previousFocus && typeof previousFocus.focus === 'function' && document.contains(previousFocus)) {
@@ -378,7 +451,17 @@ function activateModalA11y(container, { initialFocus } = {}) {
   };
 }
 
-function openOverlay(el) {
+function isElementFocusableVisible(el) {
+  if (!el || el === document.body || typeof el.focus !== 'function' || !document.contains(el)) return false;
+  if (el.disabled || el.closest('[hidden], [inert]')) return false;
+  const style = window.getComputedStyle(el);
+  if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+  if (el.offsetParent === null && style.position !== 'fixed') return false;
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 || rect.height > 0;
+}
+
+function openOverlay(el, triggerEl = null) {
   if (!el) return;
   if (activeOverlay && activeOverlay !== el) {
     activeOverlay.classList.remove('is-open');
@@ -387,7 +470,11 @@ function openOverlay(el) {
       deactivateOverlayA11y = null;
     }
   } else if (!activeOverlay) {
-    lastFocusedElement = document.activeElement;
+    const activeEl = document.activeElement;
+    const activeUsable = isElementFocusableVisible(activeEl) && !el.contains(activeEl);
+    lastFocusedElement = activeUsable
+      ? activeEl
+      : (isElementFocusableVisible(triggerEl) ? triggerEl : null);
   }
   activeOverlay = el;
   el.classList.add('is-open');
@@ -400,6 +487,7 @@ function openOverlay(el) {
 }
 
 function closeOverlays() {
+  const closingOverlay = activeOverlay;
   if (activeOverlay) {
     activeOverlay.classList.remove('is-open');
     activeOverlay = null;
@@ -414,8 +502,39 @@ function closeOverlays() {
     deactivateOverlayA11y = null;
   }
   syncBodyScrollLock();
-  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function' && document.contains(lastFocusedElement)) {
-    try { lastFocusedElement.focus(); } catch (_) {}
+  const resolveActiveFallbackFocus = () => {
+    const pdpEl = document.getElementById('nf-pdp-overlay');
+    if (pdpEl?.classList.contains('is-active')) {
+      const pdpBack = pdpEl.querySelector('.nf-back-btn');
+      if (isElementFocusableVisible(pdpBack)) return pdpBack;
+      const pdpFocusable = getFocusableDescendants(pdpEl)[0];
+      if (isElementFocusableVisible(pdpFocusable)) return pdpFocusable;
+    }
+    const exploreEl = document.getElementById('nf-explore-overlay');
+    if (exploreEl?.classList.contains('is-active')) {
+      const expBack = exploreEl.querySelector('.nf-back-btn');
+      if (isElementFocusableVisible(expBack)) return expBack;
+      const expFocusable = getFocusableDescendants(exploreEl)[0];
+      if (isElementFocusableVisible(expFocusable)) return expFocusable;
+    }
+    const conciergeLauncher = document.getElementById('customer-concierge-launcher');
+    if (isElementFocusableVisible(conciergeLauncher)) return conciergeLauncher;
+    return null;
+  };
+  let focusTarget = isElementFocusableVisible(lastFocusedElement) ? lastFocusedElement : null;
+  if (!focusTarget) {
+    focusTarget = resolveActiveFallbackFocus();
+  }
+  if (focusTarget && typeof focusTarget.focus === 'function') {
+    try { focusTarget.focus(); } catch (_) {}
+  }
+  if (closingOverlay && closingOverlay.contains(document.activeElement)) {
+    const fallback = resolveActiveFallbackFocus();
+    if (fallback && typeof fallback.focus === 'function') {
+      try { fallback.focus(); } catch (_) {}
+    } else {
+      try { document.activeElement?.blur?.(); } catch (_) {}
+    }
   }
   lastFocusedElement = null;
 }
@@ -503,7 +622,11 @@ function bumpBagBadge() {
 // CATALOG CAROUSEL, SWATCHES & ADD TO BAG
 // ============================================================================
 function updateBagHeaderCount() {
-  const totals = calculateBagTotals(STATE.cart, { zone: STATE.deliveryZone, appliedCoupon: STATE.appliedCoupon });
+  const totals = calculateBagTotals(STATE.cart, {
+    zone: STATE.deliveryZone,
+    appliedCoupon: STATE.appliedCoupon,
+    deliverySettings: STATE.deliverySettings
+  });
   const countEl = document.getElementById('nav-bag-count');
   const bagBtn = document.getElementById('nav-bag-btn');
   if (countEl) countEl.textContent = String(totals.itemCount);
@@ -764,7 +887,11 @@ function renderCartDrawer() {
     return;
   }
 
-  const totals = calculateBagTotals(STATE.cart, { zone: STATE.deliveryZone, appliedCoupon: STATE.appliedCoupon });
+  const totals = calculateBagTotals(STATE.cart, {
+    zone: STATE.deliveryZone,
+    appliedCoupon: STATE.appliedCoupon,
+    deliverySettings: STATE.deliverySettings
+  });
   const savedName = STATE.currentUser?.name || '';
   const savedPhone = STATE.currentUser?.phone || '';
   const savedAddr = STATE.deliveryZone === 'outside_dhaka'
@@ -848,11 +975,11 @@ function renderCartDrawer() {
       <div class="s-radio-row" role="radiogroup" aria-label="Delivery zone">
         <label class="s-radio-card">
           <input type="radio" name="zone" value="inside_dhaka" ${STATE.deliveryZone === 'inside_dhaka' ? 'checked' : ''} />
-          <span>Inside Dhaka (<span class="s-mono">৳80</span>)</span>
+          <span>Inside Dhaka (<span class="s-mono">৳${Number(STATE.deliverySettings?.deliveryDhaka ?? 80)}</span>)</span>
         </label>
         <label class="s-radio-card">
           <input type="radio" name="zone" value="outside_dhaka" ${STATE.deliveryZone === 'outside_dhaka' ? 'checked' : ''} />
-          <span>Outside Dhaka (<span class="s-mono">৳150</span>)</span>
+          <span>Outside Dhaka (<span class="s-mono">৳${Number(STATE.deliverySettings?.deliveryOutside ?? 150)}</span>)</span>
         </label>
       </div>
 
@@ -944,7 +1071,11 @@ function renderCartDrawer() {
 
   const syncCouponValidityAfterCartMutation = () => {
     if (!STATE.appliedCoupon) return;
-    const nextTotals = calculateBagTotals(STATE.cart, { zone: STATE.deliveryZone, appliedCoupon: STATE.appliedCoupon });
+    const nextTotals = calculateBagTotals(STATE.cart, {
+      zone: STATE.deliveryZone,
+      appliedCoupon: STATE.appliedCoupon,
+      deliverySettings: STATE.deliverySettings
+    });
     if (!nextTotals.couponValid) {
       const prevCode = STATE.appliedCoupon.code;
       STATE.appliedCoupon = null;
@@ -1016,7 +1147,10 @@ function renderCartDrawer() {
       renderCartDrawer();
       return;
     }
-    const prePromoTotals = calculateBagTotals(STATE.cart, { zone: STATE.deliveryZone });
+    const prePromoTotals = calculateBagTotals(STATE.cart, {
+      zone: STATE.deliveryZone,
+      deliverySettings: STATE.deliverySettings
+    });
     try {
       const res = await fetch(`/api/coupons/${encodeURIComponent(code)}?subtotal=${prePromoTotals.subtotalAfterCombo}`);
       const data = await res.json();
@@ -1687,7 +1821,7 @@ async function renderAuthModal() {
         <p style="margin:0;font-size:13px;color:var(--muted)">Connecting to Dhaka Atelier Concierge…</p>
       </div>
       <form id="concierge-send-form" style="display:flex;gap:8px">
-        <input class="s-input" id="concierge-msg-input" type="text" maxlength="1000" placeholder="Write to our Gulshan concierge…" required />
+        <input class="s-input" id="concierge-msg-input" type="text" maxlength="1000" placeholder="Write to our Gulshan concierge…" aria-label="Write a message to our Gulshan concierge" required />
         <button class="s-btn s-btn--ink" type="submit" style="height:42px;padding:0 18px">Send</button>
       </form>
     `;
@@ -2045,14 +2179,18 @@ function initConciergeWidget() {
         STATE.accountTab = 'chat';
         await fetchCurrentUser();
         renderAuthModal();
-        openOverlay(document.getElementById('modal-auth'));
+        const pdpActive = document.getElementById('nf-pdp-overlay')?.classList.contains('is-active');
+        const fallbackTrigger = pdpActive
+          ? (document.querySelector('#nf-pdp-overlay .nf-back-btn') || launcher)
+          : launcher;
+        openOverlay(document.getElementById('modal-auth'), fallbackTrigger);
       });
       return;
     }
 
     footEl.innerHTML = `
       <form id="customer-concierge-form" class="s-concierge-panel__form">
-        <input class="s-input" id="customer-concierge-input" type="text" maxlength="1000" placeholder="Write to our Gulshan concierge…" required style="height:40px" />
+        <input class="s-input" id="customer-concierge-input" type="text" maxlength="1000" placeholder="Write to our Gulshan concierge…" aria-label="Message Dhaka Atelier Concierge" required style="height:40px" />
         <button class="s-btn s-btn--ink" type="submit" style="height:40px;padding:0 16px">Send</button>
       </form>
     `;
@@ -2172,9 +2310,23 @@ function bootstrapStorefront() {
   fetch('/api/config')
     .then(r => (r.ok ? r.json() : null))
     .then(data => {
-      if (data?.ok && data.merchants) {
-        if (data.merchants.bkash) STATE.merchantNumbers.bkash = data.merchants.bkash;
-        if (data.merchants.nagad) STATE.merchantNumbers.nagad = data.merchants.nagad;
+      if (data?.ok) {
+        if (data.merchants) {
+          if (data.merchants.bkash) STATE.merchantNumbers.bkash = data.merchants.bkash;
+          if (data.merchants.nagad) STATE.merchantNumbers.nagad = data.merchants.nagad;
+        }
+        const deliv = data.delivery || data;
+        if (deliv) {
+          const dhaka = Number(deliv.deliveryDhaka);
+          const outside = Number(deliv.deliveryOutside);
+          const threshold = Number(deliv.freeDeliveryThreshold);
+          STATE.deliverySettings = {
+            deliveryDhaka: Number.isFinite(dhaka) && dhaka >= 0 ? Math.round(dhaka) : 80,
+            deliveryOutside: Number.isFinite(outside) && outside >= 0 ? Math.round(outside) : 150,
+            freeDeliveryThreshold: Number.isFinite(threshold) && threshold >= 0 ? Math.round(threshold) : 5000
+          };
+          updateBagHeaderCount();
+        }
         if (document.getElementById('cart-drawer')?.classList.contains('is-open')) {
           renderCartDrawer();
         }
@@ -2316,9 +2468,9 @@ function bootstrapStorefront() {
   });
 
   // Bag drawer open
-  document.getElementById('nav-bag-btn')?.addEventListener('click', () => {
+  document.getElementById('nav-bag-btn')?.addEventListener('click', e => {
     renderCartDrawer();
-    openOverlay(document.getElementById('cart-drawer'));
+    openOverlay(document.getElementById('cart-drawer'), e.currentTarget);
   });
 
   // Auth modal open
@@ -2550,6 +2702,8 @@ function bootstrapStorefront() {
     }
     const conciergePanel = document.getElementById('customer-concierge-panel');
     if (conciergePanel && !conciergePanel.hidden) {
+      e.preventDefault();
+      e.stopPropagation();
       stopPanelConciergeSubscription();
       conciergePanel.hidden = true;
       const launcher = document.getElementById('customer-concierge-launcher');

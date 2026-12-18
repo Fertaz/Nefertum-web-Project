@@ -372,11 +372,11 @@ export function createGoogleSheetsManager({ openOverlay, closeOverlays, showToas
           </div>
           <div class="s-grid-2" style="margin-bottom:8px">
             <form id="sheets-drive-search-form" style="display:flex;gap:8px">
-              <input class="s-input" id="sheets-drive-search-input" type="search" placeholder="Search Drive spreadsheets…" value="${escapeHtml(ui.driveSearch)}" />
+              <input class="s-input" id="sheets-drive-search-input" type="search" placeholder="Search Drive spreadsheets…" aria-label="Search Google Drive spreadsheets" value="${escapeHtml(ui.driveSearch)}" />
               <button class="s-btn s-btn--ghost" type="submit" style="height:42px;padding:0 14px;flex-shrink:0">Find</button>
             </form>
             <form id="sheets-url-load-form" style="display:flex;gap:8px">
-              <input class="s-input" id="sheets-url-input" type="text" placeholder="Paste Google Sheets URL or ID…" value="${escapeHtml(ui.urlInput)}" />
+              <input class="s-input" id="sheets-url-input" type="text" placeholder="Paste Google Sheets URL or ID…" aria-label="Paste Google Sheets URL or spreadsheet ID" value="${escapeHtml(ui.urlInput)}" />
               <button class="s-btn s-btn--ink" type="submit" style="height:42px;padding:0 14px;flex-shrink:0">Open</button>
             </form>
           </div>

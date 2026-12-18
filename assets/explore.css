@@ -72,6 +72,10 @@
 .nf-topbar__brand {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px;
   gap: 8px;
   font-family: var(--display, 'Cinzel', serif);
   font-size: 15px;
@@ -79,6 +83,7 @@
   letter-spacing: 0.12em;
   text-decoration: none;
   color: var(--ink, #17140f);
+  flex-shrink: 0;
 }
 
 .nf-topbar__center {
@@ -335,11 +340,16 @@
 }
 
 .nf-accord-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
   padding: 4px 10px;
   border-radius: var(--r-full, 999px);
+  font-family: inherit;
   font-size: 11px;
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
   transition: transform 0.15s ease, opacity 0.15s ease;
   border: 1px solid rgba(0,0,0,0.06);
@@ -610,6 +620,12 @@
 }
 
 .nf-active-tag button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -816,6 +832,7 @@
 }
 
 .nf-card__action-btn {
+  min-height: 24px;
   padding: 6px 12px;
   border-radius: var(--r-full, 999px);
   border: 1px solid var(--line, #e2dccf);
@@ -1880,7 +1897,46 @@
     grid-column: auto;
   }
   .nf-topbar {
-    padding: 0 16px;
+    height: auto;
+    min-height: 56px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .nf-topbar__left {
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .nf-topbar__center {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .nf-search-wrap {
+    min-width: 0;
+    width: 100%;
+  }
+  .nf-topbar__right {
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+    margin-left: auto;
+  }
+  .nf-topbar .nf-back-btn,
+  .nf-topbar .nf-btn-filter,
+  .nf-topbar .nf-btn-bag {
+    padding: 6px 10px;
+    font-size: 12px;
+    min-height: 32px;
+  }
+  .nf-pdp-topbar {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    gap: 10px;
   }
   .nf-topbar .nf-gender-pills {
     display: none;
@@ -2294,6 +2350,7 @@
 }
 
 .nf-card__quick-add {
+  min-height: 24px;
   padding: 6px 11px;
   border-radius: var(--r-full, 999px);
   border: 1px solid var(--gold-text, #785904);
@@ -2419,6 +2476,12 @@
 
 .nf-related-card:hover .nf-related-card__media img {
   transform: scale(1.05);
+}
+
+.nf-related-card__link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
 }
 
 .nf-related-card__info {
@@ -3081,6 +3144,12 @@
   border-color: var(--gold, #c59b27);
   background: #f4efe4;
   transform: translateY(-1px);
+}
+
+.nf-btn-trade-inquiry {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .nf-vessel-card__price {

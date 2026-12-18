@@ -150,7 +150,7 @@ service cloud.firestore {
         && data.status is string && data.status in ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled']
         && data.subtotal is number && data.subtotal > 0 && data.subtotal <= 5000000
         && data.discount is number && data.discount >= 0 && data.discount <= data.subtotal
-        && data.deliveryCost is number && data.deliveryCost in [0, 80, 150]
+        && data.deliveryCost is number && data.deliveryCost >= 0 && data.deliveryCost <= 2000
         && data.finalTotal is number && data.finalTotal >= 0 && data.finalTotal <= 5002000
         && data.finalTotal == data.subtotal - data.discount + data.deliveryCost
         && data.itemCount is number && data.itemCount >= 1 && data.itemCount <= 50

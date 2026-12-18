@@ -265,19 +265,160 @@ function loadCatalogs() {
 // Initial load
 loadCatalogs();
 
-function queryCatalog(params = {}) {
+function resolveCatalogVariants(baseVariants, hostId, getOverrideFn) {
+  if (!Array.isArray(baseVariants)) return baseVariants;
+  const getOv = typeof getOverrideFn === 'function' ? getOverrideFn : () => null;
+  const resolved = [];
+  for (let idx = 0; idx < baseVariants.length; idx++) {
+    const v = baseVariants[idx];
+    if (!v) continue;
+    const vId = v.id ? String(v.id) : null;
+    const vOv = vId ? getOv(vId) : null;
+    if (vOv && (vOv.status === 'archived' || vOv.status === 'draft')) {
+      if (vId && vId !== hostId) continue;
+    }
+    let nextPrice = v.price;
+    const isHost = (vId && vId === hostId) || (!vId && idx === 0);
+    if (vOv) {
+      if (vOv.priceOnRequest === true) {
+        nextPrice = null;
+      } else if (Number.isFinite(Number(vOv.sellPriceBdt)) && Number(vOv.sellPriceBdt) > 0) {
+        if (!isHost || !Array.isArray(vOv.variants)) {
+          nextPrice = Math.round(Number(vOv.sellPriceBdt));
+        }
+      } else if (
+        vOv.priceOnRequest === false &&
+        Number.isFinite(Number(vOv.startingPrice)) &&
+        Number(vOv.startingPrice) > 0 &&
+        !vOv.decantPrices
+      ) {
+        nextPrice = Math.round(Number(vOv.startingPrice));
+      }
+    }
+    resolved.push({ ...v, price: nextPrice });
+  }
+  return resolved;
+}
+
+function buildMergedCatalogItems(dbProducts, excludeAdditionIds) {
+  if (!Array.isArray(dbProducts) || dbProducts.length === 0) {
+    return CACHED_ALL;
+  }
+  const excludeSet = new Set(Array.isArray(excludeAdditionIds) ? excludeAdditionIds : []);
+  const overrideById = new Map();
+  for (const p of dbProducts) {
+    if (!p || !p.id) continue;
+    overrideById.set(String(p.id), p);
+    if (p.sku) overrideById.set(String(p.sku), p);
+  }
+  const getOv = vid => overrideById.get(String(vid));
+
+  const merged = [];
+  const seenIds = new Set();
+
+  for (const item of CACHED_ALL) {
+    if (!item || !item.id) continue;
+    seenIds.add(item.id);
+    const ov = overrideById.get(item.id);
+    if (ov) {
+      if (ov.status === 'archived' || ov.status === 'draft') continue;
+      const next = { ...item, ...ov };
+      if (item.decantPrices || ov.decantPrices) {
+        next.decantPrices = { ...(item.decantPrices || {}), ...(ov.decantPrices || {}) };
+      }
+      if (item.sellPrices || ov.sellPrices) {
+        next.sellPrices = { ...(item.sellPrices || {}), ...(ov.sellPrices || {}) };
+      }
+      const hasValidOverrideSell = Number.isFinite(Number(ov.sellPriceBdt)) && Number(ov.sellPriceBdt) > 0;
+      const hasValidOverrideStarting = Number.isFinite(Number(ov.startingPrice)) && Number(ov.startingPrice) > 0;
+      const hasValidOverrideSellMap = Boolean(
+        ov.sellPrices && Object.values(ov.sellPrices).some(v => Number.isFinite(Number(v)) && Number(v) > 0)
+      );
+      const hasValidOverrideVariant = Array.isArray(ov.variants) && ov.variants.some(v => Number.isFinite(Number(v?.price)) && Number(v.price) > 0);
+      if (ov.priceOnRequest === true) {
+        next.priceOnRequest = true;
+        next.sellPriceBdt = null;
+        const decantVals = next.decantPrices && typeof next.decantPrices === 'object'
+          ? Object.values(next.decantPrices).map(Number).filter(n => Number.isFinite(n) && n > 0)
+          : [];
+        next.startingPrice = decantVals.length > 0 ? Math.min(...decantVals) : null;
+      } else {
+        if (hasValidOverrideSell) {
+          const roundedSell = Math.round(Number(ov.sellPriceBdt));
+          if ((item.range === 'expressions' || item.range === 'atelier') && !ov.sellPrices?.['50ml']) {
+            next.sellPrices = next.sellPrices || {};
+            next.sellPrices['50ml'] = roundedSell;
+          }
+          if (!ov.startingPrice) {
+            next.startingPrice = item.decantPrices?.['5ml'] || next.sellPrices?.['6ml'] || roundedSell;
+          }
+        }
+        const hasBottlePriceOverride = hasValidOverrideSell || hasValidOverrideSellMap || hasValidOverrideVariant ||
+          (hasValidOverrideStarting && !(item.range === 'curated' && next.decantPrices && !hasValidOverrideSell));
+        if (ov.priceOnRequest === false) {
+          next.priceOnRequest = false;
+        } else if (hasBottlePriceOverride) {
+          next.priceOnRequest = false;
+        }
+      }
+      const baseVariants = Array.isArray(ov.variants) ? ov.variants : item.variants;
+      if (Array.isArray(baseVariants)) {
+        next.variants = resolveCatalogVariants(baseVariants, item.id, getOv);
+        if (next.hasTesterAvailable !== undefined) {
+          next.hasTesterAvailable = next.variants.some(v => /tester/i.test(v?.edition || ''));
+        }
+      }
+      merged.push(next);
+    } else if (Array.isArray(item.variants) && item.variants.some(v => v?.id && overrideById.has(String(v.id)))) {
+      const resolvedVariants = resolveCatalogVariants(item.variants, item.id, getOv);
+      const nextItem = { ...item, variants: resolvedVariants };
+      if (nextItem.hasTesterAvailable !== undefined) {
+        nextItem.hasTesterAvailable = resolvedVariants.some(v => /tester/i.test(v?.edition || ''));
+      }
+      merged.push(nextItem);
+    } else {
+      merged.push(item);
+    }
+  }
+
+  for (const p of dbProducts) {
+    if (!p || !p.id || p.status === 'archived' || p.status === 'draft') continue;
+    if (seenIds.has(p.id) || CACHED_BY_ID.has(p.id) || excludeSet.has(p.id)) continue;
+    seenIds.add(p.id);
+    const baseStats = p.stats && Array.isArray(p.stats.accords)
+      ? p.stats
+      : deriveStatsFromMetadata({
+          name: p.name || p.id,
+          brand: p.brand || 'Nefertum Atelier',
+          inspiredBy: p.inspiredBy || '',
+          range: p.range || 'curated',
+          concentration: p.concentration || 'Extrait de Parfum',
+          mainAccords: ''
+        });
+    merged.push({
+      ...p,
+      stats: baseStats,
+      startingPrice: p.startingPrice || p.sellPriceBdt || p.sellPrices?.['6ml'] || null
+    });
+  }
+
+  return merged;
+}
+
+function queryCatalog(params = {}, options = {}) {
   if (!CACHED_PUBLIC) loadCatalogs();
 
-  let items = CACHED_ALL;
+  const pool = buildMergedCatalogItems(options?.dbProducts, options?.excludeAdditionIds);
+  let items = pool;
 
   // 1. Range filter
   const range = (params.range || 'all').toLowerCase();
-  if (range === 'expressions') {
-    items = CACHED_PUBLIC.expressions || [];
-  } else if (range === 'atelier') {
-    items = CACHED_PUBLIC.atelier || [];
-  } else if (range === 'curated') {
-    items = CACHED_PUBLIC.curated || [];
+  if (range === 'expressions' || range === 'atelier' || range === 'curated') {
+    items = (pool === CACHED_ALL && CACHED_PUBLIC[range])
+      ? CACHED_PUBLIC[range]
+      : pool.filter(i => (i.range || '').toLowerCase() === range);
+  } else if (range === 'vault') {
+    items = pool.filter(i => Boolean(i && (i.decantPrices || i.sellPrices?.['6ml'])));
   }
 
   // 2. Gender filter
@@ -317,7 +458,7 @@ function queryCatalog(params = {}) {
   if (params.availability) {
     const av = params.availability.toLowerCase();
     if (av === 'decant') items = items.filter(i => i.decantPrices !== null && i.decantPrices !== undefined);
-    else if (av === 'tester') items = items.filter(i => i.hasTester || /tester/i.test(i.edition || ''));
+    else if (av === 'tester') items = items.filter(i => i.hasTester || i.hasTesterAvailable || i.isTester || /tester/i.test(i.edition || ''));
     else if (av === 'bottle') items = items.filter(i => i.sellPriceBdt || (i.sellPrices && i.sellPrices['50ml']));
   }
 
@@ -373,16 +514,19 @@ function queryCatalog(params = {}) {
     });
   }
 
-  // 9. Full-text search (Name, Brand, InspiredBy, Accords)
-  if (params.search && params.search.trim()) {
-    const q = params.search.trim().toLowerCase();
+  // 9. Full-text search (ID, SKU, Name, Brand, InspiredBy, Accords)
+  const rawSearch = (params.search ?? params.q ?? '').trim();
+  if (rawSearch) {
+    const q = rawSearch.toLowerCase();
     items = items.filter(i => {
+      const id = (i.id || '').toLowerCase();
+      const sku = (i.sku || '').toLowerCase();
       const name = (i.name || '').toLowerCase();
       const rawName = (i.rawName || '').toLowerCase();
       const brand = (i.brand || '').toLowerCase();
       const inspired = (i.inspiredBy || '').toLowerCase();
       const accords = (i.stats?.accords || []).map(a => a.name.toLowerCase()).join(' ');
-      return name.includes(q) || rawName.includes(q) || brand.includes(q) || inspired.includes(q) || accords.includes(q);
+      return id.includes(q) || sku.includes(q) || name.includes(q) || rawName.includes(q) || brand.includes(q) || inspired.includes(q) || accords.includes(q);
     });
   }
 
@@ -423,6 +567,8 @@ function getProductById(id) {
 
   const baseId = cleanId.replace(/-blend$/i, '');
   if (CACHED_BY_ID.has(baseId)) return CACHED_BY_ID.get(baseId);
+  const upperBase = baseId.toUpperCase();
+  if (CACHED_BY_ID.has(upperBase)) return CACHED_BY_ID.get(upperBase);
 
   const m = baseId.match(/^([A-Za-z]+)-0*(\d+)$/);
   if (m) {
@@ -485,5 +631,6 @@ module.exports = {
   getProductById,
   getAllBrands,
   getAllAccords,
-  getDetailedAccords
+  getDetailedAccords,
+  resolveCatalogVariants
 };

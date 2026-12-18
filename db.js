@@ -417,26 +417,69 @@ function sanitizeUser(user) {
   return safe;
 }
 
-function registerUser({ name, email, phone, password }) {
-  const currentDb = loadDb();
-  if (!email || !password || !name) {
-    throw new Error('Name, email, and password are required');
+function validateOptionalBdPhone(rawPhone) {
+  if (rawPhone !== undefined && rawPhone !== null && typeof rawPhone !== 'string') {
+    const err = new Error('Phone number must be a valid text string');
+    err.statusCode = 400;
+    throw err;
   }
+  const trimmed = (typeof rawPhone === 'string' ? rawPhone : '').trim();
+  if (!trimmed) return '';
+  const stripped = trimmed.replace(/[\s\-()]/g, '');
+  if (!/^(?:\+?880|0)?1[3-9]\d{8}$/.test(stripped)) {
+    const err = new Error('Please enter a valid Bangladesh mobile number (e.g. 01712345678)');
+    err.statusCode = 400;
+    throw err;
+  }
+  return `0${stripped.slice(-10)}`;
+}
+
+function registerUser(payload) {
+  const { name, email, phone, password } = (payload && typeof payload === 'object' && !Array.isArray(payload)) ? payload : {};
+  if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+    const err = new Error('Name, email, and password must be valid text strings');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (phone !== undefined && phone !== null && typeof phone !== 'string') {
+    const err = new Error('Phone number must be a valid text string');
+    err.statusCode = 400;
+    throw err;
+  }
+  const currentDb = loadDb();
+  const cleanName = name.trim();
   const cleanEmail = email.trim().toLowerCase();
+  const rawPassword = password;
+  if (!cleanName || !cleanEmail || !rawPassword || !rawPassword.trim()) {
+    const err = new Error('Name, email, and password are required');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 160) {
+    const err = new Error('Please enter a valid email address');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (rawPassword.length < 6 || rawPassword.length > 256) {
+    const err = new Error('Password must be at least 6 characters');
+    err.statusCode = 400;
+    throw err;
+  }
   if (currentDb.users.some(u => u.email.toLowerCase() === cleanEmail)) {
     throw new Error('An account with this email address already exists');
   }
+  const cleanPhone = validateOptionalBdPhone(phone);
 
   // Security enforcement: Public registration is strictly customer role
   const salt = generateSalt();
   const newUser = {
     id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-    name: name.trim(),
+    name: cleanName.slice(0, 120),
     email: cleanEmail,
-    phone: (phone || '').trim(),
+    phone: cleanPhone,
     salt,
     iterations: PBKDF2_ITERATIONS,
-    passwordHash: hashPassword(password, salt, PBKDF2_ITERATIONS),
+    passwordHash: hashPassword(rawPassword, salt, PBKDF2_ITERATIONS),
     role: 'customer',
     addresses: {
       insideDhaka: { city: '', detail: '' },
@@ -453,9 +496,10 @@ function registerUser({ name, email, phone, password }) {
 }
 
 function authenticateUser(email, password) {
-  const currentDb = loadDb();
-  if (!email || !password) return null;
+  if (typeof email !== 'string' || typeof password !== 'string') return null;
   const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !password) return null;
+  const currentDb = loadDb();
   const user = currentDb.users.find(u => u.email.toLowerCase() === cleanEmail);
   if (!user) return null;
 
@@ -575,15 +619,38 @@ function updateUserRole(adminUserId, targetUserId, newRole) {
   return sanitizeUser(target);
 }
 
-function updateUserProfile(userId, { name, phone, addresses, wardrobe, wardrobeFormats }) {
+function updateUserProfile(userId, payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Profile payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
+  const { name, phone, addresses, wardrobe, wardrobeFormats } = payload;
+  if (name !== undefined && name !== null && typeof name !== 'string') {
+    const err = new Error('Profile name must be a valid text string');
+    err.statusCode = 400;
+    throw err;
+  }
   const currentDb = loadDb();
   const user = currentDb.users.find(u => u.id === userId);
   if (!user) throw new Error('User not found');
 
-  if (name && name.trim()) user.name = name.trim();
-  if (phone !== undefined) user.phone = phone.trim();
+  if (typeof name === 'string' && name.trim()) user.name = name.trim().slice(0, 120);
+  if (phone !== undefined) user.phone = validateOptionalBdPhone(phone);
   if (addresses) {
     if (typeof addresses === 'object' && !Array.isArray(addresses)) {
+      for (const [grp, obj] of [['insideDhaka', addresses.insideDhaka], ['outsideDhaka', addresses.outsideDhaka]]) {
+        if (obj !== undefined && obj !== null) {
+          if (typeof obj !== 'object' || Array.isArray(obj)) {
+            const err = new Error(`Invalid profile address (${grp})`);
+            err.statusCode = 400;
+            throw err;
+          }
+          assertOptionalString(obj.city, `${grp}.city`);
+          assertOptionalString(obj.detail, `${grp}.detail`);
+          assertOptionalString(obj.address, `${grp}.address`);
+        }
+      }
       user.addresses = {
         insideDhaka: {
           city: addresses.insideDhaka?.city || '',
@@ -595,6 +662,13 @@ function updateUserProfile(userId, { name, phone, addresses, wardrobe, wardrobeF
         }
       };
     } else if (Array.isArray(addresses)) {
+      for (const a of addresses) {
+        if (a && typeof a === 'object') {
+          assertOptionalString(a.city, 'address.city');
+          assertOptionalString(a.address, 'address.address');
+          assertOptionalString(a.detail, 'address.detail');
+        }
+      }
       const inside = addresses.find(a => a.zone === 'inside_dhaka') || addresses[0] || {};
       const outside = addresses.find(a => a.zone === 'outside_dhaka') || addresses[1] || {};
       user.addresses = {
@@ -603,22 +677,37 @@ function updateUserProfile(userId, { name, phone, addresses, wardrobe, wardrobeF
       };
     }
   }
-  if (Array.isArray(wardrobe)) {
+  if (wardrobe !== undefined) {
+    if (!Array.isArray(wardrobe) || wardrobe.some(id => typeof id !== 'string')) {
+      const err = new Error('Wardrobe must be an array of fragrance SKU strings');
+      err.statusCode = 400;
+      throw err;
+    }
     const cleanIds = [];
     for (const rawId of wardrobe) {
-      const id = String(rawId || '').trim();
-      if (CATALOG_PRICES[id] && !cleanIds.includes(id) && cleanIds.length < 50) {
+      const id = rawId.trim();
+      if (id && !isReservedProtoKey(id) && hasOwn(CATALOG_PRICES, id) && !cleanIds.includes(id) && cleanIds.length < 50) {
         cleanIds.push(id);
       }
     }
     user.wardrobe = cleanIds;
   }
-  if (wardrobeFormats && typeof wardrobeFormats === 'object' && !Array.isArray(wardrobeFormats)) {
+  if (wardrobeFormats !== undefined && wardrobeFormats !== null) {
+    if (typeof wardrobeFormats !== 'object' || Array.isArray(wardrobeFormats)) {
+      const err = new Error('wardrobeFormats must be an object');
+      err.statusCode = 400;
+      throw err;
+    }
     const validFormats = new Set(['sample', 'decant5', 'decant8', 'decant', 'flacon15', 'flacon30', 'flacon50', 'bottle']);
     const cleanFormats = {};
     for (const [k, v] of Object.entries(wardrobeFormats)) {
-      if (CATALOG_PRICES[k] && validFormats.has(String(v || ''))) {
-        cleanFormats[k] = String(v);
+      if (typeof v !== 'string') {
+        const err = new Error('wardrobeFormats values must be text strings');
+        err.statusCode = 400;
+        throw err;
+      }
+      if (!isReservedProtoKey(k) && hasOwn(CATALOG_PRICES, k) && validFormats.has(v)) {
+        cleanFormats[k] = v;
       }
     }
     user.wardrobeFormats = cleanFormats;
@@ -667,126 +756,549 @@ const CATALOG_PRICES = {
   V10: { name: 'Atelier Brass Travel Atomizer', bottle: 1650, flacon50: 1650, flacon30: 1150, flacon15: 790, decant: 590, decant8: 550, decant5: 450, sample: 290 }
 };
 
-function getAuthoritativePrice(fragId, format) {
+const RESERVED_PROTO_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function isReservedProtoKey(key) {
+  return RESERVED_PROTO_KEYS.has(String(key ?? '').trim());
+}
+
+function assertNotReservedKey(key, label = 'Identifier') {
+  if (isReservedProtoKey(key)) {
+    const err = new Error(`Invalid ${label}: reserved key is not allowed`);
+    err.statusCode = 400;
+    throw err;
+  }
+}
+
+function assertOptionalString(val, fieldName) {
+  if (val !== undefined && val !== null && typeof val !== 'string') {
+    const err = new Error(`Invalid ${fieldName}: must be a valid text string`);
+    err.statusCode = 400;
+    throw err;
+  }
+}
+
+function assertOptionalFiniteNumber(val, fieldName, { min = null, max = null, integer = false, allowNull = true } = {}) {
+  if (val === undefined || (allowNull && val === null)) return null;
+  if (typeof val !== 'number' || !Number.isFinite(val)) {
+    const err = new Error(`Invalid ${fieldName}: must be a finite number`);
+    err.statusCode = 400;
+    throw err;
+  }
+  if (integer && !Number.isInteger(val)) {
+    const err = new Error(`Invalid ${fieldName}: must be an integer`);
+    err.statusCode = 400;
+    throw err;
+  }
+  if (min !== null && val < min) {
+    const err = new Error(`Invalid ${fieldName}: must be >= ${min}`);
+    err.statusCode = 400;
+    throw err;
+  }
+  if (max !== null && val > max) {
+    const err = new Error(`Invalid ${fieldName}: must be <= ${max}`);
+    err.statusCode = 400;
+    throw err;
+  }
+  return val;
+}
+
+function hasOwn(obj, key) {
+  return Boolean(obj && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, key));
+}
+
+function resolveCanonicalSkuId(rawId, { stripBlend = true } = {}) {
+  const trimmed = String(rawId || '').trim();
+  if (!trimmed || isReservedProtoKey(trimmed)) return '';
+  const base = stripBlend ? trimmed.replace(/-blend$/i, '') : trimmed;
+  if (!base || isReservedProtoKey(base)) return '';
+
+  const currentDb = loadDb();
+  const baseLower = base.toLowerCase();
+  const dbProd = (currentDb.products || []).find(p => {
+    if (!p) return false;
+    const pid = String(p.id || '');
+    const psku = String(p.sku || '');
+    return pid === base || psku === base || pid.toLowerCase() === baseLower || psku.toLowerCase() === baseLower;
+  });
+  if (dbProd && dbProd.id) return String(dbProd.id);
+
+  if (hasOwn(CATALOG_PRICES, base)) return base;
+  const upper = base.toUpperCase();
+  if (hasOwn(CATALOG_PRICES, upper)) return upper;
+
+  if (catalogService) {
+    const prod = catalogService.getProductById(base);
+    if (prod && prod.id) return String(prod.id);
+  }
+
+  if (currentDb.stock && hasOwn(currentDb.stock, base)) return base;
+  return upper;
+}
+
+function getStockValue(targetDb, skuId) {
+  if (!targetDb || !targetDb.stock || !skuId || isReservedProtoKey(skuId)) return 20;
+  if (!hasOwn(targetDb.stock, skuId)) return 20;
+  const n = Number(targetDb.stock[skuId]);
+  return Number.isFinite(n) ? n : 20;
+}
+
+function findMatchedCatalogVariant(variants, f, hostId = null) {
+  if (!Array.isArray(variants) || variants.length <= 1) return null;
+  let editionRe = null;
+  if (f.includes('tester')) editionRe = /tester/i;
+  else if (f.includes('miniature') || f.includes('dab')) editionRe = /miniature/i;
+  else if (f.includes('set') || f.includes('box')) editionRe = /set/i;
+  else if (f.includes('full') || f.includes('presentation') || f.includes('retail')) editionRe = /full|presentation|retail/i;
+  if (!editionRe) return null;
+
+  const candidates = variants.filter(v => v && editionRe.test(String(v.edition || '')));
+  if (candidates.length === 0) return null;
+  if (candidates.length === 1) return candidates[0];
+
+  const mlMatch = f.match(/(?:^|\D)(\d+)\s*ml(?:\b|$)/);
+  const reqMl = mlMatch ? Number(mlMatch[1]) : null;
+  if (reqMl) {
+    const sizeMatches = candidates.filter(v =>
+      Number(v.bottleSizeMl) === reqMl ||
+      new RegExp(`(?:^|\\D)${reqMl}\\s*ml(?:\\b|$)`, 'i').test(String(v.size || ''))
+    );
+    if (sizeMatches.length === 1) return sizeMatches[0];
+    if (sizeMatches.length > 1) {
+      if (hostId) {
+        const hostSize = sizeMatches.find(v => v.id === hostId);
+        if (hostSize) return hostSize;
+      }
+      return sizeMatches[0];
+    }
+  }
+  if (hostId) {
+    const hostCand = candidates.find(v => v.id === hostId);
+    if (hostCand) return hostCand;
+  }
+  return candidates[0];
+}
+
+function resolveCatalogVariantPrice(currentDb, matchedVariant) {
+  if (!matchedVariant || !matchedVariant.id) return { blocked: true, price: null };
+  const vId = String(matchedVariant.id).trim();
+  const vLower = vId.toLowerCase();
+  const vDbProd = (currentDb?.products || []).find(
+    p => p && (
+      p.id === vId ||
+      p.sku === vId ||
+      String(p.id || '').toLowerCase() === vLower ||
+      String(p.sku || '').toLowerCase() === vLower
+    )
+  );
+  const vCatalogProd = catalogService ? catalogService.getProductById(vId) : null;
+  if (vDbProd) {
+    if (vDbProd.status && vDbProd.status !== 'active') {
+      return { blocked: true, price: null };
+    }
+    if (vDbProd.priceOnRequest === true) {
+      return { blocked: true, price: null };
+    }
+    if (Number.isFinite(Number(vDbProd.sellPriceBdt)) && Number(vDbProd.sellPriceBdt) > 0) {
+      return { blocked: false, price: Math.round(Number(vDbProd.sellPriceBdt)) };
+    }
+    if (vDbProd.priceOnRequest === false) {
+      const fallbackV = Number(vCatalogProd?.sellPriceBdt) || Number(matchedVariant.price);
+      return Number.isFinite(fallbackV) && fallbackV > 0
+        ? { blocked: false, price: Math.round(fallbackV) }
+        : { blocked: true, price: null };
+    }
+  }
+  if (vCatalogProd?.priceOnRequest === true) {
+    return { blocked: true, price: null };
+  }
+  const baseV = Number(matchedVariant.price ?? vCatalogProd?.sellPriceBdt);
+  return Number.isFinite(baseV) && baseV > 0
+    ? { blocked: false, price: Math.round(baseV) }
+    : { blocked: true, price: null };
+}
+
+function resolveAuthoritativePriceDetails(fragId, format) {
   const rawId = String(fragId || '').trim();
-  if (!rawId) return null;
+  if (!rawId || isReservedProtoKey(rawId)) return { price: null, stockSkuId: '', sizeMl: null };
   const isBlend = /-blend$/i.test(rawId);
-  const lookupId = isBlend ? rawId.replace(/-blend$/i, '') : rawId;
+  const lookupId = resolveCanonicalSkuId(rawId, { stripBlend: true });
+  if (!lookupId || isReservedProtoKey(lookupId)) return { price: null, stockSkuId: '', sizeMl: null };
   const roundBlend = (baseP) => (isBlend ? Math.round((baseP + 250) / 50) * 50 : baseP);
 
-  // 1. Check admin-managed db.products overrides/custom SKUs first (archival or price overrides take immediate effect)
+  // 1. Check admin-managed db.products overrides/custom SKUs merged with catalog/CATALOG_PRICES base
   const currentDb = loadDb();
+  const lookupLower = lookupId.toLowerCase();
   const dbProd = (currentDb.products || []).find(
-    p => p && (p.id === lookupId || p.sku === lookupId)
+    p => p && (
+      p.id === lookupId ||
+      p.sku === lookupId ||
+      String(p.id || '').toLowerCase() === lookupLower ||
+      String(p.sku || '').toLowerCase() === lookupLower
+    )
   );
+  const cat = hasOwn(CATALOG_PRICES, lookupId) ? CATALOG_PRICES[lookupId] : null;
+  const catalogProd = catalogService ? catalogService.getProductById(lookupId) : null;
+
   if (dbProd) {
-    if (dbProd.status === 'archived') return null;
-    const f = String(format || '').toLowerCase();
+    if (dbProd.status && dbProd.status !== 'active') return { price: null, stockSkuId: lookupId, sizeMl: null };
+    const f = String(format || '').trim().toLowerCase();
+    const effectiveRange = dbProd.range || catalogProd?.range || '';
+    const isPor = dbProd.priceOnRequest === true ||
+      (typeof dbProd.priceOnRequest !== 'boolean' && Boolean(catalogProd?.priceOnRequest));
+
+    const mergedDecantPrices = {
+      ...(catalogProd?.decantPrices || {}),
+      ...(dbProd.decantPrices || {})
+    };
+    const mergedSellPrices = {
+      ...(catalogProd?.sellPrices || {}),
+      ...(dbProd.sellPrices || {})
+    };
+    if (
+      (effectiveRange === 'expressions' || effectiveRange === 'atelier') &&
+      Number.isFinite(Number(dbProd.sellPriceBdt)) &&
+      Number(dbProd.sellPriceBdt) > 0 &&
+      !dbProd.sellPrices?.['50ml']
+    ) {
+      mergedSellPrices['50ml'] = Math.round(Number(dbProd.sellPriceBdt));
+    }
+    if (!cat && (effectiveRange === 'expressions' || effectiveRange === 'atelier')) {
+      const base50 = mergedSellPrices['50ml'] ||
+        (Number.isFinite(Number(dbProd.sellPriceBdt)) && Number(dbProd.sellPriceBdt) > 0 ? Math.round(Number(dbProd.sellPriceBdt)) : null) ||
+        (Number.isFinite(Number(catalogProd?.sellPriceBdt)) && Number(catalogProd.sellPriceBdt) > 0 ? Math.round(Number(catalogProd.sellPriceBdt)) : null) ||
+        (Number.isFinite(Number(dbProd.startingPrice)) && Number(dbProd.startingPrice) > 0 ? Math.round(Number(dbProd.startingPrice)) : null) ||
+        (Number.isFinite(Number(catalogProd?.startingPrice)) && Number(catalogProd.startingPrice) > 0 ? Math.round(Number(catalogProd.startingPrice)) : null);
+      if (base50 && base50 > 0) {
+        if (effectiveRange === 'atelier') {
+          if (!mergedSellPrices['6ml']) mergedSellPrices['6ml'] = Math.round(base50 * 0.27);
+          if (!mergedSellPrices['30ml']) mergedSellPrices['30ml'] = Math.round(base50 * 0.73);
+          if (!mergedSellPrices['50ml']) mergedSellPrices['50ml'] = base50;
+          if (!mergedSellPrices['100ml']) mergedSellPrices['100ml'] = Math.round(base50 * 1.73);
+        } else {
+          if (!mergedSellPrices['6ml']) mergedSellPrices['6ml'] = Math.round(base50 * 0.35);
+          if (!mergedSellPrices['30ml']) mergedSellPrices['30ml'] = Math.round(base50 * 0.75);
+          if (!mergedSellPrices['50ml']) mergedSellPrices['50ml'] = base50;
+          if (!mergedSellPrices['100ml']) mergedSellPrices['100ml'] = Math.round(base50 * 1.8);
+        }
+      }
+    }
+    const mergedPrices = {
+      ...(cat || {}),
+      ...(dbProd.prices || {})
+    };
+    if (cat && Number.isFinite(Number(dbProd.sellPriceBdt)) && Number(dbProd.sellPriceBdt) > 0) {
+      const ovSell = Math.round(Number(dbProd.sellPriceBdt));
+      if (!dbProd.prices?.flacon50 && cat.flacon50 !== undefined) mergedPrices.flacon50 = ovSell;
+      if (!dbProd.prices?.bottle && cat.bottle !== undefined) mergedPrices.bottle = ovSell;
+    }
+
     let baseP = null;
-    if (f.includes('decant') || f.includes('atomizer') || f.includes('sample')) {
-      if (f.includes('2ml') || f.includes('sample')) baseP = dbProd.prices?.sample || dbProd.decantPrices?.['2ml'];
-      else if (f.includes('5ml')) baseP = dbProd.decantPrices?.['5ml'] || dbProd.prices?.decant5;
-      else if (f.includes('8ml')) baseP = dbProd.prices?.decant8;
-      else if (f.includes('10ml')) baseP = dbProd.decantPrices?.['10ml'] || dbProd.prices?.decant;
-      else if (f.includes('6ml')) baseP = dbProd.sellPrices?.['6ml'];
-      baseP = baseP || dbProd.decantPrices?.['10ml'] || dbProd.decantPrices?.['5ml'] || dbProd.prices?.decant || dbProd.sellPrices?.['6ml'] || dbProd.startingPrice || dbProd.sellPriceBdt || dbProd.price || null;
+    let stockSkuId = lookupId;
+    let billedMl = null;
+    const defaultBottleMl = Number(dbProd.bottleSizeMl ?? catalogProd?.bottleSizeMl) ||
+      (lookupId === 'V9' ? 5 : (effectiveRange === 'curated' && !cat ? 100 : 50));
+    const explicitMlMatch = f.match(/(?:^|\D)(\d+)\s*ml(?:\b|$)/);
+    const explicitMl = explicitMlMatch ? Number(explicitMlMatch[1]) : null;
+    const isMiniatureNonDecant = !cat && (f.includes('miniature') || f.includes('dab')) && !f.includes('decant');
+    if (cat && (f === 'sample' || f === 'decant5' || f === 'decant8' || f === 'decant' || f === 'flacon15' || f === 'flacon30' || f === 'flacon50' || f === 'bottle')) {
+      if (isPor && (f === 'flacon15' || f === 'flacon30' || f === 'flacon50' || f === 'bottle')) return { price: null, stockSkuId: lookupId, sizeMl: null };
+      baseP = mergedPrices[f];
+      const catMlMap = { sample: 2, decant5: 5, decant8: 8, decant: 10, flacon15: 15, flacon30: 30, flacon50: 50, bottle: defaultBottleMl };
+      billedMl = catMlMap[f];
+    } else if (cat && (/(?:^|\D)3x\s*8\s*ml(?:\b|$)/.test(f) || f.includes('trio'))) {
+      if (isPor) return { price: null, stockSkuId: lookupId, sizeMl: null };
+      baseP = mergedPrices.flacon50 || mergedPrices.bottle;
+      billedMl = explicitMl || 8;
+    } else if (cat && (/(?:^|\D)2x\s*8\s*ml(?:\b|$)/.test(f) || f.includes('duo atomizer'))) {
+      if (isPor) return { price: null, stockSkuId: lookupId, sizeMl: null };
+      baseP = mergedPrices.flacon30;
+      billedMl = explicitMl || 30;
+    } else if (cat && f.includes('miniature dab')) {
+      if (isPor) return { price: null, stockSkuId: lookupId, sizeMl: null };
+      baseP = mergedPrices.bottle;
+      billedMl = 5;
+    } else if (!isMiniatureNonDecant && (f.includes('decant') || f.includes('atomizer') || f.includes('sample') || f.includes('discovery') || f.includes('vial') || /(?:^|\D)(?:2|5|8|10)\s*ml(?:\b|$)/.test(f))) {
+      if (/(?:^|\D)2\s*ml(?:\b|$)/.test(f) || ((f.includes('sample') || f.includes('discovery') || f.includes('vial')) && (explicitMl === null || explicitMl === 2))) {
+        baseP = mergedPrices.sample || mergedDecantPrices['2ml'];
+        billedMl = 2;
+      } else if (/(?:^|\D)5\s*ml(?:\b|$)/.test(f) && !f.includes('miniature')) {
+        baseP = mergedDecantPrices['5ml'] || mergedPrices.decant5;
+        billedMl = 5;
+      } else if (/(?:^|\D)8\s*ml(?:\b|$)/.test(f)) {
+        baseP = mergedDecantPrices['8ml'] || mergedPrices.decant8;
+        billedMl = 8;
+      } else if (/(?:^|\D)10\s*ml(?:\b|$)/.test(f)) {
+        baseP = mergedDecantPrices['10ml'] || mergedPrices.decant;
+        billedMl = 10;
+      } else if (/(?:^|\D)6\s*ml(?:\b|$)/.test(f)) {
+        baseP = mergedSellPrices['6ml'];
+        billedMl = 6;
+      }
+      if (!baseP && !isPor && f.includes('miniature') && (explicitMl === null || explicitMl === 5)) {
+        baseP = mergedPrices.bottle || dbProd.sellPriceBdt;
+        billedMl = 5;
+      }
+      if (!baseP && explicitMl !== null) {
+        return { price: null, stockSkuId: lookupId, sizeMl: null };
+      }
+      if (!baseP) {
+        const decantCandidates = (effectiveRange === 'curated' || isPor)
+          ? [
+              [mergedDecantPrices['10ml'], 10],
+              [mergedDecantPrices['5ml'], 5],
+              [mergedDecantPrices['8ml'], 8],
+              [mergedDecantPrices['2ml'], 2],
+              [mergedPrices.decant, 10],
+              [mergedPrices.decant5, 5],
+              [mergedPrices.decant8, 8],
+              [mergedPrices.sample, 2],
+              [mergedSellPrices['6ml'], 6]
+            ]
+          : [
+              [mergedDecantPrices['10ml'], 10],
+              [mergedDecantPrices['5ml'], 5],
+              [mergedPrices.decant, 10],
+              [mergedSellPrices['6ml'], 6],
+              [dbProd.sellPriceBdt, defaultBottleMl],
+              [dbProd.startingPrice, defaultBottleMl],
+              [dbProd.price, defaultBottleMl]
+            ];
+        const hit = decantCandidates.find(([val]) => Number.isFinite(Number(val)) && Number(val) > 0);
+        if (hit) {
+          baseP = hit[0];
+          billedMl = hit[1];
+        }
+      }
     } else {
-      if (f.includes('6ml') && dbProd.sellPrices?.['6ml']) baseP = dbProd.sellPrices['6ml'];
-      else if (f.includes('15ml') && dbProd.prices?.flacon15) baseP = dbProd.prices.flacon15;
-      else if (f.includes('30ml') && (dbProd.sellPrices?.['30ml'] || dbProd.prices?.flacon30)) baseP = dbProd.sellPrices?.['30ml'] || dbProd.prices?.flacon30;
-      else if (f.includes('50ml') && (dbProd.sellPrices?.['50ml'] || dbProd.prices?.flacon50 || dbProd.prices?.bottle)) baseP = dbProd.sellPrices?.['50ml'] || dbProd.prices?.flacon50 || dbProd.prices?.bottle;
-      else if (f.includes('100ml') && dbProd.sellPrices?.['100ml']) baseP = dbProd.sellPrices['100ml'];
-      else baseP = dbProd.sellPrices?.['50ml'] || dbProd.sellPriceBdt || dbProd.startingPrice || dbProd.prices?.flacon50 || dbProd.prices?.bottle || dbProd.price || null;
+      const effectiveVariants = Array.isArray(dbProd.variants) ? dbProd.variants : catalogProd?.variants;
+      const matchedVariant = catalogProd?.range === 'curated'
+        ? findMatchedCatalogVariant(effectiveVariants, f, lookupId)
+        : null;
+      if (isPor) {
+        if (matchedVariant && matchedVariant.id !== lookupId) {
+          const vr = resolveCatalogVariantPrice(currentDb, matchedVariant);
+          if (vr.blocked) return { price: null, stockSkuId: lookupId, sizeMl: null };
+          baseP = vr.price;
+          stockSkuId = resolveCanonicalSkuId(matchedVariant.id, { stripBlend: false }) || matchedVariant.id;
+          billedMl = Number(matchedVariant.bottleSizeMl) || parseInt(String(matchedVariant.size || ''), 10) || defaultBottleMl;
+        }
+      } else if (matchedVariant && matchedVariant.id !== lookupId) {
+        const vr = resolveCatalogVariantPrice(currentDb, matchedVariant);
+        if (vr.blocked) return { price: null, stockSkuId: lookupId, sizeMl: null };
+        baseP = vr.price;
+        stockSkuId = resolveCanonicalSkuId(matchedVariant.id, { stripBlend: false }) || matchedVariant.id;
+        billedMl = Number(matchedVariant.bottleSizeMl) || parseInt(String(matchedVariant.size || ''), 10) || defaultBottleMl;
+      } else if (/(?:^|\D)6\s*ml(?:\b|$)/.test(f) && mergedSellPrices['6ml']) {
+        baseP = mergedSellPrices['6ml'];
+        billedMl = 6;
+      } else if (/(?:^|\D)15\s*ml(?:\b|$)/.test(f) && mergedPrices.flacon15) {
+        baseP = mergedPrices.flacon15;
+        billedMl = 15;
+      } else if (/(?:^|\D)30\s*ml(?:\b|$)/.test(f) && (mergedSellPrices['30ml'] || mergedPrices.flacon30)) {
+        baseP = mergedSellPrices['30ml'] || mergedPrices.flacon30;
+        billedMl = 30;
+      } else if (/(?:^|\D)50\s*ml(?:\b|$)/.test(f) && (mergedSellPrices['50ml'] || mergedPrices.flacon50 || mergedPrices.bottle)) {
+        baseP = mergedSellPrices['50ml'] || mergedPrices.flacon50 || mergedPrices.bottle;
+        billedMl = 50;
+      } else if (/(?:^|\D)100\s*ml(?:\b|$)/.test(f) && mergedSellPrices['100ml']) {
+        baseP = mergedSellPrices['100ml'];
+        billedMl = 100;
+      } else if (catalogProd?.range === 'curated' && Array.isArray(effectiveVariants) && effectiveVariants.length > 1) {
+        if (matchedVariant) {
+          const vr = resolveCatalogVariantPrice(currentDb, matchedVariant);
+          if (vr.blocked) return { price: null, stockSkuId: lookupId, sizeMl: null };
+          baseP = vr.price;
+          stockSkuId = resolveCanonicalSkuId(matchedVariant.id, { stripBlend: false }) || matchedVariant.id;
+          billedMl = Number(matchedVariant.bottleSizeMl) || parseInt(String(matchedVariant.size || ''), 10) || defaultBottleMl;
+        } else {
+          baseP = dbProd.sellPriceBdt ?? catalogProd.sellPriceBdt;
+          billedMl = defaultBottleMl;
+        }
+      } else if (effectiveRange === 'curated') {
+        baseP = dbProd.sellPriceBdt || mergedSellPrices['50ml'] || mergedPrices.flacon50 || mergedPrices.bottle || catalogProd?.sellPriceBdt || null;
+        billedMl = (dbProd.sellPriceBdt || catalogProd?.sellPriceBdt) ? defaultBottleMl : 50;
+      } else {
+        baseP = dbProd.sellPriceBdt || mergedSellPrices['50ml'] || mergedPrices.flacon50 || mergedPrices.bottle || catalogProd?.sellPriceBdt || dbProd.startingPrice || dbProd.price || null;
+        billedMl = (mergedSellPrices['50ml'] || mergedPrices.flacon50 || mergedPrices.bottle || dbProd.sellPriceBdt || catalogProd?.sellPriceBdt) ? (Number(dbProd.bottleSizeMl ?? catalogProd?.bottleSizeMl) || 50) : defaultBottleMl;
+      }
     }
     const numBase = Number(baseP);
     if (Number.isFinite(numBase) && numBase > 0) {
-      return roundBlend(Math.round(numBase));
+      return { price: roundBlend(Math.round(numBase)), stockSkuId, sizeMl: billedMl || defaultBottleMl };
     }
+    return { price: null, stockSkuId, sizeMl: null };
   }
 
-  const cat = CATALOG_PRICES[lookupId];
   if (cat) {
     const f = String(format || '').trim().toLowerCase();
+    const explicitMlMatch = f.match(/(?:^|\D)(\d+)\s*ml(?:\b|$)/);
+    const explicitMl = explicitMlMatch ? Number(explicitMlMatch[1]) : null;
+    const catBottleMl = lookupId === 'V9' ? 5 : 50;
     let baseP = null;
+    let billedMl = catBottleMl;
     if (f === 'sample' || f === 'decant5' || f === 'decant8' || f === 'decant' || f === 'flacon15' || f === 'flacon30' || f === 'flacon50' || f === 'bottle') {
       baseP = cat[f];
-    } else if (f.includes('3x 8ml') || f.includes('trio')) baseP = cat.flacon50 || cat.bottle;
-    else if (f.includes('2x 8ml') || f.includes('duo atomizer')) baseP = cat.flacon30;
-    else if (f.includes('miniature dab')) baseP = cat.bottle;
-    else if (/(?:^|\D)2ml(?:\b|$)/.test(f) || f.includes('sample') || f.includes('discovery') || f.includes('vial')) baseP = cat.sample;
-    else if (/(?:^|\D)5ml(?:\b|$)/.test(f)) baseP = cat.decant5 || cat.sample;
-    else if (/(?:^|\D)8ml(?:\b|$)/.test(f)) baseP = cat.decant8 || cat.decant;
-    else if (/(?:^|\D)10ml(?:\b|$)/.test(f)) baseP = cat.decant;
-    else if (/(?:^|\D)15ml(?:\b|$)/.test(f)) baseP = cat.flacon15 || 750;
-    else if (/(?:^|\D)30ml(?:\b|$)/.test(f)) baseP = cat.flacon30 || 1450;
-    else if (f.includes('decant')) baseP = cat.decant;
-    else baseP = cat.flacon50 || cat.bottle;
-    return baseP ? roundBlend(baseP) : null;
+      const catMlMap = { sample: 2, decant5: 5, decant8: 8, decant: 10, flacon15: 15, flacon30: 30, flacon50: 50, bottle: catBottleMl };
+      billedMl = catMlMap[f];
+    } else if (/(?:^|\D)3x\s*8\s*ml(?:\b|$)/.test(f) || f.includes('trio')) {
+      baseP = cat.flacon50 || cat.bottle;
+      billedMl = explicitMl || 8;
+    } else if (/(?:^|\D)2x\s*8\s*ml(?:\b|$)/.test(f) || f.includes('duo atomizer')) {
+      baseP = cat.flacon30;
+      billedMl = explicitMl || 30;
+    } else if (f.includes('miniature dab')) {
+      baseP = cat.bottle;
+      billedMl = 5;
+    } else if ((f.includes('sample') || f.includes('discovery') || f.includes('vial')) && explicitMl !== null && explicitMl !== 2) {
+      return { price: null, stockSkuId: lookupId, sizeMl: null };
+    } else if (/(?:^|\D)2\s*ml(?:\b|$)/.test(f) || f.includes('sample') || f.includes('discovery') || f.includes('vial')) {
+      baseP = cat.sample;
+      billedMl = 2;
+    } else if (/(?:^|\D)5\s*ml(?:\b|$)/.test(f)) {
+      baseP = cat.decant5 || cat.sample;
+      billedMl = cat.decant5 ? 5 : 2;
+    } else if (/(?:^|\D)8\s*ml(?:\b|$)/.test(f)) {
+      baseP = cat.decant8 || cat.decant;
+      billedMl = cat.decant8 ? 8 : 10;
+    } else if (/(?:^|\D)10\s*ml(?:\b|$)/.test(f)) {
+      baseP = cat.decant;
+      billedMl = 10;
+    } else if (/(?:^|\D)15\s*ml(?:\b|$)/.test(f)) {
+      baseP = cat.flacon15 || 750;
+      billedMl = 15;
+    } else if (/(?:^|\D)30\s*ml(?:\b|$)/.test(f)) {
+      baseP = cat.flacon30 || 1450;
+      billedMl = 30;
+    } else if (f.includes('decant')) {
+      baseP = cat.decant;
+      billedMl = 10;
+    } else {
+      baseP = cat.flacon50 || cat.bottle;
+      billedMl = cat.flacon50 ? 50 : catBottleMl;
+    }
+    return { price: baseP ? roundBlend(baseP) : null, stockSkuId: lookupId, sizeMl: baseP ? billedMl : null };
   }
 
   // Authoritative pricing for all 2,078 catalog items (NCU-*, NAT-*, NEX-*)
-  if (catalogService) {
-    const prod = catalogService.getProductById(lookupId);
-    if (prod) {
-      const f = String(format || '').toLowerCase();
-      // Decants
-      if (f.includes('decant') || f.includes('atomizer') || f.includes('sample')) {
-        let baseP = null;
-        if (f.includes('5ml') && prod.decantPrices?.['5ml']) baseP = prod.decantPrices['5ml'];
-        else if (f.includes('10ml') && prod.decantPrices?.['10ml']) baseP = prod.decantPrices['10ml'];
-        else if (f.includes('6ml') && prod.sellPrices?.['6ml']) baseP = prod.sellPrices['6ml'];
-        else baseP = prod.decantPrices?.['10ml'] || prod.decantPrices?.['5ml'] || prod.sellPrices?.['6ml'] || prod.startingPrice;
-        return baseP ? roundBlend(baseP) : null;
-      }
-      // Expressions / Atelier multi-size flacons
-      if (prod.range === 'expressions' || prod.range === 'atelier') {
-        let baseP = null;
-        if (f.includes('6ml') && prod.sellPrices?.['6ml']) baseP = prod.sellPrices['6ml'];
-        else if (f.includes('30ml') && prod.sellPrices?.['30ml']) baseP = prod.sellPrices['30ml'];
-        else if (f.includes('50ml') && prod.sellPrices?.['50ml']) baseP = prod.sellPrices['50ml'];
-        else if (f.includes('100ml') && prod.sellPrices?.['100ml']) baseP = prod.sellPrices['100ml'];
-        else baseP = prod.sellPrices?.['50ml'] || prod.startingPrice;
-        return baseP ? roundBlend(baseP) : null;
-      }
-      // Curated authentic bottles & variants
-      if (prod.range === 'curated') {
-        let baseP = prod.sellPriceBdt;
-        if (Array.isArray(prod.variants) && prod.variants.length > 1) {
-          if (f.includes('tester')) {
-            const tv = prod.variants.find(v => /tester/i.test(v.edition));
-            if (tv && tv.price) baseP = tv.price;
-          } else if (f.includes('miniature') || f.includes('dab')) {
-            const mv = prod.variants.find(v => /miniature/i.test(v.edition));
-            if (mv && mv.price) baseP = mv.price;
-          } else if (f.includes('set') || f.includes('box')) {
-            const sv = prod.variants.find(v => /set/i.test(v.edition));
-            if (sv && sv.price) baseP = sv.price;
-          }
+  if (catalogProd) {
+    const prod = catalogProd;
+    const f = String(format || '').toLowerCase();
+    const isMiniatureNonDecant = (f.includes('miniature') || f.includes('dab')) && !f.includes('decant');
+    const prodBottleMl = Number(prod.bottleSizeMl) || (prod.range === 'curated' ? 100 : 50);
+    // Decants
+    if (!isMiniatureNonDecant && (f.includes('decant') || f.includes('atomizer') || f.includes('sample') || f.includes('discovery') || f.includes('vial') || /(?:^|\D)(?:2|5|8|10)\s*ml(?:\b|$)/.test(f))) {
+      const explicitMlMatch = f.match(/(?:^|\D)(\d+)\s*ml(?:\b|$)/);
+      const explicitMl = explicitMlMatch ? Number(explicitMlMatch[1]) : null;
+      let baseP = null;
+      let billedMl = null;
+      if (/(?:^|\D)2\s*ml(?:\b|$)/.test(f) && prod.decantPrices?.['2ml']) { baseP = prod.decantPrices['2ml']; billedMl = 2; }
+      else if (/(?:^|\D)5\s*ml(?:\b|$)/.test(f) && prod.decantPrices?.['5ml']) { baseP = prod.decantPrices['5ml']; billedMl = 5; }
+      else if (/(?:^|\D)8\s*ml(?:\b|$)/.test(f) && prod.decantPrices?.['8ml']) { baseP = prod.decantPrices['8ml']; billedMl = 8; }
+      else if (/(?:^|\D)10\s*ml(?:\b|$)/.test(f) && prod.decantPrices?.['10ml']) { baseP = prod.decantPrices['10ml']; billedMl = 10; }
+      else if (/(?:^|\D)6\s*ml(?:\b|$)/.test(f) && prod.sellPrices?.['6ml']) { baseP = prod.sellPrices['6ml']; billedMl = 6; }
+      if (!baseP && explicitMl !== null) return { price: null, stockSkuId: lookupId, sizeMl: null };
+      if (!baseP) {
+        const hit = [
+          [prod.decantPrices?.['10ml'], 10],
+          [prod.decantPrices?.['5ml'], 5],
+          [prod.decantPrices?.['8ml'], 8],
+          [prod.decantPrices?.['2ml'], 2],
+          [prod.sellPrices?.['6ml'], 6],
+          [prod.priceOnRequest ? null : prod.startingPrice, prodBottleMl]
+        ].find(([val]) => Number.isFinite(Number(val)) && Number(val) > 0);
+        if (hit) {
+          baseP = hit[0];
+          billedMl = hit[1];
         }
-        return baseP ? roundBlend(baseP) : null;
       }
-      const fallbackP = prod.startingPrice || prod.sellPriceBdt || null;
-      return fallbackP ? roundBlend(fallbackP) : null;
+      return { price: baseP ? roundBlend(baseP) : null, stockSkuId: lookupId, sizeMl: baseP ? billedMl : null };
     }
+    // Expressions / Atelier multi-size flacons
+    if (prod.range === 'expressions' || prod.range === 'atelier') {
+      let baseP = null;
+      let billedMl = prodBottleMl;
+      if (/(?:^|\D)6\s*ml(?:\b|$)/.test(f) && prod.sellPrices?.['6ml']) { baseP = prod.sellPrices['6ml']; billedMl = 6; }
+      else if (/(?:^|\D)30\s*ml(?:\b|$)/.test(f) && prod.sellPrices?.['30ml']) { baseP = prod.sellPrices['30ml']; billedMl = 30; }
+      else if (/(?:^|\D)50\s*ml(?:\b|$)/.test(f) && prod.sellPrices?.['50ml']) { baseP = prod.sellPrices['50ml']; billedMl = 50; }
+      else if (/(?:^|\D)100\s*ml(?:\b|$)/.test(f) && prod.sellPrices?.['100ml']) { baseP = prod.sellPrices['100ml']; billedMl = 100; }
+      else {
+        baseP = prod.sellPrices?.['50ml'] || prod.startingPrice;
+        billedMl = prod.sellPrices?.['50ml'] ? 50 : prodBottleMl;
+      }
+      return { price: baseP ? roundBlend(baseP) : null, stockSkuId: lookupId, sizeMl: baseP ? billedMl : null };
+    }
+    // Curated authentic bottles & variants
+    if (prod.range === 'curated') {
+      const matchedVariant = findMatchedCatalogVariant(prod.variants, f, lookupId);
+      if (matchedVariant) {
+        const vr = resolveCatalogVariantPrice(currentDb, matchedVariant);
+        if (vr.blocked) return { price: null, stockSkuId: lookupId, sizeMl: null };
+        const variantSkuId = resolveCanonicalSkuId(matchedVariant.id, { stripBlend: false }) || matchedVariant.id;
+        const variantMl = Number(matchedVariant.bottleSizeMl) || parseInt(String(matchedVariant.size || ''), 10) || prodBottleMl;
+        return { price: vr.price ? roundBlend(vr.price) : null, stockSkuId: variantSkuId, sizeMl: vr.price ? variantMl : null };
+      }
+      const baseP = prod.priceOnRequest ? null : prod.sellPriceBdt;
+      return { price: baseP ? roundBlend(baseP) : null, stockSkuId: lookupId, sizeMl: baseP ? prodBottleMl : null };
+    }
+    const fallbackP = prod.startingPrice || prod.sellPriceBdt || null;
+    return { price: fallbackP ? roundBlend(fallbackP) : null, stockSkuId: lookupId, sizeMl: fallbackP ? prodBottleMl : null };
   }
 
-  return null;
+  return { price: null, stockSkuId: lookupId, sizeMl: null };
 }
 
-function getAuthoritativeBlendPrice(oilIds, format, sizeMl) {
+function getAuthoritativePrice(fragId, format) {
+  return resolveAuthoritativePriceDetails(fragId, format).price;
+}
+
+function assertBlendableOilSku(currentDb, oid) {
+  const oidLower = String(oid || '').toLowerCase();
+  const dbProd = (currentDb?.products || []).find(
+    pr => pr && (
+      pr.id === oid || pr.sku === oid ||
+      String(pr.id || '').toLowerCase() === oidLower ||
+      String(pr.sku || '').toLowerCase() === oidLower
+    )
+  );
+  if (dbProd && (dbProd.status === 'archived' || dbProd.status === 'draft')) {
+    const err = new Error(`Blend oil SKU '${oid}' is not available`);
+    err.statusCode = 400;
+    throw err;
+  }
+  const cat = hasOwn(CATALOG_PRICES, oid) ? CATALOG_PRICES[oid] : null;
+  const catalogProd = catalogService ? catalogService.getProductById(oid) : null;
+  const effectiveRange = String(
+    dbProd?.range || catalogProd?.range || (cat ? (oid.startsWith('V') ? 'curated' : 'atelier') : '')
+  ).toLowerCase();
+  const isPor = (dbProd && typeof dbProd.priceOnRequest === 'boolean')
+    ? dbProd.priceOnRequest
+    : Boolean(catalogProd?.priceOnRequest);
+  if ((effectiveRange !== 'atelier' && effectiveRange !== 'expressions') || isPor) {
+    const err = new Error(`Only Atelier or Expressions oils may be used in a custom blend (invalid SKU: ${oid})`);
+    err.statusCode = 400;
+    throw err;
+  }
+}
+
+function getAuthoritativeBlendPriceDetails(oilIds, format, sizeMl) {
   if (!Array.isArray(oilIds) || oilIds.length === 0 || oilIds.length > 3) {
     const err = new Error('Custom blends require between 1 and 3 oil SKUs');
     err.statusCode = 400;
     throw err;
   }
+  const currentDb = loadDb();
   const uniqueIds = [];
   for (const raw of oilIds) {
-    const clean = String(raw || '').trim().replace(/-blend$/i, '');
+    const rawStr = String(raw || '').trim();
+    assertNotReservedKey(rawStr, 'blend oil SKU ID');
+    const clean = resolveCanonicalSkuId(rawStr, { stripBlend: true });
     if (!clean) {
       const err = new Error('Blend oil ID cannot be empty');
       err.statusCode = 400;
       throw err;
     }
+    assertBlendableOilSku(currentDb, clean);
     if (!uniqueIds.includes(clean)) {
       uniqueIds.push(clean);
     }
@@ -803,19 +1315,31 @@ function getAuthoritativeBlendPrice(oilIds, format, sizeMl) {
     : (sizeMl ? `${sizeMl}ml` : '50ml');
 
   const prices = [];
+  let billedSizeMl = null;
   for (const oid of uniqueIds) {
-    const p = getAuthoritativePrice(oid, effectiveFormat);
+    const details = resolveAuthoritativePriceDetails(oid, effectiveFormat);
+    const p = details.price;
     if (p === null || !Number.isFinite(p) || p <= 0) {
       const err = new Error(`Unknown or unpriced blend oil SKU: ${oid}`);
       err.statusCode = 400;
       throw err;
+    }
+    if (billedSizeMl === null && details.sizeMl) {
+      billedSizeMl = details.sizeMl;
     }
     prices.push(p);
   }
 
   const sum = prices.reduce((s, n) => s + n, 0);
   const avgSell = Math.round(sum / prices.length);
-  return Math.round((avgSell + 250) / 50) * 50;
+  return {
+    price: Math.round((avgSell + 250) / 50) * 50,
+    sizeMl: billedSizeMl || 50
+  };
+}
+
+function getAuthoritativeBlendPrice(oilIds, format, sizeMl) {
+  return getAuthoritativeBlendPriceDetails(oilIds, format, sizeMl).price;
 }
 
 // Promotional Coupon Validation & Admin Ledger
@@ -879,10 +1403,24 @@ function listCoupons(actorRole) {
 }
 
 function upsertCoupon(adminUserId, payload = {}) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Coupon payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
   const currentDb = loadDb();
   const adminUser = currentDb.users.find(u => u.id === adminUserId);
   if (!adminUser || adminUser.role !== 'admin') {
     throw new Error('Unauthorized: Administrative access required to manage coupons');
+  }
+  assertOptionalString(payload.code, 'code');
+  assertOptionalString(payload.type, 'type');
+  assertOptionalString(payload.description, 'description');
+  assertOptionalString(payload.label, 'label');
+  if (payload.active !== undefined && typeof payload.active !== 'boolean') {
+    const err = new Error('Invalid active: must be a boolean');
+    err.statusCode = 400;
+    throw err;
   }
   const code = String(payload.code || '').trim().toUpperCase();
   if (!/^[A-Z0-9_-]{3,24}$/.test(code)) {
@@ -893,16 +1431,18 @@ function upsertCoupon(adminUserId, payload = {}) {
   if (!type) {
     throw new Error('Coupon type must be percent or fixed');
   }
-  const value = Number(payload.value);
-  if (!Number.isFinite(value) || value <= 0 || (type === 'percent' && value > 90)) {
+  const value = assertOptionalFiniteNumber(payload.value, 'value', { allowNull: false });
+  if (value <= 0 || (type === 'percent' && value > 90)) {
     throw new Error(type === 'percent' ? 'Percentage value must be between 1 and 90' : 'Fixed discount value must be greater than 0');
   }
-  const minOrder = Math.max(0, Math.round(Number(payload.minOrder ?? payload.minSubtotal) || 0));
-  const hasExplicitMax = payload.maxDiscount !== undefined && payload.maxDiscount !== null && String(payload.maxDiscount).trim() !== '';
-  const maxDiscount = hasExplicitMax
-    ? Math.max(0, Math.round(Number(payload.maxDiscount) || 0))
+  const rawMinOrder = payload.minOrder !== undefined ? payload.minOrder : payload.minSubtotal;
+  const checkedMin = assertOptionalFiniteNumber(rawMinOrder, 'minOrder', { min: 0 });
+  const minOrder = checkedMin !== null ? Math.round(checkedMin) : 0;
+  const checkedMax = assertOptionalFiniteNumber(payload.maxDiscount, 'maxDiscount', { min: 0 });
+  const maxDiscount = checkedMax !== null
+    ? Math.round(checkedMax)
     : (type === 'fixed' ? value : 0);
-  const active = payload.active !== undefined ? Boolean(payload.active) : true;
+  const active = payload.active !== undefined ? payload.active : true;
   const description = String(payload.description || payload.label || '').trim().slice(0, 140) ||
     (type === 'percent' ? `${value}% off orders ৳${minOrder.toLocaleString('en-BD')}+` : `Flat ৳${value} off orders ৳${minOrder.toLocaleString('en-BD')}+`);
 
@@ -960,9 +1500,11 @@ const OUTSIDE_DHAKA_DISTRICTS = [
 ];
 
 function resolveDeliveryZone(city, requestedZone) {
-  if (!city || typeof city !== 'string') return requestedZone || 'inside_dhaka';
+  const cleanZone = String(requestedZone || '').trim().toLowerCase();
+  const safeFallback = cleanZone === 'outside_dhaka' ? 'outside_dhaka' : 'inside_dhaka';
+  if (!city || typeof city !== 'string') return safeFallback;
   const val = city.toLowerCase().trim();
-  if (!val) return requestedZone || 'inside_dhaka';
+  if (!val) return safeFallback;
 
   // 1. Authoritative check for Outside Dhaka districts
   for (const dist of OUTSIDE_DHAKA_DISTRICTS) {
@@ -974,15 +1516,65 @@ function resolveDeliveryZone(city, requestedZone) {
     if (val.includes(dhaka)) return 'inside_dhaka';
   }
 
-  return requestedZone || 'inside_dhaka';
+  return safeFallback;
+}
+
+function toNonNegConfigInt(val, fallback) {
+  if (val === undefined || val === null || typeof val === 'boolean') return fallback;
+  const s = String(val).trim();
+  if (!s) return fallback;
+  const n = Number(s);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : fallback;
+}
+
+function getPublicDeliveryConfig(targetDb = null) {
+  const source = targetDb || loadDb();
+  const s = (source && source.settings && typeof source.settings === 'object') ? source.settings : {};
+  return {
+    deliveryDhaka: toNonNegConfigInt(s.deliveryDhaka, 80),
+    deliveryOutside: toNonNegConfigInt(s.deliveryOutside, 150),
+    freeDeliveryThreshold: toNonNegConfigInt(s.freeDeliveryThreshold, 5000)
+  };
 }
 
 function calculateDeliveryCost(zone, subtotal) {
-  if (subtotal >= 5000) return 0;
-  return zone === 'outside_dhaka' ? 150 : 80;
+  const { deliveryDhaka, deliveryOutside, freeDeliveryThreshold } = getPublicDeliveryConfig();
+  const cleanSub = Math.max(0, Number(subtotal) || 0);
+  if (cleanSub >= freeDeliveryThreshold) return 0;
+  return zone === 'outside_dhaka' ? deliveryOutside : deliveryDhaka;
+}
+
+function parseOrderItemQty(rawQty) {
+  let qty;
+  if (typeof rawQty === 'number') {
+    qty = rawQty;
+  } else if (typeof rawQty === 'string') {
+    const trimmed = rawQty.trim();
+    if (!/^\d+$/.test(trimmed)) {
+      const err = new Error('Order item quantity must be a positive integer between 1 and 100');
+      err.statusCode = 400;
+      throw err;
+    }
+    qty = Number(trimmed);
+  } else {
+    const err = new Error('Order item quantity must be a positive integer between 1 and 100');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (!Number.isSafeInteger(qty) || qty < 1 || qty > 100) {
+    const err = new Error('Order item quantity must be a safe integer between 1 and 100');
+    err.statusCode = 400;
+    throw err;
+  }
+  return qty;
 }
 
 function createOrder(userId, orderPayload) {
+  if (!orderPayload || typeof orderPayload !== 'object' || Array.isArray(orderPayload)) {
+    const err = new Error('Order payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
   const currentDb = loadDb();
   const isGuest = !userId || userId === 'guest';
   let user = null;
@@ -1005,12 +1597,62 @@ function createOrder(userId, orderPayload) {
     notes = ''
   } = orderPayload;
 
-  if (!items || items.length === 0) {
-    throw new Error('Scent bag is empty. Please select a fragrance to proceed.');
+  if (!Array.isArray(items) || items.length === 0) {
+    const err = new Error('Scent bag is empty. Please select a fragrance to proceed.');
+    err.statusCode = 400;
+    throw err;
   }
 
-  if (!customerName || !phone || !address || !city) {
-    throw new Error('Recipient details (name, phone, address, city) are required');
+  for (const [fieldName, fieldVal] of [
+    ['notes', notes],
+    ['giftNote', giftNote],
+    ['couponCode', couponCode],
+    ['zone', zone],
+    ['paymentMethod', paymentMethod]
+  ]) {
+    if (fieldVal !== undefined && fieldVal !== null && typeof fieldVal !== 'string') {
+      const err = new Error(`Invalid ${fieldName}: must be a valid text string`);
+      err.statusCode = 400;
+      throw err;
+    }
+  }
+
+  if (
+    typeof customerName !== 'string' ||
+    typeof phone !== 'string' ||
+    typeof address !== 'string' ||
+    typeof city !== 'string'
+  ) {
+    const err = new Error('Recipient details (name, phone, address, city) must be valid text strings');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const cleanCustomerName = customerName.trim();
+  const cleanPhone = phone.trim();
+  const cleanAddress = address.trim();
+  const cleanCity = city.trim();
+
+  if (!cleanCustomerName || !cleanPhone || !cleanAddress || !cleanCity) {
+    const err = new Error('Recipient details (name, phone, address, city) are required');
+    err.statusCode = 400;
+    throw err;
+  }
+  const strippedOrderPhone = cleanPhone.replace(/[\s\-()]/g, '');
+  if (!strippedOrderPhone || !/^(?:\+?880|0)?1[3-9]\d{8}$/.test(strippedOrderPhone)) {
+    const err = new Error('Please enter a valid Bangladesh mobile number (e.g. 01712345678)');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  let cleanRequestedZone = 'inside_dhaka';
+  if (zone !== undefined && zone !== null && zone.trim() !== '') {
+    cleanRequestedZone = zone.trim().toLowerCase();
+    if (cleanRequestedZone !== 'inside_dhaka' && cleanRequestedZone !== 'outside_dhaka') {
+      const err = new Error("Invalid delivery zone: Must be 'inside_dhaka' or 'outside_dhaka'");
+      err.statusCode = 400;
+      throw err;
+    }
   }
 
   const cleanPaymentMethod = ['cod', 'bkash', 'nagad'].includes(String(paymentMethod || '').toLowerCase())
@@ -1019,9 +1661,24 @@ function createOrder(userId, orderPayload) {
 
   let validatedPaymentDetails = null;
   if (cleanPaymentMethod === 'bkash' || cleanPaymentMethod === 'nagad') {
-    const rawSenderPhone = String(rawPaymentDetails?.senderPhone || orderPayload.senderPhone || '').trim();
+    if (rawPaymentDetails !== undefined && rawPaymentDetails !== null && (typeof rawPaymentDetails !== 'object' || Array.isArray(rawPaymentDetails))) {
+      const err = new Error('Payment details must be a valid object');
+      err.statusCode = 400;
+      throw err;
+    }
+    const rawSenderVal = rawPaymentDetails?.senderPhone !== undefined ? rawPaymentDetails.senderPhone : orderPayload.senderPhone;
+    const rawTrxVal = rawPaymentDetails?.trxId !== undefined ? rawPaymentDetails.trxId : orderPayload.trxId;
+    if (
+      (rawSenderVal !== undefined && rawSenderVal !== null && typeof rawSenderVal !== 'string') ||
+      (rawTrxVal !== undefined && rawTrxVal !== null && typeof rawTrxVal !== 'string')
+    ) {
+      const err = new Error('Wallet senderPhone and trxId must be valid text strings');
+      err.statusCode = 400;
+      throw err;
+    }
+    const rawSenderPhone = String(rawSenderVal || '').trim();
     const strippedSenderPhone = rawSenderPhone.replace(/[\s\-()]/g, '');
-    const trxId = String(rawPaymentDetails?.trxId || orderPayload.trxId || '').trim().toUpperCase();
+    const trxId = String(rawTrxVal || '').trim().toUpperCase();
     if (!trxId || !/^[A-Z0-9-]{5,24}$/.test(trxId)) {
       const err = new Error('Valid wallet TrxID is required (5–24 alphanumeric characters)');
       err.statusCode = 400;
@@ -1043,63 +1700,198 @@ function createOrder(userId, orderPayload) {
   // Validate stock vs bag BEFORE deducting so a failed coupon/stock check never leaves partial deductions
   let rawSubtotal = 0;
   let bundleDiscounts = 0;
-  let legacyComboUnits = 0;
+  const legacyComboSkus = new Set();
   const pendingDeductions = [];
   const validatedItems = [];
 
   function queueStockDeduction(skuId, neededQty, displayLabel) {
-    const allocatedSoFar = pendingDeductions
-      .filter(d => d.fragId === skuId)
-      .reduce((s, d) => s + d.qty, 0);
-    const currentStock = currentDb.stock[skuId] !== undefined ? currentDb.stock[skuId] : 20;
-    if (currentStock - allocatedSoFar < neededQty) {
-      const err = new Error(`Insufficient stock for fragrance ${displayLabel || skuId}. Available: ${Math.max(0, currentStock - allocatedSoFar)}`);
+    const canonId = resolveCanonicalSkuId(skuId, { stripBlend: true });
+    if (!canonId || isReservedProtoKey(canonId)) {
+      const err = new Error('Invalid fragrance SKU ID');
       err.statusCode = 400;
       throw err;
     }
-    pendingDeductions.push({ fragId: skuId, qty: neededQty });
+    const allocatedSoFar = pendingDeductions
+      .filter(d => d.fragId === canonId)
+      .reduce((s, d) => s + d.qty, 0);
+    const currentStock = getStockValue(currentDb, canonId);
+    if (currentStock - allocatedSoFar < neededQty) {
+      const err = new Error(`Insufficient stock for fragrance ${displayLabel || canonId}. Available: ${Math.max(0, currentStock - allocatedSoFar)}`);
+      err.statusCode = 400;
+      throw err;
+    }
+    pendingDeductions.push({ fragId: canonId, qty: neededQty });
+  }
+
+  function isEligibleDuoFlacon(skuId, dbProdOverride, cat, catalogProd, unitPrice) {
+    if (!Number.isFinite(unitPrice) || unitPrice < 400) return false;
+    if (cat && /miniature|atomizer|5ml/i.test(String(cat.name || ''))) return false;
+    const range = String(dbProdOverride?.range || catalogProd?.range || (skuId.startsWith('V') ? 'curated' : 'atelier')).toLowerCase();
+    if (!cat && range === 'curated') {
+      const bottleMl = Number(dbProdOverride?.bottleSizeMl ?? catalogProd?.bottleSizeMl);
+      const sizeStr = String(dbProdOverride?.size || catalogProd?.size || '');
+      if (bottleMl !== 50 && !/\b50\s*ml\b/i.test(sizeStr)) return false;
+    }
+    return true;
   }
 
   function resolveBundleComponent(cid, mode) {
-    const cleanCid = String(cid || '').trim();
-    if (!cleanCid || /-blend$/i.test(cleanCid)) return null;
-    if (!isValidCatalogProductId(cleanCid)) return null;
-    const dbProdOverride = (currentDb.products || []).find(pr => pr && pr.status !== 'archived' && (pr.id === cleanCid || pr.sku === cleanCid));
+    const rawCid = String(cid || '').trim();
+    if (!rawCid || /-blend$/i.test(rawCid) || isReservedProtoKey(rawCid)) return null;
+    const cleanCid = resolveCanonicalSkuId(rawCid, { stripBlend: false });
+    if (!cleanCid || !isValidCatalogProductId(cleanCid)) return null;
+    const cleanLower = cleanCid.toLowerCase();
+    const dbProdOverride = (currentDb.products || []).find(
+      pr => pr && (
+        pr.id === cleanCid || pr.sku === cleanCid ||
+        String(pr.id || '').toLowerCase() === cleanLower ||
+        String(pr.sku || '').toLowerCase() === cleanLower
+      )
+    );
+    if (dbProdOverride && (dbProdOverride.status === 'archived' || dbProdOverride.status === 'draft')) return null;
+    const cat = hasOwn(CATALOG_PRICES, cleanCid) ? CATALOG_PRICES[cleanCid] : null;
+    const catalogProd = catalogService ? catalogService.getProductById(cleanCid) : null;
+
+    if (mode === 'trio') {
+      // Strictly eligible 10ml Discovery Triptych decants only (no full-bottle fallback, <= ৳750 per 10ml decant)
+      const explicit10ml = Number(
+        dbProdOverride?.decantPrices?.['10ml'] ??
+        dbProdOverride?.prices?.decant ??
+        catalogProd?.decantPrices?.['10ml'] ??
+        cat?.decant ??
+        0
+      );
+      if (!Number.isFinite(explicit10ml) || explicit10ml <= 0 || explicit10ml > 750) return null;
+      return {
+        id: cleanCid,
+        price: Math.round(explicit10ml),
+        name: dbProdOverride?.name || cat?.name || catalogProd?.name || cleanCid
+      };
+    }
+
+    // COMBO-DUO: eligible 50ml flacons only (>= ৳400 per flacon)
+    let p = null;
     if (dbProdOverride) {
-      const p = getAuthoritativePrice(cleanCid, mode === 'duo' ? '50ml Flacon' : '10ml Travel Decant');
-      if (p && p > 0) return { id: cleanCid, price: p, name: dbProdOverride.name || CATALOG_PRICES[cleanCid]?.name || cleanCid };
+      p = getAuthoritativePrice(cleanCid, '50ml Flacon');
+    } else if (cat) {
+      p = cat.flacon50 || null;
+    } else if (catalogProd) {
+      if (catalogProd.range === 'expressions' || catalogProd.range === 'atelier') {
+        p = catalogProd.sellPrices?.['50ml'] ?? null;
+      } else {
+        p = getAuthoritativePrice(cleanCid, '50ml Flacon');
+      }
     }
-    if (CATALOG_PRICES[cleanCid]) {
-      const p = mode === 'duo'
-        ? (CATALOG_PRICES[cleanCid].flacon50 || CATALOG_PRICES[cleanCid].bottle)
-        : CATALOG_PRICES[cleanCid].decant;
-      return (p && p > 0) ? { id: cleanCid, price: p, name: CATALOG_PRICES[cleanCid].name } : null;
+    if (p === null || !Number.isFinite(p) || !isEligibleDuoFlacon(cleanCid, dbProdOverride, cat, catalogProd, p)) {
+      return null;
     }
-    const p = getAuthoritativePrice(cleanCid, mode === 'duo' ? '50ml Flacon' : '10ml Travel Decant');
-    if (p === null || !Number.isFinite(p) || p <= 0) return null;
-    const meta = catalogService ? catalogService.getProductById(cleanCid) : null;
-    return { id: cleanCid, price: p, name: meta?.name || cleanCid };
+    return {
+      id: cleanCid,
+      price: Math.round(p),
+      name: dbProdOverride?.name || cat?.name || catalogProd?.name || cleanCid
+    };
   }
 
   for (const item of items) {
-    const qty = Math.max(1, parseInt(item.qty, 10) || 1);
-    const fragId = String(item.id || '').trim();
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      const err = new Error('Each order item must be a valid object');
+      err.statusCode = 400;
+      throw err;
+    }
+    const qty = parseOrderItemQty(item.qty);
+    if (typeof item.id !== 'string') {
+      const err = new Error('Each order item must specify a valid fragrance SKU ID');
+      err.statusCode = 400;
+      throw err;
+    }
+    const fragId = item.id.trim();
+    assertNotReservedKey(fragId, 'fragrance SKU ID');
     if (!fragId) {
       const err = new Error('Each order item must specify a valid fragrance SKU ID');
       err.statusCode = 400;
       throw err;
     }
-    const fmtStr = String(item.format || '');
-    const isDuoBundle = fragId.startsWith('COMBO-DUO') || item.comboType === 'duo' || (item.isCombo && /2x\s*50ml/i.test(fmtStr));
-    const isTrioBundle = fragId.startsWith('COMBO-TRIO') || item.comboType === 'trio' || (item.isCombo && /3x\s*10ml/i.test(fmtStr));
+    if (item.format !== undefined && item.format !== null && typeof item.format !== 'string') {
+      const err = new Error('Order item format must be a valid text string');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (
+      item.size !== undefined &&
+      item.size !== null &&
+      typeof item.size !== 'string' &&
+      !(typeof item.size === 'number' && Number.isFinite(item.size))
+    ) {
+      const err = new Error('Order item size must be a valid text string');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (item.name !== undefined && item.name !== null && typeof item.name !== 'string') {
+      const err = new Error('Order item name must be a valid text string');
+      err.statusCode = 400;
+      throw err;
+    }
+    assertOptionalString(item.range, 'order item range');
+    assertOptionalString(item.concentration, 'order item concentration');
+    let explicitSizeMl = null;
+    if (item.sizeMl !== undefined && item.sizeMl !== null && item.sizeMl !== '') {
+      if (typeof item.sizeMl !== 'number' || !Number.isFinite(item.sizeMl) || item.sizeMl <= 0) {
+        const err = new Error('Order item sizeMl must be a positive finite number');
+        err.statusCode = 400;
+        throw err;
+      }
+      explicitSizeMl = Math.round(item.sizeMl);
+    }
+    const fmtStr = typeof item.format === 'string' ? item.format : '';
+    const sizeStr = typeof item.size === 'string'
+      ? item.size.trim()
+      : (typeof item.size === 'number' && Number.isFinite(item.size) ? `${item.size}ml` : '');
+    const sizeMlFromSize = sizeStr.match(/(\d+)\s*ml/i);
+    const fmtMlMatch = fmtStr.match(/(\d+)\s*ml/i);
+    const explicitSizeTextMl = sizeMlFromSize
+      ? parseInt(sizeMlFromSize[1], 10)
+      : (/^\d+$/.test(sizeStr) ? parseInt(sizeStr, 10) : null);
+    const explicitFmtTextMl = fmtMlMatch ? parseInt(fmtMlMatch[1], 10) : null;
+    if (explicitSizeTextMl !== null && explicitFmtTextMl !== null && explicitSizeTextMl !== explicitFmtTextMl) {
+      const err = new Error(`Conflicting order item format (${explicitFmtTextMl}ml) and size (${explicitSizeTextMl}ml)`);
+      err.statusCode = 400;
+      throw err;
+    }
+    const authoritativeTextMl = explicitSizeTextMl !== null ? explicitSizeTextMl : explicitFmtTextMl;
+    if (explicitSizeMl !== null && authoritativeTextMl !== null && explicitSizeMl !== authoritativeTextMl) {
+      const err = new Error(`Conflicting order item sizeMl (${explicitSizeMl}ml) and format/size (${authoritativeTextMl}ml)`);
+      err.statusCode = 400;
+      throw err;
+    }
+    const isDuoBundle = fragId.startsWith('COMBO-DUO');
+    const isTrioBundle = fragId.startsWith('COMBO-TRIO');
+    if (!isDuoBundle && !isTrioBundle && (
+      item.comboType === 'duo' ||
+      item.comboType === 'trio' ||
+      (item.isCombo && /(?:2x\s*50ml|3x\s*10ml)/i.test(fmtStr))
+    )) {
+      const err = new Error('Bundle items must use a COMBO-DUO or COMBO-TRIO SKU ID');
+      err.statusCode = 400;
+      throw err;
+    }
     const isCustomBlend = !isDuoBundle && !isTrioBundle && (
       /-blend$/i.test(fragId) || (Array.isArray(item.blendOilIds) && item.blendOilIds.length > 0)
     );
 
     let unitPrice = 0;
+    let billedSizeMl = null;
     let resolvedBlendOilIds = null;
+    let resolvedComboIds = null;
+    let canonicalItemId = fragId;
+    let resolvedStockSkuId = null;
+    let isEligibleLegacyCombo = false;
     if (isDuoBundle) {
-      const cIds = Array.isArray(item.comboIds) ? item.comboIds.map(id => String(id || '').trim()).filter(Boolean) : [];
+      if (Array.isArray(item.comboIds) && item.comboIds.some(id => typeof id !== 'string')) {
+        const err = new Error('COMBO-DUO SKU IDs must be valid text strings');
+        err.statusCode = 400;
+        throw err;
+      }
+      const cIds = Array.isArray(item.comboIds) ? item.comboIds.map(id => id.trim()).filter(Boolean) : [];
       if (cIds.length !== 2) {
         const err = new Error('COMBO-DUO requires exactly 2 valid fragrance SKU IDs');
         err.statusCode = 400;
@@ -1112,12 +1904,24 @@ function createOrder(userId, orderPayload) {
         err.statusCode = 400;
         throw err;
       }
+      if (c0.id === c1.id) {
+        const err = new Error('COMBO-DUO requires 2 distinct fragrance SKUs');
+        err.statusCode = 400;
+        throw err;
+      }
       unitPrice = c0.price + c1.price;
+      billedSizeMl = 50;
+      resolvedComboIds = [c0.id, c1.id];
       queueStockDeduction(c0.id, qty, c0.name);
       queueStockDeduction(c1.id, qty, c1.name);
-      bundleDiscounts += 400 * qty;
+      bundleDiscounts += Math.min(unitPrice, 400) * qty;
     } else if (isTrioBundle) {
-      const cIds = Array.isArray(item.comboIds) ? item.comboIds.map(id => String(id || '').trim()).filter(Boolean) : [];
+      if (Array.isArray(item.comboIds) && item.comboIds.some(id => typeof id !== 'string')) {
+        const err = new Error('COMBO-TRIO SKU IDs must be valid text strings');
+        err.statusCode = 400;
+        throw err;
+      }
+      const cIds = Array.isArray(item.comboIds) ? item.comboIds.map(id => id.trim()).filter(Boolean) : [];
       if (cIds.length !== 3) {
         const err = new Error('COMBO-TRIO requires exactly 3 valid fragrance SKU IDs');
         err.statusCode = 400;
@@ -1130,11 +1934,18 @@ function createOrder(userId, orderPayload) {
         err.statusCode = 400;
         throw err;
       }
+      if (new Set(comps.map(c => c.id)).size !== 3) {
+        const err = new Error('COMBO-TRIO requires 3 distinct fragrance SKUs');
+        err.statusCode = 400;
+        throw err;
+      }
       unitPrice = comps[0].price + comps[1].price + comps[2].price;
+      billedSizeMl = 10;
+      resolvedComboIds = comps.map(c => c.id);
       for (const comp of comps) {
         queueStockDeduction(comp.id, qty, comp.name);
       }
-      bundleDiscounts += Math.max(0, unitPrice - 1250) * qty;
+      bundleDiscounts += Math.min(unitPrice, Math.max(0, unitPrice - 1250)) * qty;
     } else if (isCustomBlend) {
       const rawIds = (Array.isArray(item.blendOilIds) && item.blendOilIds.length > 0)
         ? item.blendOilIds
@@ -1146,12 +1957,20 @@ function createOrder(userId, orderPayload) {
       }
       const oilIds = [];
       for (const raw of rawIds) {
-        const clean = String(raw || '').trim().replace(/-blend$/i, '');
+        if (typeof raw !== 'string') {
+          const err = new Error('Blend oil SKU IDs must be valid text strings');
+          err.statusCode = 400;
+          throw err;
+        }
+        const rawStr = raw.trim();
+        assertNotReservedKey(rawStr, 'blend oil SKU ID');
+        const clean = resolveCanonicalSkuId(rawStr, { stripBlend: true });
         if (!clean) {
           const err = new Error('Invalid blend oil SKU ID');
           err.statusCode = 400;
           throw err;
         }
+        assertBlendableOilSku(currentDb, clean);
         if (!oilIds.includes(clean)) oilIds.push(clean);
       }
       if (oilIds.length === 0 || oilIds.length > 3) {
@@ -1159,46 +1978,83 @@ function createOrder(userId, orderPayload) {
         err.statusCode = 400;
         throw err;
       }
-      unitPrice = getAuthoritativeBlendPrice(oilIds, item.format, item.sizeMl);
+      const blendEffectiveFormat = (sizeStr && !/\d+\s*ml/i.test(fmtStr))
+        ? `${fmtStr.trim()} ${sizeStr}`.trim()
+        : fmtStr;
+      const blendDetails = getAuthoritativeBlendPriceDetails(oilIds, blendEffectiveFormat, explicitSizeMl);
+      unitPrice = blendDetails.price;
+      billedSizeMl = blendDetails.sizeMl;
       resolvedBlendOilIds = oilIds;
+      canonicalItemId = `${oilIds[0]}-blend`;
       for (const oid of oilIds) {
         const oilMeta = catalogService ? catalogService.getProductById(oid) : null;
         queueStockDeduction(oid, qty, oilMeta?.name || CATALOG_PRICES[oid]?.name || oid);
       }
     } else {
-      const authPrice = getAuthoritativePrice(fragId, item.format);
+      const canonId = resolveCanonicalSkuId(fragId, { stripBlend: false });
+      assertNotReservedKey(canonId, 'fragrance SKU ID');
+      const effectiveFormat = (sizeStr && !/\d+\s*ml/i.test(fmtStr))
+        ? `${fmtStr.trim()} ${sizeStr}`.trim()
+        : fmtStr;
+      const authDetails = resolveAuthoritativePriceDetails(canonId, effectiveFormat);
+      const authPrice = authDetails.price;
       if (authPrice === null || !Number.isFinite(authPrice) || authPrice <= 0) {
         const err = new Error(`Unknown or unpriced fragrance SKU: ${fragId}`);
         err.statusCode = 400;
         throw err;
       }
       unitPrice = authPrice;
-      queueStockDeduction(fragId, qty, item.name || fragId);
-      if (item.isCombo) {
-        legacyComboUnits += qty;
+      billedSizeMl = authDetails.sizeMl;
+      canonicalItemId = canonId;
+      resolvedStockSkuId = authDetails.stockSkuId || canonId;
+      queueStockDeduction(resolvedStockSkuId, qty, item.name || resolvedStockSkuId);
+      const parsedSizeStr = sizeMlFromSize ? parseInt(sizeMlFromSize[1], 10) : parseInt(sizeStr, 10);
+      const hasExplicitNon50Size = (explicitSizeMl !== null && explicitSizeMl !== 50) ||
+        (sizeStr !== '' && parsedSizeStr !== 50) ||
+        (billedSizeMl !== null && billedSizeMl !== 50);
+      const isLegacy50mlFormat = (!fmtStr.trim() || /(?:^|\D)50\s*ml(?:\b|$)/i.test(fmtStr)) &&
+        !/(decant|sample|atomizer|miniature|(?:^|\D)(?:2|5|6|8|10|15|30)\s*ml(?:\b|$))/i.test(fmtStr);
+      const canonCat = hasOwn(CATALOG_PRICES, canonId) ? CATALOG_PRICES[canonId] : null;
+      const canonProd = catalogService ? catalogService.getProductById(canonId) : null;
+      const canonDbProd = (currentDb.products || []).find(pr => pr && (pr.id === canonId || pr.sku === canonId));
+      isEligibleLegacyCombo = Boolean(
+        item.isCombo &&
+        !hasExplicitNon50Size &&
+        isLegacy50mlFormat &&
+        unitPrice >= 1000 &&
+        isEligibleDuoFlacon(canonId, canonDbProd, canonCat, canonProd, unitPrice)
+      );
+      if (isEligibleLegacyCombo) {
+        legacyComboSkus.add(canonId);
       }
     }
 
     rawSubtotal += unitPrice * qty;
-    const prodMeta = catalogService ? catalogService.getProductById(fragId.replace(/-blend$/i, '')) : null;
+    const baseMetaId = canonicalItemId.replace(/-blend$/i, '');
+    const prodMeta = catalogService ? catalogService.getProductById(baseMetaId) : null;
+    const itemMarkedCombo = Boolean(isDuoBundle || isTrioBundle || isEligibleLegacyCombo);
+    const resolvedSizeMl = billedSizeMl || prodMeta?.bottleSizeMl || 50;
     validatedItems.push({
-      id: fragId,
-      name: item.name || (CATALOG_PRICES[fragId]?.name) || prodMeta?.name || 'Nefertum Fragrance',
-      range: item.range || prodMeta?.range || 'curated',
-      format: item.format || 'Full Flacon (50ml)',
-      sizeMl: item.sizeMl || parseInt(item.format) || (prodMeta?.bottleSizeMl || 50),
-      concentration: item.concentration || prodMeta?.concentration || 'Extrait de Parfum',
+      id: canonicalItemId,
+      ...(resolvedStockSkuId && resolvedStockSkuId !== canonicalItemId ? { stockSkuId: resolvedStockSkuId } : {}),
+      name: item.name || (hasOwn(CATALOG_PRICES, baseMetaId) ? CATALOG_PRICES[baseMetaId].name : null) || prodMeta?.name || 'Nefertum Fragrance',
+      range: isCustomBlend ? (prodMeta?.range || 'atelier') : (typeof item.range === 'string' && item.range ? item.range : (prodMeta?.range || 'curated')),
+      format: fmtStr || 'Full Flacon (50ml)',
+      sizeMl: resolvedSizeMl,
+      concentration: (typeof item.concentration === 'string' && item.concentration ? item.concentration : '') || prodMeta?.concentration || 'Extrait de Parfum',
       price: unitPrice,
       qty,
-      isCombo: !!(item.isCombo || isDuoBundle || isTrioBundle),
+      isCombo: itemMarkedCombo,
       ...(resolvedBlendOilIds ? { blendOilIds: resolvedBlendOilIds } : {}),
-      ...(Array.isArray(item.comboIds) ? { comboIds: item.comboIds } : {}),
-      ...(item.comboType ? { comboType: item.comboType } : {})
+      ...(resolvedComboIds ? {
+        comboIds: resolvedComboIds,
+        comboType: isDuoBundle ? 'duo' : 'trio'
+      } : {})
     });
   }
 
   // Authoritative server-side discount calculation: Duet (-৳400), Triptych (৳1,250 bundle), and legacy combo pairs
-  const legacyPairDiscount = legacyComboUnits >= 2 ? Math.floor(legacyComboUnits / 2) * 400 : 0;
+  const legacyPairDiscount = legacyComboSkus.size >= 2 ? Math.floor(legacyComboSkus.size / 2) * 400 : 0;
   const applicableDiscounts = Math.min(rawSubtotal, bundleDiscounts + legacyPairDiscount);
 
   const subtotalAfterCombo = Math.max(0, rawSubtotal - applicableDiscounts);
@@ -1213,12 +2069,12 @@ function createOrder(userId, orderPayload) {
 
   // Commit stock deductions now that all validations passed
   for (const d of pendingDeductions) {
-    const cur = currentDb.stock[d.fragId] !== undefined ? currentDb.stock[d.fragId] : 20;
+    const cur = getStockValue(currentDb, d.fragId);
     currentDb.stock[d.fragId] = cur - d.qty;
   }
 
   const totalDiscount = applicableDiscounts + couponDiscount;
-  const authoritativeZone = resolveDeliveryZone(city, zone);
+  const authoritativeZone = resolveDeliveryZone(cleanCity, cleanRequestedZone);
   const subtotal = Math.max(0, rawSubtotal - totalDiscount);
   const deliveryCost = calculateDeliveryCost(authoritativeZone, subtotal);
   const isGiftWrapped = Boolean(giftWrap);
@@ -1235,10 +2091,10 @@ function createOrder(userId, orderPayload) {
     id: orderId,
     orderId,
     userId: (!user || isGuest) ? 'guest' : userId,
-    customerName: customerName.trim(),
-    phone: phone.trim(),
-    address: address.trim(),
-    city: city.trim(),
+    customerName: cleanCustomerName,
+    phone: cleanPhone,
+    address: cleanAddress,
+    city: cleanCity,
     zone: authoritativeZone,
     deliveryCost,
     rawSubtotal,
@@ -1315,6 +2171,11 @@ function updateOrderStatus(orderId, status, actorRole) {
     err.statusCode = 403;
     throw err;
   }
+  if (typeof status !== 'string') {
+    const err = new Error(`Invalid status: Must be one of ${CANONICAL_ORDER_STATUSES.join(', ')}`);
+    err.statusCode = 400;
+    throw err;
+  }
   const nextStatus = normalizeOrderStatus(status);
   if (!nextStatus) {
     const err = new Error(`Invalid status: Must be one of ${CANONICAL_ORDER_STATUSES.join(', ')}`);
@@ -1345,30 +2206,70 @@ function updateOrderStatus(orderId, status, actorRole) {
       const qty = Math.max(1, parseInt(item.qty, 10) || 1);
       if (Array.isArray(item.blendOilIds) && item.blendOilIds.length > 0) {
         for (const oid of item.blendOilIds) {
-          const cleanOid = String(oid || '').trim().replace(/-blend$/i, '');
-          if (cleanOid) {
-            const cur = currentDb.stock[cleanOid] !== undefined ? Number(currentDb.stock[cleanOid]) : 20;
-            currentDb.stock[cleanOid] = (Number.isFinite(cur) ? cur : 20) + qty;
+          const cleanOid = resolveCanonicalSkuId(oid, { stripBlend: true });
+          if (cleanOid && !isReservedProtoKey(cleanOid)) {
+            const cur = getStockValue(currentDb, cleanOid);
+            currentDb.stock[cleanOid] = cur + qty;
           }
         }
-      } else if (Array.isArray(item.comboIds) && item.comboIds.length > 0) {
+      } else if (item.isCombo && Array.isArray(item.comboIds) && item.comboIds.length > 0) {
         for (const cid of item.comboIds) {
-          const cleanCid = String(cid || '').trim();
-          if (cleanCid) {
-            const cur = currentDb.stock[cleanCid] !== undefined ? Number(currentDb.stock[cleanCid]) : 20;
-            currentDb.stock[cleanCid] = (Number.isFinite(cur) ? cur : 20) + qty;
+          const cleanCid = resolveCanonicalSkuId(cid, { stripBlend: false });
+          if (cleanCid && !isReservedProtoKey(cleanCid)) {
+            const cur = getStockValue(currentDb, cleanCid);
+            currentDb.stock[cleanCid] = cur + qty;
           }
         }
       } else {
-        const cleanId = String(item.id || '').trim().replace(/-blend$/i, '');
-        if (cleanId) {
-          const cur = currentDb.stock[cleanId] !== undefined ? Number(currentDb.stock[cleanId]) : 20;
-          currentDb.stock[cleanId] = (Number.isFinite(cur) ? cur : 20) + qty;
+        const cleanId = resolveCanonicalSkuId(item.stockSkuId || item.id, { stripBlend: true });
+        if (cleanId && !isReservedProtoKey(cleanId)) {
+          const cur = getStockValue(currentDb, cleanId);
+          currentDb.stock[cleanId] = cur + qty;
         }
       }
     }
     order.stockRestored = true;
     order.stockRestoredAt = new Date().toISOString();
+  } else if (curStatus === 'cancelled' && nextStatus !== 'cancelled' && order.stockRestored) {
+    if (!currentDb.stock || typeof currentDb.stock !== 'object') {
+      currentDb.stock = {};
+    }
+    const pendingReactivation = [];
+    const checkAndQueue = (skuId, qtyNeeded) => {
+      const cleanId = resolveCanonicalSkuId(skuId, { stripBlend: true });
+      if (!cleanId || isReservedProtoKey(cleanId)) return;
+      const already = pendingReactivation
+        .filter(d => d.skuId === cleanId)
+        .reduce((s, d) => s + d.qty, 0);
+      const avail = getStockValue(currentDb, cleanId);
+      if (avail - already < qtyNeeded) {
+        const err = new Error(`Insufficient stock to reactivate order for SKU ${cleanId}. Available: ${Math.max(0, avail - already)}`);
+        err.statusCode = 400;
+        throw err;
+      }
+      pendingReactivation.push({ skuId: cleanId, qty: qtyNeeded });
+    };
+
+    for (const item of (order.items || [])) {
+      const qty = Math.max(1, parseInt(item.qty, 10) || 1);
+      if (Array.isArray(item.blendOilIds) && item.blendOilIds.length > 0) {
+        for (const oid of item.blendOilIds) {
+          checkAndQueue(oid, qty);
+        }
+      } else if (item.isCombo && Array.isArray(item.comboIds) && item.comboIds.length > 0) {
+        for (const cid of item.comboIds) {
+          checkAndQueue(cid, qty);
+        }
+      } else {
+        checkAndQueue(item.stockSkuId || item.id, qty);
+      }
+    }
+
+    for (const d of pendingReactivation) {
+      currentDb.stock[d.skuId] = getStockValue(currentDb, d.skuId) - d.qty;
+    }
+    order.stockRestored = false;
+    delete order.stockRestoredAt;
   }
 
   order.status = nextStatus;
@@ -1394,9 +2295,16 @@ function addOrderChatMessage(orderId, userId, senderName, senderRole, message) {
     throw new Error('Order not found or unauthorized to participate in this conversation');
   }
 
-  const text = (message || '').trim();
+  if (typeof message !== 'string') {
+    const err = new Error('Message content must be a valid text string');
+    err.statusCode = 400;
+    throw err;
+  }
+  const text = message.trim();
   if (!text) {
-    throw new Error('Message content cannot be empty');
+    const err = new Error('Message content cannot be empty');
+    err.statusCode = 400;
+    throw err;
   }
 
   const currentDb = loadDb();
@@ -1436,10 +2344,33 @@ function getCustomerChat(customerId, requestingUserId, requestingRole) {
   }).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 }
 
-function addChatMessage({ customerId, orderId = null, senderId, senderName, senderRole, message }) {
-  const text = (message || '').trim();
+function addChatMessage(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Chat message payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
+  const { customerId, orderId = null, senderId, senderName, senderRole, message } = payload;
+  if (typeof message !== 'string') {
+    const err = new Error('Message content must be a valid text string');
+    err.statusCode = 400;
+    throw err;
+  }
+  const text = message.trim();
   if (!text) {
-    throw new Error('Message content cannot be empty');
+    const err = new Error('Message content cannot be empty');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (customerId !== undefined && customerId !== null && typeof customerId !== 'string') {
+    const err = new Error('Customer ID must be a valid text string');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (orderId !== undefined && orderId !== null && typeof orderId !== 'string') {
+    const err = new Error('Order ID must be a valid text string');
+    err.statusCode = 400;
+    throw err;
   }
 
   const currentDb = loadDb();
@@ -1569,25 +2500,41 @@ function setStock(skuId, qty) {
     err.statusCode = 400;
     throw err;
   }
+  assertNotReservedKey(cleanId, 'SKU ID');
   const num = Number(qty);
   if (!Number.isFinite(num) || num < 0) {
     const err = new Error('Stock quantity must be a non-negative finite number');
     err.statusCode = 400;
     throw err;
   }
+  const canonicalId = resolveCanonicalSkuId(cleanId, { stripBlend: true }) || cleanId;
+  assertNotReservedKey(canonicalId, 'SKU ID');
   const currentDb = loadDb();
   if (!currentDb.stock) currentDb.stock = {};
-  currentDb.stock[cleanId] = Math.round(num);
+  currentDb.stock[canonicalId] = Math.round(num);
   saveDb();
-  return currentDb.stock[cleanId];
+  return currentDb.stock[canonicalId];
 }
 
 // Patron Reviews & 5-Star Histogram Engine
+function normalizeReviewProductId(rawPid) {
+  const pid = String(rawPid || '').trim();
+  if (!pid || isReservedProtoKey(pid)) return '';
+  const isBlend = /-blend$/i.test(pid);
+  const canonBase = resolveCanonicalSkuId(pid, { stripBlend: true });
+  if (!canonBase) return pid;
+  return isBlend ? `${canonBase}-blend` : canonBase;
+}
+
 function getProductReviews(productId) {
   const currentDb = loadDb();
   const pid = String(productId || '').trim();
+  const canonicalPid = normalizeReviewProductId(pid) || pid;
   const list = (currentDb.reviews || [])
-    .filter(r => r.productId === pid)
+    .filter(r => {
+      const rPid = String(r.productId || '').trim();
+      return rPid === pid || rPid === canonicalPid || normalizeReviewProductId(rPid) === canonicalPid;
+    })
     .slice()
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
@@ -1603,7 +2550,7 @@ function getProductReviews(productId) {
   const publicReviews = list.map(({ userId: _uid, ...pub }) => pub);
 
   return {
-    productId: pid,
+    productId: canonicalPid,
     averageRating,
     totalReviews,
     totalCount: totalReviews,
@@ -1616,18 +2563,27 @@ function getProductReviews(productId) {
 let ALL_CATALOG_IDS = null;
 function isValidCatalogProductId(pid) {
   const raw = String(pid || '').trim();
-  if (!raw) return false;
+  if (!raw || isReservedProtoKey(raw)) return false;
   const cleanPid = raw.replace(/-blend$/i, '');
-  if (!cleanPid) return false;
+  if (!cleanPid || isReservedProtoKey(cleanPid)) return false;
+  const canonicalPid = resolveCanonicalSkuId(cleanPid, { stripBlend: false }) || cleanPid;
+  if (!canonicalPid || isReservedProtoKey(canonicalPid)) return false;
   const currentDb = loadDb();
+  const cleanLower = cleanPid.toLowerCase();
+  const canonicalLower = canonicalPid.toLowerCase();
   const dbProd = (currentDb.products || []).find(
-    p => p && (p.id === cleanPid || p.sku === cleanPid)
+    p => p && (
+      p.id === cleanPid || p.sku === cleanPid ||
+      p.id === canonicalPid || p.sku === canonicalPid ||
+      String(p.id || '').toLowerCase() === cleanLower ||
+      String(p.id || '').toLowerCase() === canonicalLower
+    )
   );
   if (dbProd) {
-    return dbProd.status !== 'archived';
+    return !dbProd.status || dbProd.status === 'active';
   }
-  if (CATALOG_PRICES[cleanPid]) return true;
-  if (catalogService && catalogService.getProductById(cleanPid)) return true;
+  if (hasOwn(CATALOG_PRICES, cleanPid) || hasOwn(CATALOG_PRICES, canonicalPid)) return true;
+  if (catalogService && (catalogService.getProductById(cleanPid) || catalogService.getProductById(canonicalPid))) return true;
   if (!ALL_CATALOG_IDS) {
     try {
       const p = path.join(__dirname, 'assets', 'publicCatalog.json');
@@ -1642,22 +2598,46 @@ function isValidCatalogProductId(pid) {
       ALL_CATALOG_IDS = new Set();
     }
   }
-  return ALL_CATALOG_IDS.has(cleanPid);
+  return ALL_CATALOG_IDS.has(cleanPid) || ALL_CATALOG_IDS.has(canonicalPid);
 }
 
-function addProductReview({ productId, userId = 'guest', authorName = '', customerName = '', phone = '', city = '', format = '', formatPurchased = '', rating, title = '', comment = '', body = '' }) {
+function addProductReview(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Review payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
+  const { productId, userId = 'guest', authorName = '', customerName = '', phone = '', orderId = '', city = '', format = '', formatPurchased = '', rating, title = '', comment = '', body = '' } = payload;
+  for (const [k, v] of [
+    ['productId', productId],
+    ['authorName', authorName],
+    ['customerName', customerName],
+    ['phone', phone],
+    ['orderId', orderId],
+    ['city', city],
+    ['format', format],
+    ['formatPurchased', formatPurchased],
+    ['title', title],
+    ['comment', comment],
+    ['body', body]
+  ]) {
+    if (v !== undefined && v !== null && typeof v !== 'string') {
+      const err = new Error(`Invalid ${k}: must be a valid text string`);
+      err.statusCode = 400;
+      throw err;
+    }
+  }
   const currentDb = loadDb();
-  const pid = String(productId || '').trim();
-  if (!isValidCatalogProductId(pid)) {
+  const rawPid = String(productId || '').trim();
+  if (!isValidCatalogProductId(rawPid)) {
     const err = new Error('Unknown fragrance product ID');
     err.statusCode = 400;
     throw err;
   }
+  const pid = normalizeReviewProductId(rawPid) || rawPid;
   const cleanPid = pid.replace(/-blend$/i, '');
-  const numRating = Number(rating);
-  if (!Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
-    throw new Error('Rating must be an integer between 1 and 5');
-  }
+  const cleanCanonBase = resolveCanonicalSkuId(cleanPid, { stripBlend: true }) || cleanPid;
+  const numRating = assertOptionalFiniteNumber(rating, 'rating', { min: 1, max: 5, integer: true, allowNull: false });
   const cleanComment = String(comment || body || '').trim();
   if (cleanComment.length < 3) {
     throw new Error('Please share a brief review (at least 3 characters)');
@@ -1667,18 +2647,35 @@ function addProductReview({ productId, userId = 'guest', authorName = '', custom
   const cleanFormat = String(format || formatPurchased || '').trim().slice(0, 60);
   const cleanCity = String(city || 'Dhaka').trim().slice(0, 60);
   const normPhone = normalizeBdPhone(phone);
+  const isOrderActive = (order) => order && normalizeOrderStatus(order.status) !== 'cancelled';
   const orderMatchesProduct = (order) => (order.items || []).some(i => {
     const itemId = String(i.id || '').trim();
-    const itemBaseId = itemId.replace(/-blend$/i, '');
-    if (itemId === pid || itemBaseId === cleanPid) return true;
-    if (Array.isArray(i.blendOilIds) && i.blendOilIds.some(oid => String(oid || '').trim().replace(/-blend$/i, '') === cleanPid)) {
+    const itemNorm = normalizeReviewProductId(itemId) || itemId;
+    const hasBlendOils = Array.isArray(i.blendOilIds) && i.blendOilIds.length > 0;
+    if (hasBlendOils) {
+      return i.blendOilIds.some(
+        oid => (resolveCanonicalSkuId(oid, { stripBlend: true }) || String(oid || '').trim().replace(/-blend$/i, '')) === cleanCanonBase
+      );
+    }
+    if (itemId === pid || itemNorm === pid) return true;
+    if (!/-blend$/i.test(itemId) && !/-blend$/i.test(pid)) {
+      const itemBaseId = resolveCanonicalSkuId(itemId, { stripBlend: true }) || itemId;
+      if (itemBaseId === cleanCanonBase) return true;
+    }
+    if (i.isCombo && Array.isArray(i.comboIds) && i.comboIds.some(cid => (resolveCanonicalSkuId(cid, { stripBlend: true }) || String(cid || '').trim()) === cleanCanonBase)) {
       return true;
     }
     return false;
   });
+  const cleanOrderId = String(orderId || '').trim();
   const verifiedPurchase = Boolean(
-    (userId && userId !== 'guest' && (currentDb.orders || []).some(o => o.userId === userId && orderMatchesProduct(o))) ||
-    (normPhone.length >= 8 && (currentDb.orders || []).some(o => normalizeBdPhone(o.phone) === normPhone && orderMatchesProduct(o)))
+    (userId && userId !== 'guest' && (currentDb.orders || []).some(o => isOrderActive(o) && o.userId === userId && orderMatchesProduct(o))) ||
+    (cleanOrderId && normPhone.length >= 8 && (currentDb.orders || []).some(o =>
+      isOrderActive(o) &&
+      (o.orderId === cleanOrderId || o.id === cleanOrderId) &&
+      normalizeBdPhone(o.phone) === normPhone &&
+      orderMatchesProduct(o)
+    ))
   );
 
   const review = {
@@ -1830,16 +2827,29 @@ function getOrderForInvoice(orderId, { userId = null, role = null, phone = '' } 
 function subscribeNewsletter(payload = {}) {
   const currentDb = loadDb();
   const rawEmail = typeof payload === 'string' ? payload : payload?.email;
-  const cleanEmail = String(rawEmail || '').trim().toLowerCase();
+  if (typeof rawEmail !== 'string') {
+    const err = new Error('Please enter a valid email address');
+    err.statusCode = 400;
+    throw err;
+  }
+  const cleanEmail = rawEmail.trim().toLowerCase();
   if (!cleanEmail || cleanEmail.length > 254 || !/^[^\s@<>"'`\\]+@[^\s@<>"'`\\]+\.[^\s@<>"'`\\]{2,}$/.test(cleanEmail)) {
     const err = new Error('Please enter a valid email address');
     err.statusCode = 400;
     throw err;
   }
-  if (payload && typeof payload === 'object' && payload.consent === false) {
-    const err = new Error('Subscription consent is required');
-    err.statusCode = 400;
-    throw err;
+  if (payload && typeof payload === 'object') {
+    if (payload.consent !== undefined && typeof payload.consent !== 'boolean') {
+      const err = new Error('Invalid consent: must be a boolean');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (payload.consent === false) {
+      const err = new Error('Subscription consent is required');
+      err.statusCode = 400;
+      throw err;
+    }
+    assertOptionalString(payload.source, 'source');
   }
 
   if (!Array.isArray(currentDb.newsletter)) currentDb.newsletter = [];
@@ -1849,7 +2859,8 @@ function subscribeNewsletter(payload = {}) {
   }
 
   const nowIso = new Date().toISOString();
-  const cleanSource = String((payload && payload.source) || 'footer')
+  const rawSource = (payload && typeof payload === 'object' && typeof payload.source === 'string') ? payload.source : 'footer';
+  const cleanSource = rawSource
     .replace(/<[^>]*>/g, '')
     .replace(/[<>]/g, '')
     .trim()
@@ -1878,6 +2889,25 @@ function getNewsletterSubscribers(role) {
 
 // Atelier Custom Series Commission Persistence
 function createCommission(userId, payload = {}) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Commission payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
+  for (const [fieldName, fieldVal] of [
+    ['patronName', payload.patronName],
+    ['name', payload.name],
+    ['phone', payload.phone],
+    ['email', payload.email],
+    ['accordFamily', payload.accordFamily],
+    ['family', payload.family],
+    ['occasion', payload.occasion],
+    ['inscription', payload.inscription],
+    ['notes', payload.notes],
+    ['notesPref', payload.notesPref]
+  ]) {
+    assertOptionalString(fieldVal, fieldName);
+  }
   const currentDb = loadDb();
   const patronName = String(payload.patronName || payload.name || '').trim().slice(0, 120);
   if (!patronName) {
@@ -1948,7 +2978,12 @@ function updateCommissionStatus(commissionId, status, actorRole) {
     throw err;
   }
   const validStatuses = ['submitted', 'consulting', 'compounding', 'completed', 'cancelled'];
-  const cleanStatus = String(status || '').trim().toLowerCase();
+  if (typeof status !== 'string') {
+    const err = new Error(`Invalid commission status: Must be one of ${validStatuses.join(', ')}`);
+    err.statusCode = 400;
+    throw err;
+  }
+  const cleanStatus = status.trim().toLowerCase();
   if (!validStatuses.includes(cleanStatus)) {
     const err = new Error(`Invalid commission status: Must be one of ${validStatuses.join(', ')}`);
     err.statusCode = 400;
@@ -1978,30 +3013,44 @@ function stripProductInternalCosts(prod, actorRole) {
 }
 
 function getCatalogProductOverride(id, canonicalId = null) {
-  const keys = [String(id || '').trim(), String(canonicalId || '').trim()].filter(Boolean);
+  const keys = [String(id || '').trim(), String(canonicalId || '').trim()]
+    .filter(k => k && !isReservedProtoKey(k));
   if (keys.length === 0) return null;
   const currentDb = loadDb();
+  const lowerKeys = keys.map(k => k.toLowerCase());
   return (currentDb.products || []).find(
-    p => p && keys.some(k => p.id === k || p.sku === k)
+    p => p && (
+      keys.some(k => p.id === k || p.sku === k) ||
+      lowerKeys.some(lk => String(p.id || '').toLowerCase() === lk || String(p.sku || '').toLowerCase() === lk)
+    )
   ) || null;
 }
 
 function getCustomProductById(id) {
   const cleanId = String(id || '').trim();
-  if (!cleanId) return null;
+  if (!cleanId || isReservedProtoKey(cleanId)) return null;
   const currentDb = loadDb();
+  const cleanLower = cleanId.toLowerCase();
   const found = (currentDb.products || []).find(
-    p => p && (p.id === cleanId || p.sku === cleanId)
+    p => p && (
+      p.id === cleanId ||
+      p.sku === cleanId ||
+      String(p.id || '').toLowerCase() === cleanLower ||
+      String(p.sku || '').toLowerCase() === cleanLower
+    )
   );
-  if (found && found.status === 'archived') return null;
+  if (found && found.status && found.status !== 'active') return null;
 
-  const entry = CATALOG_PRICES[cleanId];
+  const lookupPriceId = hasOwn(CATALOG_PRICES, cleanId)
+    ? cleanId
+    : (hasOwn(CATALOG_PRICES, cleanId.toUpperCase()) ? cleanId.toUpperCase() : cleanId);
+  const entry = hasOwn(CATALOG_PRICES, lookupPriceId) ? CATALOG_PRICES[lookupPriceId] : null;
   let base = null;
   if (entry) {
-    const isCuratedVault = cleanId.startsWith('V');
+    const isCuratedVault = lookupPriceId.startsWith('V');
     base = {
-      id: cleanId,
-      sku: cleanId,
+      id: lookupPriceId,
+      sku: lookupPriceId,
       name: entry.name,
       brand: isCuratedVault ? 'Curated Vault' : 'Nefertum Atelier',
       range: isCuratedVault ? 'curated' : 'atelier',
@@ -2030,18 +3079,23 @@ function getCustomProductById(id) {
 
   if (!found && !base) return null;
   const merged = { ...(base || {}), ...(found || {}) };
-  if (base && found && Number.isFinite(Number(found.sellPriceBdt)) && Number(found.sellPriceBdt) > 0) {
-    const overridden50 = Math.round(Number(found.sellPriceBdt));
-    if (base.sellPrices) {
-      merged.sellPrices = { ...base.sellPrices, ...(found.sellPrices || {}) };
-      if (!found.sellPrices?.['50ml']) {
-        merged.sellPrices['50ml'] = overridden50;
-      }
+  if (base && found) {
+    if (base.decantPrices) {
+      merged.decantPrices = { ...base.decantPrices, ...(found.decantPrices || {}) };
     }
-    if (base.prices) {
-      merged.prices = { ...base.prices, ...(found.prices || {}) };
-      if (!found.prices?.flacon50 && base.prices.flacon50 !== undefined) merged.prices.flacon50 = overridden50;
-      if (!found.prices?.bottle && base.prices.bottle !== undefined) merged.prices.bottle = overridden50;
+    if (Number.isFinite(Number(found.sellPriceBdt)) && Number(found.sellPriceBdt) > 0) {
+      const overridden50 = Math.round(Number(found.sellPriceBdt));
+      if (base.sellPrices) {
+        merged.sellPrices = { ...base.sellPrices, ...(found.sellPrices || {}) };
+        if (!found.sellPrices?.['50ml']) {
+          merged.sellPrices['50ml'] = overridden50;
+        }
+      }
+      if (base.prices) {
+        merged.prices = { ...base.prices, ...(found.prices || {}) };
+        if (!found.prices?.flacon50 && base.prices.flacon50 !== undefined) merged.prices.flacon50 = overridden50;
+        if (!found.prices?.bottle && base.prices.bottle !== undefined) merged.prices.bottle = overridden50;
+      }
     }
   }
   return stripProductInternalCosts(merged, 'customer');
@@ -2062,7 +3116,7 @@ function computeSold30AndReviewMaps(currentDb) {
           const cleanOid = String(oid || '').trim().replace(/-blend$/i, '');
           if (cleanOid) sold30Map.set(cleanOid, (sold30Map.get(cleanOid) || 0) + q);
         }
-      } else if (Array.isArray(item.comboIds) && item.comboIds.length > 0) {
+      } else if (item.isCombo && Array.isArray(item.comboIds) && item.comboIds.length > 0) {
         for (const cid of item.comboIds) {
           const cleanCid = String(cid || '').trim();
           if (cleanCid) sold30Map.set(cleanCid, (sold30Map.get(cleanCid) || 0) + q);
@@ -2137,11 +3191,20 @@ function listAdminProducts(actorRole) {
       continue;
     }
     const existing = prodMap.get(override.id) || {};
-    prodMap.set(override.id, stripProductInternalCosts({
+    const mergedProd = {
       ...existing,
       ...override,
       sku: override.sku || existing.sku || override.id
-    }, actorRole));
+    };
+    const hasOverridePositivePrice = (
+      (Number.isFinite(Number(override.sellPriceBdt)) && Number(override.sellPriceBdt) > 0) ||
+      (Number.isFinite(Number(override.startingPrice)) && Number(override.startingPrice) > 0) ||
+      Boolean(override.sellPrices && Object.values(override.sellPrices).some(v => Number.isFinite(Number(v)) && Number(v) > 0))
+    );
+    if (override.priceOnRequest === false || (override.priceOnRequest !== true && hasOverridePositivePrice)) {
+      mergedProd.priceOnRequest = false;
+    }
+    prodMap.set(override.id, stripProductInternalCosts(mergedProd, actorRole));
   }
 
   const results = [];
@@ -2160,14 +3223,62 @@ function listAdminProducts(actorRole) {
   return results;
 }
 
+function validatePriceMap(rawMap, fieldName) {
+  if (rawMap === undefined || rawMap === null) return undefined;
+  if (typeof rawMap !== 'object' || Array.isArray(rawMap)) {
+    const err = new Error(`${fieldName} must be an object mapping sizes to positive prices`);
+    err.statusCode = 400;
+    throw err;
+  }
+  const clean = {};
+  for (const [k, v] of Object.entries(rawMap)) {
+    assertNotReservedKey(k, `${fieldName} key`);
+    const cleanKey = String(k || '').trim();
+    if (!cleanKey) {
+      const err = new Error(`${fieldName} cannot contain empty size keys`);
+      err.statusCode = 400;
+      throw err;
+    }
+    if (typeof v !== 'number' || !Number.isFinite(v) || Math.round(v) < 1) {
+      const err = new Error(`${fieldName}['${cleanKey}'] must be a finite number >= 1`);
+      err.statusCode = 400;
+      throw err;
+    }
+    const rounded = Math.round(v);
+    clean[cleanKey] = rounded;
+  }
+  return clean;
+}
+
 function createAdminProduct(actorRole, payload = {}) {
   if (actorRole !== 'admin') {
     const err = new Error('Unauthorized: Administrative access required to create products');
     err.statusCode = 403;
     throw err;
   }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Product payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
+  for (const [fieldName, fieldVal] of [
+    ['id', payload.id],
+    ['sku', payload.sku],
+    ['name', payload.name],
+    ['brand', payload.brand],
+    ['category', payload.category],
+    ['range', payload.range],
+    ['gender', payload.gender],
+    ['concentration', payload.concentration],
+    ['size', payload.size],
+    ['description', payload.description],
+    ['status', payload.status]
+  ]) {
+    assertOptionalString(fieldVal, fieldName);
+  }
   const currentDb = loadDb();
   const id = String(payload.id || payload.sku || '').trim();
+  assertNotReservedKey(id, 'SKU/ID');
   if (!/^[A-Za-z0-9_-]{2,64}$/.test(id)) {
     const err = new Error('Valid SKU/ID (2–64 alphanumeric, hyphen, or underscore characters) is required');
     err.statusCode = 400;
@@ -2179,15 +3290,22 @@ function createAdminProduct(actorRole, payload = {}) {
     err.statusCode = 400;
     throw err;
   }
-  const rawPrice = Number(payload.sellPriceBdt ?? payload.price ?? payload.startingPrice);
-  if (!Number.isFinite(rawPrice) || rawPrice <= 0) {
-    const err = new Error('A positive sellPriceBdt is required');
+  const validatedSellPrices = validatePriceMap(payload.sellPrices, 'sellPrices');
+  const rawPriceInput = payload.sellPriceBdt ?? payload.price ?? payload.startingPrice ?? validatedSellPrices?.['50ml'];
+  const rawPrice = assertOptionalFiniteNumber(rawPriceInput, 'sellPriceBdt', { allowNull: false });
+  if (Math.round(rawPrice) < 1) {
+    const err = new Error('A sellPriceBdt of at least 1 BDT is required');
     err.statusCode = 400;
     throw err;
   }
-  const existsActive = Boolean(CATALOG_PRICES[id]) ||
+  const existsActive = hasOwn(CATALOG_PRICES, id) ||
+    hasOwn(CATALOG_PRICES, id.toUpperCase()) ||
     Boolean(catalogService && catalogService.getProductById(id)) ||
-    (currentDb.products || []).some(p => p && p.status !== 'archived' && (p.id === id || p.sku === id));
+    (currentDb.products || []).some(p => p && p.status !== 'archived' && (
+      p.id === id || p.sku === id ||
+      String(p.id || '').toLowerCase() === id.toLowerCase() ||
+      String(p.sku || '').toLowerCase() === id.toLowerCase()
+    ));
   if (existsActive) {
     const err = new Error(`Product SKU '${id}' already exists`);
     err.statusCode = 400;
@@ -2195,21 +3313,55 @@ function createAdminProduct(actorRole, payload = {}) {
   }
 
   let stockVal = 20;
-  if (payload.stock !== undefined && payload.stock !== null && String(payload.stock).trim() !== '') {
-    const s = Number(payload.stock);
-    if (!Number.isFinite(s) || s < 0) {
-      const err = new Error('Stock must be a non-negative finite number');
-      err.statusCode = 400;
-      throw err;
-    }
+  if (payload.stock !== undefined && payload.stock !== null) {
+    const s = assertOptionalFiniteNumber(payload.stock, 'stock', { min: 0, allowNull: false });
     stockVal = Math.round(s);
   }
-  const reorderAt = (payload.reorderAt !== undefined && payload.reorderAt !== null && String(payload.reorderAt).trim() !== '')
-    ? Math.max(0, Math.round(Number(payload.reorderAt) || 0))
-    : 5;
+  const reorderChecked = assertOptionalFiniteNumber(payload.reorderAt, 'reorderAt', { min: 0 });
+  const reorderAt = reorderChecked !== null ? Math.round(reorderChecked) : 5;
   const rawRange = String(payload.range || 'curated').trim().toLowerCase();
   const range = ['curated', 'expressions', 'atelier'].includes(rawRange) ? rawRange : 'curated';
   const nowIso = new Date().toISOString();
+
+  if (
+    rawPriceInput !== undefined &&
+    validatedSellPrices?.['50ml'] !== undefined &&
+    Math.round(rawPrice) !== validatedSellPrices['50ml']
+  ) {
+    const err = new Error("Conflicting 50ml price: sellPriceBdt and sellPrices['50ml'] must match when both are provided");
+    err.statusCode = 400;
+    throw err;
+  }
+  const validatedDecantPrices = validatePriceMap(payload.decantPrices, 'decantPrices');
+
+  let statusVal = 'active';
+  if (payload.status !== undefined) {
+    const cleanSt = String(payload.status).trim().toLowerCase();
+    if (!['active', 'draft'].includes(cleanSt)) {
+      const err = new Error("Product status must be 'active' or 'draft'");
+      err.statusCode = 400;
+      throw err;
+    }
+    statusVal = cleanSt;
+  }
+  let startingPriceVal = Math.round(rawPrice);
+  if (payload.startingPrice !== undefined && payload.startingPrice !== null) {
+    const sp = assertOptionalFiniteNumber(payload.startingPrice, 'startingPrice', { allowNull: false });
+    if (Math.round(sp) < 1) {
+      const err = new Error('startingPrice must be a finite number >= 1');
+      err.statusCode = 400;
+      throw err;
+    }
+    startingPriceVal = Math.round(sp);
+  } else {
+    const subVals = [
+      ...Object.values(validatedDecantPrices || {}),
+      ...Object.values(validatedSellPrices || {})
+    ].map(Number).filter(n => Number.isFinite(n) && n > 0);
+    if (subVals.length > 0) {
+      startingPriceVal = Math.min(...subVals, Math.round(rawPrice));
+    }
+  }
 
   const record = {
     id,
@@ -2222,20 +3374,23 @@ function createAdminProduct(actorRole, payload = {}) {
     concentration: String(payload.concentration || 'Extrait de Parfum').trim().slice(0, 80),
     size: String(payload.size || '50ML').trim().slice(0, 40),
     sellPriceBdt: Math.round(rawPrice),
-    startingPrice: (Number.isFinite(Number(payload.startingPrice)) && Number(payload.startingPrice) > 0)
-      ? Math.round(Number(payload.startingPrice))
-      : Math.round(rawPrice),
-    ...(payload.sellPrices && typeof payload.sellPrices === 'object' ? { sellPrices: payload.sellPrices } : {}),
-    ...(payload.decantPrices && typeof payload.decantPrices === 'object' ? { decantPrices: payload.decantPrices } : {}),
+    startingPrice: startingPriceVal,
+    ...(validatedSellPrices ? { sellPrices: validatedSellPrices } : {}),
+    ...(validatedDecantPrices ? { decantPrices: validatedDecantPrices } : {}),
     reorderAt,
-    status: 'active',
+    status: statusVal,
     description: String(payload.description || '').trim().slice(0, 500),
     createdAt: nowIso,
     updatedAt: nowIso
   };
 
   if (!Array.isArray(currentDb.products)) currentDb.products = [];
-  currentDb.products = currentDb.products.filter(p => p && p.id !== id && p.sku !== id);
+  const idLower = id.toLowerCase();
+  currentDb.products = currentDb.products.filter(
+    p => p &&
+      String(p.id || '').toLowerCase() !== idLower &&
+      String(p.sku || '').toLowerCase() !== idLower
+  );
   currentDb.products.push(record);
   if (!currentDb.stock) currentDb.stock = {};
   currentDb.stock[id] = stockVal;
@@ -2256,18 +3411,39 @@ function updateAdminProduct(actorRole, productId, payload = {}) {
     err.statusCode = 403;
     throw err;
   }
-  const cleanId = String(productId || '').trim();
-  if (!cleanId) {
+  const rawId = String(productId || '').trim();
+  if (!rawId) {
     const err = new Error('Product ID is required');
     err.statusCode = 400;
     throw err;
   }
+  assertNotReservedKey(rawId, 'Product ID');
   const currentDb = loadDb();
-  const existingOverride = (currentDb.products || []).find(p => p && (p.id === cleanId || p.sku === cleanId));
-  const baseCatalog = catalogService ? catalogService.getProductById(cleanId) : null;
-  const basePriceEntry = CATALOG_PRICES[cleanId] || null;
+  const baseCatalog = catalogService ? catalogService.getProductById(rawId) : null;
+  const upperRawId = rawId.toUpperCase();
+  const catalogPriceKey = hasOwn(CATALOG_PRICES, rawId)
+    ? rawId
+    : (hasOwn(CATALOG_PRICES, upperRawId) ? upperRawId : null);
+  const rawLower = rawId.toLowerCase();
+  const existingByRaw = (currentDb.products || []).find(
+    p => p && (
+      p.id === rawId || p.sku === rawId ||
+      String(p.id || '').toLowerCase() === rawLower ||
+      String(p.sku || '').toLowerCase() === rawLower
+    )
+  );
+  const cleanId = baseCatalog?.id || catalogPriceKey || existingByRaw?.id || rawId;
+  assertNotReservedKey(cleanId, 'Product ID');
+  const cleanLower = cleanId.toLowerCase();
+  const existingOverride = existingByRaw || (currentDb.products || []).find(
+    p => p && (p.id === cleanId || p.sku === cleanId || String(p.id || '').toLowerCase() === cleanLower)
+  );
+  const priceLookupId = catalogPriceKey || (hasOwn(CATALOG_PRICES, cleanId)
+    ? cleanId
+    : (hasOwn(CATALOG_PRICES, cleanId.toUpperCase()) ? cleanId.toUpperCase() : null));
+  const basePriceEntry = priceLookupId ? CATALOG_PRICES[priceLookupId] : null;
   if (!existingOverride && !baseCatalog && !basePriceEntry) {
-    const err = new Error(`Product '${cleanId}' not found`);
+    const err = new Error(`Product '${rawId}' not found`);
     err.statusCode = 404;
     throw err;
   }
@@ -2288,9 +3464,26 @@ function updateAdminProduct(actorRole, productId, payload = {}) {
     }
   }
 
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Product update payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
+  for (const [fieldName, fieldVal] of [
+    ['name', payload.name],
+    ['brand', payload.brand],
+    ['category', payload.category],
+    ['range', payload.range],
+    ['concentration', payload.concentration],
+    ['size', payload.size],
+    ['description', payload.description],
+    ['status', payload.status]
+  ]) {
+    assertOptionalString(fieldVal, fieldName);
+  }
   const patch = {};
-  if (payload.name !== undefined) {
-    const nm = String(payload.name || '').trim().slice(0, 140);
+  if (payload.name !== undefined && payload.name !== null) {
+    const nm = payload.name.trim().slice(0, 140);
     if (!nm) {
       const err = new Error('Product name cannot be empty');
       err.statusCode = 400;
@@ -2298,63 +3491,188 @@ function updateAdminProduct(actorRole, productId, payload = {}) {
     }
     patch.name = nm;
   }
-  if (payload.brand !== undefined) patch.brand = String(payload.brand || '').trim().slice(0, 100);
-  if (payload.category !== undefined) patch.category = String(payload.category || '').trim().slice(0, 60);
-  if (payload.range !== undefined) {
-    const r = String(payload.range || '').trim().toLowerCase();
-    if (['curated', 'expressions', 'atelier'].includes(r)) patch.range = r;
-  }
-  if (payload.concentration !== undefined) patch.concentration = String(payload.concentration || '').trim().slice(0, 80);
-  if (payload.size !== undefined) patch.size = String(payload.size || '').trim().slice(0, 40);
-  if (payload.description !== undefined) patch.description = String(payload.description || '').trim().slice(0, 500);
-  if (payload.sellPriceBdt !== undefined || payload.price !== undefined) {
-    const pVal = Number(payload.sellPriceBdt ?? payload.price);
-    if (!Number.isFinite(pVal) || pVal <= 0) {
-      const err = new Error('Price must be a positive finite number');
+  if (payload.brand !== undefined && payload.brand !== null) patch.brand = payload.brand.trim().slice(0, 100);
+  if (payload.category !== undefined && payload.category !== null) patch.category = payload.category.trim().slice(0, 60);
+  if (payload.range !== undefined && payload.range !== null) {
+    const r = payload.range.trim().toLowerCase();
+    if (!['curated', 'expressions', 'atelier'].includes(r)) {
+      const err = new Error("Product range must be 'curated', 'expressions', or 'atelier'");
       err.statusCode = 400;
       throw err;
     }
-    patch.sellPriceBdt = Math.round(pVal);
-    if (payload.startingPrice === undefined) patch.startingPrice = Math.round(pVal);
+    patch.range = r;
+  }
+  if (payload.concentration !== undefined && payload.concentration !== null) patch.concentration = payload.concentration.trim().slice(0, 80);
+  if (payload.size !== undefined && payload.size !== null) patch.size = payload.size.trim().slice(0, 40);
+  if (payload.description !== undefined && payload.description !== null) patch.description = payload.description.trim().slice(0, 500);
+  const effectiveRange = patch.range || existingOverride?.range || baseCatalog?.range || (priceLookupId ? (priceLookupId.startsWith('V') ? 'curated' : 'atelier') : 'curated');
+  if (payload.sellPriceBdt !== undefined || payload.price !== undefined) {
+    const rawPriceInput = payload.sellPriceBdt !== undefined ? payload.sellPriceBdt : payload.price;
+    const pVal = assertOptionalFiniteNumber(rawPriceInput, 'sellPriceBdt', { allowNull: false });
+    if (Math.round(pVal) < 1) {
+      const err = new Error('Price must be a finite number >= 1');
+      err.statusCode = 400;
+      throw err;
+    }
+    const newSell = Math.round(pVal);
+    patch.sellPriceBdt = newSell;
+    if (basePriceEntry && payload.prices === undefined) {
+      patch.prices = {
+        ...basePriceEntry,
+        ...(existingOverride?.prices || {}),
+        ...(basePriceEntry.flacon50 !== undefined ? { flacon50: newSell } : {}),
+        ...(basePriceEntry.bottle !== undefined ? { bottle: newSell } : {})
+      };
+    }
+    if (payload.sellPrices === undefined) {
+      const existingSellPrices = existingOverride?.sellPrices || null;
+      const baseSellPrices = baseCatalog?.sellPrices || null;
+      const has50mlMap = Boolean(
+        existingSellPrices?.['50ml'] !== undefined ||
+        baseSellPrices?.['50ml'] !== undefined ||
+        effectiveRange === 'atelier' ||
+        effectiveRange === 'expressions'
+      );
+      if (has50mlMap) {
+        const srcMap = existingSellPrices || baseSellPrices;
+        if (srcMap && Object.keys(srcMap).length > 0) {
+          const old50 = Number(
+            srcMap['50ml'] ||
+            existingOverride?.sellPriceBdt ||
+            baseCatalog?.sellPriceBdt ||
+            basePriceEntry?.flacon50 ||
+            basePriceEntry?.bottle ||
+            0
+          );
+          const nextSellPrices = {};
+          if (old50 > 0 && old50 !== newSell) {
+            const ratio = newSell / old50;
+            for (const [k, v] of Object.entries(srcMap)) {
+              if (k === '50ml') {
+                nextSellPrices[k] = newSell;
+              } else {
+                const numV = Number(v);
+                if (Number.isFinite(numV) && numV > 0) {
+                  nextSellPrices[k] = Math.max(1, Math.round(numV * ratio));
+                }
+              }
+            }
+          } else {
+            Object.assign(nextSellPrices, srcMap);
+          }
+          nextSellPrices['50ml'] = newSell;
+          patch.sellPrices = nextSellPrices;
+        } else {
+          patch.sellPrices = { '50ml': newSell };
+        }
+      }
+    }
+  }
+  if (payload.sellPrices !== undefined) {
+    const cleanSellPrices = validatePriceMap(payload.sellPrices, 'sellPrices');
+    if (cleanSellPrices) {
+      if ((payload.sellPriceBdt !== undefined || payload.price !== undefined) && cleanSellPrices['50ml'] !== undefined && patch.sellPriceBdt !== cleanSellPrices['50ml']) {
+        const err = new Error("Conflicting 50ml price: sellPriceBdt and sellPrices['50ml'] must match when both are provided");
+        err.statusCode = 400;
+        throw err;
+      }
+      patch.sellPrices = { ...(baseCatalog?.sellPrices || {}), ...(existingOverride?.sellPrices || {}), ...cleanSellPrices };
+      if (payload.sellPriceBdt === undefined && payload.price === undefined && cleanSellPrices['50ml'] !== undefined) {
+        patch.sellPriceBdt = cleanSellPrices['50ml'];
+        if (basePriceEntry && payload.prices === undefined) {
+          patch.prices = {
+            ...basePriceEntry,
+            ...(existingOverride?.prices || {}),
+            ...(patch.prices || {}),
+            ...(basePriceEntry.flacon50 !== undefined ? { flacon50: cleanSellPrices['50ml'] } : {}),
+            ...(basePriceEntry.bottle !== undefined ? { bottle: cleanSellPrices['50ml'] } : {})
+          };
+        }
+      } else if ((payload.sellPriceBdt !== undefined || payload.price !== undefined) && cleanSellPrices['50ml'] === undefined) {
+        patch.sellPrices['50ml'] = patch.sellPriceBdt;
+      }
+    }
+  }
+  if (payload.decantPrices !== undefined) {
+    const cleanDecants = validatePriceMap(payload.decantPrices, 'decantPrices');
+    if (cleanDecants) {
+      patch.decantPrices = { ...(baseCatalog?.decantPrices || {}), ...(existingOverride?.decantPrices || {}), ...cleanDecants };
+    }
   }
   if (payload.startingPrice !== undefined) {
-    const sp = Number(payload.startingPrice);
-    if (!Number.isFinite(sp) || sp <= 0) {
-      const err = new Error('startingPrice must be a positive finite number');
+    const sp = assertOptionalFiniteNumber(payload.startingPrice, 'startingPrice', { allowNull: false });
+    if (Math.round(sp) < 1) {
+      const err = new Error('startingPrice must be a finite number >= 1');
       err.statusCode = 400;
       throw err;
     }
     patch.startingPrice = Math.round(sp);
+  } else if (
+    payload.sellPriceBdt !== undefined ||
+    payload.price !== undefined ||
+    payload.sellPrices !== undefined ||
+    payload.decantPrices !== undefined
+  ) {
+    const mergedDecants = { ...(baseCatalog?.decantPrices || {}), ...(existingOverride?.decantPrices || {}), ...(patch.decantPrices || {}) };
+    const mergedSells = { ...(baseCatalog?.sellPrices || {}), ...(existingOverride?.sellPrices || {}), ...(patch.sellPrices || {}) };
+    const mergedLegacyPrices = { ...(basePriceEntry || {}), ...(existingOverride?.prices || {}), ...(patch.prices || {}) };
+    const effectiveSell = patch.sellPriceBdt ?? existingOverride?.sellPriceBdt ?? baseCatalog?.sellPriceBdt ?? basePriceEntry?.flacon50 ?? basePriceEntry?.bottle;
+    const subVals = [
+      ...Object.values(mergedDecants),
+      ...Object.values(mergedSells),
+      mergedLegacyPrices.sample,
+      mergedLegacyPrices.decant5,
+      mergedLegacyPrices.decant
+    ].map(Number).filter(n => Number.isFinite(n) && n > 0);
+    const candidates = [
+      ...subVals,
+      ...(Number.isFinite(Number(effectiveSell)) && Number(effectiveSell) > 0 ? [Math.round(Number(effectiveSell))] : [])
+    ];
+    if (candidates.length > 0) {
+      patch.startingPrice = Math.min(...candidates);
+    }
   }
-  if (payload.sellPrices && typeof payload.sellPrices === 'object') patch.sellPrices = payload.sellPrices;
-  if (payload.decantPrices && typeof payload.decantPrices === 'object') patch.decantPrices = payload.decantPrices;
   if (payload.reorderAt !== undefined) {
-    const ra = Number(payload.reorderAt);
-    if (!Number.isFinite(ra) || ra < 0) {
-      const err = new Error('reorderAt must be a non-negative finite number');
+    const ra = assertOptionalFiniteNumber(payload.reorderAt, 'reorderAt', { min: 0, allowNull: false });
+    patch.reorderAt = Math.round(ra);
+  }
+  if (payload.status !== undefined) {
+    const cleanStatus = String(payload.status ?? '').trim().toLowerCase();
+    if (!['active', 'draft', 'archived'].includes(cleanStatus)) {
+      const err = new Error("Product status must be 'active', 'draft', or 'archived'");
       err.statusCode = 400;
       throw err;
     }
-    patch.reorderAt = Math.round(ra);
+    patch.status = cleanStatus;
   }
-  if (payload.status !== undefined && ['active', 'draft', 'archived'].includes(String(payload.status))) {
-    patch.status = String(payload.status);
+  if (payload.priceOnRequest !== undefined) {
+    if (typeof payload.priceOnRequest !== 'boolean') {
+      const err = new Error('priceOnRequest must be a boolean');
+      err.statusCode = 400;
+      throw err;
+    }
+    patch.priceOnRequest = payload.priceOnRequest;
+  } else {
+    const hasPositiveNonDecantPatch = (
+      (Number.isFinite(Number(patch.sellPriceBdt)) && Number(patch.sellPriceBdt) > 0) ||
+      (payload.startingPrice !== undefined && Number.isFinite(Number(patch.startingPrice)) && Number(patch.startingPrice) > 0) ||
+      Boolean(patch.sellPrices && Object.values(patch.sellPrices).some(v => Number.isFinite(Number(v)) && Number(v) > 0)) ||
+      Boolean(patch.prices && ['bottle', 'flacon50', 'flacon30', 'flacon15'].some(k => Number.isFinite(Number(patch.prices[k])) && Number(patch.prices[k]) > 0))
+    );
+    if (hasPositiveNonDecantPatch) {
+      patch.priceOnRequest = false;
+    }
   }
 
   let nextStock = currentDb.stock && currentDb.stock[cleanId] !== undefined ? Number(currentDb.stock[cleanId]) : 20;
-  if (payload.stock !== undefined && payload.stock !== null && String(payload.stock).trim() !== '') {
-    const s = Number(payload.stock);
-    if (!Number.isFinite(s) || s < 0) {
-      const err = new Error('Stock must be a non-negative finite number');
-      err.statusCode = 400;
-      throw err;
-    }
+  if (payload.stock !== undefined && payload.stock !== null) {
+    const s = assertOptionalFiniteNumber(payload.stock, 'stock', { min: 0, allowNull: false });
     nextStock = Math.round(s);
     if (!currentDb.stock) currentDb.stock = {};
     currentDb.stock[cleanId] = nextStock;
-  } else if (payload.delta !== undefined && payload.delta !== null && String(payload.delta).trim() !== '') {
-    const d = Number(payload.delta);
-    if (!Number.isFinite(d) || nextStock + d < 0) {
+  } else if (payload.delta !== undefined && payload.delta !== null) {
+    const d = assertOptionalFiniteNumber(payload.delta, 'delta', { allowNull: false });
+    if (nextStock + d < 0) {
       const err = new Error('Resulting stock cannot be negative or non-numeric');
       err.statusCode = 400;
       throw err;
@@ -2370,11 +3688,25 @@ function updateAdminProduct(actorRole, productId, payload = {}) {
     name: baseCatalog?.name || basePriceEntry?.name || cleanId,
     brand: baseCatalog?.brand || 'Nefertum Atelier',
     range: baseCatalog?.range || (cleanId.startsWith('V') ? 'curated' : 'atelier'),
+    ...(basePriceEntry ? {
+      sellPriceBdt: basePriceEntry.flacon50 || basePriceEntry.bottle || 0,
+      startingPrice: basePriceEntry.sample || basePriceEntry.decant || basePriceEntry.bottle || 0,
+      prices: { ...basePriceEntry }
+    } : {}),
+    ...(baseCatalog?.decantPrices ? { decantPrices: { ...baseCatalog.decantPrices } } : {}),
+    ...(baseCatalog?.sellPrices ? { sellPrices: { ...baseCatalog.sellPrices } } : {}),
+    ...(typeof baseCatalog?.priceOnRequest === 'boolean' ? { priceOnRequest: baseCatalog.priceOnRequest } : {}),
     status: 'active'
   };
   const updated = {
     ...baseObj,
     ...patch,
+    ...(baseCatalog?.decantPrices || existingOverride?.decantPrices || patch.decantPrices
+      ? { decantPrices: { ...(baseCatalog?.decantPrices || {}), ...(existingOverride?.decantPrices || {}), ...(patch.decantPrices || {}) } }
+      : {}),
+    ...(baseCatalog?.sellPrices || existingOverride?.sellPrices || patch.sellPrices
+      ? { sellPrices: { ...(baseCatalog?.sellPrices || {}), ...(existingOverride?.sellPrices || {}), ...(patch.sellPrices || {}) } }
+      : {}),
     id: cleanId,
     sku: cleanId,
     updatedAt: new Date().toISOString()
@@ -2395,16 +3727,22 @@ function updateProductStock(actorRole, skuId, payload = {}) {
     err.statusCode = 403;
     throw err;
   }
-  const cleanId = String(skuId || '').trim();
-  if (!cleanId) {
+  const rawId = String(skuId || '').trim();
+  if (!rawId) {
     const err = new Error('SKU ID is required');
     err.statusCode = 400;
     throw err;
   }
-  const hasStock = payload && Object.prototype.hasOwnProperty.call(payload, 'stock') &&
-    payload.stock !== undefined && payload.stock !== null && String(payload.stock).trim() !== '';
-  const hasDelta = payload && Object.prototype.hasOwnProperty.call(payload, 'delta') &&
-    payload.delta !== undefined && payload.delta !== null && String(payload.delta).trim() !== '';
+  assertNotReservedKey(rawId, 'SKU ID');
+  const cleanId = resolveCanonicalSkuId(rawId, { stripBlend: true }) || rawId;
+  assertNotReservedKey(cleanId, 'SKU ID');
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Stock payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
+  const hasStock = hasOwn(payload, 'stock') && payload.stock !== undefined && payload.stock !== null;
+  const hasDelta = hasOwn(payload, 'delta') && payload.delta !== undefined && payload.delta !== null;
   if (!hasStock && !hasDelta) {
     const err = new Error('Provide numeric stock or delta');
     err.statusCode = 400;
@@ -2413,30 +3751,20 @@ function updateProductStock(actorRole, skuId, payload = {}) {
 
   const currentDb = loadDb();
   if (!currentDb.stock) currentDb.stock = {};
-  if (!isValidCatalogProductId(cleanId) && currentDb.stock[cleanId] === undefined) {
-    const err = new Error(`Unknown product SKU: ${cleanId}`);
+  if (!isValidCatalogProductId(cleanId) && !hasOwn(currentDb.stock, cleanId)) {
+    const err = new Error(`Unknown product SKU: ${rawId}`);
     err.statusCode = 404;
     throw err;
   }
 
   let nextQty;
   if (hasStock) {
-    const n = Number(payload.stock);
-    if (!Number.isFinite(n) || n < 0) {
-      const err = new Error('Stock must be a non-negative finite number');
-      err.statusCode = 400;
-      throw err;
-    }
+    const n = assertOptionalFiniteNumber(payload.stock, 'stock', { min: 0, allowNull: false });
     nextQty = Math.round(n);
   } else {
-    const d = Number(payload.delta);
-    if (!Number.isFinite(d)) {
-      const err = new Error('Delta must be a finite number');
-      err.statusCode = 400;
-      throw err;
-    }
-    const cur = currentDb.stock[cleanId] !== undefined ? Number(currentDb.stock[cleanId]) : 20;
-    nextQty = Math.round((Number.isFinite(cur) ? cur : 20) + d);
+    const d = assertOptionalFiniteNumber(payload.delta, 'delta', { allowNull: false });
+    const cur = getStockValue(currentDb, cleanId);
+    nextQty = Math.round(cur + d);
     if (nextQty < 0) {
       const err = new Error(`Resulting stock for ${cleanId} cannot be negative`);
       err.statusCode = 400;
@@ -2455,18 +3783,39 @@ function archiveAdminProduct(actorRole, productId) {
     err.statusCode = 403;
     throw err;
   }
-  const cleanId = String(productId || '').trim();
-  if (!cleanId) {
+  const rawId = String(productId || '').trim();
+  if (!rawId) {
     const err = new Error('Product ID is required');
     err.statusCode = 400;
     throw err;
   }
+  assertNotReservedKey(rawId, 'Product ID');
   const currentDb = loadDb();
-  const existingOverride = (currentDb.products || []).find(p => p && (p.id === cleanId || p.sku === cleanId));
-  const baseCatalog = catalogService ? catalogService.getProductById(cleanId) : null;
-  const basePriceEntry = CATALOG_PRICES[cleanId] || null;
+  const baseCatalog = catalogService ? catalogService.getProductById(rawId) : null;
+  const upperRawId = rawId.toUpperCase();
+  const catalogPriceKey = hasOwn(CATALOG_PRICES, rawId)
+    ? rawId
+    : (hasOwn(CATALOG_PRICES, upperRawId) ? upperRawId : null);
+  const rawLower = rawId.toLowerCase();
+  const existingByRaw = (currentDb.products || []).find(
+    p => p && (
+      p.id === rawId || p.sku === rawId ||
+      String(p.id || '').toLowerCase() === rawLower ||
+      String(p.sku || '').toLowerCase() === rawLower
+    )
+  );
+  const cleanId = baseCatalog?.id || catalogPriceKey || existingByRaw?.id || rawId;
+  const cleanLower = cleanId.toLowerCase();
+  const existingOverride = existingByRaw || (currentDb.products || []).find(
+    p => p && (p.id === cleanId || p.sku === cleanId || String(p.id || '').toLowerCase() === cleanLower)
+  );
+  const basePriceEntry = catalogPriceKey
+    ? CATALOG_PRICES[catalogPriceKey]
+    : (hasOwn(CATALOG_PRICES, cleanId)
+      ? CATALOG_PRICES[cleanId]
+      : (hasOwn(CATALOG_PRICES, cleanId.toUpperCase()) ? CATALOG_PRICES[cleanId.toUpperCase()] : null));
   if (!existingOverride && !baseCatalog && !basePriceEntry) {
-    const err = new Error(`Product '${cleanId}' not found`);
+    const err = new Error(`Product '${rawId}' not found`);
     err.statusCode = 404;
     throw err;
   }
@@ -2647,9 +3996,29 @@ function createCustomer(actorRole, payload = {}) {
     err.statusCode = 403;
     throw err;
   }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Customer payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
+  for (const [fieldName, fieldVal] of [
+    ['name', payload.name],
+    ['email', payload.email],
+    ['city', payload.city],
+    ['notes', payload.notes]
+  ]) {
+    assertOptionalString(fieldVal, fieldName);
+  }
+  if (payload.tags !== undefined && payload.tags !== null) {
+    if (!Array.isArray(payload.tags) || payload.tags.some(t => typeof t !== 'string')) {
+      const err = new Error('Customer tags must be an array of text strings');
+      err.statusCode = 400;
+      throw err;
+    }
+  }
   const name = String(payload.name || '').trim().slice(0, 120);
   const email = String(payload.email || '').trim().toLowerCase().slice(0, 160);
-  const phone = String(payload.phone || '').trim().slice(0, 30);
+  const phone = validateOptionalBdPhone(payload.phone);
   if (!name && !email && !phone) {
     const err = new Error('Customer name, email, or phone is required');
     err.statusCode = 400;
@@ -2666,7 +4035,7 @@ function createCustomer(actorRole, payload = {}) {
   const existing = getCustomers(actorRole).find(c => (email && c.email === email));
   const id = existing?.id || `cust_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
   const tags = Array.isArray(payload.tags)
-    ? payload.tags.map(t => String(t || '').trim().slice(0, 40)).filter(Boolean).slice(0, 12)
+    ? payload.tags.map(t => t.trim().slice(0, 40)).filter(Boolean).slice(0, 12)
     : [];
 
   currentDb.customerMeta[id] = {
@@ -2692,32 +4061,64 @@ function updateCustomer(actorRole, customerId, payload = {}) {
     err.statusCode = 403;
     throw err;
   }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Customer update payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
+  for (const [fieldName, fieldVal] of [
+    ['name', payload.name],
+    ['email', payload.email],
+    ['city', payload.city],
+    ['notes', payload.notes]
+  ]) {
+    assertOptionalString(fieldVal, fieldName);
+  }
+  if (payload.tags !== undefined && payload.tags !== null) {
+    if (!Array.isArray(payload.tags) || payload.tags.some(t => typeof t !== 'string')) {
+      const err = new Error('Customer tags must be an array of text strings');
+      err.statusCode = 400;
+      throw err;
+    }
+  }
   const cleanId = String(customerId || '').trim();
   if (!cleanId) {
     const err = new Error('Customer ID is required');
     err.statusCode = 400;
     throw err;
   }
+  assertNotReservedKey(cleanId, 'Customer ID');
   const currentDb = loadDb();
   if (!currentDb.customerMeta || typeof currentDb.customerMeta !== 'object') currentDb.customerMeta = {};
   const existing = getCustomers(actorRole).find(c => c.id === cleanId || (c.email && c.email === cleanId.toLowerCase()));
-  if (!existing && !currentDb.customerMeta[cleanId]) {
+  if (!existing && !hasOwn(currentDb.customerMeta, cleanId)) {
     const err = new Error('Customer not found');
     err.statusCode = 404;
     throw err;
   }
 
   const targetId = existing?.id || cleanId;
-  const prevMeta = currentDb.customerMeta[targetId] || {};
+  assertNotReservedKey(targetId, 'Customer ID');
+  let cleanEmailUpdate;
+  if (payload.email !== undefined) {
+    cleanEmailUpdate = String(payload.email || '').trim().toLowerCase().slice(0, 160);
+    if (cleanEmailUpdate && !/^[^\s@<>"'`\\]+@[^\s@<>"'`\\]+\.[^\s@<>"'`\\]{2,}$/.test(cleanEmailUpdate)) {
+      const err = new Error('Invalid email address');
+      err.statusCode = 400;
+      throw err;
+    }
+  }
+  const cleanPhoneUpdate = payload.phone !== undefined ? validateOptionalBdPhone(payload.phone) : undefined;
+  const prevMeta = hasOwn(currentDb.customerMeta, targetId) ? (currentDb.customerMeta[targetId] || {}) : {};
   const nextMeta = {
     ...prevMeta,
     id: targetId,
     ...(payload.name !== undefined ? { name: String(payload.name || '').trim().slice(0, 120) } : (existing?.name ? { name: existing.name } : {})),
-    ...(payload.email !== undefined ? { email: String(payload.email || '').trim().toLowerCase().slice(0, 160) } : (existing?.email ? { email: existing.email } : {})),
-    ...(payload.phone !== undefined ? { phone: String(payload.phone || '').trim().slice(0, 30) } : (existing?.phone ? { phone: existing.phone } : {})),
+    ...(payload.email !== undefined ? { email: cleanEmailUpdate } : (existing?.email ? { email: existing.email } : {})),
+    ...(payload.phone !== undefined ? { phone: cleanPhoneUpdate } : (existing?.phone ? { phone: existing.phone } : {})),
     ...(payload.city !== undefined ? { city: String(payload.city || '').trim().slice(0, 80) } : (existing?.city ? { city: existing.city } : {})),
     ...(payload.notes !== undefined ? { notes: String(payload.notes || '').trim().slice(0, 1000) } : {}),
-    ...(Array.isArray(payload.tags) ? { tags: payload.tags.map(t => String(t || '').trim().slice(0, 40)).filter(Boolean).slice(0, 12) } : {}),
+    ...(Array.isArray(payload.tags) ? { tags: payload.tags.map(t => t.trim().slice(0, 40)).filter(Boolean).slice(0, 12) } : {}),
     updatedAt: new Date().toISOString()
   };
 
@@ -2852,6 +4253,11 @@ function updateSettings(actorRole, payload = {}) {
     err.statusCode = 403;
     throw err;
   }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('Settings payload must be a valid JSON object');
+    err.statusCode = 400;
+    throw err;
+  }
   const currentDb = loadDb();
   const base = { ...DEFAULT_DB.settings, ...(currentDb.settings || {}) };
   const next = { ...base };
@@ -2867,18 +4273,28 @@ function updateSettings(actorRole, payload = {}) {
   };
   for (const [k, maxLen] of Object.entries(stringFields)) {
     if (payload[k] !== undefined) {
-      next[k] = String(payload[k] || '').trim().slice(0, maxLen) || base[k];
+      if (typeof payload[k] !== 'string') {
+        const err = new Error(`Invalid ${k}: must be a valid text string`);
+        err.statusCode = 400;
+        throw err;
+      }
+      next[k] = payload[k].trim().slice(0, maxLen) || base[k];
     }
   }
   for (const numKey of ['deliveryDhaka', 'deliveryOutside', 'freeDeliveryThreshold']) {
     if (payload[numKey] !== undefined) {
-      const n = Number(payload[numKey]);
-      if (Number.isFinite(n) && n >= 0) next[numKey] = Math.round(n);
+      const n = assertOptionalFiniteNumber(payload[numKey], numKey, { min: 0, allowNull: false });
+      next[numKey] = Math.round(n);
     }
   }
   for (const boolKey of ['notifyNewOrder', 'notifyLowStock', 'notifyCommission']) {
     if (payload[boolKey] !== undefined) {
-      next[boolKey] = Boolean(payload[boolKey]);
+      if (typeof payload[boolKey] !== 'boolean') {
+        const err = new Error(`Invalid ${boolKey}: must be a boolean`);
+        err.statusCode = 400;
+        throw err;
+      }
+      next[boolKey] = payload[boolKey];
     }
   }
 
@@ -2973,7 +4389,9 @@ module.exports = {
   getSettings,
   updateSettings,
   getStaffMembers,
+  getPublicDeliveryConfig,
   calculateDeliveryCost,
+  isReservedProtoKey,
   resolveDeliveryZone,
   DHAKA_METRO_AREAS,
   OUTSIDE_DHAKA_DISTRICTS,

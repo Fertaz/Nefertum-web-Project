@@ -153,6 +153,10 @@ function render() {
   if (!A) return;
   const { escapeHtml, formatBDT, formatNum, formatDate, iconSvg, emptyState, avatar, exportCsv, csvEscape } = A;
 
+  const prevFocusCid = root.contains(document.activeElement)
+    ? document.activeElement.closest?.('tbody tr[data-cid]')?.dataset?.cid || ''
+    : '';
+
   if (window.__adminAuthenticated && window.__adminRole === 'worker') {
     root.innerHTML = `<div class="card"><div class="empty">${iconSvg('alert')}<b>Customer Directory Restricted</b><span>Only Administrators can view patron CRM records.</span><a class="btn btn--primary" href="#/orders">Go to Orders</a></div></div>`;
     return;
@@ -190,7 +194,7 @@ function render() {
           </tr>
         </thead>
         <tbody>
-          ${filtered.map(c => `<tr data-cid="${escapeHtml(c.id)}">
+          ${filtered.map(c => `<tr data-cid="${escapeHtml(c.id)}" role="button" tabindex="0" aria-label="View patron ${escapeHtml(c.name || 'Atelier Patron')}">
             <td><div class="cell-main">${avatar(c.name || 'AP', 42)}<div class="cus-who"><b>${escapeHtml(c.name || 'Atelier Patron')}</b><small>${escapeHtml(c.email || '—')}</small></div></div></td>
             <td>${escapeHtml(c.phone || '—')}</td>
             <td>${escapeHtml(c.city || '—')}</td>
@@ -302,11 +306,23 @@ function render() {
   });
 
   root.querySelectorAll('tbody tr[data-cid]').forEach(tr => {
-    tr.addEventListener('click', () => {
+    const openPatron = () => {
       const c = customers.find(x => x.id === tr.dataset.cid);
       if (c) openCustomerSheet(c);
+    };
+    tr.addEventListener('click', openPatron);
+    tr.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openPatron();
+      }
     });
   });
+
+  if (prevFocusCid) {
+    const matchRow = Array.from(root.querySelectorAll('tbody tr[data-cid]')).find(node => node.dataset.cid === prevFocusCid);
+    matchRow?.focus?.();
+  }
 }
 
 export const page = {

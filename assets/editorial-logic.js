@@ -64,10 +64,29 @@ export function predictDeliveryZone(cityInput) {
   return null;
 }
 
-export function calculateDelivery(zone, subtotal) {
+function toNonNegInt(val, fallback) {
+  if (val === undefined || val === null || typeof val === 'boolean') return fallback;
+  const s = String(val).trim();
+  if (!s) return fallback;
+  const n = Number(s);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : fallback;
+}
+
+export function normalizeDeliverySettings(settings = null) {
+  const s = settings && typeof settings === 'object' ? settings : {};
+  return {
+    deliveryDhaka: toNonNegInt(s.deliveryDhaka, 80),
+    deliveryOutside: toNonNegInt(s.deliveryOutside, 150),
+    freeDeliveryThreshold: toNonNegInt(s.freeDeliveryThreshold, 5000)
+  };
+}
+
+export function calculateDelivery(zone, subtotal, deliverySettings = null) {
   const cleanSub = Math.max(0, Number(subtotal) || 0);
-  if (cleanSub >= 5000) return 0;
-  return zone === 'outside_dhaka' ? 150 : 80;
+  const cfg = normalizeDeliverySettings(deliverySettings);
+  if (cfg.freeDeliveryThreshold > 0 && cleanSub >= cfg.freeDeliveryThreshold) return 0;
+  if (cfg.freeDeliveryThreshold === 0) return 0;
+  return zone === 'outside_dhaka' ? cfg.deliveryOutside : cfg.deliveryDhaka;
 }
 
 export function isValidBangladeshPhone(phone) {
@@ -164,35 +183,54 @@ export function filterCatalog(items, { range = 'all', family = 'all', query = ''
   });
 }
 
-export function calculateBagTotals(cartItems, { zone = 'inside_dhaka', appliedCoupon = null } = {}) {
+export function calculateBagTotals(cartItems, { zone = 'inside_dhaka', appliedCoupon = null, deliverySettings = null } = {}) {
   const items = Array.isArray(cartItems) ? cartItems : [];
   let rawSubtotal = 0;
   let bundleDiscounts = 0;
-  let legacyComboUnits = 0;
+  const legacyComboSkus = new Set();
   let itemCount = 0;
 
   for (const item of items) {
     if (!item) continue;
-    const qty = Math.max(1, Number(item.qty) || 1);
+    const qty = Math.max(1, Math.round(Number(item.qty) || 1));
     const unitPrice = Math.max(0, Number(item.price) || 0);
     rawSubtotal += unitPrice * qty;
     itemCount += qty;
 
-    const fragId = String(item.id || '');
+    const fragId = String(item.id || '').trim();
     const fmtStr = String(item.format || '');
-    const isDuoBundle = fragId.startsWith('COMBO-DUO') || item.comboType === 'duo' || (item.isCombo && /2x\s*50ml/i.test(fmtStr));
-    const isTrioBundle = fragId.startsWith('COMBO-TRIO') || item.comboType === 'trio' || (item.isCombo && /3x\s*10ml/i.test(fmtStr));
+    const isDuoBundle = fragId.startsWith('COMBO-DUO');
+    const isTrioBundle = fragId.startsWith('COMBO-TRIO');
+    const isBlendItem = !isDuoBundle && !isTrioBundle && (
+      fragId.toLowerCase().endsWith('-blend') || (Array.isArray(item.blendOilIds) && item.blendOilIds.length > 0)
+    );
 
     if (isDuoBundle) {
-      bundleDiscounts += 400 * qty;
+      if (unitPrice >= 800) {
+        bundleDiscounts += Math.min(unitPrice, 400) * qty;
+      }
     } else if (isTrioBundle) {
-      bundleDiscounts += Math.max(0, unitPrice - 1250) * qty;
-    } else if (item.isCombo) {
-      legacyComboUnits += qty;
+      bundleDiscounts += Math.min(unitPrice, Math.max(0, unitPrice - 1250)) * qty;
+    } else if (item.isCombo && !isBlendItem) {
+      const hasExplicitNon50Size = item.sizeMl !== undefined && item.sizeMl !== null && item.sizeMl !== '' && Number(item.sizeMl) !== 50;
+      const isExcludedSku = /^(?:v9|v10)$/i.test(fragId.trim()) ||
+        /miniature|atomizer|\bdab\b/i.test(String(item.name || ''));
+      const isLegacy50mlFormat = (!fmtStr.trim() || /(?:^|\D)50\s*ml(?:\b|$)/i.test(fmtStr)) &&
+        !/(decant|sample|atomizer|miniature|(?:^|\D)(?:2|5|6|8|10|15|30)\s*ml(?:\b|$))/i.test(fmtStr);
+      if (!hasExplicitNon50Size && !isExcludedSku && isLegacy50mlFormat && unitPrice >= 1000) {
+        const rawUpper = fragId.trim().toUpperCase();
+        const aliasMatch = rawUpper.match(/^(NCU|NAT|NEX)-0*(\d+)$/);
+        const normComboKey = aliasMatch
+          ? `${aliasMatch[1]}-${aliasMatch[1] === 'NCU' ? String(parseInt(aliasMatch[2], 10)).padStart(4, '0') : String(parseInt(aliasMatch[2], 10)).padStart(3, '0')}`
+          : rawUpper;
+        if (normComboKey) {
+          legacyComboSkus.add(normComboKey);
+        }
+      }
     }
   }
 
-  const legacyPairDiscount = legacyComboUnits >= 2 ? Math.floor(legacyComboUnits / 2) * 400 : 0;
+  const legacyPairDiscount = legacyComboSkus.size >= 2 ? Math.floor(legacyComboSkus.size / 2) * 400 : 0;
   const comboDiscount = Math.min(rawSubtotal, bundleDiscounts + legacyPairDiscount);
   const subtotalAfterCombo = Math.max(0, rawSubtotal - comboDiscount);
 
@@ -211,10 +249,13 @@ export function calculateBagTotals(cartItems, { zone = 'inside_dhaka', appliedCo
     couponDiscount = Math.min(couponDiscount, subtotalAfterCombo);
   }
 
+  const cfg = normalizeDeliverySettings(deliverySettings);
   const subtotal = Math.max(0, subtotalAfterCombo - couponDiscount);
-  const deliveryCost = rawSubtotal > 0 ? calculateDelivery(zone, subtotal) : 0;
-  const freeShippingRemaining = Math.max(0, 5000 - subtotal);
-  const freeShippingPct = Math.min(100, Math.round((subtotal / 5000) * 100));
+  const deliveryCost = rawSubtotal > 0 ? calculateDelivery(zone, subtotal, cfg) : 0;
+  const freeShippingRemaining = cfg.freeDeliveryThreshold > 0 ? Math.max(0, cfg.freeDeliveryThreshold - subtotal) : 0;
+  const freeShippingPct = cfg.freeDeliveryThreshold > 0
+    ? Math.min(100, Math.round((subtotal / cfg.freeDeliveryThreshold) * 100))
+    : 100;
   const finalTotal = subtotal + deliveryCost;
 
   return {
@@ -557,7 +598,9 @@ export function normalizeLiveCatalogItem(raw) {
 
   if (range === 'curated') {
     const bottleSizeLabel = raw.size || `${raw.bottleSizeMl || 100}ml`;
-    const bottlePrice = Number(raw.sellPriceBdt) || Number(raw.startingPrice) || 0;
+    const bottlePrice = !raw.priceOnRequest && Number.isFinite(Number(raw.sellPriceBdt)) && Number(raw.sellPriceBdt) > 0
+      ? Number(raw.sellPriceBdt)
+      : 0;
     if (bottlePrice > 0) {
       swatches.push({
         key: 'bottle',
@@ -570,29 +613,57 @@ export function normalizeLiveCatalogItem(raw) {
       prices.bottle = bottlePrice;
       volumes.bottle = `${bottleSizeLabel} Full Flacon`;
     }
-    if (raw.decantPrices?.['10ml']) {
-      swatches.push({
-        key: 'decant',
-        short: '10ml',
-        label: '10ml Travel Decant',
-        swatch: '#8b6a3e',
-        price: Number(raw.decantPrices['10ml']),
-        sizeMl: 10
-      });
-      prices.decant = Number(raw.decantPrices['10ml']);
-      volumes.decant = '10ml Travel Decant';
-    }
-    if (raw.decantPrices?.['5ml']) {
-      swatches.push({
-        key: 'decant5',
-        short: '5ml',
-        label: '5ml Pocket Decant',
-        swatch: '#b9aa94',
-        price: Number(raw.decantPrices['5ml']),
-        sizeMl: 5
-      });
-      prices.decant5 = Number(raw.decantPrices['5ml']);
-      volumes.decant5 = '5ml Pocket Decant';
+    if (raw.decantPrices && typeof raw.decantPrices === 'object') {
+      const decantByMl = new Map();
+      for (const [rawKey, rawVal] of Object.entries(raw.decantPrices)) {
+        const dp = Number(rawVal);
+        if (!Number.isFinite(dp) || dp <= 0) continue;
+        const keyLower = String(rawKey || '').trim().toLowerCase();
+        let ml = NaN;
+        if (keyLower === 'decant10') ml = 10;
+        else if (keyLower === 'decant8') ml = 8;
+        else if (keyLower === 'decant5') ml = 5;
+        else if (keyLower === 'decant2' || keyLower === 'sample') ml = 2;
+        else {
+          const m = keyLower.match(/^(?:decant)?(\d+)\s*(?:ml)?$/i);
+          if (m) ml = parseInt(m[1], 10);
+        }
+        if (!Number.isFinite(ml) || ml <= 0) continue;
+        const isExplicitMl = /^\d+\s*ml$/i.test(keyLower);
+        if (!decantByMl.has(ml) || isExplicitMl) {
+          decantByMl.set(ml, { ml, price: dp });
+        }
+      }
+      const sortedDecants = Array.from(decantByMl.values()).sort((a, b) => b.ml - a.ml);
+      for (const { ml, price } of sortedDecants) {
+        const key = ml === 10 ? 'decant' : `decant${ml}`;
+        const label = ml === 10
+          ? '10ml Travel Decant'
+          : ml === 5
+            ? '5ml Pocket Decant'
+            : ml === 2
+              ? '2ml Discovery Sample'
+              : `${ml}ml Travel Decant`;
+        const swatch = ml === 10
+          ? '#8b6a3e'
+          : ml === 5
+            ? '#b9aa94'
+            : ml === 8
+              ? '#6d573a'
+              : ml === 2
+                ? '#d2c7b6'
+                : '#9d8667';
+        swatches.push({
+          key,
+          short: `${ml}ml`,
+          label,
+          swatch,
+          price,
+          sizeMl: ml
+        });
+        prices[key] = price;
+        volumes[key] = label;
+      }
     }
   } else {
     const sp = raw.sellPrices || {};
@@ -618,15 +689,19 @@ export function normalizeLiveCatalogItem(raw) {
     }
   }
 
-  const fallbackPrice = Number(raw.startingPrice) || Number(raw.sellPriceBdt) || 0;
-  if (!swatches.length && fallbackPrice > 0) {
+  const fallbackPrice = !raw.priceOnRequest ? (Number(raw.sellPriceBdt) || Number(raw.startingPrice) || 0) : 0;
+  if (!raw.priceOnRequest && !swatches.length && fallbackPrice > 0) {
     swatches.push({ key: 'bottle', short: '50ml', label: '50ml Flacon', swatch: '#17140f', price: fallbackPrice, sizeMl: 50 });
     prices.bottle = fallbackPrice;
     volumes.bottle = '50ml Flacon';
   }
-  if (!prices.bottle && swatches[0]) prices.bottle = swatches[0].price;
+  if (!raw.priceOnRequest && !prices.bottle && swatches[0]) prices.bottle = swatches[0].price;
 
-  const hasDecants = Boolean(raw.decantPrices || raw.sellPrices?.['6ml']);
+  const minDecantPrice = swatches.filter(s => s.key !== 'bottle').reduce((m, s) => (m === 0 || s.price < m ? s.price : m), 0);
+  const hasDecants = Boolean(
+    (raw.decantPrices && Object.values(raw.decantPrices).some(v => Number(v) > 0)) ||
+    Number(raw.sellPrices?.['6ml']) > 0
+  );
 
   return {
     id: String(raw.id),
@@ -648,7 +723,7 @@ export function normalizeLiveCatalogItem(raw) {
     swatches,
     prices,
     volumes,
-    startingPrice: fallbackPrice || prices.decant || prices.bottle || 0,
+    startingPrice: Number(raw.startingPrice) || minDecantPrice || prices.decant || prices.bottle || 0,
     top: raw.stats?.pyramid?.top || '',
     heart: raw.stats?.pyramid?.heart || '',
     base: raw.stats?.pyramid?.base || '',

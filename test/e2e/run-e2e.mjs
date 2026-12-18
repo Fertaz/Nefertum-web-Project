@@ -27,6 +27,7 @@ export function parseCliArgs(argv = process.argv.slice(2)) {
     help: false
   };
 
+  let includeTier5 = false;
   for (const arg of argv) {
     if (arg === '--help' || arg === '-h') {
       opts.help = true;
@@ -38,15 +39,19 @@ export function parseCliArgs(argv = process.argv.slice(2)) {
       opts.bail = true;
     } else if (arg === '--preflight-only') {
       opts.preflightOnly = true;
+    } else if (arg === '--include-tier5') {
+      includeTier5 = true;
     } else if (arg.startsWith('--tier=')) {
       const vals = arg.slice('--tier='.length).split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
       for (const v of vals) {
         if (v === 'all') {
           ['1', '2', '3', '4'].forEach(t => opts.tiers.add(t));
-        } else if (['1', '2', '3', '4'].includes(v)) {
+        } else if (v === 'all5') {
+          ['1', '2', '3', '4', '5'].forEach(t => opts.tiers.add(t));
+        } else if (['1', '2', '3', '4', '5'].includes(v)) {
           opts.tiers.add(v);
         } else {
-          throw new Error(`Invalid --tier value: "${v}" (expected 1|2|3|4|all)`);
+          throw new Error(`Invalid --tier value: "${v}" (expected 1|2|3|4|5|all|all5)`);
         }
       }
     } else if (arg.startsWith('--feature=')) {
@@ -65,6 +70,9 @@ export function parseCliArgs(argv = process.argv.slice(2)) {
   if (opts.tiers.size === 0) {
     ['1', '2', '3', '4'].forEach(t => opts.tiers.add(t));
   }
+  if (includeTier5) {
+    opts.tiers.add('5');
+  }
 
   return opts;
 }
@@ -73,7 +81,7 @@ export function extractFeatureTags(testName) {
   const tags = new Set();
   const str = String(testName || '');
   const re =
-    /(?:^|[\[(,\s]|(?<=(?:^|[\[(,\-\s])(?:T[1-4]|F(?:1[0-7]|[1-9]))-))(F(?:1[0-7]|[1-9]))(?=$|[\]),:\-\s])/gi;
+    /(?:^|[\[(,\s]|(?<=(?:^|[\[(,\-\s])(?:T[1-5]|F(?:1[0-7]|[1-9]))-))(F(?:1[0-7]|[1-9]))(?=$|[\]),:\-\s])/gi;
   let m;
   while ((m = re.exec(str)) !== null) {
     tags.add(m[1].toUpperCase());
@@ -88,7 +96,7 @@ export function discoverTierFiles(selectedTiers) {
 
   for (const entry of entries) {
     if (!entry.isFile()) continue;
-    const m = /^tier([1-4])-.*\.e2e\.mjs$/i.exec(entry.name);
+    const m = /^tier([1-5])-.*\.e2e\.mjs$/i.exec(entry.name);
     if (!m) continue;
     const tier = m[1];
     if (selectedTiers.has(tier)) {
@@ -241,7 +249,8 @@ export async function runSuites(tierFiles, cliOpts) {
     '1': emptyBucket(),
     '2': emptyBucket(),
     '3': emptyBucket(),
-    '4': emptyBucket()
+    '4': emptyBucket(),
+    ...(cliOpts?.tiers?.has('5') ? { '5': emptyBucket() } : {})
   };
   const features = {};
   const failures = [];
@@ -250,7 +259,7 @@ export async function runSuites(tierFiles, cliOpts) {
   const featurePatterns = [...cliOpts.features].map(
     f =>
       new RegExp(
-        `^\\s*\\[(?:${f}-T\\d+|T[34]-[^\\]]+\\]\\s*\\([^)]*\\b${f}\\b)`,
+        `^\\s*\\[(?:${f}-T\\d+|T[3-5]-[^\\]]+\\]\\s*\\([^)]*\\b${f}\\b)`,
         'i'
       )
   );
@@ -404,7 +413,8 @@ function printHelp() {
 Usage: node test/e2e/run-e2e.mjs [options]
 
 Options:
-  --tier=1|2|3|4|all      Select tier(s) to execute (repeatable or comma-separated; default: all)
+  --tier=1|2|3|4|5|all|all5  Select tier(s) to execute (default: all = Tiers 1..4)
+  --include-tier5           Include Tier 5 adversarial suite alongside selected tiers
   --feature=F1,F2,...     Filter tests by feature tag (F1..F17)
   --preflight-only        Run Phase A harness preflight only (no suite execution)
   --json                  Emit structured JSON summary to stdout
@@ -463,9 +473,9 @@ function formatHumanSummary(summary, tierFiles) {
     lines.push(
       `Totals: total=${summary.totals.total} passed=${summary.totals.passed} failed=${summary.totals.failed} skipped=${summary.totals.skipped}`
     );
-    for (const t of ['1', '2', '3', '4']) {
+    for (const t of ['1', '2', '3', '4', '5']) {
       const b = summary.tiers[t];
-      if (b.total > 0) {
+      if (b && b.total > 0) {
         lines.push(`  Tier ${t}: total=${b.total} passed=${b.passed} failed=${b.failed} skipped=${b.skipped}`);
       }
     }
@@ -510,7 +520,13 @@ async function main() {
   if (preflight.status !== 'ok') {
     const emptySuite = {
       totals: emptyBucket(),
-      tiers: { '1': emptyBucket(), '2': emptyBucket(), '3': emptyBucket(), '4': emptyBucket() },
+      tiers: {
+        '1': emptyBucket(),
+        '2': emptyBucket(),
+        '3': emptyBucket(),
+        '4': emptyBucket(),
+        ...(cliOpts.tiers.has('5') ? { '5': emptyBucket() } : {})
+      },
       features: {},
       failures: [],
       runtimeCrash: null
@@ -530,7 +546,13 @@ async function main() {
 
   let suiteResult = {
     totals: emptyBucket(),
-    tiers: { '1': emptyBucket(), '2': emptyBucket(), '3': emptyBucket(), '4': emptyBucket() },
+    tiers: {
+      '1': emptyBucket(),
+      '2': emptyBucket(),
+      '3': emptyBucket(),
+      '4': emptyBucket(),
+      ...(cliOpts.tiers.has('5') ? { '5': emptyBucket() } : {})
+    },
     features: {},
     failures: [],
     runtimeCrash: null

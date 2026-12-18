@@ -82,7 +82,135 @@ function getSecurityHeaders(req, { isHtml = false, noStore = false, noIndex = fa
   return headers;
 }
 
-function isAllowedOriginHeader(rawUrl, expectedHost) {
+function getValidatedHost(req) {
+  const rawHost = req?.headers?.host;
+  if (rawHost === undefined || rawHost === null || String(rawHost).trim() === '') {
+    return { ok: true, host: 'localhost' };
+  }
+  const trimmed = String(rawHost).trim();
+  if (!/^(\[[0-9a-fA-F:]+\]|[A-Za-z0-9.-]+)(?::\d{1,5})?$/.test(trimmed)) {
+    return { ok: false, error: 'Invalid Host header' };
+  }
+  try {
+    const parsed = new URL(`http://${trimmed}`);
+    if (!parsed.hostname || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+      return { ok: false, error: 'Invalid Host header' };
+    }
+    return { ok: true, host: trimmed };
+  } catch (_) {
+    return { ok: false, error: 'Invalid Host header' };
+  }
+}
+
+function parseApiUrl(req, safeHost = 'localhost') {
+  try {
+    return new URL(req.url, `http://${safeHost}`);
+  } catch (_) {
+    const err = new Error('Malformed request URL');
+    err.statusCode = 400;
+    throw err;
+  }
+}
+
+function decodeRouteParam(raw) {
+  try {
+    return decodeURIComponent(String(raw || ''));
+  } catch (_) {
+    const err = new Error('Malformed URL encoding in route parameter');
+    err.statusCode = 400;
+    throw err;
+  }
+}
+
+function hasReservedProtoKeysDeep(val, depth = 0) {
+  if (!val || typeof val !== 'object') return false;
+  if (depth > 20) return true;
+  if (Array.isArray(val)) {
+    return val.some(item => hasReservedProtoKeysDeep(item, depth + 1));
+  }
+  for (const key of Object.getOwnPropertyNames(val)) {
+    if (db.isReservedProtoKey(key)) return true;
+    if (hasReservedProtoKeysDeep(val[key], depth + 1)) return true;
+  }
+  return false;
+}
+
+function getAllowedRequestProtocols(req) {
+  if (req?.socket?.encrypted) {
+    return new Set(['https:']);
+  }
+  if (
+    process.env.TRUST_PROXY === '1' &&
+    String(req?.headers?.['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https'
+  ) {
+    return new Set(['https:', 'http:']);
+  }
+  return new Set(['http:']);
+}
+
+function normalizeSocketLocalHost(addr) {
+  if (!addr) return '';
+  let clean = String(addr).trim().toLowerCase();
+  if (clean.startsWith('::ffff:')) clean = clean.slice(7);
+  if (clean.includes(':') && !clean.startsWith('[')) clean = `[${clean}]`;
+  return clean;
+}
+
+function getConfiguredAllowedHosts() {
+  const set = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+  for (const raw of [process.env.ALLOWED_HOSTS, process.env.PUBLIC_HOST, process.env.HOST]) {
+    for (const part of String(raw || '').split(',')) {
+      const item = part.trim().toLowerCase();
+      if (item) set.add(item);
+    }
+  }
+  for (const rawOrigin of String(process.env.ALLOWED_ORIGINS || '').split(',')) {
+    const entry = rawOrigin.trim();
+    if (!entry) continue;
+    try {
+      const u = new URL(entry);
+      if (u.host) set.add(u.host.toLowerCase());
+      if (u.hostname) set.add(u.hostname.toLowerCase());
+    } catch (_) {
+      set.add(entry.toLowerCase());
+    }
+  }
+  return set;
+}
+
+function isAllowedHost(rawHost, req = null) {
+  if (!rawHost) return false;
+  const hostStr = String(rawHost).trim().toLowerCase();
+  if (!/^(\[[0-9a-f:]+\]|[a-z0-9.-]+)(?::\d{1,5})?$/.test(hostStr)) return false;
+  let parsed;
+  try {
+    parsed = new URL(`http://${hostStr}`);
+  } catch (_) {
+    return false;
+  }
+  const hostname = (parsed.hostname || '').toLowerCase();
+  if (!hostname || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+    return false;
+  }
+
+  const allowedHosts = getConfiguredAllowedHosts();
+  const localAddr = normalizeSocketLocalHost(req?.socket?.localAddress);
+  if (localAddr) allowedHosts.add(localAddr);
+
+  const exactMatch = allowedHosts.has(hostStr);
+  const hostOnlyMatch = allowedHosts.has(hostname);
+  if (!exactMatch && !hostOnlyMatch) return false;
+
+  if (parsed.port && !exactMatch && process.env.TRUST_PROXY !== '1') {
+    const localPort = req?.socket?.localPort;
+    if (!localPort || Number(parsed.port) !== Number(localPort)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isAllowedOriginHeader(rawUrl, expectedHost, req = null) {
   if (!rawUrl) return false;
   let parsed;
   try {
@@ -91,6 +219,7 @@ function isAllowedOriginHeader(rawUrl, expectedHost) {
     return false;
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+  const allowedProtocols = getAllowedRequestProtocols(req);
   const allowedList = String(process.env.ALLOWED_ORIGINS || '')
     .split(',')
     .map(s => s.trim())
@@ -101,11 +230,19 @@ function isAllowedOriginHeader(rawUrl, expectedHost) {
         const u = new URL(entry);
         if (u.origin === parsed.origin) return true;
       } catch (_) {
-        if (entry.toLowerCase() === parsed.host.toLowerCase()) return true;
+        if (entry.toLowerCase() === parsed.host.toLowerCase() && allowedProtocols.has(parsed.protocol)) {
+          return true;
+        }
       }
     }
+    return false;
   }
-  return Boolean(expectedHost && parsed.host.toLowerCase() === String(expectedHost).toLowerCase());
+  return Boolean(
+    expectedHost &&
+    isAllowedHost(expectedHost, req) &&
+    parsed.host.toLowerCase() === String(expectedHost).toLowerCase() &&
+    allowedProtocols.has(parsed.protocol)
+  );
 }
 
 function isCrossOriginMutationRejected(req) {
@@ -118,12 +255,12 @@ function isCrossOriginMutationRejected(req) {
   const host = req.headers.host;
   const origin = req.headers.origin;
   if (origin !== undefined) {
-    return !isAllowedOriginHeader(String(origin).trim(), host);
+    return !isAllowedOriginHeader(String(origin).trim(), host, req);
   }
 
   const referer = req.headers.referer;
   if (referer !== undefined) {
-    return !isAllowedOriginHeader(String(referer).trim(), host);
+    return !isAllowedOriginHeader(String(referer).trim(), host, req);
   }
 
   return false;
@@ -140,9 +277,11 @@ function buildSessionCookie(req, token, { clear = false } = {}) {
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const rateLimitBuckets = {
   login: new Map(),
+  loginIp: new Map(),
   register: new Map(),
   orders: new Map(),
   orderTrack: new Map(),
+  invoice: new Map(),
   chat: new Map(),
   reviews: new Map(),
   newsletter: new Map(),
@@ -157,6 +296,31 @@ function pruneExpiredRateLimits(map, now) {
       }
     }
   }
+}
+
+function peekRateLimit(bucket, key, max, windowMs = RATE_LIMIT_WINDOW_MS) {
+  const now = Date.now();
+  pruneExpiredRateLimits(bucket, now);
+  const record = bucket.get(key);
+  if (!record || now > record.resetAt) {
+    return { allowed: true, retryAfterSeconds: 0 };
+  }
+  if (record.count >= max) {
+    const retryAfterSeconds = Math.max(1, Math.ceil((record.resetAt - now) / 1000));
+    return { allowed: false, retryAfterSeconds };
+  }
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
+function recordRateLimitHit(bucket, key, windowMs = RATE_LIMIT_WINDOW_MS) {
+  const now = Date.now();
+  pruneExpiredRateLimits(bucket, now);
+  let record = bucket.get(key);
+  if (!record || now > record.resetAt) {
+    record = { count: 0, resetAt: now + windowMs };
+  }
+  record.count++;
+  bucket.set(key, record);
 }
 
 function checkRateLimit(bucket, ip, max, windowMs = RATE_LIMIT_WINDOW_MS) {
@@ -532,22 +696,38 @@ function renderInvoiceHtml(order) {
 }
 
 
-function readBody(req) {
+function readBody(req, { allowString = false } = {}) {
   return new Promise((resolve, reject) => {
     let data = '';
     req.on('data', chunk => {
       data += chunk;
       if (data.length > 2e6) {
         req.destroy();
-        reject(new Error('Payload too large'));
+        const sizeErr = new Error('Payload too large');
+        sizeErr.statusCode = 413;
+        reject(sizeErr);
       }
     });
     req.on('end', () => {
       if (!data) return resolve({});
       try {
-        resolve(JSON.parse(data));
+        const parsed = JSON.parse(data);
+        if (hasReservedProtoKeysDeep(parsed)) {
+          const err = new Error('Reserved object key is not permitted');
+          err.statusCode = 400;
+          return reject(err);
+        }
+        const isPlainObject = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
+        if (!isPlainObject && !(allowString && typeof parsed === 'string')) {
+          const err = new Error('Invalid JSON object payload');
+          err.statusCode = 400;
+          return reject(err);
+        }
+        resolve(parsed);
       } catch (err) {
-        reject(new Error('Invalid JSON payload'));
+        const parseErr = new Error('Invalid JSON payload');
+        parseErr.statusCode = 400;
+        reject(parseErr);
       }
     });
     req.on('error', reject);
@@ -639,6 +819,19 @@ const server = http.createServer(async (req, res) => {
     cleanUrl = cleanUrl.slice(6) || '/';
   }
 
+  const hostCheck = getValidatedHost(req);
+  if (!hostCheck.ok) {
+    if (cleanUrl === '/api' || cleanUrl.startsWith('/api/')) {
+      return sendJson(res, 400, { ok: false, error: hostCheck.error });
+    }
+    res.writeHead(400, {
+      'Content-Type': 'text/plain; charset=utf-8',
+      ...getSecurityHeaders(req)
+    });
+    return res.end('Bad Request');
+  }
+  const safeHost = hostCheck.host;
+
   // ==================== REST API ROUTES ====================
   if (cleanUrl === '/api' || cleanUrl.startsWith('/api/')) {
     if (isCrossOriginMutationRejected(req)) {
@@ -650,31 +843,81 @@ const server = http.createServer(async (req, res) => {
     try {
       // 0a. Public Catalog List & Search API
       if (req.method === 'GET' && cleanUrl === '/api/catalog') {
-        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const urlObj = parseApiUrl(req, safeHost);
         const params = Object.fromEntries(urlObj.searchParams.entries());
-        const result = catalogService.queryCatalog(params);
+        const currentDb = db.loadDb();
+        const result = catalogService.queryCatalog(params, {
+          dbProducts: currentDb.products || [],
+          excludeAdditionIds: Object.keys(db.CATALOG_PRICES)
+        });
+        if (Array.isArray(result.items)) {
+          result.items = result.items.map(({ costs, costStorePriceBdt, costRegularPriceBdt, costPerMlBdt, ...pub }) => pub);
+        }
         return sendJson(res, 200, { ok: true, ...result });
       }
 
       // 0b. Single Product Details API
       if (req.method === 'GET' && cleanUrl.startsWith('/api/catalog/')) {
-        const id = decodeURIComponent(cleanUrl.slice('/api/catalog/'.length));
+        const id = decodeRouteParam(cleanUrl.slice('/api/catalog/'.length));
+        if (db.isReservedProtoKey(id)) {
+          return sendJson(res, 400, { ok: false, error: 'Invalid product ID' });
+        }
         const catalogProd = catalogService.getProductById(id);
         const override = db.getCatalogProductOverride(id, catalogProd?.id);
         let product = null;
-        if (override && override.status === 'archived') {
+        if (override && override.status && override.status !== 'active') {
           product = null;
         } else if (catalogProd) {
-          product = override ? { ...catalogProd, ...override } : catalogProd;
-          if (override && Number.isFinite(Number(override.sellPriceBdt)) && Number(override.sellPriceBdt) > 0) {
-            if (catalogProd.range === 'expressions' || catalogProd.range === 'atelier') {
-              product.sellPrices = { ...(catalogProd.sellPrices || {}), ...(override.sellPrices || {}) };
-              if (!override.sellPrices?.['50ml']) {
-                product.sellPrices['50ml'] = Math.round(Number(override.sellPriceBdt));
+          product = override ? { ...catalogProd, ...override } : { ...catalogProd };
+          if (override && (catalogProd.decantPrices || override.decantPrices)) {
+            product.decantPrices = { ...(catalogProd.decantPrices || {}), ...(override.decantPrices || {}) };
+          }
+          if (override && (catalogProd.sellPrices || override.sellPrices)) {
+            product.sellPrices = { ...(catalogProd.sellPrices || {}), ...(override.sellPrices || {}) };
+          }
+          if (override) {
+            const hasValidOverrideSell = Number.isFinite(Number(override.sellPriceBdt)) && Number(override.sellPriceBdt) > 0;
+            const hasValidOverrideStarting = Number.isFinite(Number(override.startingPrice)) && Number(override.startingPrice) > 0;
+            const hasValidOverrideSellMap = Boolean(
+              override.sellPrices && Object.values(override.sellPrices).some(v => Number.isFinite(Number(v)) && Number(v) > 0)
+            );
+            const hasValidOverrideVariant = Array.isArray(override.variants) && override.variants.some(v => Number.isFinite(Number(v?.price)) && Number(v.price) > 0);
+            if (override.priceOnRequest === true) {
+              product.priceOnRequest = true;
+              product.sellPriceBdt = null;
+              const decantVals = product.decantPrices && typeof product.decantPrices === 'object'
+                ? Object.values(product.decantPrices).map(Number).filter(n => Number.isFinite(n) && n > 0)
+                : [];
+              product.startingPrice = decantVals.length > 0 ? Math.min(...decantVals) : null;
+            } else {
+              if (hasValidOverrideSell) {
+                const roundedSell = Math.round(Number(override.sellPriceBdt));
+                if ((catalogProd.range === 'expressions' || catalogProd.range === 'atelier') && !override.sellPrices?.['50ml']) {
+                  product.sellPrices = product.sellPrices || {};
+                  product.sellPrices['50ml'] = roundedSell;
+                }
+                if (!override.startingPrice) {
+                  product.startingPrice = product.decantPrices?.['5ml'] || product.sellPrices?.['6ml'] || roundedSell;
+                }
+              }
+              const hasBottlePriceOverride = hasValidOverrideSell || hasValidOverrideSellMap || hasValidOverrideVariant ||
+                (hasValidOverrideStarting && !(catalogProd.range === 'curated' && product.decantPrices && !hasValidOverrideSell));
+              if (override.priceOnRequest === false) {
+                product.priceOnRequest = false;
+              } else if (hasBottlePriceOverride) {
+                product.priceOnRequest = false;
               }
             }
-            if (!override.startingPrice) {
-              product.startingPrice = catalogProd.decantPrices?.['5ml'] || product.sellPrices?.['6ml'] || Math.round(Number(override.sellPriceBdt));
+          }
+          const baseVariants = Array.isArray(override?.variants) ? override.variants : catalogProd.variants;
+          if (Array.isArray(baseVariants)) {
+            product.variants = catalogService.resolveCatalogVariants(
+              baseVariants,
+              catalogProd.id,
+              vid => db.getCatalogProductOverride(vid)
+            );
+            if (product.hasTesterAvailable !== undefined) {
+              product.hasTesterAvailable = product.variants.some(v => /tester/i.test(v?.edition || ''));
             }
           }
         } else {
@@ -685,7 +928,7 @@ const server = http.createServer(async (req, res) => {
         }
         const session = getAuthSession(req);
         const isStaff = session && (session.role === 'admin' || session.role === 'worker');
-        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const urlObj = parseApiUrl(req, safeHost);
         const wantInternal = isStaff && urlObj.searchParams.get('internal') === 'true';
 
         if (wantInternal) {
@@ -697,7 +940,7 @@ const server = http.createServer(async (req, res) => {
 
       // 0c. Fragrance Stats & Main Accords API
       if (req.method === 'GET' && cleanUrl === '/api/fragrance-stats') {
-        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const urlObj = parseApiUrl(req, safeHost);
         const brand = urlObj.searchParams.get('brand') || '';
         const name = urlObj.searchParams.get('name') || urlObj.searchParams.get('q') || '';
         const inspiredBy = urlObj.searchParams.get('inspiredBy') || '';
@@ -707,17 +950,22 @@ const server = http.createServer(async (req, res) => {
 
       // 0d. Catalog Filter Metadata API (All Brands & Accords)
       if (req.method === 'GET' && cleanUrl === '/api/catalog-meta') {
+        const currentDb = db.loadDb();
+        const catalogOpts = {
+          dbProducts: currentDb.products || [],
+          excludeAdditionIds: Object.keys(db.CATALOG_PRICES)
+        };
         return sendJson(res, 200, {
           ok: true,
           counts: {
-            all: catalogService.queryCatalog({ limit: 1 }).total,
-            expressions: catalogService.queryCatalog({ range: 'expressions', limit: 1 }).total,
-            atelier: catalogService.queryCatalog({ range: 'atelier', limit: 1 }).total,
-            curated: catalogService.queryCatalog({ range: 'curated', limit: 1 }).total,
-            bdInspired: catalogService.queryCatalog({ inspiredType: 'bd_inspired', limit: 1 }).total,
-            importedClone: catalogService.queryCatalog({ inspiredType: 'imported_clone', limit: 1 }).total,
-            authenticOriginal: catalogService.queryCatalog({ inspiredType: 'none', limit: 1 }).total,
-            inspiredAll: catalogService.queryCatalog({ inspired: 'yes', limit: 1 }).total
+            all: catalogService.queryCatalog({ limit: 1 }, catalogOpts).total,
+            expressions: catalogService.queryCatalog({ range: 'expressions', limit: 1 }, catalogOpts).total,
+            atelier: catalogService.queryCatalog({ range: 'atelier', limit: 1 }, catalogOpts).total,
+            curated: catalogService.queryCatalog({ range: 'curated', limit: 1 }, catalogOpts).total,
+            bdInspired: catalogService.queryCatalog({ inspiredType: 'bd_inspired', limit: 1 }, catalogOpts).total,
+            importedClone: catalogService.queryCatalog({ inspiredType: 'imported_clone', limit: 1 }, catalogOpts).total,
+            authenticOriginal: catalogService.queryCatalog({ inspiredType: 'none', limit: 1 }, catalogOpts).total,
+            inspiredAll: catalogService.queryCatalog({ inspired: 'yes', limit: 1 }, catalogOpts).total
           },
           brands: catalogService.getAllBrands(),
           accords: catalogService.getAllAccords(),
@@ -725,20 +973,25 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      // 0e. Public Storefront Configuration (Merchant Wallets)
+      // 0e. Public Storefront Configuration (Merchant Wallets & Delivery Config)
       if (req.method === 'GET' && cleanUrl === '/api/config') {
+        const delivery = db.getPublicDeliveryConfig();
         return sendJson(res, 200, {
           ok: true,
           merchants: {
             bkash: process.env.NEFERTUM_BKASH_MERCHANT || '01712-345678',
             nagad: process.env.NEFERTUM_NAGAD_MERCHANT || '01912-876543'
-          }
+          },
+          delivery,
+          deliveryDhaka: delivery.deliveryDhaka,
+          deliveryOutside: delivery.deliveryOutside,
+          freeDeliveryThreshold: delivery.freeDeliveryThreshold
         });
       }
 
       // 0f. Public Brands Directory API
       if (req.method === 'GET' && cleanUrl === '/api/brands') {
-        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const urlObj = parseApiUrl(req, safeHost);
         const brands = catalogService.getAllBrands();
         const payload = { ok: true, total: brands.length, brands };
         if (urlObj.searchParams.get('detailed') === 'true') {
@@ -795,18 +1048,27 @@ const server = http.createServer(async (req, res) => {
       // 2. Auth Login (Customer, Worker, Admin)
       if (req.method === 'POST' && cleanUrl === '/api/auth/login') {
         const clientIp = getClientIp(req);
-        const rl = checkRateLimit(rateLimitBuckets.login, clientIp, 5);
+        const ipRl = peekRateLimit(rateLimitBuckets.loginIp, clientIp, 15);
+        if (!ipRl.allowed) {
+          return sendJson(res, 429, { ok: false, error: 'Too many login attempts. Please wait 15 minutes.' }, {
+            'Retry-After': String(ipRl.retryAfterSeconds)
+          });
+        }
+        const body = await readBody(req);
+        const cleanEmail = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+        const accountKey = `${clientIp}:${cleanEmail || '_'}`;
+        const rl = checkRateLimit(rateLimitBuckets.login, accountKey, 5);
         if (!rl.allowed) {
           return sendJson(res, 429, { ok: false, error: 'Too many login attempts. Please wait 15 minutes.' }, {
             'Retry-After': String(rl.retryAfterSeconds)
           });
         }
-        const body = await readBody(req);
         const user = db.authenticateUser(body.email, body.password);
         if (!user) {
+          recordRateLimitHit(rateLimitBuckets.loginIp, clientIp);
           return sendJson(res, 401, { ok: false, error: 'Invalid email or password' });
         }
-        rateLimitBuckets.login.delete(clientIp);
+        rateLimitBuckets.login.delete(accountKey);
         const token = db.createSession(user);
         return sendJson(res, 200, { ok: true, user, token }, {
           'Set-Cookie': buildSessionCookie(req, token)
@@ -882,7 +1144,7 @@ const server = http.createServer(async (req, res) => {
             'Retry-After': String(rl.retryAfterSeconds)
           });
         }
-        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const urlObj = parseApiUrl(req, safeHost);
         const orderId = urlObj.searchParams.get('orderId') || '';
         const phone = urlObj.searchParams.get('phone') || '';
         if (!orderId.trim() || !phone.trim()) {
@@ -899,8 +1161,15 @@ const server = http.createServer(async (req, res) => {
       // 6c. Printable Atelier HTML Invoice: GET /api/orders/:id/invoice?phone=...
       const invoiceMatch = cleanUrl.match(/^\/api\/orders\/([^/]+)\/invoice$/);
       if (invoiceMatch && req.method === 'GET') {
-        const orderId = decodeURIComponent(invoiceMatch[1]);
-        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const clientIp = getClientIp(req);
+        const rl = checkRateLimit(rateLimitBuckets.invoice, clientIp, 30);
+        if (!rl.allowed) {
+          return sendJson(res, 429, { ok: false, error: 'Too many invoice requests. Please try again shortly.' }, {
+            'Retry-After': String(rl.retryAfterSeconds)
+          });
+        }
+        const orderId = decodeRouteParam(invoiceMatch[1]);
+        const urlObj = parseApiUrl(req, safeHost);
         const phone = urlObj.searchParams.get('phone') || '';
         const session = getAuthSession(req);
         const order = db.getOrderForInvoice(orderId, {
@@ -925,7 +1194,7 @@ const server = http.createServer(async (req, res) => {
       // 7. Orders: Specific Order
       const orderMatch = cleanUrl.match(/^\/api\/orders\/([^/]+)$/);
       if (orderMatch) {
-        const orderId = orderMatch[1];
+        const orderId = decodeRouteParam(orderMatch[1]);
         const session = requireAuth(req, res);
         if (!session) return;
 
@@ -941,7 +1210,7 @@ const server = http.createServer(async (req, res) => {
       // 8. Order Status update endpoint: PUT /api/orders/:id/status
       const orderStatusMatch = cleanUrl.match(/^\/api\/orders\/([^/]+)\/status$/);
       if (orderStatusMatch && req.method === 'PUT') {
-        const orderId = orderStatusMatch[1];
+        const orderId = decodeRouteParam(orderStatusMatch[1]);
         const session = requireRole(req, res, ['worker', 'admin']);
         if (!session) return;
         const body = await readBody(req);
@@ -981,7 +1250,7 @@ const server = http.createServer(async (req, res) => {
             const messages = db.getCustomerChat(targetCustId, session.userId, session.role);
             return sendJson(res, 200, { ok: true, messages });
           } catch (err) {
-            return sendJson(res, 403, { ok: false, error: err.message });
+            return sendJson(res, err.statusCode || 403, { ok: false, error: err.message });
           }
         }
 
@@ -1007,7 +1276,7 @@ const server = http.createServer(async (req, res) => {
       // 9c. Order-Linked Chat (Legacy & Specific order modal)
       const chatMatch = cleanUrl.match(/^\/api\/chat\/([^/]+)$/);
       if (chatMatch && cleanUrl !== '/api/chat/threads') {
-        const orderId = chatMatch[1];
+        const orderId = decodeRouteParam(chatMatch[1]);
         if (req.method === 'POST') {
           const clientIp = getClientIp(req);
           const rl = checkRateLimit(rateLimitBuckets.chat, clientIp, 60);
@@ -1025,7 +1294,7 @@ const server = http.createServer(async (req, res) => {
             const messages = db.getOrderChat(orderId, session.userId, session.role);
             return sendJson(res, 200, { ok: true, messages });
           } catch (err) {
-            return sendJson(res, 403, { ok: false, error: err.message });
+            return sendJson(res, err.statusCode || 403, { ok: false, error: err.message });
           }
         }
         if (req.method === 'POST') {
@@ -1040,7 +1309,7 @@ const server = http.createServer(async (req, res) => {
             );
             return sendJson(res, 201, { ok: true, message: chatMsg });
           } catch (err) {
-            return sendJson(res, 403, { ok: false, error: err.message });
+            return sendJson(res, err.statusCode || 403, { ok: false, error: err.message });
           }
         }
       }
@@ -1064,7 +1333,7 @@ const server = http.createServer(async (req, res) => {
       // 12. Admin Assign/Revoke Worker Role: PUT /api/admin/users/:id/role
       const userRoleMatch = cleanUrl.match(/^\/api\/admin\/users\/([^/]+)\/role$/);
       if (userRoleMatch && req.method === 'PUT') {
-        const targetUserId = userRoleMatch[1];
+        const targetUserId = decodeRouteParam(userRoleMatch[1]);
         const session = requireRole(req, res, ['admin']);
         if (!session) return;
         const body = await readBody(req);
@@ -1084,7 +1353,7 @@ const server = http.createServer(async (req, res) => {
       if (productStockMatch && req.method === 'PUT') {
         const session = requireRole(req, res, ['worker', 'admin']);
         if (!session) return;
-        const skuId = decodeURIComponent(productStockMatch[1]);
+        const skuId = decodeRouteParam(productStockMatch[1]);
         const body = await readBody(req);
         const updated = db.updateProductStock(session.role, skuId, body);
         return sendJson(res, 200, { ok: true, id: updated.id, stock: updated.stock });
@@ -1108,7 +1377,7 @@ const server = http.createServer(async (req, res) => {
 
       const productItemMatch = cleanUrl.match(/^\/api\/products\/([^/]+)$/);
       if (productItemMatch) {
-        const productId = decodeURIComponent(productItemMatch[1]);
+        const productId = decodeRouteParam(productItemMatch[1]);
         if (req.method === 'PUT') {
           const session = requireRole(req, res, ['worker', 'admin']);
           if (!session) return;
@@ -1142,7 +1411,7 @@ const server = http.createServer(async (req, res) => {
       if (customerItemMatch && req.method === 'PUT') {
         const session = requireRole(req, res, ['admin']);
         if (!session) return;
-        const customerId = decodeURIComponent(customerItemMatch[1]);
+        const customerId = decodeRouteParam(customerItemMatch[1]);
         const body = await readBody(req);
         const customer = db.updateCustomer(session.role, customerId, body);
         return sendJson(res, 200, { ok: true, customer });
@@ -1151,7 +1420,7 @@ const server = http.createServer(async (req, res) => {
       if (cleanUrl === '/api/analytics' && req.method === 'GET') {
         const session = requireRole(req, res, ['admin']);
         if (!session) return;
-        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const urlObj = parseApiUrl(req, safeHost);
         const range = urlObj.searchParams.get('range') || '30D';
         const channel = urlObj.searchParams.get('channel') || 'all';
         const analytics = db.getAnalytics(session.role, { range, channel });
@@ -1179,8 +1448,8 @@ const server = http.createServer(async (req, res) => {
       // 14. Promotional Coupon Validation (Public) & Admin Coupon Ledger
       const couponValidateMatch = cleanUrl.match(/^\/api\/coupons\/([^/]+)$/);
       if (couponValidateMatch && req.method === 'GET') {
-        const code = decodeURIComponent(couponValidateMatch[1]);
-        const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+        const code = decodeRouteParam(couponValidateMatch[1]);
+        const urlObj = parseApiUrl(req, safeHost);
         const subtotal = Number(urlObj.searchParams.get('subtotal') || 0);
         try {
           const coupon = db.validateCoupon(code, subtotal);
@@ -1207,7 +1476,7 @@ const server = http.createServer(async (req, res) => {
       if (adminCouponDeleteMatch && req.method === 'DELETE') {
         const session = requireRole(req, res, ['admin']);
         if (!session) return;
-        const code = decodeURIComponent(adminCouponDeleteMatch[1]);
+        const code = decodeRouteParam(adminCouponDeleteMatch[1]);
         const deleted = db.deleteCoupon(session.userId, code);
         return sendJson(res, 200, { ok: true, deleted });
       }
@@ -1226,20 +1495,24 @@ const server = http.createServer(async (req, res) => {
         const result = db.addProductReview({
           productId: body.productId,
           userId: session ? session.userId : 'guest',
-          authorName: body.authorName || body.customerName || (session ? session.name : ''),
-          phone: body.phone || '',
-          city: body.city || 'Dhaka',
-          format: body.format || body.formatPurchased || '',
+          authorName: body.authorName !== undefined ? body.authorName : (body.customerName !== undefined ? body.customerName : (session ? session.name : '')),
+          customerName: body.customerName,
+          phone: body.phone !== undefined ? body.phone : '',
+          orderId: body.orderId !== undefined ? body.orderId : '',
+          city: body.city !== undefined ? body.city : 'Dhaka',
+          format: body.format !== undefined ? body.format : '',
+          formatPurchased: body.formatPurchased !== undefined ? body.formatPurchased : '',
           rating: body.rating,
           title: body.title,
-          comment: body.comment || body.body || ''
+          comment: body.comment !== undefined ? body.comment : '',
+          body: body.body !== undefined ? body.body : ''
         });
         return sendJson(res, 201, { ok: true, review: result.review, summary: result.summary });
       }
 
       const productReviewsMatch = cleanUrl.match(/^\/api\/reviews\/([^/]+)$/);
       if (productReviewsMatch && req.method === 'GET') {
-        const productId = decodeURIComponent(productReviewsMatch[1]);
+        const productId = decodeRouteParam(productReviewsMatch[1]);
         const summary = db.getProductReviews(productId);
         return sendJson(res, 200, { ok: true, ...summary });
       }
@@ -1255,7 +1528,7 @@ const server = http.createServer(async (req, res) => {
       if (adminReviewDeleteMatch && req.method === 'DELETE') {
         const session = requireRole(req, res, ['admin']);
         if (!session) return;
-        const reviewId = decodeURIComponent(adminReviewDeleteMatch[1]);
+        const reviewId = decodeRouteParam(adminReviewDeleteMatch[1]);
         const deleted = db.deleteReview(session.userId, reviewId);
         return sendJson(res, 200, { ok: true, deleted });
       }
@@ -1269,7 +1542,7 @@ const server = http.createServer(async (req, res) => {
             'Retry-After': String(rl.retryAfterSeconds)
           });
         }
-        const body = await readBody(req);
+        const body = await readBody(req, { allowString: true });
         const result = db.subscribeNewsletter(body);
         return sendJson(res, result.alreadySubscribed ? 200 : 201, {
           ok: true,
@@ -1311,7 +1584,7 @@ const server = http.createServer(async (req, res) => {
       if (adminCommissionMatch && req.method === 'PUT') {
         const session = requireRole(req, res, ['worker', 'admin']);
         if (!session) return;
-        const commissionId = decodeURIComponent(adminCommissionMatch[1]);
+        const commissionId = decodeRouteParam(adminCommissionMatch[1]);
         const body = await readBody(req);
         const commission = db.updateCommissionStatus(commissionId, body.status, session.role);
         return sendJson(res, 200, { ok: true, commission });

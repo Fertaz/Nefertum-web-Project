@@ -42,6 +42,10 @@ function render() {
   if (!A) return;
   const { escapeHtml, formatBDT, formatCompactBDT, formatNum, formatDateTime, iconSvg, statusPill } = A;
 
+  const prevFocusHref = root.contains(document.activeElement)
+    ? document.activeElement.closest?.('tr[data-href]')?.dataset?.href || ''
+    : '';
+
   if (window.__adminAuthenticated && window.__adminRole === 'worker') {
     root.innerHTML = `<div class="card"><div class="empty">${iconSvg('alert')}<b>Operations Dashboard Restricted</b><span>Staff accounts operate in Orders, Products, and Messages.</span><a class="btn btn--primary" href="#/orders">Go to Orders</a></div></div>`;
     return;
@@ -87,7 +91,7 @@ function render() {
 
   const recentOrdersHtml = orders.length
     ? `<div class="table-wrap"><table class="table"><thead><tr><th>Order</th><th>Patron</th><th>Status</th><th class="num">Total (৳)</th></tr></thead><tbody>${orders.slice(0, 6).map(o => `
-        <tr data-href="#/orders/${encodeURIComponent(o.orderRef || String(o.id).replace(/^#/, ''))}">
+        <tr data-href="#/orders/${encodeURIComponent(o.orderRef || String(o.id).replace(/^#/, ''))}" role="button" tabindex="0" aria-label="Open order ${escapeHtml(o.orderRef || o.id)}">
           <td class="ord-id"><b>${escapeHtml(o.orderRef || o.id)}</b></td>
           <td>${escapeHtml(o.customerName || 'Atelier Patron')}</td>
           <td>${statusPill(o.status)}</td>
@@ -249,10 +253,22 @@ function render() {
   });
 
   root.querySelectorAll('tr[data-href]').forEach(tr => {
-    tr.addEventListener('click', () => {
+    const navigateOrder = () => {
       location.hash = tr.dataset.href;
+    };
+    tr.addEventListener('click', navigateOrder);
+    tr.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        navigateOrder();
+      }
     });
   });
+
+  if (prevFocusHref) {
+    const matchRow = Array.from(root.querySelectorAll('tr[data-href]')).find(node => node.dataset.href === prevFocusHref);
+    matchRow?.focus?.();
+  }
 }
 
 export const page = {

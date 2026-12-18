@@ -32,6 +32,45 @@ test('normalizeLiveCatalogItem maps atelier, expressions, and curated live SKUs 
   assert.equal(curated.range, 'curated');
   assert.equal(curated.prices.bottle, publicCatalog.curated[0].sellPriceBdt);
   assert.equal(curated.prices.decant5, publicCatalog.curated[0].decantPrices['5ml']);
+
+  // Decant-only POR curated SKU must NOT fabricate a bottle swatch and must emit 2ml/5ml/8ml/10ml decants
+  const porDecant5 = normalizeLiveCatalogItem({
+    id: 'NCU-0829',
+    name: 'Bayaan For Women',
+    range: 'curated',
+    size: '100ML',
+    bottleSizeMl: 100,
+    sellPriceBdt: null,
+    priceOnRequest: true,
+    startingPrice: 900,
+    decantPrices: { '5ml': 900 }
+  });
+  assert.equal(porDecant5.swatches.some(s => s.key === 'bottle'), false);
+  assert.equal(porDecant5.prices.bottle, undefined);
+  assert.deepEqual(porDecant5.swatches.map(s => [s.key, s.price, s.sizeMl]), [['decant5', 900, 5]]);
+
+  const porMultiDecant = normalizeLiveCatalogItem({
+    id: 'NCU-0829',
+    name: 'Bayaan For Women',
+    range: 'curated',
+    size: '100ML',
+    bottleSizeMl: 100,
+    sellPriceBdt: null,
+    priceOnRequest: true,
+    startingPrice: 400,
+    decantPrices: { '8ml': 1200, '2ml': 400, '5ml': 900, decant5: 850, decant10: 1500, '10ml': 1600 }
+  });
+  assert.equal(porMultiDecant.swatches.some(s => s.key === 'bottle'), false);
+  assert.equal(porMultiDecant.prices.bottle, undefined);
+  assert.deepEqual(
+    porMultiDecant.swatches.map(s => [s.key, s.price, s.sizeMl]),
+    [
+      ['decant', 1600, 10],
+      ['decant8', 1200, 8],
+      ['decant5', 900, 5],
+      ['decant2', 400, 2]
+    ]
+  );
 });
 
 test('selectHomepageShowcase pulls live catalog items across all 3 ranges and excludes dummy fixture IDs', () => {

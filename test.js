@@ -724,8 +724,8 @@ async function runTests() {
         assert(html.includes('id="nf-search-input"'), 'Explore search input must be present');
         assert(html.includes('id="nf-search-clear"'), 'Explore clear search button must be present');
         assert(html.includes('id="nf-sidebar-accords"'), 'Explore sidebar accords cloud must be present');
-        assert(html.includes("filterByAccord('Oud')"), 'Oud quick accord chip must be present');
-        assert(html.includes("filterByAccord('Rose')"), 'Rose quick accord chip must be present');
+        assert(html.includes('data-accord="Oud"'), 'Oud quick accord chip must be present');
+        assert(html.includes('data-accord="Rose"'), 'Rose quick accord chip must be present');
         console.log('✔ Olfactory Note Search & Quick Accord Presets verified in live DOM');
 
         // 8m. Signature Duet / Triptych & Custom Blend Presentation

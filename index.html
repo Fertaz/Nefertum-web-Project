@@ -737,7 +737,7 @@
   <div id="nf-explore-overlay" class="nf-explore-overlay" role="dialog" aria-modal="true" aria-label="Explore Fragrances">
     <div class="nf-topbar">
       <div class="nf-topbar__left">
-        <button class="nf-btn-menu" id="nf-btn-open-sidebar" type="button" aria-label="Open navigation menu">☰</button>
+        <button class="nf-btn-menu" id="nf-btn-open-sidebar" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nf-sidebar">☰</button>
         <button class="nf-back-btn" type="button" onclick="window.location.hash=''" aria-label="Back to storefront">← Storefront</button>
         <a class="nf-topbar__brand" href="#top">
           <svg style="width:20px;height:20px"><use href="#i-mark"/></svg>
@@ -748,7 +748,7 @@
       <div class="nf-topbar__center">
         <div class="nf-search-wrap">
           <svg><use href="#i-search"/></svg>
-          <input type="search" id="nf-search-input" class="nf-search-input" placeholder="Search 2,000+ fragrances, inspired houses, accords…" autocomplete="off" />
+          <input type="search" id="nf-search-input" class="nf-search-input" placeholder="Search 2,000+ fragrances, inspired houses, accords…" aria-label="Search fragrances, houses, or accords" autocomplete="off" />
           <button type="button" id="nf-search-clear" class="nf-search-clear" aria-label="Clear search">×</button>
         </div>
 
@@ -761,7 +761,7 @@
       </div>
 
       <div class="nf-topbar__right">
-        <button type="button" class="nf-btn-filter" id="nf-btn-open-filter">
+        <button type="button" class="nf-btn-filter" id="nf-btn-open-filter" aria-expanded="false" aria-controls="nf-filter-drawer">
           <svg style="width:16px;height:16px"><use href="#i-menu"/></svg>
           <span>Filters</span>
         </button>
@@ -838,16 +838,16 @@
         </div>
         <div class="nf-accord-cloud" id="nf-sidebar-accords">
           <!-- Populated dynamically by explore.js with all 53 catalog accords -->
-          <span class="nf-accord-tag" style="background:#8c6239;color:#ffffff" onclick="window.filterByAccord('Woody')">Woody</span>
-          <span class="nf-accord-tag" style="background:#d97706;color:#17140f" onclick="window.filterByAccord('Amber')">Amber</span>
-          <span class="nf-accord-tag" style="background:#1f7a78;color:#ffffff" onclick="window.filterByAccord('Aromatic')">Aromatic</span>
-          <span class="nf-accord-tag" style="background:#4f6b18;color:#ffffff" onclick="window.filterByAccord('Fresh Spicy')">Fresh Spicy</span>
-          <span class="nf-accord-tag" style="background:#b45309;color:#ffffff" onclick="window.filterByAccord('Warm Spicy')">Warm Spicy</span>
-          <span class="nf-accord-tag" style="background:#d87093;color:#17140f" onclick="window.filterByAccord('Floral')">Floral</span>
-          <span class="nf-accord-tag" style="background:#eab308;color:#17140f" onclick="window.filterByAccord('Citrus')">Citrus</span>
-          <span class="nf-accord-tag" style="background:#3d2314;color:#ffffff" onclick="window.filterByAccord('Oud')">Oud</span>
-          <span class="nf-accord-tag" style="background:#b93254;color:#ffffff" onclick="window.filterByAccord('Rose')">Rose</span>
-          <span class="nf-accord-tag" style="background:#f3e5ab;color:#17140f" onclick="window.filterByAccord('Vanilla')">Vanilla</span>
+          <button type="button" class="nf-accord-tag" data-accord="Woody" style="background:#8c6239;color:#ffffff">Woody</button>
+          <button type="button" class="nf-accord-tag" data-accord="Amber" style="background:#d97706;color:#17140f">Amber</button>
+          <button type="button" class="nf-accord-tag" data-accord="Aromatic" style="background:#1f7a78;color:#ffffff">Aromatic</button>
+          <button type="button" class="nf-accord-tag" data-accord="Fresh Spicy" style="background:#4f6b18;color:#ffffff">Fresh Spicy</button>
+          <button type="button" class="nf-accord-tag" data-accord="Warm Spicy" style="background:#b45309;color:#ffffff">Warm Spicy</button>
+          <button type="button" class="nf-accord-tag" data-accord="Floral" style="background:#d87093;color:#17140f">Floral</button>
+          <button type="button" class="nf-accord-tag" data-accord="Citrus" style="background:#eab308;color:#17140f">Citrus</button>
+          <button type="button" class="nf-accord-tag" data-accord="Oud" style="background:#3d2314;color:#ffffff">Oud</button>
+          <button type="button" class="nf-accord-tag" data-accord="Rose" style="background:#b93254;color:#ffffff">Rose</button>
+          <button type="button" class="nf-accord-tag" data-accord="Vanilla" style="background:#f3e5ab;color:#17140f">Vanilla</button>
         </div>
 
         <div class="nf-sidebar__divider"></div>
@@ -1018,12 +1018,12 @@
           <div class="nf-price-inputs-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
             <div style="flex:1;position:relative">
               <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
-              <input type="number" id="nf-sell-min-input" class="nf-price-input" placeholder="Min" min="0" step="50" />
+              <input type="number" id="nf-sell-min-input" class="nf-price-input" placeholder="Min" min="0" step="50" aria-label="Minimum price in BDT" />
             </div>
             <span style="opacity:0.5;font-size:12px">to</span>
             <div style="flex:1;position:relative">
               <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;opacity:0.6;pointer-events:none">৳</span>
-              <input type="number" id="nf-sell-max-input" class="nf-price-input" placeholder="Max" min="0" step="50" />
+              <input type="number" id="nf-sell-max-input" class="nf-price-input" placeholder="Max" min="0" step="50" aria-label="Maximum price in BDT" />
             </div>
           </div>
           <div class="nf-slider-row" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
