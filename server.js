@@ -226,13 +226,26 @@ function isAllowedOriginHeader(rawUrl, expectedHost, req = null) {
     .filter(Boolean);
   if (allowedList.length > 0) {
     for (const entry of allowedList) {
-      try {
-        const u = new URL(entry);
-        if (u.origin === parsed.origin) return true;
-      } catch (_) {
-        if (entry.toLowerCase() === parsed.host.toLowerCase() && allowedProtocols.has(parsed.protocol)) {
-          return true;
-        }
+      if (/^https?:\/\//i.test(entry)) {
+        try {
+          const u = new URL(entry);
+          if (u.origin === parsed.origin) return true;
+        } catch (_) {}
+      } else {
+        try {
+          const u = new URL(`http://${entry}`);
+          if (
+            !u.username &&
+            !u.password &&
+            u.pathname === '/' &&
+            !u.search &&
+            !u.hash &&
+            u.host.toLowerCase() === parsed.host.toLowerCase() &&
+            allowedProtocols.has(parsed.protocol)
+          ) {
+            return true;
+          }
+        } catch (_) {}
       }
     }
     return false;
@@ -1055,6 +1068,12 @@ const server = http.createServer(async (req, res) => {
           });
         }
         const body = await readBody(req);
+        const postBodyIpRl = peekRateLimit(rateLimitBuckets.loginIp, clientIp, 15);
+        if (!postBodyIpRl.allowed) {
+          return sendJson(res, 429, { ok: false, error: 'Too many login attempts. Please wait 15 minutes.' }, {
+            'Retry-After': String(postBodyIpRl.retryAfterSeconds)
+          });
+        }
         const cleanEmail = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
         const accountKey = `${clientIp}:${cleanEmail || '_'}`;
         const rl = checkRateLimit(rateLimitBuckets.login, accountKey, 5);
@@ -1063,7 +1082,7 @@ const server = http.createServer(async (req, res) => {
             'Retry-After': String(rl.retryAfterSeconds)
           });
         }
-        const user = db.authenticateUser(body.email, body.password);
+        const user = db.authenticateUser(cleanEmail, body.password);
         if (!user) {
           recordRateLimitHit(rateLimitBuckets.loginIp, clientIp);
           return sendJson(res, 401, { ok: false, error: 'Invalid email or password' });
