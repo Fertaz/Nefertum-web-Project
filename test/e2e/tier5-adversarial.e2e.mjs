@@ -1,8 +1,12 @@
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import net from 'node:net';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 import {
+  DB_FILE,
+  DB_TEMP_FILE,
   dbGuard,
   startServer,
   httpRequest,
@@ -12,6 +16,15 @@ import {
   findDuplicateIds
 } from './_harness.mjs';
 import { DEMO_ACCOUNTS } from './_fixtures.mjs';
+
+function restoreDbBytesSync(prevBytes) {
+  if (!prevBytes) return;
+  fs.writeFileSync(DB_TEMP_FILE, prevBytes);
+  fs.renameSync(DB_TEMP_FILE, DB_FILE);
+  try {
+    fs.unlinkSync(path.join(path.dirname(DB_FILE), 'db.wal'));
+  } catch (_) {}
+}
 
 async function waitFor(page, predicateFn, timeoutMs = 8000, label = 'condition', ...args) {
   const deadline = Date.now() + timeoutMs;
@@ -846,6 +859,7 @@ describe('Tier 5 — White-Box Adversarial Hardening Suite', () => {
     const logicMod = await import('../../assets/editorial-logic.js');
     const { calculateBagTotals } = logicMod;
 
+    const prevDbBytes = fs.existsSync(DB_FILE) ? fs.readFileSync(DB_FILE) : null;
     const s510 = await startServer({ trustProxy: false });
     try {
       const s510Admin = await createSessionClient(s510, 'admin');
@@ -967,6 +981,7 @@ describe('Tier 5 — White-Box Adversarial Hardening Suite', () => {
       assert.equal(spilloverRes.json.order.subtotal, 41900);
     } finally {
       await s510.stop();
+      restoreDbBytesSync(prevDbBytes);
     }
 
     // Client calculateBagTotals mirrors server rejection of 2ml isCombo while preserving 50ml Duet pair
@@ -1490,6 +1505,7 @@ describe('Tier 5 — White-Box Adversarial Hardening Suite', () => {
   });
 
   test('[T5-16] (F9, F13, F15) Admin sellPriceBdt edit syncs sellPrices across Admin, PDP, and Checkout', async () => {
+    const prevDbBytes = fs.existsSync(DB_FILE) ? fs.readFileSync(DB_FILE) : null;
     const s516 = await startServer({ trustProxy: false });
     try {
       const s516Admin = await createSessionClient(s516, 'admin');
@@ -1587,6 +1603,7 @@ describe('Tier 5 — White-Box Adversarial Hardening Suite', () => {
       assert.equal(ordRes.json.order.rawSubtotal, 8000);
     } finally {
       await s516.stop();
+      restoreDbBytesSync(prevDbBytes);
     }
   });
 
