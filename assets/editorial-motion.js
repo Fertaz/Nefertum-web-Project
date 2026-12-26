@@ -395,9 +395,19 @@ function initScrollReveals() {
 
   // Geometric fallback sweep: reveals any target currently inside or scrolled
   // past the viewport even if IntersectionObserver missed a frame or anchor jump.
+  const isStorefrontCoveredByOverlay = () => {
+    const exploreEl = document.getElementById('nf-explore-overlay');
+    if (exploreEl && exploreEl.classList.contains('is-active')) return true;
+    const pdpEl = document.getElementById('nf-pdp-overlay');
+    if (pdpEl && pdpEl.classList.contains('is-active')) return true;
+    return false;
+  };
   let sweepScheduled = false;
   const sweepVisible = () => {
     sweepScheduled = false;
+    // Skip expensive querySelectorAll + getBoundingClientRect sweeps while
+    // #/explore or #/product overlay hides the storefront behind it.
+    if (isStorefrontCoveredByOverlay()) return;
     const vh = window.innerHeight || document.documentElement.clientHeight || 900;
     const triggerBottom = vh * 0.96;
     const pending = document.querySelectorAll(REVEAL_SELECTOR);

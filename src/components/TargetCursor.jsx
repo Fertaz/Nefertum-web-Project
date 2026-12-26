@@ -32,13 +32,14 @@ const TargetCursor = ({
   padding = 6,
   matchRadius = true,
   dotSize = 4,
-  blendMode = 'difference',
+  blendMode = 'normal',
   showLabel = true,
   clickEffect = true,
   container
 }) => {
   const [host, setHost] = useState(null);
   const rootRef = useRef(null);
+  const reticleRef = useRef(null);
   const cornerRefs = useRef([]);
   const dotRef = useRef(null);
   const labelRef = useRef(null);
@@ -99,6 +100,42 @@ const TargetCursor = ({
     let lastLabel = '';
     let lastColor = '';
     let lastScope = null;
+    let lastCornerSize = -1;
+    let lastThickness = -1;
+    let lastRadiusStr = '';
+    let lastDotSize = -1;
+    let idleSpinActive = false;
+    let idleSpinStartMs = 0;
+    let idleSpinStartAngle = 0;
+
+    const exitIdleSpin = () => {
+      if (!idleSpinActive) return;
+      idleSpinActive = false;
+      const s = settingsRef.current;
+      const reticle = reticleRef.current;
+      if (s.spinDuration > 0 && !reduce) {
+        const speed = (Math.PI * 2) / s.spinDuration;
+        turn.x = idleSpinStartAngle + ((performance.now() - idleSpinStartMs) / 1000) * speed;
+        spinSpeed = speed;
+      }
+      reticle?.classList.remove('is-idle-spinning');
+    };
+
+    const enterIdleSpin = (now, speed) => {
+      const reticle = reticleRef.current;
+      const s = settingsRef.current;
+      if (!reticle || !(s.spinDuration > 0) || reduce || speed <= 0.0001) return;
+      idleSpinActive = true;
+      idleSpinStartMs = now;
+      idleSpinStartAngle = turn.x;
+      const deg = ((turn.x * 180) / Math.PI) % 360;
+      reticle.style.setProperty('--tc-x', `${centerX.x.toFixed(2)}px`);
+      reticle.style.setProperty('--tc-y', `${centerY.x.toFixed(2)}px`);
+      reticle.style.setProperty('--tc-start-deg', `${deg.toFixed(2)}deg`);
+      reticle.style.setProperty('--target-cursor-spin-duration', `${s.spinDuration}s`);
+      reticle.style.transform = '';
+      reticle.classList.add('is-idle-spinning');
+    };
 
     const scopeOf = () => resolveElement(settingsRef.current.container);
 
@@ -200,8 +237,6 @@ const TargetCursor = ({
       }
 
       const squeeze = 1 - press.x * 0.14;
-      const cos = Math.cos(turn.x);
-      const sin = Math.sin(turn.x);
       const w = Math.max(0, halfW.x) * squeeze;
       const h = Math.max(0, halfH.x) * squeeze;
       const local = [
@@ -212,28 +247,50 @@ const TargetCursor = ({
       ];
       const r = Math.max(0, Math.min(radius.x, s.cornerSize));
       const degrees = (turn.x * 180) / Math.PI;
+      const reticle = reticleRef.current;
+      if (reticle) {
+        reticle.style.transform = `translate3d(${centerX.x.toFixed(2)}px, ${centerY.x.toFixed(2)}px, 0) rotate(${degrees.toFixed(2)}deg)`;
+      }
+      const cos = Math.cos(turn.x);
+      const sin = Math.sin(turn.x);
       let left = Infinity;
       let top = Infinity;
+      const radiusStr = `${r.toFixed(2)}px`;
+      const sizeChanged = s.cornerSize !== lastCornerSize;
+      const thickChanged = s.thickness !== lastThickness;
+      const radiusChanged = radiusStr !== lastRadiusStr;
       cornerRefs.current.forEach((corner, i) => {
         if (!corner) return;
         const [lx, ly] = local[i];
-        const x = centerX.x + lx * cos - ly * sin;
-        const y = centerY.x + lx * sin + ly * cos;
-        left = Math.min(left, x);
-        top = Math.min(top, y);
-        corner.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${(CORNER_ANGLES[i] + degrees).toFixed(2)}deg)`;
-        corner.style.width = `${s.cornerSize}px`;
-        corner.style.height = `${s.cornerSize}px`;
-        corner.style.borderWidth = `${s.thickness}px 0 0 ${s.thickness}px`;
-        corner.style.borderTopLeftRadius = `${r.toFixed(2)}px`;
+        const rx = centerX.x + lx * cos - ly * sin;
+        const ry = centerY.x + lx * sin + ly * cos;
+        left = Math.min(left, rx);
+        top = Math.min(top, ry);
+        corner.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0) rotate(${CORNER_ANGLES[i]}deg)`;
+        if (sizeChanged) {
+          corner.style.width = `${s.cornerSize}px`;
+          corner.style.height = `${s.cornerSize}px`;
+        }
+        if (thickChanged) {
+          corner.style.borderWidth = `${s.thickness}px 0 0 ${s.thickness}px`;
+        }
+        if (radiusChanged) {
+          corner.style.borderTopLeftRadius = radiusStr;
+        }
       });
+      if (sizeChanged) lastCornerSize = s.cornerSize;
+      if (thickChanged) lastThickness = s.thickness;
+      if (radiusChanged) lastRadiusStr = radiusStr;
 
       const dot = dotRef.current;
       if (dot) {
         const dotScale = 1 - press.x * 0.35;
         dot.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0) translate(-50%, -50%) scale(${dotScale.toFixed(3)})`;
-        dot.style.width = `${s.dotSize}px`;
-        dot.style.height = `${s.dotSize}px`;
+        if (s.dotSize !== lastDotSize) {
+          dot.style.width = `${s.dotSize}px`;
+          dot.style.height = `${s.dotSize}px`;
+          lastDotSize = s.dotSize;
+        }
       }
 
       const label = labelRef.current;
@@ -262,14 +319,23 @@ const TargetCursor = ({
         Math.abs(press.x) < 0.002;
       const spinning = pointer.inside && !locked && spinSpeed > 0.0001;
       const moving =
-        Math.abs(centerX.v) + Math.abs(centerY.v) + Math.abs(halfW.v) + Math.abs(halfH.v) + Math.abs(turn.v) > 0.01 ||
+        Math.abs(centerX.v) + Math.abs(centerY.v) + Math.abs(halfW.v) + Math.abs(halfH.v) > 0.01 ||
         Math.abs(goalX - centerX.x) + Math.abs(goalY - centerY.x) > 0.05 ||
-        Math.abs(lock.v) + Math.abs(press.v) + Math.abs(presence.v) > 0.001;
-      if (!resting && (spinning || moving || locked)) raf = requestAnimationFrame(frame);
-      else last = 0;
+        Math.abs(lock.v) + Math.abs(press.v) + Math.abs(presence.v) > 0.001 ||
+        (locked && Math.abs(turn.v) > 0.01);
+      if (!resting && (moving || locked)) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        last = 0;
+        if (!resting && spinning) {
+          // Hand off idle spin to GPU compositor CSS animation so 0 JS rAFs fire while pointer is stationary
+          enterIdleSpin(now, spinSpeed);
+        }
+      }
     };
 
     const wake = () => {
+      exitIdleSpin();
       if (!raf) raf = requestAnimationFrame(frame);
     };
     wakeRef.current = () => {
@@ -352,15 +418,17 @@ const TargetCursor = ({
 
   return createPortal(
     <div ref={rootRef} className="target-cursor" style={{ mixBlendMode: blendMode, opacity: 0 }} aria-hidden="true">
-      {CORNER_ANGLES.map((angle, i) => (
-        <span
-          key={angle}
-          ref={element => {
-            cornerRefs.current[i] = element;
-          }}
-          className="target-cursor__corner"
-        />
-      ))}
+      <div ref={reticleRef} className="target-cursor__reticle">
+        {CORNER_ANGLES.map((angle, i) => (
+          <span
+            key={angle}
+            ref={element => {
+              cornerRefs.current[i] = element;
+            }}
+            className="target-cursor__corner"
+          />
+        ))}
+      </div>
       <span ref={dotRef} className="target-cursor__dot" />
       <span ref={labelRef} className="target-cursor__label" />
     </div>,
