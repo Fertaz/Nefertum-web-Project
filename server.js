@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const db = require('./db.js');
 const catalogService = require('./src/catalogService.js');
 const { getFragranceStats } = require('./src/data/fragranceStats.js');
@@ -288,6 +289,9 @@ function buildSessionCookie(req, token, { clear = false } = {}) {
 }
 
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const RATE_LIMIT_MAX_ENTRIES = 10000;
+const RATE_LIMIT_PRUNE_INTERVAL_MS = 60 * 1000;
+const RATE_LIMIT_PRUNE_EVERY_INSERTS = 1000;
 const rateLimitBuckets = {
   login: new Map(),
   loginIp: new Map(),
@@ -300,22 +304,54 @@ const rateLimitBuckets = {
   newsletter: new Map(),
   commissions: new Map()
 };
+const rateLimitMeta = new WeakMap();
 
-function pruneExpiredRateLimits(map, now) {
-  if (map.size > 100) {
-    for (const [ip, record] of map) {
-      if (now > record.resetAt) {
-        map.delete(ip);
-      }
+function getRateLimitMeta(map) {
+  let meta = rateLimitMeta.get(map);
+  if (!meta) {
+    meta = { lastPruneAt: 0, opsSincePrune: 0 };
+    rateLimitMeta.set(map, meta);
+  }
+  return meta;
+}
+
+function pruneExpiredRateLimits(map, now, { force = false } = {}) {
+  const meta = getRateLimitMeta(map);
+  meta.opsSincePrune++;
+  const shouldSweep =
+    force ||
+    (map.size > 100 && (
+      meta.opsSincePrune >= RATE_LIMIT_PRUNE_EVERY_INSERTS ||
+      now - meta.lastPruneAt >= RATE_LIMIT_PRUNE_INTERVAL_MS
+    ));
+  if (!shouldSweep) return;
+  meta.lastPruneAt = now;
+  meta.opsSincePrune = 0;
+  for (const [ip, record] of map) {
+    if (now > record.resetAt) {
+      map.delete(ip);
     }
+  }
+}
+
+function enforceRateLimitCap(map, key, now) {
+  if (map.size < RATE_LIMIT_MAX_ENTRIES || map.has(key)) return;
+  const meta = getRateLimitMeta(map);
+  if (now - meta.lastPruneAt >= 1000) {
+    pruneExpiredRateLimits(map, now, { force: true });
+  }
+  while (map.size >= RATE_LIMIT_MAX_ENTRIES) {
+    const oldestKey = map.keys().next().value;
+    if (oldestKey === undefined) break;
+    map.delete(oldestKey);
   }
 }
 
 function peekRateLimit(bucket, key, max, windowMs = RATE_LIMIT_WINDOW_MS) {
   const now = Date.now();
-  pruneExpiredRateLimits(bucket, now);
   const record = bucket.get(key);
   if (!record || now > record.resetAt) {
+    if (record) bucket.delete(key);
     return { allowed: true, retryAfterSeconds: 0 };
   }
   if (record.count >= max) {
@@ -330,6 +366,8 @@ function recordRateLimitHit(bucket, key, windowMs = RATE_LIMIT_WINDOW_MS) {
   pruneExpiredRateLimits(bucket, now);
   let record = bucket.get(key);
   if (!record || now > record.resetAt) {
+    if (record) bucket.delete(key);
+    enforceRateLimitCap(bucket, key, now);
     record = { count: 0, resetAt: now + windowMs };
   }
   record.count++;
@@ -341,6 +379,8 @@ function checkRateLimit(bucket, ip, max, windowMs = RATE_LIMIT_WINDOW_MS) {
   pruneExpiredRateLimits(bucket, now);
   let record = bucket.get(ip);
   if (!record || now > record.resetAt) {
+    if (record) bucket.delete(ip);
+    enforceRateLimitCap(bucket, ip, now);
     record = { count: 0, resetAt: now + windowMs };
   }
   if (record.count >= max) {
@@ -747,15 +787,209 @@ function readBody(req, { allowString = false } = {}) {
   });
 }
 
+const MIN_COMPRESS_BYTES = 1024;
+const STATIC_COMPRESS_MAX_BYTES = 16 * 1024 * 1024;
+const STATIC_CACHE_MAX_BYTES = 32 * 1024 * 1024;
+const COMPRESSIBLE_EXTS = new Set(['.html', '.js', '.mjs', '.css', '.svg', '.json']);
+const STATIC_MAX_AGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.ico', '.woff2', '.woff', '.svg']);
+const staticCompressedCache = new Map();
+const staticInFlightCompress = new Map();
+let staticCompressedCacheBytes = 0;
+
+function negotiateEncoding(req) {
+  const header = req && req.headers ? req.headers['accept-encoding'] : '';
+  if (!header) return null;
+  let brQ = -1;
+  let gzipQ = -1;
+  let wildcardQ = -1;
+  const parts = String(header).split(',');
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i].trim();
+    if (!part) continue;
+    const segs = part.split(';');
+    const coding = segs[0].trim().toLowerCase();
+    let q = 1;
+    for (let j = 1; j < segs.length; j++) {
+      const m = segs[j].trim().match(/^q\s*=\s*([0-9.]+)$/i);
+      if (m) {
+        const parsed = Number(m[1]);
+        if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 1) q = parsed;
+        else q = 0;
+      }
+    }
+    if (coding === 'br') brQ = q;
+    else if (coding === 'gzip') gzipQ = q;
+    else if (coding === '*') wildcardQ = q;
+  }
+  const effectiveBr = brQ >= 0 ? brQ : wildcardQ;
+  const effectiveGzip = gzipQ >= 0 ? gzipQ : wildcardQ;
+  if (effectiveBr <= 0 && effectiveGzip <= 0) return null;
+  return effectiveBr >= effectiveGzip ? 'br' : 'gzip';
+}
+
+function appendVaryHeader(headers, token) {
+  const lowerToken = token.toLowerCase();
+  for (const key of Object.keys(headers)) {
+    if (key.toLowerCase() === 'vary') {
+      const existing = String(headers[key] || '');
+      const tokens = existing.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+      if (!tokens.includes('*') && !tokens.includes(lowerToken)) {
+        headers[key] = existing ? `${existing}, ${token}` : token;
+      }
+      return;
+    }
+  }
+  headers['Vary'] = token;
+}
+
+function hasHeaderCaseInsensitive(headers, name) {
+  const target = name.toLowerCase();
+  return Object.keys(headers).some(k => k.toLowerCase() === target);
+}
+
+function buildWeakEtag(stats) {
+  return `W/"${stats.size.toString(16)}-${Math.floor(stats.mtimeMs).toString(16)}"`;
+}
+
+function stripWeakPrefix(tag) {
+  const trimmed = tag.trim();
+  return trimmed.startsWith('W/') || trimmed.startsWith('w/') ? trimmed.slice(2).trim() : trimmed;
+}
+
+function isNotModified(req, etag, mtimeMs) {
+  const inm = req.headers['if-none-match'];
+  if (inm !== undefined) {
+    const target = stripWeakPrefix(etag);
+    const rawTags = String(inm).split(',');
+    for (const rawTag of rawTags) {
+      const t = rawTag.trim();
+      if (!t) continue;
+      if (t === '*' || stripWeakPrefix(t) === target) return true;
+    }
+    return false;
+  }
+  const ims = req.headers['if-modified-since'];
+  if (ims !== undefined) {
+    const imsMs = Date.parse(String(ims));
+    if (Number.isFinite(imsMs) && Math.floor(mtimeMs / 1000) <= Math.floor(imsMs / 1000)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function compressBufferAsync(buf, encoding, { staticAsset = false } = {}, cb) {
+  if (encoding === 'br') {
+    const quality = staticAsset ? 6 : 4;
+    zlib.brotliCompress(buf, {
+      params: {
+        [zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT,
+        [zlib.constants.BROTLI_PARAM_QUALITY]: quality,
+        [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length
+      }
+    }, cb);
+  } else if (encoding === 'gzip') {
+    zlib.gzip(buf, { level: 6 }, cb);
+  } else {
+    cb(null, buf);
+  }
+}
+
+function getStaticCacheEntry(cacheKey) {
+  const entry = staticCompressedCache.get(cacheKey);
+  if (!entry) return null;
+  // Refresh LRU recency
+  staticCompressedCache.delete(cacheKey);
+  staticCompressedCache.set(cacheKey, entry);
+  return entry;
+}
+
+function setStaticCacheEntry(cacheKey, filePath, encoding, entry) {
+  const size = entry.buf.length;
+  if (size > STATIC_CACHE_MAX_BYTES / 2) return;
+  // Evict stale versions of the same filePath + encoding
+  for (const [k, v] of staticCompressedCache) {
+    if (v.filePath === filePath && v.encoding === encoding && k !== cacheKey) {
+      staticCompressedCacheBytes -= v.buf.length;
+      staticCompressedCache.delete(k);
+    }
+  }
+  if (staticCompressedCache.has(cacheKey)) {
+    staticCompressedCacheBytes -= staticCompressedCache.get(cacheKey).buf.length;
+    staticCompressedCache.delete(cacheKey);
+  }
+  while (staticCompressedCacheBytes + size > STATIC_CACHE_MAX_BYTES && staticCompressedCache.size > 0) {
+    const oldestKey = staticCompressedCache.keys().next().value;
+    const oldestVal = staticCompressedCache.get(oldestKey);
+    staticCompressedCacheBytes -= oldestVal.buf.length;
+    staticCompressedCache.delete(oldestKey);
+  }
+  staticCompressedCache.set(cacheKey, { ...entry, filePath, encoding });
+  staticCompressedCacheBytes += size;
+}
+
+function getOrCompressStaticFile(filePath, stats, encoding, cacheKey) {
+  const cached = getStaticCacheEntry(cacheKey);
+  if (cached) return Promise.resolve(cached);
+  const inFlight = staticInFlightCompress.get(cacheKey);
+  if (inFlight) return inFlight;
+
+  const promise = new Promise((resolve, reject) => {
+    fs.readFile(filePath, (readErr, rawBuf) => {
+      if (readErr) return reject(readErr);
+      compressBufferAsync(rawBuf, encoding, { staticAsset: true }, (compErr, compBuf) => {
+        if (!compErr && compBuf && compBuf.length < rawBuf.length) {
+          const entry = { buf: compBuf, identity: false };
+          setStaticCacheEntry(cacheKey, filePath, encoding, entry);
+          resolve(entry);
+        } else {
+          const entry = { buf: rawBuf, identity: true };
+          setStaticCacheEntry(cacheKey, filePath, encoding, entry);
+          resolve(entry);
+        }
+      });
+    });
+  }).finally(() => {
+    staticInFlightCompress.delete(cacheKey);
+  });
+
+  staticInFlightCompress.set(cacheKey, promise);
+  return promise;
+}
+
 function sendJson(res, statusCode, payload, extraHeaders = {}, req = null) {
   const activeReq = req || res._req || null;
-  res.writeHead(statusCode, {
+  const isHead = Boolean(activeReq && String(activeReq.method || 'GET').toUpperCase() === 'HEAD');
+  const rawBuf = Buffer.from(JSON.stringify(payload), 'utf8');
+  const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     ...getSecurityHeaders(activeReq),
     ...extraHeaders
-  });
-  res.end(JSON.stringify(payload));
+  };
+
+  if (rawBuf.length >= MIN_COMPRESS_BYTES && !hasHeaderCaseInsensitive(headers, 'content-encoding')) {
+    appendVaryHeader(headers, 'Accept-Encoding');
+    const encoding = negotiateEncoding(activeReq);
+    if (encoding) {
+      return compressBufferAsync(rawBuf, encoding, { staticAsset: false }, (err, compBuf) => {
+        if (res.writableEnded || res.destroyed) return;
+        if (!err && compBuf && compBuf.length < rawBuf.length) {
+          headers['Content-Encoding'] = encoding;
+          headers['Content-Length'] = compBuf.length;
+          res.writeHead(statusCode, headers);
+          return res.end(isHead ? undefined : compBuf);
+        }
+        headers['Content-Length'] = rawBuf.length;
+        res.writeHead(statusCode, headers);
+        return res.end(isHead ? undefined : rawBuf);
+      });
+    }
+  }
+
+  headers['Content-Length'] = rawBuf.length;
+  res.writeHead(statusCode, headers);
+  return res.end(isHead ? undefined : rawBuf);
 }
 
 function parseCookies(req) {
@@ -1750,15 +1984,100 @@ const server = http.createServer(async (req, res) => {
       return res.end('Not Found');
     }
     const ext = overrideExt || path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
-      'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': noStore ? 'no-store' : 'no-cache',
+    // Keep no-store for sensitive admin routes; short max-age for binary media/fonts/icons;
+    // no-cache + ETag/304 for HTML/JS/CSS/JSON so fixed-filename esbuild bundles never go stale on deploy.
+    const cacheControl = noStore
+      ? 'no-store'
+      : (STATIC_MAX_AGE_EXTS.has(ext) ? 'public, max-age=3600' : 'no-cache');
+    const isCompressible =
+      COMPRESSIBLE_EXTS.has(ext) &&
+      stats.size >= MIN_COMPRESS_BYTES &&
+      stats.size <= STATIC_COMPRESS_MAX_BYTES;
+    const baseHeaders = {
+      'Cache-Control': cacheControl,
       ...getSecurityHeaders(req, { isHtml, noStore, noIndex })
+    };
+    if (isCompressible) {
+      appendVaryHeader(baseHeaders, 'Accept-Encoding');
+    }
+    if (!noStore) {
+      const etag = buildWeakEtag(stats);
+      baseHeaders['ETag'] = etag;
+      baseHeaders['Last-Modified'] = stats.mtime.toUTCString();
+      if (isNotModified(req, etag, stats.mtimeMs)) {
+        res.writeHead(304, baseHeaders);
+        return res.end();
+      }
+    }
+
+    const contentType = MIME[ext] || 'application/octet-stream';
+    const isHead = req.method === 'HEAD';
+    const encoding = isCompressible ? negotiateEncoding(req) : null;
+
+    if (encoding) {
+      const cacheKey = `${filePath}|${stats.mtimeMs}|${stats.size}|${encoding}`;
+      return getOrCompressStaticFile(filePath, stats, encoding, cacheKey)
+        .then((entry) => {
+          if (res.writableEnded || res.destroyed) return;
+          const headers = {
+            ...baseHeaders,
+            'Content-Type': contentType,
+            'Content-Length': entry.buf.length
+          };
+          if (!entry.identity) {
+            headers['Content-Encoding'] = encoding;
+          }
+          res.writeHead(200, headers);
+          return res.end(isHead ? undefined : entry.buf);
+        })
+        .catch((readErr) => {
+          if (res.writableEnded || res.destroyed) return;
+          if (!res.headersSent) {
+            const status = readErr && readErr.code === 'ENOENT' ? 404 : 500;
+            res.writeHead(status, {
+              'Content-Type': 'text/plain; charset=utf-8',
+              ...getSecurityHeaders(req)
+            });
+            return res.end(status === 404 ? 'Not Found' : 'Internal Server Error');
+          }
+          res.destroy(readErr);
+        });
+    }
+
+    res.writeHead(200, {
+      ...baseHeaders,
+      'Content-Type': contentType,
+      'Content-Length': stats.size
     });
-    if (req.method === 'HEAD') {
+    if (isHead) {
       return res.end();
     }
-    fs.createReadStream(filePath).pipe(res);
+    const stream = fs.createReadStream(filePath);
+    let cleaned = false;
+    const destroyStream = () => {
+      if (!cleaned) {
+        cleaned = true;
+        stream.destroy();
+      }
+    };
+    res.once('close', () => {
+      if (!res.writableEnded) destroyStream();
+    });
+    res.once('error', destroyStream);
+    stream.once('error', (streamErr) => {
+      destroyStream();
+      if (!res.headersSent) {
+        const status = streamErr && streamErr.code === 'ENOENT' ? 404 : 500;
+        res.writeHead(status, {
+          'Content-Type': 'text/plain; charset=utf-8',
+          ...getSecurityHeaders(req)
+        });
+        res.end(status === 404 ? 'Not Found' : 'Internal Server Error');
+      } else if (!res.destroyed) {
+        res.destroy(streamErr);
+      }
+    });
+    stream.pipe(res);
   });
 });
 
