@@ -94,9 +94,28 @@ function initIntroChoreography() {
   const statCounter = document.getElementById('hero-stat-counter');
   const skipBtn = document.getElementById('btn-skip-intro');
 
+  const INTRO_SESSION_KEY = 'nefertum_intro_seen';
+  const hasSeenIntro = () => {
+    try {
+      return sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  };
+  const markIntroSeen = () => {
+    try {
+      sessionStorage.setItem(INTRO_SESSION_KEY, '1');
+    } catch (_) {}
+  };
+  const isOverlayRoute = () => {
+    const h = window.location.hash || '';
+    return h.startsWith('#/explore') || h.startsWith('#/product/');
+  };
+
   let failsafeTimer = 0;
   const finishImmediately = () => {
     clearTimeout(failsafeTimer);
+    markIntroSeen();
     document.body.classList.remove('is-intro-locked', 'is-hero-pending');
     document.body.classList.add('is-hero-ready');
     if (loader && loader.parentNode) loader.remove();
@@ -111,10 +130,20 @@ function initIntroChoreography() {
     document.dispatchEvent(new CustomEvent('nefertum:intro-complete'));
   };
 
-  if (!loader || prefersReducedMotion() || isAutostart()) {
+  const isSlowBoot = () => {
+    try {
+      return typeof performance !== 'undefined' && performance.now() > 1200;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  if (!loader || prefersReducedMotion() || isAutostart() || hasSeenIntro() || isOverlayRoute() || isSlowBoot()) {
     finishImmediately();
     return;
   }
+
+  loader.style.display = '';
 
   let aborted = false;
   const abortIntro = () => {
@@ -128,16 +157,16 @@ function initIntroChoreography() {
     if (e.target === loader) abortIntro();
   });
 
-  // Safety net: never leave the intro curtain stuck in any browser engine
+  // Safety net: never leave the intro curtain stuck in any browser engine or Slow 3G
   failsafeTimer = setTimeout(() => {
     if (!aborted && loader.parentNode) {
       abortIntro();
     }
-  }, 5500);
+  }, 950);
 
   document.body.classList.add('is-intro-locked', 'is-hero-pending');
   if (heroImg) {
-    heroImg.style.transform = 'scale(1.32)';
+    heroImg.style.transform = 'scale(1.16)';
   }
 
   const letters = Array.from(loader.querySelectorAll('.s-loader__word span'));
@@ -147,20 +176,19 @@ function initIntroChoreography() {
     ? heroImg.decode().catch(() => {})
     : Promise.resolve();
 
-  // Assign stagger delays BEFORE forcing layout and toggling .is-letters-in
-  // so Firefox/Edge/Brave/Opera GX never coalesce initial and target frames.
+  // Assign short stagger delays BEFORE forcing layout and toggling .is-letters-in
   letters.forEach((span, i) => {
-    span.style.transitionDelay = `${i * 55}ms`;
+    span.style.transitionDelay = `${i * 18}ms`;
   });
   void loader.offsetHeight;
 
-  // Step 1: Reveal NEFERTUM split letters + count 0 → 100 on committed paint frame
+  // Step 1: Fast NEFERTUM split letters + count 0 → 100 on committed paint frame
   nextPaintFrames(() => {
     if (aborted) return;
     loader.classList.add('is-letters-in');
 
     animateTween({
-      duration: 1050,
+      duration: 260,
       ease: easeInOutExpo,
       onUpdate: v => {
         if (aborted) return;
@@ -170,36 +198,31 @@ function initIntroChoreography() {
       },
       onComplete: async () => {
         if (aborted) return;
-        await Promise.race([heroDecode, waitMs(450)]);
+        await Promise.race([heroDecode, waitMs(80)]);
         if (aborted) return;
 
-        // Step 2: Sweep letters upward out of mask
+        // Step 2: Fast upward exit + immediate unlock so hero is interactive right away
         letters.forEach((span, i) => {
-          span.style.transitionDelay = `${i * 35}ms`;
+          span.style.transitionDelay = `${i * 12}ms`;
         });
         void loader.offsetHeight;
         loader.classList.add('is-letters-out');
-        await waitMs(460);
+        await waitMs(110);
         if (aborted) return;
 
         // Step 3: Lift Obsidian curtain upward + trigger synchronized Hero reveal
+        markIntroSeen();
         loader.classList.add('is-lifting');
-        document.body.classList.remove('is-intro-locked');
-        document.dispatchEvent(new CustomEvent('nefertum:intro-complete'));
-
-        // Start hero choreography slightly overlapping the curtain lift
-        await waitMs(180);
-        if (aborted) return;
-        void document.body.offsetHeight;
-        document.body.classList.remove('is-hero-pending');
+        document.body.classList.remove('is-intro-locked', 'is-hero-pending');
         document.body.classList.add('is-hero-ready');
+        document.dispatchEvent(new CustomEvent('nefertum:intro-complete'));
 
         if (heroImg) {
           animateTween({
-            duration: 1800,
+            duration: 900,
             ease: easeOutExpo,
             onUpdate: v => {
-              const s = lerp(1.32, 1.04, v);
+              const s = lerp(1.16, 1.04, v);
               heroImg.dataset.baseScale = String(s);
               if (heroMedia && !heroMedia.dataset.pointerActive) {
                 heroImg.style.transform = `scale(${s.toFixed(4)})`;
@@ -211,11 +234,11 @@ function initIntroChoreography() {
         if (statCounter) {
           statCounter.textContent = '0';
           setTimeout(() => {
-            animateNumber(statCounter, { from: 0, to: 30, duration: 1450, ease: easeOutPower3 });
-          }, 220);
+            animateNumber(statCounter, { from: 0, to: 30, duration: 700, ease: easeOutPower3 });
+          }, 80);
         }
 
-        await waitMs(980);
+        await waitMs(380);
         clearTimeout(failsafeTimer);
         if (!aborted && loader.parentNode) {
           loader.remove();

@@ -14,7 +14,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
 
   <link rel="stylesheet" href="./assets/editorial.css" />
   <link rel="stylesheet" href="./assets/explore.css" />
@@ -25,7 +26,7 @@
   <a class="skip" href="#main">Skip to content</a>
 
   <!-- Cinematic Obsidian Intro Curtain -->
-  <div class="s-loader" id="nefertum-loader" aria-hidden="true">
+  <div class="s-loader" id="nefertum-loader" aria-hidden="true" style="display:none">
     <div class="s-loader__inner">
       <svg class="s-loader__lotus" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 3c1.4 3 3.8 6 3.8 9.2 0 3-1.8 5-3.8 6-2-1-3.8-3-3.8-6C8.2 9 10.6 6 12 3z" fill="none" stroke="currentColor" stroke-width="1.5"/>
@@ -141,6 +142,10 @@
         <img
           src="/src/assets/images/nefertum_hero_sanctuary_1795070136056.jpg"
           alt="Amber and deep lapis glass NEFERTUM perfume flacons resting on honed travertine stone beside a sacred blue water lily lotus bloom in golden hour sunlight"
+          width="1376"
+          height="768"
+          fetchpriority="high"
+          decoding="async"
           referrerpolicy="no-referrer"
         />
         <div class="s-hero__scrim" aria-hidden="true"></div>
@@ -237,6 +242,10 @@
           <img
             src="/src/assets/images/nefertum_atelier_wall_1795070135504.jpg"
             alt="Backlit walnut apothecary wall in NEFERTUM Dhaka salon displaying amber and cobalt maceration flacons behind a fluted limestone counter with brass balance scales"
+            width="1376"
+            height="768"
+            loading="lazy"
+            decoding="async"
             referrerpolicy="no-referrer"
           />
           <div class="s-craft__scrim" aria-hidden="true"></div>
@@ -288,7 +297,7 @@
 
         <ul class="s-cats__grid">
           <li class="s-cat-card">
-            <img src="/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg" alt="Nefertum Expressions Inspired Perfumes crystal extrait flacon" referrerpolicy="no-referrer" />
+            <img src="/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg" alt="Nefertum Expressions Inspired Perfumes crystal extrait flacon" width="896" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
             <div class="s-cat-card__scrim" aria-hidden="true"></div>
             <div class="s-cat-card__content">
               <p class="s-cat-card__title">Explore <em>Expressions</em></p>
@@ -298,7 +307,7 @@
           </li>
 
           <li class="s-cat-card">
-            <img src="/src/assets/images/nefertum_flacon_rose_1795070135027.jpg" alt="Nefertum Atelier Custom Perfumes rose crystal flacon" referrerpolicy="no-referrer" />
+            <img src="/src/assets/images/nefertum_flacon_rose_1795070135027.jpg" alt="Nefertum Atelier Custom Perfumes rose crystal flacon" width="896" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
             <div class="s-cat-card__scrim" aria-hidden="true"></div>
             <div class="s-cat-card__content">
               <p class="s-cat-card__title">Explore <em>Atelier</em></p>
@@ -308,7 +317,7 @@
           </li>
 
           <li class="s-cat-card">
-            <img src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Nefertum Curated — Authentic Perfumes cobalt crystal flacon" referrerpolicy="no-referrer" />
+            <img src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Nefertum Curated — Authentic Perfumes cobalt crystal flacon" width="896" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
             <div class="s-cat-card__scrim" aria-hidden="true"></div>
             <div class="s-cat-card__content">
               <p class="s-cat-card__title">Explore <em>Curated</em></p>
@@ -318,7 +327,7 @@
           </li>
 
           <li class="s-cat-card">
-            <img src="/src/assets/images/nefertum_flacon_oud_1795070134997.jpg" alt="Nefertum Decant Vault smoked amber oud flacon" referrerpolicy="no-referrer" />
+            <img src="/src/assets/images/nefertum_flacon_oud_1795070134997.jpg" alt="Nefertum Decant Vault smoked amber oud flacon" width="896" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
             <div class="s-cat-card__scrim" aria-hidden="true"></div>
             <div class="s-cat-card__content">
               <p class="s-cat-card__title">Explore <em>Decants</em></p>
@@ -349,6 +358,10 @@
             <img
               src="/src/assets/images/nefertum_trio_bestsellers_1795070135681.jpg"
               alt="Three matching NEFERTUM heavy glass perfume flacons in deep lapis, smoked amber, and obsidian with brushed brass caps on travertine stone"
+              width="1200"
+              height="896"
+              loading="lazy"
+              decoding="async"
               referrerpolicy="no-referrer"
             />
           </div>
@@ -364,6 +377,10 @@
             <img
               src="/src/assets/images/nefertum_custom_atelier_1795070135577.jpg"
               alt="Artisanal NEFERTUM Atelier amber crystal extrait bottle beside raw Sylhet agarwood chips, golden frankincense resin, dried Taif rose petals, and a glass pipette"
+              width="1200"
+              height="896"
+              loading="lazy"
+              decoding="async"
               referrerpolicy="no-referrer"
             />
           </div>
@@ -401,27 +418,27 @@
 
       <ul class="s-gallery__track" id="gallery-track">
         <li class="s-gallery__item s-gallery__item--wide">
-          <img src="/src/assets/images/nefertum_hero_sanctuary_1795070136056.jpg" alt="Sacred blue water lily lotus beside amber and lapis flacons" referrerpolicy="no-referrer" />
+          <img src="/src/assets/images/nefertum_hero_sanctuary_1795070136056.jpg" alt="Sacred blue water lily lotus beside amber and lapis flacons" width="1376" height="768" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
           <p class="s-gallery__caption"><em>Lotus</em> Awakening</p>
         </li>
         <li class="s-gallery__item s-gallery__item--tall">
-          <img src="/src/assets/images/nefertum_flacon_oud_1795070134997.jpg" alt="Sylhet wild agarwood oud flacon on sandstone" referrerpolicy="no-referrer" />
+          <img src="/src/assets/images/nefertum_flacon_oud_1795070134997.jpg" alt="Sylhet wild agarwood oud flacon on sandstone" width="896" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
           <p class="s-gallery__caption"><em>Sylhet</em> Agarwood</p>
         </li>
         <li class="s-gallery__item s-gallery__item--wide">
-          <img src="/src/assets/images/nefertum_atelier_wall_1795070135504.jpg" alt="Six-week cold maceration apothecary shelves in Dhaka" referrerpolicy="no-referrer" />
+          <img src="/src/assets/images/nefertum_atelier_wall_1795070135504.jpg" alt="Six-week cold maceration apothecary shelves in Dhaka" width="1376" height="768" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
           <p class="s-gallery__caption"><em>Cold</em> Maceration</p>
         </li>
         <li class="s-gallery__item s-gallery__item--tall">
-          <img src="/src/assets/images/nefertum_flacon_rose_1795070135027.jpg" alt="Rose of Thebes flacon with Taif rose petals" referrerpolicy="no-referrer" />
+          <img src="/src/assets/images/nefertum_flacon_rose_1795070135027.jpg" alt="Rose of Thebes flacon with Taif rose petals" width="896" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
           <p class="s-gallery__caption"><em>Taif</em> Rose Harvest</p>
         </li>
         <li class="s-gallery__item s-gallery__item--wide">
-          <img src="/src/assets/images/nefertum_custom_atelier_1795070135577.jpg" alt="In-house brass collar flacon with raw frankincense and agarwood" referrerpolicy="no-referrer" />
+          <img src="/src/assets/images/nefertum_custom_atelier_1795070135577.jpg" alt="In-house brass collar flacon with raw frankincense and agarwood" width="1200" height="896" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
           <p class="s-gallery__caption"><em>Small</em> Batch Alchemy</p>
         </li>
         <li class="s-gallery__item s-gallery__item--tall">
-          <img src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Authentic curated niche crystal flacon with brass travel atomizer" referrerpolicy="no-referrer" />
+          <img src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Authentic curated niche crystal flacon with brass travel atomizer" width="896" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
           <p class="s-gallery__caption"><em>Curated</em> Niche Vault</p>
         </li>
       </ul>
@@ -463,9 +480,9 @@
       <div class="s-wrap">
         <p class="s-promise__text">
           Discover our commitment to
-          <span class="s-inline-pill"><img src="/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg" alt="" referrerpolicy="no-referrer" /></span>
+          <span class="s-inline-pill"><img src="/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg" alt="" width="896" height="1200" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>
           <em>honest provenance</em>, high-oil extraits and
-          <span class="s-inline-pill"><img src="/src/assets/images/nefertum_custom_atelier_1795070135577.jpg" alt="" referrerpolicy="no-referrer" /></span>
+          <span class="s-inline-pill"><img src="/src/assets/images/nefertum_custom_atelier_1795070135577.jpg" alt="" width="1200" height="896" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>
           <em>Dhaka craftsmanship</em>, all compounded to honor sacred heritage and <em>emotional renewal</em>.
         </p>
 
@@ -1099,7 +1116,7 @@
             </div>
             <div class="nf-pdp-gallery-main">
               <span class="nf-pdp-badge" id="nf-pdp-badge">Authentic</span>
-              <img id="nf-pdp-main-img" class="nf-pdp-hero-image" src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Fragrance flacon" />
+              <img id="nf-pdp-main-img" class="nf-pdp-hero-image" src="/src/assets/images/nefertum_flacon_niche_1795070135845.jpg" alt="Fragrance flacon" width="896" height="1200" loading="lazy" decoding="async" />
             </div>
           </div>
 

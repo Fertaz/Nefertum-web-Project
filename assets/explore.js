@@ -121,6 +121,7 @@ function openExplore() {
   if (!exploreEl) return false;
   const wasActive = exploreEl.classList.contains('is-active');
   exploreEl.classList.add('is-active');
+  ensureBrandFilterOptions();
   if (!wasActive && !deactivateExploreA11y && window.NefertumStore?.activateModalA11y) {
     deactivateExploreA11y = window.NefertumStore.activateModalA11y(exploreEl, {
       initialFocus: () => pickFirstVisible(exploreEl, ['.nf-back-btn', '#nf-search-input']),
@@ -336,51 +337,71 @@ function escapeHtml(s) {
 // ============================================================================
 // 1. DATA INITIALIZATION
 // ============================================================================
+let brandFilterNeedsRender = true;
+
+function isExploreOrFilterOpen() {
+  return Boolean(
+    document.getElementById('nf-explore-overlay')?.classList.contains('is-active') ||
+    document.getElementById('nf-filter-drawer')?.classList.contains('is-open')
+  );
+}
+
+function ensureBrandFilterOptions() {
+  if (!brandFilterNeedsRender) return;
+  if (!CATALOG_DATA.all.length) return;
+  renderBrandFilterOptions();
+  brandFilterNeedsRender = false;
+}
+
 async function initCatalogData() {
-  try {
-    const res = await fetch('/api/catalog?limit=2500');
-    if (res.ok) {
-      const data = await res.json();
-      if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
-        populateCatalogs(data.items);
-        return;
-      }
-    }
-  } catch (_) {}
+  if (!window.__nefertumCatalogPromise) {
+    window.__nefertumCatalogPromise = (async () => {
+      let items = [];
+      try {
+        const res = await fetch('/api/catalog?limit=3000');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
+            items = data.items;
+          }
+        }
+      } catch (_) {}
 
-  // Fallback 1: Try relative path to static publicCatalog.json
-  try {
-    const res = await fetch('./assets/publicCatalog.json');
-    if (res.ok) {
-      const data = await res.json();
-      const all = [
-        ...(data.atelier || []),
-        ...(data.expressions || []),
-        ...(data.curated || [])
-      ];
-      if (all.length > 0) {
-        populateCatalogs(all);
-        return;
+      if (!items.length) {
+        const seenUrls = new Set();
+        for (const fallbackUrl of ['./assets/publicCatalog.json', '/assets/publicCatalog.json']) {
+          let key = fallbackUrl;
+          try {
+            key = new URL(fallbackUrl, window.location.href).href;
+          } catch (_) {}
+          if (seenUrls.has(key)) continue;
+          seenUrls.add(key);
+          try {
+            const res = await fetch(fallbackUrl);
+            if (res.ok) {
+              const data = await res.json();
+              const all = [
+                ...(data.atelier || []),
+                ...(data.expressions || []),
+                ...(data.curated || [])
+              ];
+              if (all.length > 0) {
+                items = all;
+                break;
+              }
+            }
+          } catch (_) {}
+        }
       }
-    }
-  } catch (_) {}
+      return items;
+    })();
+  }
 
-  // Fallback 2: Try root-relative path to static publicCatalog.json
-  try {
-    const res = await fetch('/assets/publicCatalog.json');
-    if (res.ok) {
-      const data = await res.json();
-      const all = [
-        ...(data.atelier || []),
-        ...(data.expressions || []),
-        ...(data.curated || [])
-      ];
-      if (all.length > 0) {
-        populateCatalogs(all);
-        return;
-      }
-    }
-  } catch (_) {}
+  const sharedItems = await window.__nefertumCatalogPromise;
+  if (Array.isArray(sharedItems) && sharedItems.length > 0) {
+    populateCatalogs(sharedItems);
+    return;
+  }
 
   // Fallback 3: Fallback to showcase catalog from art.js (ensures never empty even on file://)
   try {
@@ -481,8 +502,11 @@ function populateCatalogs(items, { isDefault = true } = {}) {
   if (countCu) countCu.textContent = `(${CATALOG_DATA.curated.length.toLocaleString('en-BD')})`;
   if (countVault) countVault.textContent = `(${CATALOG_DATA.vault.length.toLocaleString('en-BD')})`;
 
-  // Populate brand list and accords in filter drawer & sidebar
-  renderBrandFilterOptions();
+  // Defer heavy ~1,575-node brand radio list until Explore or Filter Drawer opens
+  brandFilterNeedsRender = true;
+  if (isExploreOrFilterOpen()) {
+    ensureBrandFilterOptions();
+  }
   renderSidebarAccords();
   renderAccordFilterOptions();
   renderSheetsSourceBanner();
@@ -2831,6 +2855,7 @@ async function bootstrapExplore() {
   }
 
   function openFilterDrawer() {
+    ensureBrandFilterOptions();
     if (inspiredSelect) inspiredSelect.value = EXPLORE_STATE.inspiredType || 'all';
     document.querySelectorAll('#nf-filter-inspired-pills .nf-filter-pill').forEach(pill => {
       pill.classList.toggle('is-active', pill.getAttribute('data-inspired-type') === (EXPLORE_STATE.inspiredType || 'all'));
