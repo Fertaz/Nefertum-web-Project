@@ -298,6 +298,113 @@ function ensureCatalogStockInitialized(targetDb) {
   return changed;
 }
 
+const SESSION_SWEEP_INTERVAL_MS = 5 * 60 * 1000;
+const SESSION_SWEEP_THRESHOLD = 100;
+const MAX_ACTIVE_SESSIONS = 1000;
+let lastSessionSweepAt = 0;
+
+function evictExpiredAndCapSessions(sessions, now = Date.now(), { force = false, keepToken = null } = {}) {
+  if (!sessions || typeof sessions !== 'object') return false;
+  const tokens = Object.keys(sessions);
+  const count = tokens.length;
+  if (!force && count < SESSION_SWEEP_THRESHOLD && (now - lastSessionSweepAt) < SESSION_SWEEP_INTERVAL_MS) {
+    return false;
+  }
+  lastSessionSweepAt = now;
+  let changed = false;
+  const needCapCheck = count > MAX_ACTIVE_SESSIONS;
+  const activeEntries = needCapCheck ? [] : null;
+  for (let i = 0; i < count; i++) {
+    const token = tokens[i];
+    const s = sessions[token];
+    if (!s || typeof s !== 'object' || !(Number(s.expiresAt) > now)) {
+      if (token !== keepToken) {
+        delete sessions[token];
+        changed = true;
+      }
+    } else if (needCapCheck && token !== keepToken) {
+      activeEntries.push([token, Number(s.createdAt) || 0, Number(s.expiresAt) || 0]);
+    }
+  }
+  const maxOthers = keepToken && sessions[keepToken] ? MAX_ACTIVE_SESSIONS - 1 : MAX_ACTIVE_SESSIONS;
+  if (activeEntries && activeEntries.length > maxOthers) {
+    activeEntries.sort((a, b) => (a[1] - b[1]) || (a[2] - b[2]));
+    const toRemove = activeEntries.length - maxOthers;
+    for (let i = 0; i < toRemove; i++) {
+      delete sessions[activeEntries[i][0]];
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+let productsMutationVersion = 0;
+let productAliasCache = null;
+
+function notifyProductsMutated() {
+  productsMutationVersion++;
+  productAliasCache = null;
+  if (catalogService && typeof catalogService.invalidateCatalogCache === 'function') {
+    catalogService.invalidateCatalogCache();
+  }
+}
+
+function getProductAliasMap(currentDb) {
+  const products = currentDb && Array.isArray(currentDb.products) ? currentDb.products : null;
+  const len = products ? products.length : 0;
+  if (
+    productAliasCache &&
+    productAliasCache.version === productsMutationVersion &&
+    productAliasCache.productsRef === products &&
+    productAliasCache.length === len
+  ) {
+    let valid = true;
+    const refs = productAliasCache.refs;
+    const idSnap = productAliasCache.ids;
+    const skuSnap = productAliasCache.skus;
+    for (let i = 0; i < len; i++) {
+      const p = products[i];
+      if (p !== refs[i] || (p ? p.id : undefined) !== idSnap[i] || (p ? p.sku : undefined) !== skuSnap[i]) {
+        valid = false;
+        break;
+      }
+    }
+    if (valid) return productAliasCache.map;
+  }
+
+  const map = new Map();
+  const refs = new Array(len);
+  const ids = new Array(len);
+  const skus = new Array(len);
+  for (let i = 0; i < len; i++) {
+    const p = products[i];
+    refs[i] = p;
+    if (!p) {
+      ids[i] = undefined;
+      skus[i] = undefined;
+      continue;
+    }
+    ids[i] = p.id;
+    skus[i] = p.sku;
+    const canonId = p.id ? String(p.id) : '';
+    const pidLower = p.id ? String(p.id).toLowerCase() : '';
+    const pskuLower = p.sku ? String(p.sku).toLowerCase() : '';
+    // Preserve Array.prototype.find() first-match precedence for case-insensitive id/sku lookup
+    if (pidLower && !map.has(pidLower)) map.set(pidLower, canonId);
+    if (pskuLower && !map.has(pskuLower)) map.set(pskuLower, canonId);
+  }
+  productAliasCache = {
+    version: productsMutationVersion,
+    productsRef: products,
+    length: len,
+    refs,
+    ids,
+    skus,
+    map
+  };
+  return map;
+}
+
 function loadDb() {
   if (db) return db;
   try {
@@ -347,12 +454,8 @@ function loadDb() {
       if (!Array.isArray(db.newsletter)) db.newsletter = [];
       if (!Array.isArray(db.commissions)) db.commissions = [];
       // Evict expired sessions on load
-      const now = Date.now();
-      for (const token of Object.keys(db.sessions)) {
-        if (db.sessions[token].expiresAt < now) {
-          delete db.sessions[token];
-        }
-      }
+      evictExpiredAndCapSessions(db.sessions, Date.now(), { force: true });
+      notifyProductsMutated();
       if (usersSeeded || stockInitialized) {
         saveDb();
       }
@@ -523,6 +626,7 @@ function authenticateUser(email, password) {
 function createSession(user) {
   const currentDb = loadDb();
   if (!currentDb.sessions) currentDb.sessions = {};
+  const now = Date.now();
   const token = generateToken();
   const sessionData = {
     token,
@@ -530,10 +634,11 @@ function createSession(user) {
     email: user.email,
     role: user.role,
     name: user.name,
-    createdAt: Date.now(),
-    expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000 // 7 days
+    createdAt: now,
+    expiresAt: now + 7 * 24 * 60 * 60 * 1000 // 7 days
   };
   currentDb.sessions[token] = sessionData;
+  evictExpiredAndCapSessions(currentDb.sessions, now, { keepToken: token });
   saveDb();
   return token;
 }
@@ -807,21 +912,17 @@ function hasOwn(obj, key) {
   return Boolean(obj && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, key));
 }
 
-function resolveCanonicalSkuId(rawId, { stripBlend = true } = {}) {
+function resolveCanonicalSkuIdWithMap(rawId, currentDb, aliasMap, { stripBlend = true } = {}) {
   const trimmed = String(rawId || '').trim();
   if (!trimmed || isReservedProtoKey(trimmed)) return '';
   const base = stripBlend ? trimmed.replace(/-blend$/i, '') : trimmed;
   if (!base || isReservedProtoKey(base)) return '';
 
-  const currentDb = loadDb();
   const baseLower = base.toLowerCase();
-  const dbProd = (currentDb.products || []).find(p => {
-    if (!p) return false;
-    const pid = String(p.id || '');
-    const psku = String(p.sku || '');
-    return pid === base || psku === base || pid.toLowerCase() === baseLower || psku.toLowerCase() === baseLower;
-  });
-  if (dbProd && dbProd.id) return String(dbProd.id);
+  if (aliasMap && aliasMap.has(baseLower)) {
+    const mapped = aliasMap.get(baseLower);
+    if (mapped) return mapped;
+  }
 
   if (hasOwn(CATALOG_PRICES, base)) return base;
   const upper = base.toUpperCase();
@@ -834,6 +935,11 @@ function resolveCanonicalSkuId(rawId, { stripBlend = true } = {}) {
 
   if (currentDb.stock && hasOwn(currentDb.stock, base)) return base;
   return upper;
+}
+
+function resolveCanonicalSkuId(rawId, options = {}) {
+  const currentDb = loadDb();
+  return resolveCanonicalSkuIdWithMap(rawId, currentDb, getProductAliasMap(currentDb), options);
 }
 
 function getStockValue(targetDb, skuId) {
@@ -2432,11 +2538,28 @@ function getConciergeThreads(requestingRole) {
     return threadsMap.get(cId);
   }
 
+  const usersById = new Map();
+  for (const u of (currentDb.users || [])) {
+    if (u && u.id !== undefined && !usersById.has(u.id)) usersById.set(u.id, u);
+  }
+  let ordersById = null;
+  function lookupOrder(orderId) {
+    if (!ordersById) {
+      ordersById = new Map();
+      for (const o of (currentDb.orders || [])) {
+        if (!o) continue;
+        if (o.orderId !== undefined && !ordersById.has(o.orderId)) ordersById.set(o.orderId, o);
+        if (o.id !== undefined && !ordersById.has(o.id)) ordersById.set(o.id, o);
+      }
+    }
+    return ordersById.get(orderId) || null;
+  }
+
   // Associate all chat messages
   for (const c of currentDb.chats) {
     let cId = c.customerId;
     if (!cId && c.orderId) {
-      const order = currentDb.orders.find(o => o.orderId === c.orderId || o.id === c.orderId);
+      const order = lookupOrder(c.orderId);
       if (order && order.userId && order.userId !== 'guest') cId = order.userId;
     }
     if (!cId && c.senderRole === 'customer') {
@@ -2444,7 +2567,7 @@ function getConciergeThreads(requestingRole) {
     }
     if (!cId) continue;
 
-    const user = currentDb.users.find(u => u.id === cId);
+    const user = usersById.get(cId) || null;
     const thread = ensureThread(user, cId);
     thread.messages.push(c);
   }
@@ -2452,7 +2575,33 @@ function getConciergeThreads(requestingRole) {
   const result = [];
   for (const thread of threadsMap.values()) {
     if (thread.messages.length === 0) continue;
-    thread.messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+    let lastMs = NaN;
+    if (thread.messages.length > 1) {
+      let inOrder = true;
+      let prevMs = Date.parse(thread.messages[0].timestamp);
+      for (let i = 1; i < thread.messages.length; i++) {
+        const curMs = Date.parse(thread.messages[i].timestamp);
+        if (!(prevMs <= curMs)) {
+          inOrder = false;
+          break;
+        }
+        prevMs = curMs;
+      }
+      if (inOrder) {
+        lastMs = prevMs;
+      } else {
+        const decorated = new Array(thread.messages.length);
+        for (let i = 0; i < thread.messages.length; i++) {
+          const m = thread.messages[i];
+          decorated[i] = { m, ms: Date.parse(m.timestamp) };
+        }
+        decorated.sort((a, b) => a.ms - b.ms);
+        for (let i = 0; i < decorated.length; i++) thread.messages[i] = decorated[i].m;
+        lastMs = decorated[decorated.length - 1].ms;
+      }
+    } else {
+      lastMs = thread.messages[0].timestamp ? Date.parse(thread.messages[0].timestamp) : NaN;
+    }
     const latest = thread.messages[thread.messages.length - 1];
     thread.latestMessage = latest.message;
     thread.latestTimestamp = latest.timestamp;
@@ -2467,17 +2616,17 @@ function getConciergeThreads(requestingRole) {
       }
     }
     thread.unreadCount = unread;
-    result.push(thread);
+    result.push({ thread, ms: lastMs });
   }
 
   result.sort((a, b) => {
-    if (!a.latestTimestamp && !b.latestTimestamp) return 0;
-    if (!a.latestTimestamp) return 1;
-    if (!b.latestTimestamp) return -1;
-    return new Date(b.latestTimestamp) - new Date(a.latestTimestamp);
+    if (!a.thread.latestTimestamp && !b.thread.latestTimestamp) return 0;
+    if (!a.thread.latestTimestamp) return 1;
+    if (!b.thread.latestTimestamp) return -1;
+    return b.ms - a.ms;
   });
 
-  return result;
+  return result.map(entry => entry.thread);
 }
 
 function getAllChats(role) {
@@ -2526,17 +2675,41 @@ function normalizeReviewProductId(rawPid) {
   return isBlend ? `${canonBase}-blend` : canonBase;
 }
 
+function normalizeReviewProductIdWithMap(rawPid, currentDb, aliasMap, memo) {
+  const pid = String(rawPid || '').trim();
+  if (!pid || isReservedProtoKey(pid)) return '';
+  if (memo && memo.has(pid)) return memo.get(pid);
+  const isBlend = /-blend$/i.test(pid);
+  const canonBase = resolveCanonicalSkuIdWithMap(pid, currentDb, aliasMap, { stripBlend: true });
+  const result = canonBase ? (isBlend ? `${canonBase}-blend` : canonBase) : pid;
+  if (memo) memo.set(pid, result);
+  return result;
+}
+
 function getProductReviews(productId) {
   const currentDb = loadDb();
+  const aliasMap = getProductAliasMap(currentDb);
+  const normMemo = new Map();
   const pid = String(productId || '').trim();
-  const canonicalPid = normalizeReviewProductId(pid) || pid;
-  const list = (currentDb.reviews || [])
-    .filter(r => {
-      const rPid = String(r.productId || '').trim();
-      return rPid === pid || rPid === canonicalPid || normalizeReviewProductId(rPid) === canonicalPid;
-    })
-    .slice()
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const canonicalPid = normalizeReviewProductIdWithMap(pid, currentDb, aliasMap, normMemo) || pid;
+  const reviews = currentDb.reviews || [];
+  const list = [];
+  for (let i = 0; i < reviews.length; i++) {
+    const r = reviews[i];
+    const rPid = String(r.productId || '').trim();
+    if (
+      rPid === pid ||
+      rPid === canonicalPid ||
+      normalizeReviewProductIdWithMap(rPid, currentDb, aliasMap, normMemo) === canonicalPid
+    ) {
+      list.push(r);
+    }
+  }
+  if (list.length > 1) {
+    const tsMap = new Map();
+    for (const r of list) tsMap.set(r, Date.parse(r.createdAt));
+    list.sort((a, b) => tsMap.get(b) - tsMap.get(a));
+  }
 
   const ratingBreakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
   let sum = 0;
@@ -3394,6 +3567,7 @@ function createAdminProduct(actorRole, payload = {}) {
   currentDb.products.push(record);
   if (!currentDb.stock) currentDb.stock = {};
   currentDb.stock[id] = stockVal;
+  notifyProductsMutated();
   saveDb();
 
   return {
@@ -3717,6 +3891,7 @@ function updateAdminProduct(actorRole, productId, payload = {}) {
   if (idx >= 0) currentDb.products[idx] = updated;
   else currentDb.products.push(updated);
 
+  notifyProductsMutated();
   saveDb();
   return stripProductInternalCosts({ ...updated, stock: nextStock }, actorRole);
 }
@@ -3836,6 +4011,7 @@ function archiveAdminProduct(actorRole, productId) {
   const idx = currentDb.products.findIndex(p => p && (p.id === cleanId || p.sku === cleanId));
   if (idx >= 0) currentDb.products[idx] = archivedRecord;
   else currentDb.products.push(archivedRecord);
+  notifyProductsMutated();
   saveDb();
   return archivedRecord;
 }
@@ -4032,13 +4208,14 @@ function createCustomer(actorRole, payload = {}) {
 
   const currentDb = loadDb();
   if (!currentDb.customerMeta || typeof currentDb.customerMeta !== 'object') currentDb.customerMeta = {};
-  const existing = getCustomers(actorRole).find(c => (email && c.email === email));
+  const customers = getCustomers(actorRole);
+  const existing = email ? customers.find(c => c.email === email) : null;
   const id = existing?.id || `cust_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
   const tags = Array.isArray(payload.tags)
     ? payload.tags.map(t => t.trim().slice(0, 40)).filter(Boolean).slice(0, 12)
     : [];
 
-  currentDb.customerMeta[id] = {
+  const metaRecord = {
     ...(currentDb.customerMeta[id] || {}),
     id,
     name: name || existing?.name || 'Atelier Patron',
@@ -4051,8 +4228,45 @@ function createCustomer(actorRole, payload = {}) {
     createdAt: existing?.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
+  currentDb.customerMeta[id] = metaRecord;
   saveDb();
-  return getCustomers(actorRole).find(c => c.id === id) || currentDb.customerMeta[id];
+  // Avoid redundant second getCustomers() pass when no phone/email cross-record merge can occur
+  const normPh = normalizeBdPhone(metaRecord.phone);
+  const phoneCollides = normPh.length >= 8 && customers.some(c => c.id !== id && normalizeBdPhone(c.phone) === normPh);
+  if (phoneCollides) {
+    return getCustomers(actorRole).find(c => c.id === id) || metaRecord;
+  }
+  const mergedTags = Array.from(new Set(tags.filter(Boolean)));
+  if (existing) {
+    return {
+      ...existing,
+      id: existing.id,
+      name: metaRecord.name,
+      email: metaRecord.email,
+      phone: metaRecord.phone,
+      city: metaRecord.city,
+      notes: metaRecord.notes,
+      tags: mergedTags,
+      source: existing.source,
+      createdAt: existing.createdAt
+    };
+  }
+  return {
+    id,
+    name: metaRecord.name,
+    email: metaRecord.email,
+    phone: metaRecord.phone,
+    city: metaRecord.city,
+    ordersCount: 0,
+    totalSpent: 0,
+    lastOrderAt: null,
+    subscribed: false,
+    consentedAt: null,
+    notes: metaRecord.notes,
+    tags: mergedTags,
+    source: metaRecord.source,
+    createdAt: metaRecord.createdAt
+  };
 }
 
 function updateCustomer(actorRole, customerId, payload = {}) {
@@ -4090,7 +4304,9 @@ function updateCustomer(actorRole, customerId, payload = {}) {
   assertNotReservedKey(cleanId, 'Customer ID');
   const currentDb = loadDb();
   if (!currentDb.customerMeta || typeof currentDb.customerMeta !== 'object') currentDb.customerMeta = {};
-  const existing = getCustomers(actorRole).find(c => c.id === cleanId || (c.email && c.email === cleanId.toLowerCase()));
+  const customers = getCustomers(actorRole);
+  const cleanIdLower = cleanId.toLowerCase();
+  const existing = customers.find(c => c.id === cleanId || (c.email && c.email === cleanIdLower));
   if (!existing && !hasOwn(currentDb.customerMeta, cleanId)) {
     const err = new Error('Customer not found');
     err.statusCode = 404;
@@ -4124,7 +4340,37 @@ function updateCustomer(actorRole, customerId, payload = {}) {
 
   currentDb.customerMeta[targetId] = nextMeta;
   saveDb();
-  return getCustomers(actorRole).find(c => c.id === targetId) || nextMeta;
+  if (!existing) return nextMeta;
+  // Avoid redundant second getCustomers() pass unless a field was cleared or may collide/merge with another record
+  const clearedField = (
+    (payload.name !== undefined && !nextMeta.name) ||
+    (payload.email !== undefined && !nextMeta.email) ||
+    (payload.phone !== undefined && !nextMeta.phone) ||
+    (payload.city !== undefined && !nextMeta.city)
+  );
+  const nextEmail = nextMeta.email || '';
+  const emailChanged = payload.email !== undefined && nextEmail !== (existing.email || '');
+  const nextNormPh = normalizeBdPhone(nextMeta.phone);
+  const phoneChanged = payload.phone !== undefined && nextNormPh !== normalizeBdPhone(existing.phone);
+  const hasCollision = (
+    (emailChanged && nextEmail && customers.some(c => c.id !== targetId && c.email === nextEmail)) ||
+    (phoneChanged && nextNormPh.length >= 8 && customers.some(c => c.id !== targetId && normalizeBdPhone(c.phone) === nextNormPh))
+  );
+  if (clearedField || hasCollision) {
+    return getCustomers(actorRole).find(c => c.id === targetId) || nextMeta;
+  }
+  const nextTags = Array.isArray(nextMeta.tags)
+    ? Array.from(new Set(nextMeta.tags.filter(Boolean)))
+    : (existing.tags || []);
+  return {
+    ...existing,
+    ...(nextMeta.name ? { name: nextMeta.name } : {}),
+    ...(nextMeta.email ? { email: nextMeta.email } : {}),
+    ...(nextMeta.phone ? { phone: nextMeta.phone } : {}),
+    ...(nextMeta.city ? { city: nextMeta.city } : {}),
+    notes: nextMeta.notes !== undefined ? nextMeta.notes : (existing.notes || ''),
+    tags: nextTags
+  };
 }
 
 function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
@@ -4334,14 +4580,7 @@ if (typeof setInterval !== 'undefined') {
   const sessionCleanupTimer = setInterval(() => {
     try {
       if (!db || !db.sessions) return;
-      const now = Date.now();
-      let changed = false;
-      for (const [token, session] of Object.entries(db.sessions)) {
-        if (session.expiresAt < now) {
-          delete db.sessions[token];
-          changed = true;
-        }
-      }
+      const changed = evictExpiredAndCapSessions(db.sessions, Date.now(), { force: true });
       if (changed) saveDb();
     } catch (e) {}
   }, 60 * 60 * 1000); // Hourly
