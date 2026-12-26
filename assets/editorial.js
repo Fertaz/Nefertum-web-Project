@@ -174,10 +174,10 @@ function saveCart() {
   try {
     localStorage.setItem('nefertum:cart', JSON.stringify(STATE.cart));
   } catch (_) {}
-  if (!isHydratingCloudCart && window.NefertumFirebase?.getCurrentPatron()) {
+  if (!isHydratingCloudCart && window.NefertumFirebase?.getCurrentPatron?.()) {
     clearTimeout(cloudCartSyncTimer);
     cloudCartSyncTimer = setTimeout(() => {
-      window.NefertumFirebase.syncCartToCloud(STATE.cart).catch(err => {
+      window.NefertumFirebase.syncCartToCloud?.(STATE.cart)?.catch?.(err => {
         if (window.NefertumFirebase.isQuotaExceededError?.(err)) {
           showToast('Cloud sync quota reached for today — saved locally.');
         }
@@ -1232,15 +1232,20 @@ function renderCartDrawer() {
     }
 
     const submitBtn = document.getElementById('btn-place-order');
+    if (submitBtn?.disabled) return;
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Confirming order…';
     }
 
+    let orderSucceeded = false;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           customerName: name,
           phone,
@@ -1271,17 +1276,14 @@ function renderCartDrawer() {
       const data = await res.json();
       if (!res.ok) {
         if (errBox) errBox.innerHTML = `<div class="s-alert s-alert--error">${escapeHtml(data.error || 'Could not place order')}</div>`;
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = `Confirm Order · ${formatBdt(totals.finalTotal)}`;
-        }
         return;
       }
 
+      orderSucceeded = true;
       const placedOrder = data.order;
       // Sync to Firestore when patron is signed in with Firebase Auth
-      if (window.NefertumFirebase?.getCurrentPatron()) {
-        window.NefertumFirebase.createCloudOrder({
+      if (window.NefertumFirebase?.getCurrentPatron?.()) {
+        window.NefertumFirebase.createCloudOrder?.({
           orderId: placedOrder.orderId,
           customerName: name,
           phone,
@@ -1297,13 +1299,13 @@ function renderCartDrawer() {
           deliveryCost: placedOrder.deliveryCost ?? 0,
           finalTotal: placedOrder.finalTotal ?? totals.finalTotal,
           items: placedOrder.items || STATE.cart
-        }).catch(() => {});
+        })?.catch?.(() => {});
         window.NefertumFirebase.updateUserProfilePreferences?.({
           phone,
           preferredAddress: address,
           preferredCity: city,
           preferredZone: STATE.deliveryZone
-        }).catch(() => {});
+        })?.catch?.(() => {});
       }
       // Sync to localStorage & BroadcastChannel for /admin live sync
       try {
@@ -1325,9 +1327,15 @@ function renderCartDrawer() {
       updateBagHeaderCount();
       renderCartDrawer();
       showToast(`Order ${placedOrder.orderId} confirmed!`);
-    } catch (_) {
-      if (errBox) errBox.innerHTML = '<div class="s-alert s-alert--error">Network error placing order. Please try again.</div>';
-      if (submitBtn) {
+    } catch (err) {
+      const msg = err?.name === 'AbortError'
+        ? 'Order request timed out. Please check your connection and try again.'
+        : 'Network error placing order. Please try again.';
+      if (errBox) errBox.innerHTML = `<div class="s-alert s-alert--error">${escapeHtml(msg)}</div>`;
+      showToast(msg);
+    } finally {
+      clearTimeout(timeoutId);
+      if (!orderSucceeded && submitBtn) {
         submitBtn.disabled = false;
         submitBtn.textContent = `Confirm Order · ${formatBdt(totals.finalTotal)}`;
       }
@@ -1662,13 +1670,18 @@ async function renderAuthModal() {
     document.getElementById('btn-google-signin')?.addEventListener('click', async e => {
       const btn = e.currentTarget;
       const fb = document.getElementById('google-auth-feedback');
-      if (!window.NefertumFirebase?.signInWithGoogle) {
-        if (fb) fb.innerHTML = '<div class="s-alert s-alert--error">Cloud sign-in is still initializing. Please try again in a moment.</div>';
-        return;
-      }
       btn.disabled = true;
       btn.textContent = 'Opening Google Sign-In…';
       try {
+        if (!window.NefertumFirebase?.signInWithGoogle && typeof window.__loadNefertumFirebase === 'function') {
+          await window.__loadNefertumFirebase();
+        }
+        if (!window.NefertumFirebase?.signInWithGoogle) {
+          if (fb) fb.innerHTML = '<div class="s-alert s-alert--error">Cloud sign-in is unavailable right now. Please try again in a moment.</div>';
+          btn.disabled = false;
+          btn.textContent = 'Continue with Google';
+          return;
+        }
         const patron = await window.NefertumFirebase.signInWithGoogle();
         handleFirebaseAuthUpdate(patron);
         showToast(`Welcome, ${patron.displayName}`);
@@ -1676,7 +1689,7 @@ async function renderAuthModal() {
       } catch (err) {
         const msg = err?.code === 'auth/popup-closed-by-user'
           ? 'Sign-in popup closed before completion.'
-          : (window.NefertumFirebase.isQuotaExceededError?.(err)
+          : (window.NefertumFirebase?.isQuotaExceededError?.(err)
             ? 'Daily cloud quota reached. Please try again tomorrow.'
             : (err?.message || 'Unable to sign in with Google.'));
         if (fb) fb.innerHTML = `<div class="s-alert s-alert--error">${escapeHtml(msg)}</div>`;
@@ -2167,7 +2180,9 @@ function initConciergeWidget() {
     msgsEl.scrollTop = msgsEl.scrollHeight;
   };
 
+  let conciergeRenderSeq = 0;
   const renderConciergeBody = async () => {
+    const mySeq = ++conciergeRenderSeq;
     stopPanelConciergeSubscription();
     const user = STATE.currentUser;
     if (!user) {
@@ -2194,6 +2209,7 @@ function initConciergeWidget() {
         <button class="s-btn s-btn--ink" type="submit" style="height:40px;padding:0 16px">Send</button>
       </form>
     `;
+    const formEl = document.getElementById('customer-concierge-form');
 
     const isFirebaseUser = user.provider === 'firebase';
     if (isFirebaseUser && window.NefertumFirebase?.subscribeConciergeMessages) {
@@ -2201,16 +2217,23 @@ function initConciergeWidget() {
       panelConciergeUnsub = window.NefertumFirebase.subscribeConciergeMessages(msgs => {
         renderPanelMsgs(msgs);
       });
-      document.getElementById('customer-concierge-form')?.addEventListener('submit', async ev => {
+      formEl?.addEventListener('submit', async ev => {
         ev.preventDefault();
+        if (formEl.dataset.submitting === '1') return;
         const input = document.getElementById('customer-concierge-input');
+        const submitBtn = formEl.querySelector('button[type="submit"]');
         const text = input?.value.trim();
         if (!text) return;
-        input.value = '';
+        formEl.dataset.submitting = '1';
+        if (submitBtn) submitBtn.disabled = true;
         try {
           await window.NefertumFirebase.sendConciergeMessage(text);
+          input.value = '';
         } catch (_) {
           showToast('Unable to send message right now.');
+        } finally {
+          delete formEl.dataset.submitting;
+          if (submitBtn) submitBtn.disabled = false;
         }
       });
       return;
@@ -2220,37 +2243,56 @@ function initConciergeWidget() {
       try {
         const res = await fetch('/api/chat');
         const data = await res.json();
+        if (mySeq !== conciergeRenderSeq) return;
         if (res.ok) {
           renderPanelMsgs(data.messages || []);
         } else {
           msgsEl.innerHTML = '<p style="margin:0;font-size:13px;color:var(--danger)">Please sign in again to access concierge messages.</p>';
         }
       } catch (_) {
+        if (mySeq !== conciergeRenderSeq) return;
         msgsEl.innerHTML = '<p style="margin:0;font-size:13px;color:var(--danger)">Could not load concierge messages.</p>';
       }
     };
 
     await loadServerChat();
-    document.getElementById('customer-concierge-form')?.addEventListener('submit', async ev => {
+    if (mySeq !== conciergeRenderSeq || !formEl?.isConnected) return;
+    formEl.addEventListener('submit', async ev => {
       ev.preventDefault();
+      if (formEl.dataset.submitting === '1') return;
       const input = document.getElementById('customer-concierge-input');
+      const submitBtn = formEl.querySelector('button[type="submit"]');
       const text = input?.value.trim();
       if (!text) return;
-      input.value = '';
+
+      formEl.dataset.submitting = '1';
+      if (submitBtn) submitBtn.disabled = true;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
       try {
         const postRes = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text })
+          body: JSON.stringify({ message: text }),
+          signal: controller.signal
         });
         if (postRes.ok) {
+          input.value = '';
           broadcastSync({ type: 'NEW_CHAT_MESSAGE', customerId: user.id });
           await loadServerChat();
         } else {
           showToast('Unable to send message right now.');
         }
-      } catch (_) {
-        showToast('Network error sending message.');
+      } catch (err) {
+        if (err?.name === 'AbortError') {
+          showToast('Request timed out. Your message was kept — please try again.');
+        } else {
+          showToast('Network error sending message.');
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        delete formEl.dataset.submitting;
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
   };
@@ -2555,7 +2597,7 @@ function bootstrapStorefront() {
       };
 
       if (window.NefertumFirebase?.getCurrentPatron?.()) {
-        window.NefertumFirebase.submitCloudCommission({
+        window.NefertumFirebase.submitCloudCommission?.({
           patronName: name,
           phone,
           email,
@@ -2563,7 +2605,7 @@ function bootstrapStorefront() {
           occasion,
           inscription,
           notes: notesPref
-        }).catch(() => {});
+        })?.catch?.(() => {});
       }
 
       try {

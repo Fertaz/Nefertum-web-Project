@@ -1306,7 +1306,84 @@
     </div>
   </div>
 
-  <script type="module" src="./assets/firebase-client.bundle.js"></script>
+  <script type="module">
+    (() => {
+      let loadPromise = null;
+      const hasRealFirebase = () =>
+        Boolean(window.NefertumFirebase && typeof window.NefertumFirebase.signInWithGoogle === 'function' && !window.NefertumFirebase.__isStub);
+
+      window.__loadNefertumFirebase = () => {
+        if (hasRealFirebase()) return Promise.resolve(window.NefertumFirebase);
+        if (loadPromise) return loadPromise;
+        loadPromise = import('./assets/firebase-client.bundle.js')
+          .then(mod => window.NefertumFirebase || mod?.NefertumFirebase || null)
+          .catch(err => {
+            loadPromise = null;
+            throw err;
+          });
+        return loadPromise;
+      };
+
+      async function hasPersistedFirebaseAuthHint() {
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('firebase:authUser:')) return true;
+          }
+        } catch (_) {}
+        try {
+          if (typeof indexedDB !== 'undefined' && typeof indexedDB.databases === 'function') {
+            const dbs = await indexedDB.databases();
+            if (!dbs.some(d => d && d.name === 'firebaseLocalStorageDb')) return false;
+            return await new Promise(resolve => {
+              let settled = false;
+              const done = v => { if (!settled) { settled = true; resolve(v); } };
+              const timer = setTimeout(() => done(false), 1500);
+              try {
+                const req = indexedDB.open('firebaseLocalStorageDb');
+                req.onerror = () => { clearTimeout(timer); done(false); };
+                req.onsuccess = () => {
+                  clearTimeout(timer);
+                  const db = req.result;
+                  try {
+                    if (!db.objectStoreNames.contains('firebaseLocalStorage')) {
+                      db.close();
+                      return done(false);
+                    }
+                    const tx = db.transaction('firebaseLocalStorage', 'readonly');
+                    const countReq = tx.objectStore('firebaseLocalStorage').count();
+                    countReq.onsuccess = () => { db.close(); done(countReq.result > 0); };
+                    countReq.onerror = () => { db.close(); done(false); };
+                  } catch (_) {
+                    try { db.close(); } catch (__) {}
+                    done(false);
+                  }
+                };
+              } catch (_) {
+                clearTimeout(timer);
+                done(false);
+              }
+            });
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      const scheduleHintCheck = () => {
+        hasPersistedFirebaseAuthHint().then(hint => {
+          if (hint && !hasRealFirebase()) {
+            window.__loadNefertumFirebase().catch(() => {});
+          }
+        }).catch(() => {});
+      };
+
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(scheduleHintCheck, { timeout: 2000 });
+      } else {
+        setTimeout(scheduleHintCheck, 200);
+      }
+    })();
+  </script>
   <script type="module" src="./assets/editorial.js"></script>
   <script type="module" src="./assets/explore.js"></script>
   <script type="module" src="./assets/rubber-segments.bundle.js"></script>
