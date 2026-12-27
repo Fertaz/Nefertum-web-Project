@@ -1131,12 +1131,173 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
+      // Opt-in pagination / summary / since helpers (100% backward compatible when params omitted)
+      const OPTIN_DEFAULT_LIMIT = 50;
+      const OPTIN_MAX_LIMIT = 500;
+
+      function parseOptInPagination(searchParams) {
+        const hasPage = searchParams.has('page');
+        const hasLimit = searchParams.has('limit');
+        if (!hasPage && !hasLimit) return null;
+        const rawLimit = hasLimit ? Number.parseInt(searchParams.get('limit'), 10) : NaN;
+        const rawPage = hasPage ? Number.parseInt(searchParams.get('page'), 10) : NaN;
+        const limit = Number.isFinite(rawLimit) ? Math.min(OPTIN_MAX_LIMIT, Math.max(1, rawLimit)) : OPTIN_DEFAULT_LIMIT;
+        const page = Number.isFinite(rawPage) ? Math.max(1, rawPage) : 1;
+        return { page, limit };
+      }
+
+      function parseOptInQuery(searchParams) {
+        const raw = searchParams.get('q');
+        if (raw === null) return '';
+        return String(raw).trim().toLowerCase().slice(0, 120);
+      }
+
+      function isTruthyQueryFlag(val) {
+        if (val === null || val === undefined) return false;
+        const s = String(val).trim().toLowerCase();
+        return s === '1' || s === 'true' || s === 'yes';
+      }
+
+      function parseOptInSince(searchParams) {
+        if (!searchParams.has('since')) return { present: false, invalid: false, ms: NaN };
+        const raw = String(searchParams.get('since') || '').trim();
+        if (!raw) return { present: false, invalid: false, ms: NaN };
+        const ms = Date.parse(raw);
+        if (!Number.isFinite(ms)) return { present: true, invalid: true, ms: NaN };
+        return { present: true, invalid: false, ms };
+      }
+
+      function matchesSearchFields(query, fields) {
+        if (!query) return true;
+        for (let i = 0; i < fields.length; i++) {
+          const val = fields[i];
+          if (val !== undefined && val !== null && String(val).toLowerCase().includes(query)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function paginateOptInList(items, pagination) {
+        const total = items.length;
+        const { page, limit } = pagination;
+        const totalPages = Math.ceil(total / limit);
+        const offset = (page - 1) * limit;
+        return {
+          items: items.slice(offset, offset + limit),
+          pagination: {
+            page,
+            limit,
+            total,
+            totalPages,
+            hasMore: page < totalPages
+          }
+        };
+      }
+
+      function summarizeThread(thread) {
+        const msgs = Array.isArray(thread.messages) ? thread.messages : [];
+        return {
+          customerId: thread.customerId,
+          customerName: thread.customerName,
+          customerEmail: thread.customerEmail,
+          customerCity: thread.customerCity,
+          customerPhone: thread.customerPhone,
+          latestMessage: thread.latestMessage,
+          latestTimestamp: thread.latestTimestamp,
+          unreadCount: thread.unreadCount,
+          messageCount: msgs.length,
+          lastMessage: msgs.length > 0 ? msgs[msgs.length - 1] : null
+        };
+      }
+
+      function summarizeAdminChats(chats) {
+        const byCustomer = new Map();
+        for (let i = 0; i < chats.length; i++) {
+          const c = chats[i];
+          if (!c) continue;
+          const key = c.customerId || (c.orderId ? `order:${c.orderId}` : (c.senderId || c.userId || `unknown:${i}`));
+          let group = byCustomer.get(key);
+          if (!group) {
+            group = {
+              customerId: c.customerId || null,
+              orderId: c.orderId || null,
+              messageCount: 0,
+              unreadCount: 0,
+              latestTimestamp: '',
+              latestMessage: '',
+              lastMessage: null,
+              _messages: []
+            };
+            byCustomer.set(key, group);
+          }
+          group.messageCount++;
+          if (c.orderId && !group.orderId) group.orderId = c.orderId;
+          group._messages.push(c);
+        }
+        const result = [];
+        for (const group of byCustomer.values()) {
+          const msgs = group._messages;
+          msgs.sort((a, b) => (Date.parse(a.timestamp) || 0) - (Date.parse(b.timestamp) || 0));
+          const last = msgs[msgs.length - 1] || null;
+          let unread = 0;
+          for (let i = msgs.length - 1; i >= 0; i--) {
+            if (msgs[i].senderRole === 'customer') unread++;
+            else break;
+          }
+          result.push({
+            customerId: group.customerId,
+            orderId: group.orderId,
+            messageCount: group.messageCount,
+            unreadCount: unread,
+            latestTimestamp: last ? (last.timestamp || '') : '',
+            latestMessage: last ? (last.message || '') : '',
+            lastMessage: last
+          });
+        }
+        result.sort((a, b) => (Date.parse(b.latestTimestamp) || 0) - (Date.parse(a.latestTimestamp) || 0));
+        return result;
+      }
+
+      function sendOptInJsonWithEtag(payload, scopeKey = '') {
+        const body = JSON.stringify(payload);
+        const etag = `W/"${require('crypto').createHash('sha1').update(scopeKey).update('\0').update(body).digest('base64url')}"`;
+        const ifNoneMatch = String(req.headers['if-none-match'] || '').trim();
+        if (ifNoneMatch) {
+          const candidates = ifNoneMatch.split(',').map(s => s.trim());
+          const strongTag = etag.replace(/^W\//, '');
+          if (candidates.includes('*') || candidates.includes(etag) || candidates.includes(strongTag)) {
+            res.writeHead(304, {
+              ETag: etag,
+              ...getSecurityHeaders(req, { noStore: true })
+            });
+            return res.end();
+          }
+        }
+        return sendJson(res, 200, payload, { ETag: etag });
+      }
+
       // 6. Orders: List & Create
       if (cleanUrl === '/api/orders' && req.method === 'GET') {
         const session = requireAuth(req, res);
         if (!session) return;
         const orders = db.getOrders(session.userId, session.role);
-        return sendJson(res, 200, { ok: true, orders });
+        const urlObj = parseApiUrl(req, safeHost);
+        const pagination = parseOptInPagination(urlObj.searchParams);
+        const q = parseOptInQuery(urlObj.searchParams);
+        if (!pagination && !q) {
+          return sendJson(res, 200, { ok: true, orders });
+        }
+        const filtered = q
+          ? orders.filter(o => o && matchesSearchFields(q, [
+              o.orderId, o.id, o.customerName, o.phone, o.city, o.status, o.paymentMethod, o.couponCode
+            ]))
+          : orders;
+        if (pagination) {
+          const paged = paginateOptInList(filtered, pagination);
+          return sendJson(res, 200, { ok: true, orders: paged.items, pagination: paged.pagination });
+        }
+        return sendJson(res, 200, { ok: true, orders: filtered });
       }
 
       if (cleanUrl === '/api/orders' && req.method === 'POST') {
@@ -1241,8 +1402,74 @@ const server = http.createServer(async (req, res) => {
       if (cleanUrl === '/api/chat/threads' && req.method === 'GET') {
         const session = requireRole(req, res, ['worker', 'admin']);
         if (!session) return;
-        const threads = db.getConciergeThreads(session.role);
-        return sendJson(res, 200, { ok: true, threads });
+        const urlObj = parseApiUrl(req, safeHost);
+        const pagination = parseOptInPagination(urlObj.searchParams);
+        const q = parseOptInQuery(urlObj.searchParams);
+        const isSummary = isTruthyQueryFlag(urlObj.searchParams.get('summary'));
+        const sinceInfo = parseOptInSince(urlObj.searchParams);
+        if (sinceInfo.invalid) {
+          return sendJson(res, 400, { ok: false, error: 'Invalid since timestamp' });
+        }
+        const rawThreads = db.getConciergeThreads(session.role);
+        if (!pagination && !q && !isSummary && !sinceInfo.present) {
+          return sendJson(res, 200, { ok: true, threads: rawThreads });
+        }
+        let maxLatestMs = NaN;
+        let latestTimestamp = '';
+        for (let i = 0; i < rawThreads.length; i++) {
+          const ts = rawThreads[i]?.latestTimestamp || '';
+          const ms = ts ? Date.parse(ts) : NaN;
+          if (Number.isFinite(ms) && (!Number.isFinite(maxLatestMs) || ms > maxLatestMs)) {
+            maxLatestMs = ms;
+            latestTimestamp = ts;
+          }
+        }
+        let list = rawThreads;
+        if (sinceInfo.present) {
+          list = list.filter(t => {
+            const ms = Date.parse(t?.latestTimestamp || '');
+            return Number.isFinite(ms) && ms > sinceInfo.ms;
+          });
+        }
+        if (q) {
+          list = list.filter(t => t && matchesSearchFields(q, [
+            t.customerId, t.customerName, t.customerEmail, t.customerPhone, t.customerCity, t.latestMessage
+          ]));
+        }
+        if (isSummary) {
+          list = list.map(summarizeThread);
+        }
+        const useEtag = isSummary || sinceInfo.present;
+        if (sinceInfo.present && list.length === 0) {
+          const emptyPayload = {
+            ok: true,
+            threads: [],
+            unchanged: true,
+            latestTimestamp: latestTimestamp || null,
+            ...(pagination ? { pagination: paginateOptInList([], pagination).pagination } : {})
+          };
+          return sendOptInJsonWithEtag(emptyPayload, session.role);
+        }
+        let payload;
+        if (pagination) {
+          const paged = paginateOptInList(list, pagination);
+          payload = {
+            ok: true,
+            threads: paged.items,
+            ...(sinceInfo.present ? { unchanged: false, latestTimestamp: latestTimestamp || null } : {}),
+            pagination: paged.pagination
+          };
+        } else {
+          payload = {
+            ok: true,
+            threads: list,
+            ...(sinceInfo.present ? { unchanged: false, latestTimestamp: latestTimestamp || null } : {})
+          };
+        }
+        if (useEtag) {
+          return sendOptInJsonWithEtag(payload, session.role);
+        }
+        return sendJson(res, 200, payload);
       }
 
       // 9b. Customer & Staff Concierge Chat: GET & POST /api/chat
@@ -1338,7 +1565,32 @@ const server = http.createServer(async (req, res) => {
         const session = requireRole(req, res, ['worker', 'admin']);
         if (!session) return;
         const chats = db.getAllChats(session.role);
-        return sendJson(res, 200, { chats });
+        const urlObj = parseApiUrl(req, safeHost);
+        const pagination = parseOptInPagination(urlObj.searchParams);
+        const q = parseOptInQuery(urlObj.searchParams);
+        const isSummary = isTruthyQueryFlag(urlObj.searchParams.get('summary'));
+        if (!pagination && !q && !isSummary) {
+          return sendJson(res, 200, { chats });
+        }
+        let list = isSummary ? summarizeAdminChats(chats) : chats;
+        if (q) {
+          list = isSummary
+            ? list.filter(g => g && matchesSearchFields(q, [
+                g.customerId, g.orderId, g.latestMessage, g.lastMessage?.senderName
+              ]))
+            : list.filter(c => c && matchesSearchFields(q, [
+                c.id, c.customerId, c.orderId, c.senderName, c.senderRole, c.message
+              ]));
+        }
+        if (pagination) {
+          const paged = paginateOptInList(list, pagination);
+          return sendJson(res, 200, {
+            chats: paged.items,
+            ...(isSummary ? { summary: true } : {}),
+            pagination: paged.pagination
+          });
+        }
+        return sendJson(res, 200, { chats: list, ...(isSummary ? { summary: true } : {}) });
       }
 
       // 11. Admin User Management: GET /api/admin/users
@@ -1346,7 +1598,20 @@ const server = http.createServer(async (req, res) => {
         const session = requireRole(req, res, ['admin']);
         if (!session) return;
         const users = db.getUsers();
-        return sendJson(res, 200, { users });
+        const urlObj = parseApiUrl(req, safeHost);
+        const pagination = parseOptInPagination(urlObj.searchParams);
+        const q = parseOptInQuery(urlObj.searchParams);
+        if (!pagination && !q) {
+          return sendJson(res, 200, { users });
+        }
+        const filtered = q
+          ? users.filter(u => u && matchesSearchFields(q, [u.id, u.name, u.email, u.phone, u.role]))
+          : users;
+        if (pagination) {
+          const paged = paginateOptInList(filtered, pagination);
+          return sendJson(res, 200, { users: paged.items, pagination: paged.pagination });
+        }
+        return sendJson(res, 200, { users: filtered });
       }
 
       // 12. Admin Assign/Revoke Worker Role: PUT /api/admin/users/:id/role
@@ -1383,7 +1648,22 @@ const server = http.createServer(async (req, res) => {
           const session = requireRole(req, res, ['worker', 'admin']);
           if (!session) return;
           const products = db.listAdminProducts(session.role);
-          return sendJson(res, 200, { ok: true, products });
+          const urlObj = parseApiUrl(req, safeHost);
+          const pagination = parseOptInPagination(urlObj.searchParams);
+          const q = parseOptInQuery(urlObj.searchParams);
+          if (!pagination && !q) {
+            return sendJson(res, 200, { ok: true, products });
+          }
+          const filtered = q
+            ? products.filter(p => p && matchesSearchFields(q, [
+                p.id, p.sku, p.name, p.brand, p.range, p.category, p.status
+              ]))
+            : products;
+          if (pagination) {
+            const paged = paginateOptInList(filtered, pagination);
+            return sendJson(res, 200, { ok: true, products: paged.items, pagination: paged.pagination });
+          }
+          return sendJson(res, 200, { ok: true, products: filtered });
         }
         if (req.method === 'POST') {
           const session = requireRole(req, res, ['admin']);
@@ -1417,7 +1697,23 @@ const server = http.createServer(async (req, res) => {
         if (!session) return;
         if (req.method === 'GET') {
           const customers = db.getCustomers(session.role);
-          return sendJson(res, 200, { ok: true, customers });
+          const urlObj = parseApiUrl(req, safeHost);
+          const pagination = parseOptInPagination(urlObj.searchParams);
+          const q = parseOptInQuery(urlObj.searchParams);
+          if (!pagination && !q) {
+            return sendJson(res, 200, { ok: true, customers });
+          }
+          const filtered = q
+            ? customers.filter(c => c && matchesSearchFields(q, [
+                c.id, c.name, c.email, c.phone, c.city, c.notes, c.source,
+                Array.isArray(c.tags) ? c.tags.join(' ') : ''
+              ]))
+            : customers;
+          if (pagination) {
+            const paged = paginateOptInList(filtered, pagination);
+            return sendJson(res, 200, { ok: true, customers: paged.items, pagination: paged.pagination });
+          }
+          return sendJson(res, 200, { ok: true, customers: filtered });
         }
         if (req.method === 'POST') {
           const body = await readBody(req);
@@ -1540,7 +1836,22 @@ const server = http.createServer(async (req, res) => {
         const session = requireRole(req, res, ['worker', 'admin']);
         if (!session) return;
         const reviews = db.getAllReviews(session.role);
-        return sendJson(res, 200, { ok: true, reviews });
+        const urlObj = parseApiUrl(req, safeHost);
+        const pagination = parseOptInPagination(urlObj.searchParams);
+        const q = parseOptInQuery(urlObj.searchParams);
+        if (!pagination && !q) {
+          return sendJson(res, 200, { ok: true, reviews });
+        }
+        const filtered = q
+          ? reviews.filter(r => r && matchesSearchFields(q, [
+              r.id, r.productId, r.authorName, r.customerName, r.city, r.title, r.comment, r.body, r.format, r.formatPurchased
+            ]))
+          : reviews;
+        if (pagination) {
+          const paged = paginateOptInList(filtered, pagination);
+          return sendJson(res, 200, { ok: true, reviews: paged.items, pagination: paged.pagination });
+        }
+        return sendJson(res, 200, { ok: true, reviews: filtered });
       }
 
       const adminReviewDeleteMatch = cleanUrl.match(/^\/api\/admin\/reviews\/([^/]+)$/);
