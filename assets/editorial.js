@@ -349,21 +349,37 @@ document.addEventListener('nefertum:intro-complete', () => {
   }
 });
 
+const FOCUSABLE_DESCENDANT_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])'
+].join(', ');
+
+function isFocusableNodeVisible(el) {
+  if (!el || typeof el.focus !== 'function' || el.disabled || el.hidden) return false;
+  if (el.closest('[hidden], [inert]')) return false;
+  if (el.style?.display === 'none' || el.style?.visibility === 'hidden') return false;
+  if (el.offsetParent !== null) return true;
+  if (el.getClientRects().length === 0) return false;
+  const style = window.getComputedStyle(el);
+  return style.display !== 'none' && style.visibility !== 'hidden';
+}
+
 function getFocusableDescendants(container) {
   if (!container) return [];
-  const selector = [
-    'a[href]',
-    'button:not([disabled])',
-    'input:not([disabled]):not([type="hidden"])',
-    'select:not([disabled])',
-    'textarea:not([disabled])',
-    '[tabindex]:not([tabindex="-1"])'
-  ].join(', ');
-  return Array.from(container.querySelectorAll(selector)).filter(el => {
-    if (el.closest('[hidden], [inert]')) return false;
-    const style = window.getComputedStyle(el);
-    return style.display !== 'none' && style.visibility !== 'hidden';
-  });
+  return Array.from(container.querySelectorAll(FOCUSABLE_DESCENDANT_SELECTOR)).filter(isFocusableNodeVisible);
+}
+
+function getFirstFocusableDescendant(container) {
+  if (!container) return null;
+  const nodes = container.querySelectorAll(FOCUSABLE_DESCENDANT_SELECTOR);
+  for (let i = 0; i < nodes.length; i++) {
+    if (isFocusableNodeVisible(nodes[i])) return nodes[i];
+  }
+  return null;
 }
 
 const modalA11yStack = [];
@@ -387,15 +403,8 @@ function activateModalA11y(container, { initialFocus, isTopmost } = {}) {
   const focusInitial = () => {
     if (!active || !checkTopmost()) return;
     let target = typeof initialFocus === 'function' ? initialFocus() : initialFocus;
-    if (
-      !target ||
-      typeof target.focus !== 'function' ||
-      target.disabled ||
-      target.closest('[hidden], [inert]') ||
-      window.getComputedStyle(target).display === 'none' ||
-      window.getComputedStyle(target).visibility === 'hidden'
-    ) {
-      target = getFocusableDescendants(container)[0] || container;
+    if (!isFocusableNodeVisible(target)) {
+      target = getFirstFocusableDescendant(container) || container;
     }
     if (target === container && !container.hasAttribute('tabindex')) {
       container.setAttribute('tabindex', '-1');
@@ -1516,6 +1525,8 @@ function handleFirebaseAuthUpdate(patron) {
     firebaseCartUnsub = null;
   }
   stopFirebaseConciergeSubscription();
+  patronOrdersInFlight = null;
+  patronOrdersFetchKey = null;
 
   if (patron) {
     STATE.currentUser = {
@@ -1600,9 +1611,37 @@ async function fetchCurrentUser() {
   }
 }
 
+let patronOrdersInFlight = null;
+let patronOrdersFetchKey = null;
+let authModalRenderSeq = 0;
+const CONCIERGE_INITIAL_WINDOW = 50;
+const CONCIERGE_WINDOW_STEP = 50;
+
+function fetchPatronOrdersDeduped(userKey) {
+  if (patronOrdersInFlight && patronOrdersFetchKey === userKey) {
+    return patronOrdersInFlight;
+  }
+  patronOrdersFetchKey = userKey;
+  const req = fetch('/api/orders?limit=10')
+    .then(async res => {
+      if (!res.ok) throw new Error('Could not load order history.');
+      const data = await res.json();
+      return Array.isArray(data.orders) ? data.orders : [];
+    })
+    .finally(() => {
+      if (patronOrdersInFlight === req) {
+        patronOrdersInFlight = null;
+        patronOrdersFetchKey = null;
+      }
+    });
+  patronOrdersInFlight = req;
+  return req;
+}
+
 async function renderAuthModal() {
   const body = document.getElementById('auth-modal-body');
   if (!body) return;
+  const renderSeq = ++authModalRenderSeq;
   stopFirebaseConciergeSubscription();
 
   if (!STATE.currentUser) {
@@ -1672,7 +1711,9 @@ async function renderAuthModal() {
         const patron = await window.NefertumFirebase.signInWithGoogle();
         handleFirebaseAuthUpdate(patron);
         showToast(`Welcome, ${patron.displayName}`);
-        renderAuthModal();
+        if (!document.getElementById('modal-auth')?.classList.contains('is-open')) {
+          renderAuthModal();
+        }
       } catch (err) {
         const msg = err?.code === 'auth/popup-closed-by-user'
           ? 'Sign-in popup closed before completion.'
@@ -1748,10 +1789,22 @@ async function renderAuthModal() {
     <div id="account-portal-pane"><p style="color:var(--muted);font-size:13.5px">Loading…</p></div>
   `;
 
-  document.getElementById('acc-tab-orders')?.addEventListener('click', () => { STATE.accountTab = 'orders'; renderAuthModal(); });
-  document.getElementById('acc-tab-chat')?.addEventListener('click', () => { STATE.accountTab = 'chat'; renderAuthModal(); });
+  document.getElementById('acc-tab-orders')?.addEventListener('click', () => {
+    const paneEl = document.getElementById('account-portal-pane');
+    if (STATE.accountTab === 'orders' && paneEl?.dataset.state !== 'error') return;
+    STATE.accountTab = 'orders';
+    renderAuthModal();
+  });
+  document.getElementById('acc-tab-chat')?.addEventListener('click', () => {
+    const paneEl = document.getElementById('account-portal-pane');
+    if (STATE.accountTab === 'chat' && paneEl?.dataset.state !== 'error') return;
+    STATE.accountTab = 'chat';
+    renderAuthModal();
+  });
   document.getElementById('btn-patron-logout')?.addEventListener('click', async () => {
     stopFirebaseConciergeSubscription();
+    patronOrdersInFlight = null;
+    patronOrdersFetchKey = null;
     if (isFirebaseUser && window.NefertumFirebase?.signOutPatron) {
       await window.NefertumFirebase.signOutPatron().catch(() => {});
     } else {
@@ -1772,10 +1825,11 @@ async function renderAuthModal() {
       if (isFirebaseUser && window.NefertumFirebase?.listMyOrders) {
         orders = await window.NefertumFirebase.listMyOrders();
       } else {
-        const res = await fetch('/api/orders');
-        const data = await res.json();
-        orders = data.orders || [];
+        const userKey = String(STATE.currentUser.id || STATE.currentUser.email || 'local');
+        orders = await fetchPatronOrdersDeduped(userKey);
       }
+      if (renderSeq !== authModalRenderSeq || !pane.isConnected) return;
+      pane.dataset.state = 'ready';
       if (!orders.length) {
         pane.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">You have no orders recorded yet. Orders placed while signed in sync here automatically.</p>';
       } else {
@@ -1795,25 +1849,64 @@ async function renderAuthModal() {
         </div>`;
       }
     } catch (err) {
+      if (renderSeq !== authModalRenderSeq || !pane.isConnected) return;
+      pane.dataset.state = 'error';
       const msg = window.NefertumFirebase?.isQuotaExceededError?.(err)
         ? 'Daily cloud read quota reached. Orders will refresh tomorrow.'
         : 'Could not load order history.';
       pane.innerHTML = `<p style="color:var(--danger);font-size:13px">${escapeHtml(msg)}</p>`;
     }
   } else {
+    let conciergeAllMsgs = [];
+    let conciergeVisibleCount = CONCIERGE_INITIAL_WINDOW;
+    let conciergeRenderedStart = 0;
+
+    const renderChatMessageHtml = m => `
+      <div data-concierge-msg="1" style="align-self:${m.senderRole === 'customer' ? 'flex-end' : 'flex-start'};max-width:84%;padding:8px 12px;border-radius:12px;background:${m.senderRole === 'customer' ? 'var(--ink)' : 'var(--surface)'};color:${m.senderRole === 'customer' ? 'var(--surface)' : 'var(--ink)'};border:1px solid var(--line);font-size:13px">
+        <div style="font-size:11px;opacity:0.7;margin-bottom:2px">${escapeHtml(m.senderName)}</div>
+        <div>${escapeHtml(m.message)}</div>
+      </div>
+    `;
+
+    const bindLoadEarlier = thread => {
+      const btn = thread.querySelector('#concierge-load-earlier');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        if (conciergeRenderedStart <= 0) return;
+        const prevScrollHeight = thread.scrollHeight;
+        const prevScrollTop = thread.scrollTop;
+        conciergeVisibleCount += CONCIERGE_WINDOW_STEP;
+        const newStart = Math.max(0, conciergeAllMsgs.length - conciergeVisibleCount);
+        const chunkHtml = conciergeAllMsgs.slice(newStart, conciergeRenderedStart).map(renderChatMessageHtml).join('');
+        conciergeRenderedStart = newStart;
+        btn.insertAdjacentHTML('afterend', chunkHtml);
+        if (newStart === 0) {
+          btn.remove();
+        } else {
+          btn.textContent = `Load earlier messages (${newStart} remaining)`;
+        }
+        thread.scrollTop = prevScrollTop + (thread.scrollHeight - prevScrollHeight);
+      });
+    };
+
     const renderChatShell = msgs => {
       const thread = document.getElementById('concierge-thread');
-      if (thread) {
-        thread.innerHTML = msgs.length
-          ? msgs.map(m => `
-              <div style="align-self:${m.senderRole === 'customer' ? 'flex-end' : 'flex-start'};max-width:84%;padding:8px 12px;border-radius:12px;background:${m.senderRole === 'customer' ? 'var(--ink)' : 'var(--surface)'};color:${m.senderRole === 'customer' ? 'var(--surface)' : 'var(--ink)'};border:1px solid var(--line);font-size:13px">
-                <div style="font-size:11px;opacity:0.7;margin-bottom:2px">${escapeHtml(m.senderName)}</div>
-                <div>${escapeHtml(m.message)}</div>
-              </div>
-            `).join('')
-          : '<p style="margin:0;font-size:13px;color:var(--muted)">Ask our Dhaka fragrance specialists about scent longevity, decants, or custom batch engraving.</p>';
-        thread.scrollTop = thread.scrollHeight;
+      if (!thread) return;
+      conciergeAllMsgs = Array.isArray(msgs) ? msgs : [];
+      const total = conciergeAllMsgs.length;
+      if (!total) {
+        conciergeRenderedStart = 0;
+        thread.innerHTML = '<p style="margin:0;font-size:13px;color:var(--muted)">Ask our Dhaka fragrance specialists about scent longevity, decants, or custom batch engraving.</p>';
+        return;
       }
+      conciergeRenderedStart = Math.max(0, total - conciergeVisibleCount);
+      const visible = conciergeAllMsgs.slice(conciergeRenderedStart);
+      const loadEarlierHtml = conciergeRenderedStart > 0
+        ? `<button type="button" class="s-btn s-btn--ghost" id="concierge-load-earlier" style="align-self:center;height:32px;padding:0 12px;font-size:12px;margin-bottom:4px;flex-shrink:0">Load earlier messages (${conciergeRenderedStart} remaining)</button>`
+        : '';
+      thread.innerHTML = loadEarlierHtml + visible.map(renderChatMessageHtml).join('');
+      bindLoadEarlier(thread);
+      thread.scrollTop = thread.scrollHeight;
     };
 
     pane.innerHTML = `
@@ -1846,6 +1939,7 @@ async function renderAuthModal() {
       try {
         const res = await fetch('/api/chat');
         const data = await res.json();
+        if (renderSeq !== authModalRenderSeq || !pane.isConnected) return;
         renderChatShell(data.messages || []);
         document.getElementById('concierge-send-form')?.addEventListener('submit', async ev => {
           ev.preventDefault();
@@ -1863,6 +1957,8 @@ async function renderAuthModal() {
           }
         });
       } catch (_) {
+        if (renderSeq !== authModalRenderSeq || !pane.isConnected) return;
+        pane.dataset.state = 'error';
         pane.innerHTML = '<p style="color:var(--danger);font-size:13px">Could not load concierge messages.</p>';
       }
     }
@@ -1933,9 +2029,19 @@ function initReviewsMarquee() {
   const nextBtn = document.getElementById('btn-reviews-next');
   if (viewport && prevBtn && nextBtn) {
     const step = 308;
+    let syncButtonsRafId = 0;
     const syncButtons = () => {
-      prevBtn.disabled = viewport.scrollLeft <= 2;
-      nextBtn.disabled = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 2;
+      syncButtonsRafId = 0;
+      const scrollLeft = viewport.scrollLeft;
+      const prevDisabled = scrollLeft <= 2;
+      const nextDisabled = scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 2;
+      if (prevBtn.disabled !== prevDisabled) prevBtn.disabled = prevDisabled;
+      if (nextBtn.disabled !== nextDisabled) nextBtn.disabled = nextDisabled;
+    };
+    const scheduleSyncButtons = () => {
+      if (!syncButtonsRafId) {
+        syncButtonsRafId = requestAnimationFrame(syncButtons);
+      }
     };
     prevBtn.addEventListener('click', () => {
       viewport.scrollBy({ left: -step, behavior: 'smooth' });
@@ -1943,9 +2049,9 @@ function initReviewsMarquee() {
     nextBtn.addEventListener('click', () => {
       viewport.scrollBy({ left: step, behavior: 'smooth' });
     });
-    viewport.addEventListener('scroll', syncButtons, { passive: true });
-    window.addEventListener('resize', syncButtons, { passive: true });
-    syncButtons();
+    viewport.addEventListener('scroll', scheduleSyncButtons, { passive: true });
+    window.addEventListener('resize', scheduleSyncButtons, { passive: true });
+    scheduleSyncButtons();
   }
 }
 
@@ -2364,10 +2470,23 @@ function bootstrapStorefront() {
 
   // Floating nav scroll contrast
   const siteNav = document.getElementById('site-nav');
-  const onScrollNav = () => {
-    if (siteNav) siteNav.classList.toggle('is-scrolled', window.scrollY > 40);
+  let lastScrolled = null;
+  let scrollNavRafId = 0;
+  const updateScrollNav = () => {
+    scrollNavRafId = 0;
+    if (!siteNav) return;
+    const scrolled = window.scrollY > 40;
+    if (scrolled !== lastScrolled) {
+      lastScrolled = scrolled;
+      siteNav.classList.toggle('is-scrolled', scrolled);
+    }
   };
-  onScrollNav();
+  const onScrollNav = () => {
+    if (!scrollNavRafId) {
+      scrollNavRafId = requestAnimationFrame(updateScrollNav);
+    }
+  };
+  updateScrollNav();
   window.addEventListener('scroll', onScrollNav, { passive: true });
 
   // Product card delegation (swatches, PDP navigation, + Bag with flying bottle)
@@ -2475,9 +2594,13 @@ function bootstrapStorefront() {
 
   // Auth modal open
   const openAuth = async () => {
+    const modal = document.getElementById('modal-auth');
+    const wasOpen = Boolean(modal?.classList.contains('is-open'));
     await fetchCurrentUser();
-    renderAuthModal();
-    openOverlay(document.getElementById('modal-auth'));
+    if (!wasOpen || STATE.currentUser?.provider !== 'firebase') {
+      renderAuthModal();
+    }
+    openOverlay(modal);
   };
   document.getElementById('nav-auth-btn')?.addEventListener('click', openAuth);
   document.getElementById('footer-open-auth')?.addEventListener('click', openAuth);
