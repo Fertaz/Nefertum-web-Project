@@ -334,86 +334,122 @@ function escapeHtml(s) {
 }
 
 // ============================================================================
-// 1. DATA INITIALIZATION
+// 1. DATA INITIALIZATION (Deferred until #/explore, search, filter, or PDP)
 // ============================================================================
-async function initCatalogData() {
-  try {
-    const res = await fetch('/api/catalog?limit=2500');
-    if (res.ok) {
-      const data = await res.json();
-      if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
-        populateCatalogs(data.items);
-        return;
-      }
-    }
-  } catch (_) {}
+let CATALOG_FULL_LOADED = false;
+let CATALOG_INIT_PROMISE = null;
+let PENDING_ROUTE_REFRESH = false;
 
-  // Fallback 1: Try relative path to static publicCatalog.json
-  try {
-    const res = await fetch('./assets/publicCatalog.json');
-    if (res.ok) {
-      const data = await res.json();
-      const all = [
-        ...(data.atelier || []),
-        ...(data.expressions || []),
-        ...(data.curated || [])
-      ];
-      if (all.length > 0) {
-        populateCatalogs(all);
-        return;
-      }
-    }
-  } catch (_) {}
+async function initCatalogData({ skipRouteRefresh = false } = {}) {
+  if (CATALOG_FULL_LOADED && CATALOG_DATA.all.length > 0) return CATALOG_DATA.all;
+  if (!skipRouteRefresh) PENDING_ROUTE_REFRESH = true;
+  if (CATALOG_INIT_PROMISE) return CATALOG_INIT_PROMISE;
 
-  // Fallback 2: Try root-relative path to static publicCatalog.json
-  try {
-    const res = await fetch('/assets/publicCatalog.json');
-    if (res.ok) {
-      const data = await res.json();
-      const all = [
-        ...(data.atelier || []),
-        ...(data.expressions || []),
-        ...(data.curated || [])
-      ];
-      if (all.length > 0) {
-        populateCatalogs(all);
-        return;
-      }
-    }
-  } catch (_) {}
-
-  // Fallback 3: Fallback to showcase catalog from art.js (ensures never empty even on file://)
-  try {
-    const { FRAGRANCES } = await import('./art.js');
-    if (FRAGRANCES && Object.keys(FRAGRANCES).length > 0) {
-      const items = Object.values(FRAGRANCES).map(f => ({
-        id: f.id,
-        name: f.name,
-        rawName: f.name,
-        brand: f.house || 'Nefertum House',
-        range: f.range === 'inspired' ? 'expressions' : (f.brandTier === 'curated' ? 'curated' : 'atelier'),
-        rangeLabel: f.rangeLabel || f.sub,
-        gender: f.gender || 'Unisex',
-        concentration: f.concentration || 'Extrait de Parfum (30%)',
-        startingPrice: f.prices?.sample || f.prices?.decant5 || f.prices?.bottle || 200,
-        sellPrices: {
-          '6ml': f.prices?.sample || 250,
-          '30ml': f.prices?.flacon30 || 600,
-          '50ml': f.prices?.bottle || f.prices?.flacon50 || 900,
-          '100ml': Math.round((f.prices?.bottle || 900) * 1.8)
-        },
-        decants: f.prices?.decant ? { '5ml': f.prices.decant5 || 400, '10ml': f.prices.decant || 750 } : null,
-        stats: {
-          accords: f.accord ? f.accord.split('&').map((a, i) => ({ name: a.trim().toLowerCase(), weight: 100 - i * 20, color: f.color || '#8c6239', textColor: '#ffffff' })) : [],
-          pyramid: { top: f.top, heart: f.heart, base: f.base },
-          metrics: { longevity: { rating: f.longevity || '14+ Hours', score: 88 }, sillage: { rating: f.sillage || 'Enveloping', score: 85 }, season: f.season || 'All Season', dayNight: 'Day & Night', rating: 4.8 }
+  CATALOG_INIT_PROMISE = (async () => {
+    let loadedFull = false;
+    try {
+      const res = await fetch('/api/catalog?limit=2500');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
+          loadedFull = true;
+          CATALOG_FULL_LOADED = true;
+          const doRefresh = PENDING_ROUTE_REFRESH;
+          PENDING_ROUTE_REFRESH = false;
+          populateCatalogs(data.items, { skipRouteRefresh: !doRefresh });
+          return CATALOG_DATA.all;
         }
-      }));
-      populateCatalogs(items);
+      }
+    } catch (_) {}
+
+    // Fallback 1: Try relative path to static publicCatalog.json
+    try {
+      const res = await fetch('./assets/publicCatalog.json');
+      if (res.ok) {
+        const data = await res.json();
+        const all = [
+          ...(data.atelier || []),
+          ...(data.expressions || []),
+          ...(data.curated || [])
+        ];
+        if (all.length > 0) {
+          loadedFull = true;
+          CATALOG_FULL_LOADED = true;
+          const doRefresh = PENDING_ROUTE_REFRESH;
+          PENDING_ROUTE_REFRESH = false;
+          populateCatalogs(all, { skipRouteRefresh: !doRefresh });
+          return CATALOG_DATA.all;
+        }
+      }
+    } catch (_) {}
+
+    // Fallback 2: Try root-relative path to static publicCatalog.json
+    try {
+      const res = await fetch('/assets/publicCatalog.json');
+      if (res.ok) {
+        const data = await res.json();
+        const all = [
+          ...(data.atelier || []),
+          ...(data.expressions || []),
+          ...(data.curated || [])
+        ];
+        if (all.length > 0) {
+          loadedFull = true;
+          CATALOG_FULL_LOADED = true;
+          const doRefresh = PENDING_ROUTE_REFRESH;
+          PENDING_ROUTE_REFRESH = false;
+          populateCatalogs(all, { skipRouteRefresh: !doRefresh });
+          return CATALOG_DATA.all;
+        }
+      }
+    } catch (_) {}
+
+    // Fallback 3: Fallback to showcase catalog from art.js (ensures never empty even on file://)
+    try {
+      const { FRAGRANCES } = await import('./art.js');
+      if (FRAGRANCES && Object.keys(FRAGRANCES).length > 0) {
+        const items = Object.values(FRAGRANCES).map(f => ({
+          id: f.id,
+          name: f.name,
+          rawName: f.name,
+          brand: f.house || 'Nefertum House',
+          range: f.range === 'inspired' ? 'expressions' : (f.brandTier === 'curated' ? 'curated' : 'atelier'),
+          rangeLabel: f.rangeLabel || f.sub,
+          gender: f.gender || 'Unisex',
+          concentration: f.concentration || 'Extrait de Parfum (30%)',
+          startingPrice: f.prices?.sample || f.prices?.decant5 || f.prices?.bottle || 200,
+          sellPrices: {
+            '6ml': f.prices?.sample || 250,
+            '30ml': f.prices?.flacon30 || 600,
+            '50ml': f.prices?.bottle || f.prices?.flacon50 || 900,
+            '100ml': Math.round((f.prices?.bottle || 900) * 1.8)
+          },
+          decants: f.prices?.decant ? { '5ml': f.prices.decant5 || 400, '10ml': f.prices.decant || 750 } : null,
+          stats: {
+            accords: f.accord ? f.accord.split('&').map((a, i) => ({ name: a.trim().toLowerCase(), weight: 100 - i * 20, color: f.color || '#8c6239', textColor: '#ffffff' })) : [],
+            pyramid: { top: f.top, heart: f.heart, base: f.base },
+            metrics: { longevity: { rating: f.longevity || '14+ Hours', score: 88 }, sillage: { rating: f.sillage || 'Enveloping', score: 85 }, season: f.season || 'All Season', dayNight: 'Day & Night', rating: 4.8 }
+          }
+        }));
+        const doRefresh = PENDING_ROUTE_REFRESH;
+        PENDING_ROUTE_REFRESH = false;
+        populateCatalogs(items, { skipRouteRefresh: !doRefresh });
+      }
+    } catch (e) {
+      console.error('All catalog fallbacks failed:', e);
     }
-  } catch (e) {
-    console.error('All catalog fallbacks failed:', e);
-  }
+
+    if (!loadedFull) {
+      PENDING_ROUTE_REFRESH = false;
+    }
+    return CATALOG_DATA.all;
+  })().finally(() => {
+    if (!CATALOG_FULL_LOADED) {
+      CATALOG_INIT_PROMISE = null;
+    }
+  });
+
+  return CATALOG_INIT_PROMISE;
 }
 
 function renderSheetsSourceBanner() {
@@ -445,7 +481,7 @@ function renderSheetsSourceBanner() {
   });
 }
 
-function populateCatalogs(items, { isDefault = true } = {}) {
+function populateCatalogs(items, { isDefault = true, skipRouteRefresh = false } = {}) {
   if (isDefault && (!DEFAULT_CATALOG_ITEMS.length || !ACTIVE_SHEET_SOURCE)) {
     DEFAULT_CATALOG_ITEMS = [...items];
   }
@@ -489,7 +525,9 @@ function populateCatalogs(items, { isDefault = true } = {}) {
   updateWishlistCount();
 
   // Re-run router so any deep link or initial route immediately populates
-  handleRoute();
+  if (!skipRouteRefresh) {
+    handleRoute();
+  }
 }
 
 function applyExternalCatalogItems(items, { mode = 'replace', title = 'Google Sheet', tabTitle = '', spreadsheetId = '', spreadsheetUrl = '' } = {}) {
@@ -671,7 +709,15 @@ function handleRoute() {
     if (exploreEl) {
       openExplore();
       if (!CATALOG_DATA.all.length) {
-        initCatalogData().then(() => renderExploreView());
+        const gridEl = document.getElementById('nf-grid');
+        if (gridEl && !gridEl.children.length) {
+          gridEl.innerHTML = '<div style="grid-column:1/-1;padding:48px 20px;text-align:center;color:var(--muted);font-size:14px" role="status" aria-live="polite">Loading full NEFERTUM catalog…</div>';
+        }
+        initCatalogData().then(() => {
+          if (window.location.hash.startsWith('#/explore')) {
+            renderExploreView();
+          }
+        });
       } else {
         renderExploreView();
       }
@@ -1306,6 +1352,25 @@ async function openPDP(id) {
   PDP_STATE.regularPrice = product.regularPriceBdt || null;
 
   renderPDP();
+
+  if (!CATALOG_FULL_LOADED && !ACTIVE_SHEET_SOURCE) {
+    const openedId = product.id;
+    initCatalogData({ skipRouteRefresh: true }).then(() => {
+      const pdpOverlay = document.getElementById('nf-pdp-overlay');
+      if (pdpOverlay?.classList.contains('is-active') && PDP_STATE.product?.id === openedId) {
+        renderPDPRelated(PDP_STATE.product);
+        if (PDP_STATE.product.range === 'atelier' && EXPLORE_STATE.activeBlendOils.length === 0) {
+          const blendBox = document.querySelector('#nf-pdp-selectors .nf-blend-notes');
+          if (blendBox && !blendBox.children.length) {
+            const blendCandidates = CATALOG_DATA.atelier.filter(o => o.id !== PDP_STATE.product.id).slice(0, 16);
+            blendBox.innerHTML = blendCandidates.map(o =>
+              `<button class="nf-blend-chip nf-blend-pill" type="button" data-blend-oil-id="${escapeHtml(o.id)}">${escapeHtml(o.name)}</button>`
+            ).join('');
+          }
+        }
+      }
+    });
+  }
 
   const pdpEl = document.getElementById('nf-pdp-overlay');
   if (pdpEl) {
@@ -2617,17 +2682,26 @@ async function bootstrapExplore() {
     }
   });
 
-  await initCatalogData();
+  // Defer full catalog load until #/explore, search, filter drawer, or PDP opens
   handleRoute();
 
   // Search input listeners
   const searchInput = document.getElementById('nf-search-input');
   const clearBtn = document.getElementById('nf-search-clear');
   if (searchInput) {
+    searchInput.addEventListener('focus', () => {
+      if (!CATALOG_FULL_LOADED && !ACTIVE_SHEET_SOURCE) {
+        initCatalogData();
+      }
+    });
     searchInput.addEventListener('input', e => {
       EXPLORE_STATE.searchQuery = e.target.value;
       EXPLORE_STATE.page = 1;
       if (clearBtn) clearBtn.classList.toggle('is-visible', !!e.target.value);
+      if (!CATALOG_FULL_LOADED && !ACTIVE_SHEET_SOURCE) {
+        initCatalogData().then(() => renderExploreView());
+        return;
+      }
       renderExploreView();
     });
   }
@@ -2831,6 +2905,22 @@ async function bootstrapExplore() {
   }
 
   function openFilterDrawer() {
+    if (!CATALOG_FULL_LOADED && !ACTIVE_SHEET_SOURCE) {
+      initCatalogData({ skipRouteRefresh: true }).then(() => {
+        updatePricingTierBounds(pricingTierSelect ? pricingTierSelect.value : (EXPLORE_STATE.pricingTier || 'starting'));
+        renderAccordFilterOptions();
+        if (accordSelect) {
+          const targetVal = (EXPLORE_STATE.accord || 'all').toLowerCase();
+          for (let i = 0; i < accordSelect.options.length; i++) {
+            if (accordSelect.options[i].value.toLowerCase() === targetVal) {
+              accordSelect.selectedIndex = i;
+              break;
+            }
+          }
+        }
+        updateFilterDrawerApplyCount();
+      });
+    }
     if (inspiredSelect) inspiredSelect.value = EXPLORE_STATE.inspiredType || 'all';
     document.querySelectorAll('#nf-filter-inspired-pills .nf-filter-pill').forEach(pill => {
       pill.classList.toggle('is-active', pill.getAttribute('data-inspired-type') === (EXPLORE_STATE.inspiredType || 'all'));
