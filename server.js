@@ -82,23 +82,41 @@ function getSecurityHeaders(req, { isHtml = false, noStore = false, noIndex = fa
   return headers;
 }
 
+const HOST_HEADER_RE = /^(\[[0-9a-fA-F:]+\]|[A-Za-z0-9.-]+)(?::\d{1,5})?$/;
+const DEFAULT_VALID_HOST = Object.freeze({ ok: true, host: 'localhost' });
+const INVALID_HOST_RESULT = Object.freeze({ ok: false, error: 'Invalid Host header' });
+const VALIDATED_HOST_CACHE_MAX = 256;
+const VALIDATED_HOST_CACHE = new Map();
+
 function getValidatedHost(req) {
   const rawHost = req?.headers?.host;
-  if (rawHost === undefined || rawHost === null || String(rawHost).trim() === '') {
-    return { ok: true, host: 'localhost' };
+  if (rawHost === undefined || rawHost === null) {
+    return DEFAULT_VALID_HOST;
   }
-  const trimmed = String(rawHost).trim();
-  if (!/^(\[[0-9a-fA-F:]+\]|[A-Za-z0-9.-]+)(?::\d{1,5})?$/.test(trimmed)) {
-    return { ok: false, error: 'Invalid Host header' };
+  const trimmed = (typeof rawHost === 'string' ? rawHost : String(rawHost)).trim();
+  if (trimmed === '') {
+    return DEFAULT_VALID_HOST;
+  }
+  const cached = VALIDATED_HOST_CACHE.get(trimmed);
+  if (cached !== undefined) {
+    return cached;
+  }
+  if (!HOST_HEADER_RE.test(trimmed)) {
+    return INVALID_HOST_RESULT;
   }
   try {
     const parsed = new URL(`http://${trimmed}`);
     if (!parsed.hostname || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) {
-      return { ok: false, error: 'Invalid Host header' };
+      return INVALID_HOST_RESULT;
     }
-    return { ok: true, host: trimmed };
+    const result = Object.freeze({ ok: true, host: trimmed });
+    if (VALIDATED_HOST_CACHE.size >= VALIDATED_HOST_CACHE_MAX) {
+      VALIDATED_HOST_CACHE.delete(VALIDATED_HOST_CACHE.keys().next().value);
+    }
+    VALIDATED_HOST_CACHE.set(trimmed, result);
+    return result;
   } catch (_) {
-    return { ok: false, error: 'Invalid Host header' };
+    return INVALID_HOST_RESULT;
   }
 }
 
@@ -135,17 +153,21 @@ function hasReservedProtoKeysDeep(val, depth = 0) {
   return false;
 }
 
+const PROTO_HTTPS_ONLY = new Set(['https:']);
+const PROTO_HTTP_AND_HTTPS = new Set(['https:', 'http:']);
+const PROTO_HTTP_ONLY = new Set(['http:']);
+
 function getAllowedRequestProtocols(req) {
   if (req?.socket?.encrypted) {
-    return new Set(['https:']);
+    return PROTO_HTTPS_ONLY;
   }
   if (
     process.env.TRUST_PROXY === '1' &&
     String(req?.headers?.['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase() === 'https'
   ) {
-    return new Set(['https:', 'http:']);
+    return PROTO_HTTP_AND_HTTPS;
   }
-  return new Set(['http:']);
+  return PROTO_HTTP_ONLY;
 }
 
 function normalizeSocketLocalHost(addr) {
@@ -156,32 +178,99 @@ function normalizeSocketLocalHost(addr) {
   return clean;
 }
 
+const BASE_ALLOWED_HOSTS = Object.freeze(['localhost', '127.0.0.1', '[::1]', '::1']);
+const LOWER_HOST_HEADER_RE = /^(\[[0-9a-f:]+\]|[a-z0-9.-]+)(?::\d{1,5})?$/;
+const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+let cachedEnvAllowedHosts;
+let cachedEnvPublicHost;
+let cachedEnvHost;
+let cachedEnvAllowedOrigins;
+let cachedAllowedHostsSet = null;
+
 function getConfiguredAllowedHosts() {
-  const set = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
-  for (const raw of [process.env.ALLOWED_HOSTS, process.env.PUBLIC_HOST, process.env.HOST]) {
-    for (const part of String(raw || '').split(',')) {
+  const envAllowedHosts = process.env.ALLOWED_HOSTS;
+  const envPublicHost = process.env.PUBLIC_HOST;
+  const envHost = process.env.HOST;
+  const envAllowedOrigins = process.env.ALLOWED_ORIGINS;
+  if (
+    cachedAllowedHostsSet !== null &&
+    cachedEnvAllowedHosts === envAllowedHosts &&
+    cachedEnvPublicHost === envPublicHost &&
+    cachedEnvHost === envHost &&
+    cachedEnvAllowedOrigins === envAllowedOrigins
+  ) {
+    return cachedAllowedHostsSet;
+  }
+  const set = new Set(BASE_ALLOWED_HOSTS);
+  for (const raw of [envAllowedHosts, envPublicHost, envHost]) {
+    if (!raw) continue;
+    for (const part of String(raw).split(',')) {
       const item = part.trim().toLowerCase();
       if (item) set.add(item);
     }
   }
-  for (const rawOrigin of String(process.env.ALLOWED_ORIGINS || '').split(',')) {
-    const entry = rawOrigin.trim();
-    if (!entry) continue;
-    try {
-      const u = new URL(entry);
-      if (u.host) set.add(u.host.toLowerCase());
-      if (u.hostname) set.add(u.hostname.toLowerCase());
-    } catch (_) {
-      set.add(entry.toLowerCase());
+  if (envAllowedOrigins) {
+    for (const rawOrigin of String(envAllowedOrigins).split(',')) {
+      const entry = rawOrigin.trim();
+      if (!entry) continue;
+      try {
+        const u = new URL(entry);
+        if (u.host) set.add(u.host.toLowerCase());
+        if (u.hostname) set.add(u.hostname.toLowerCase());
+      } catch (_) {
+        set.add(entry.toLowerCase());
+      }
     }
   }
+  cachedEnvAllowedHosts = envAllowedHosts;
+  cachedEnvPublicHost = envPublicHost;
+  cachedEnvHost = envHost;
+  cachedEnvAllowedOrigins = envAllowedOrigins;
+  cachedAllowedHostsSet = set;
   return set;
+}
+
+let cachedParsedAllowedOriginsRaw;
+let cachedParsedAllowedOrigins = null;
+
+function getParsedAllowedOrigins() {
+  const raw = process.env.ALLOWED_ORIGINS;
+  if (cachedParsedAllowedOrigins !== null && cachedParsedAllowedOriginsRaw === raw) {
+    return cachedParsedAllowedOrigins;
+  }
+  const origins = new Set();
+  const hosts = new Set();
+  let hasEntries = false;
+  if (raw) {
+    const parts = String(raw).split(',');
+    for (let i = 0; i < parts.length; i++) {
+      const entry = parts[i].trim();
+      if (!entry) continue;
+      hasEntries = true;
+      if (/^https?:\/\//i.test(entry)) {
+        try {
+          origins.add(new URL(entry).origin);
+        } catch (_) {}
+      } else {
+        try {
+          const u = new URL(`http://${entry}`);
+          if (!u.username && !u.password && u.pathname === '/' && !u.search && !u.hash) {
+            hosts.add(u.host.toLowerCase());
+          }
+        } catch (_) {}
+      }
+    }
+  }
+  cachedParsedAllowedOriginsRaw = raw;
+  cachedParsedAllowedOrigins = { hasEntries, origins, hosts };
+  return cachedParsedAllowedOrigins;
 }
 
 function isAllowedHost(rawHost, req = null) {
   if (!rawHost) return false;
   const hostStr = String(rawHost).trim().toLowerCase();
-  if (!/^(\[[0-9a-f:]+\]|[a-z0-9.-]+)(?::\d{1,5})?$/.test(hostStr)) return false;
+  if (!LOWER_HOST_HEADER_RE.test(hostStr)) return false;
   let parsed;
   try {
     parsed = new URL(`http://${hostStr}`);
@@ -195,10 +284,9 @@ function isAllowedHost(rawHost, req = null) {
 
   const allowedHosts = getConfiguredAllowedHosts();
   const localAddr = normalizeSocketLocalHost(req?.socket?.localAddress);
-  if (localAddr) allowedHosts.add(localAddr);
 
-  const exactMatch = allowedHosts.has(hostStr);
-  const hostOnlyMatch = allowedHosts.has(hostname);
+  const exactMatch = allowedHosts.has(hostStr) || (localAddr !== '' && hostStr === localAddr);
+  const hostOnlyMatch = allowedHosts.has(hostname) || (localAddr !== '' && hostname === localAddr);
   if (!exactMatch && !hostOnlyMatch) return false;
 
   if (parsed.port && !exactMatch && process.env.TRUST_PROXY !== '1') {
@@ -220,33 +308,11 @@ function isAllowedOriginHeader(rawUrl, expectedHost, req = null) {
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
   const allowedProtocols = getAllowedRequestProtocols(req);
-  const allowedList = String(process.env.ALLOWED_ORIGINS || '')
-    .split(',')
-    .map(s => s.trim())
-    .filter(Boolean);
-  if (allowedList.length > 0) {
-    for (const entry of allowedList) {
-      if (/^https?:\/\//i.test(entry)) {
-        try {
-          const u = new URL(entry);
-          if (u.origin === parsed.origin) return true;
-        } catch (_) {}
-      } else {
-        try {
-          const u = new URL(`http://${entry}`);
-          if (
-            !u.username &&
-            !u.password &&
-            u.pathname === '/' &&
-            !u.search &&
-            !u.hash &&
-            u.host.toLowerCase() === parsed.host.toLowerCase() &&
-            allowedProtocols.has(parsed.protocol)
-          ) {
-            return true;
-          }
-        } catch (_) {}
-      }
+  const allowedOrigins = getParsedAllowedOrigins();
+  if (allowedOrigins.hasEntries) {
+    if (allowedOrigins.origins.has(parsed.origin)) return true;
+    if (allowedOrigins.hosts.has(parsed.host.toLowerCase()) && allowedProtocols.has(parsed.protocol)) {
+      return true;
     }
     return false;
   }
@@ -260,7 +326,7 @@ function isAllowedOriginHeader(rawUrl, expectedHost, req = null) {
 
 function isCrossOriginMutationRejected(req) {
   const method = String(req.method || 'GET').toUpperCase();
-  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) return false;
+  if (!MUTATION_METHODS.has(method)) return false;
 
   const secFetchSite = String(req.headers['sec-fetch-site'] || '').trim().toLowerCase();
   if (secFetchSite === 'cross-site') return true;
@@ -361,8 +427,10 @@ function escapeHtml(val) {
     .replace(/'/g, '&#39;');
 }
 
+const BDT_FORMATTER = new Intl.NumberFormat('en-BD');
+
 function formatBdt(n) {
-  return '৳' + Math.round(Number(n) || 0).toLocaleString('en-BD');
+  return '৳' + BDT_FORMATTER.format(Math.round(Number(n) || 0));
 }
 
 function renderInvoiceHtml(order) {
@@ -711,19 +779,31 @@ function renderInvoiceHtml(order) {
 
 function readBody(req, { allowString = false } = {}) {
   return new Promise((resolve, reject) => {
-    let data = '';
+    const chunks = [];
+    let totalBytes = 0;
+    let done = false;
     req.on('data', chunk => {
-      data += chunk;
-      if (data.length > 2e6) {
+      if (done) return;
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > 2e6) {
+        done = true;
+        chunks.length = 0;
         req.destroy();
         const sizeErr = new Error('Payload too large');
         sizeErr.statusCode = 413;
         reject(sizeErr);
+        return;
       }
+      chunks.push(buf);
     });
     req.on('end', () => {
-      if (!data) return resolve({});
+      if (done) return;
+      done = true;
+      if (totalBytes === 0) return resolve({});
       try {
+        const data = (chunks.length === 1 ? chunks[0] : Buffer.concat(chunks, totalBytes)).toString('utf8');
+        chunks.length = 0;
         const parsed = JSON.parse(data);
         if (hasReservedProtoKeysDeep(parsed)) {
           const err = new Error('Reserved object key is not permitted');
@@ -743,7 +823,12 @@ function readBody(req, { allowString = false } = {}) {
         reject(parseErr);
       }
     });
-    req.on('error', reject);
+    req.on('error', err => {
+      if (done) return;
+      done = true;
+      chunks.length = 0;
+      reject(err);
+    });
   });
 }
 
@@ -761,16 +846,32 @@ function sendJson(res, statusCode, payload, extraHeaders = {}, req = null) {
 function parseCookies(req) {
   const list = {};
   const rc = req.headers.cookie;
-  if (rc) {
-    rc.split(';').forEach(cookie => {
-      const parts = cookie.split('=');
-      const key = parts.shift().trim();
+  if (!rc) return list;
+  const len = rc.length;
+  let start = 0;
+  while (start <= len) {
+    let end = rc.indexOf(';', start);
+    if (end === -1) end = len;
+    const eq = rc.indexOf('=', start);
+    let key;
+    let rawVal;
+    if (eq !== -1 && eq < end) {
+      key = rc.slice(start, eq).trim();
+      rawVal = rc.slice(eq + 1, end);
+    } else {
+      key = rc.slice(start, end).trim();
+      rawVal = '';
+    }
+    if (rawVal.indexOf('%') !== -1) {
       try {
-        list[key] = decodeURIComponent(parts.join('='));
-      } catch (e) {
-        list[key] = parts.join('=');
+        list[key] = decodeURIComponent(rawVal);
+      } catch (_) {
+        list[key] = rawVal;
       }
-    });
+    } else {
+      list[key] = rawVal;
+    }
+    start = end + 1;
   }
   return list;
 }
@@ -1767,5 +1868,20 @@ if (require.main === module) {
     console.log(`Nefertum Luxury Fragrance House running at http://localhost:${PORT}/`);
   });
 }
+
+Object.defineProperty(server, '__testHelpers', {
+  value: Object.freeze({
+    getValidatedHost,
+    getConfiguredAllowedHosts,
+    isAllowedHost,
+    isAllowedOriginHeader,
+    isCrossOriginMutationRejected,
+    parseCookies,
+    readBody,
+    formatBdt,
+    VALIDATED_HOST_CACHE_MAX
+  }),
+  enumerable: false
+});
 
 module.exports = server;
