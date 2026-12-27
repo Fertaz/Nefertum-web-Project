@@ -10,8 +10,9 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
-const REAL_DB_FILE = path.resolve(ROOT, 'data', 'db.json');
-const REAL_DB_TMP = path.resolve(ROOT, 'data', 'db.json.tmp');
+const REAL_DATA_DIR = path.resolve(ROOT, 'data');
+const normPathForCmp = p => (process.platform === 'win32' ? p.toLowerCase() : p);
+const REAL_DATA_DIR_CMP = normPathForCmp(REAL_DATA_DIR);
 
 function httpGet(port, urlPath, headers = {}) {
   return new Promise((resolve, reject) => {
@@ -145,26 +146,61 @@ function createFixtureDb(outPath) {
 
 async function withFixtureServer(fn) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nf-optin-test-'));
-  const dbPath = path.join(tmpDir, 'fixture-db.json');
-  const dbTmpPath = dbPath + '.tmp';
+  const dbPath = path.join(tmpDir, 'db.json');
   const meta = createFixtureDb(dbPath);
 
-  const origExists = fs.existsSync.bind(fs);
-  const origRead = fs.readFileSync.bind(fs);
-  const origWrite = fs.writeFileSync.bind(fs);
-  const origRename = fs.renameSync.bind(fs);
+  const orig = {
+    existsSync: fs.existsSync.bind(fs),
+    readFileSync: fs.readFileSync.bind(fs),
+    writeFileSync: fs.writeFileSync.bind(fs),
+    appendFileSync: fs.appendFileSync.bind(fs),
+    renameSync: fs.renameSync.bind(fs),
+    openSync: fs.openSync.bind(fs),
+    closeSync: fs.closeSync.bind(fs),
+    statSync: fs.statSync.bind(fs),
+    lstatSync: fs.lstatSync.bind(fs),
+    unlinkSync: fs.unlinkSync.bind(fs),
+    mkdirSync: fs.mkdirSync.bind(fs)
+  };
+  const redirectedFds = new Set();
 
+  // Redirect data/ and any db.* file (db.json, db.json.tmp, db.wal, etc.) into tmpDir
+  // so this fixture works identically with saveDb() on main and checkpointDb()/WAL in PR #9.
   const mapPath = p => {
-    const resolved = path.resolve(String(p));
-    if (resolved === REAL_DB_FILE) return dbPath;
-    if (resolved === REAL_DB_TMP) return dbTmpPath;
+    if (typeof p !== 'string' && !Buffer.isBuffer(p) && !(p instanceof URL)) return p;
+    if (p instanceof URL && p.protocol !== 'file:') return p;
+    const raw = p instanceof URL ? fileURLToPath(p) : p.toString();
+    const resolved = path.resolve(raw);
+    const resolvedCmp = normPathForCmp(resolved);
+    if (resolvedCmp === REAL_DATA_DIR_CMP) return tmpDir;
+    if (normPathForCmp(path.dirname(resolved)) === REAL_DATA_DIR_CMP) {
+      const base = path.basename(resolved);
+      if (/^db(\.|$)/i.test(base)) {
+        return path.join(tmpDir, base);
+      }
+    }
     return p;
   };
 
-  fs.existsSync = p => origExists(mapPath(p));
-  fs.readFileSync = (p, opts) => origRead(mapPath(p), opts);
-  fs.writeFileSync = (p, data, opts) => origWrite(mapPath(p), data, opts);
-  fs.renameSync = (a, b) => origRename(mapPath(a), mapPath(b));
+  fs.existsSync = p => orig.existsSync(mapPath(p));
+  fs.readFileSync = (p, ...args) => orig.readFileSync(mapPath(p), ...args);
+  fs.writeFileSync = (p, ...args) => orig.writeFileSync(mapPath(p), ...args);
+  fs.appendFileSync = (p, ...args) => orig.appendFileSync(mapPath(p), ...args);
+  fs.renameSync = (a, b) => orig.renameSync(mapPath(a), mapPath(b));
+  fs.openSync = (p, ...args) => {
+    const mapped = mapPath(p);
+    const fd = orig.openSync(mapped, ...args);
+    if (mapped !== p) redirectedFds.add(fd);
+    return fd;
+  };
+  fs.closeSync = fd => {
+    redirectedFds.delete(fd);
+    return orig.closeSync(fd);
+  };
+  fs.statSync = (p, ...args) => orig.statSync(mapPath(p), ...args);
+  fs.lstatSync = (p, ...args) => orig.lstatSync(mapPath(p), ...args);
+  fs.unlinkSync = p => orig.unlinkSync(mapPath(p));
+  fs.mkdirSync = (p, ...args) => orig.mkdirSync(mapPath(p), ...args);
 
   const origDemoSeed = process.env.NEFERTUM_DEMO_SEED;
   process.env.NEFERTUM_DEMO_SEED = '0';
@@ -183,11 +219,22 @@ async function withFixtureServer(fn) {
     await new Promise(resolve => server.close(resolve));
     if (origDemoSeed === undefined) delete process.env.NEFERTUM_DEMO_SEED;
     else process.env.NEFERTUM_DEMO_SEED = origDemoSeed;
-    fs.existsSync = origExists;
-    fs.readFileSync = origRead;
-    fs.writeFileSync = origWrite;
-    fs.renameSync = origRename;
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    for (const fd of redirectedFds) {
+      try { orig.closeSync(fd); } catch (_) {}
+    }
+    redirectedFds.clear();
+    fs.existsSync = orig.existsSync;
+    fs.readFileSync = orig.readFileSync;
+    fs.writeFileSync = orig.writeFileSync;
+    fs.appendFileSync = orig.appendFileSync;
+    fs.renameSync = orig.renameSync;
+    fs.openSync = orig.openSync;
+    fs.closeSync = orig.closeSync;
+    fs.statSync = orig.statSync;
+    fs.lstatSync = orig.lstatSync;
+    fs.unlinkSync = orig.unlinkSync;
+    fs.mkdirSync = orig.mkdirSync;
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
   }
 }
 
