@@ -985,8 +985,7 @@ button, a {
   left: 12px;
   padding: 4px 10px;
   border-radius: var(--r-full);
-  background: rgba(251, 250, 246, 0.88);
-  backdrop-filter: blur(8px);
+  background: rgba(251, 250, 246, 0.94);
   color: var(--ink);
   font-family: var(--serif);
   font-style: italic;
@@ -1360,7 +1359,6 @@ button, a {
   object-fit: cover;
   transform: translate3d(0, var(--parallax-y, 0%), 0) scale(1.12);
   transition: transform 0.65s var(--ease);
-  will-change: transform;
 }
 
 .s-cat-card:hover img {
@@ -2750,7 +2748,6 @@ body.is-intro-locked {
 
 .s-line > span {
   display: block;
-  will-change: transform;
 }
 
 body.is-hero-pending .s-nav {
@@ -2853,7 +2850,6 @@ body.is-hero-ready .s-hero__scroll {
 
 .s-wmask__in {
   display: inline-block;
-  will-change: transform, opacity;
 }
 
 body.has-scroll-reveals [data-split-reveal] .s-wmask__in {
@@ -2921,10 +2917,6 @@ body.has-scroll-reveals .s-carousel-wrap.is-revealed .s-card:hover {
   will-change: transform;
 }
 
-.s-craft__frame img {
-  will-change: transform;
-}
-
 /* 14.6 Three Value Pillars Fan-In Convergence */
 body.has-scroll-reveals .s-values__grid:not(.is-revealed) .s-value-card:nth-child(1) {
   opacity: 0;
@@ -2943,7 +2935,6 @@ body.has-scroll-reveals .s-values__grid:not(.is-revealed) .s-value-card:nth-chil
 
 body.has-scroll-reveals .s-values__grid .s-value-card {
   transition: opacity 0.85s var(--ease), transform 0.98s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
 }
 
 body.has-scroll-reveals .s-values__grid .s-value-card:nth-child(2) {
@@ -2992,10 +2983,6 @@ body.has-scroll-reveals .s-cats__grid.is-revealed .s-cat-card {
   position: relative;
 }
 
-[data-curtain] img {
-  will-change: transform;
-}
-
 body.has-scroll-reveals [data-curtain]::after {
   content: '';
   position: absolute;
@@ -3015,7 +3002,6 @@ body.has-scroll-reveals [data-curtain].is-revealed::after {
 /* 14.9 Staggered Editorial Gallery Tile Rise + Horizontal Drift */
 .s-gallery__track {
   transform: translate3d(var(--gal-shift, 0px), 0, 0);
-  will-change: transform;
 }
 
 body.has-scroll-reveals .s-gallery__track:not(.is-revealed) .s-gallery__item {
@@ -3062,7 +3048,6 @@ body.has-scroll-reveals .s-gallery__track.is-revealed .s-gallery__item {
 }
 
 .s-inline-pill {
-  will-change: transform, opacity;
   transform-origin: center center;
 }
 
@@ -3074,7 +3059,6 @@ body.has-scroll-reveals .s-gallery__track.is-revealed .s-gallery__item {
 
 .s-footchar {
   display: inline-block;
-  will-change: transform, opacity;
 }
 
 body.has-scroll-reveals .s-footer__wordmark:not(.is-revealed) .s-footchar {
