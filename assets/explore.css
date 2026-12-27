@@ -695,6 +695,13 @@
   overflow: hidden;
 }
 
+.nf-card__visual picture,
+.nf-pdp-gallery-main picture,
+.nf-thumb picture,
+.nf-related-card__media picture {
+  display: contents;
+}
+
 .nf-card__img {
   width: 70%;
   height: 70%;

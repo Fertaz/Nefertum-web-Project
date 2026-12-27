@@ -13,6 +13,16 @@ export const PHOTO_ASSETS = {
   flaconNiche: '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg'
 };
 
+const LOCAL_IMG_JPG_RE = /^\/src\/assets\/images\/([a-zA-Z0-9_-]+)\.jpg$/;
+
+export function toLocalWebpUrl(url, opts = {}) {
+  if (typeof url !== 'string' || !url) return '';
+  const match = LOCAL_IMG_JPG_RE.exec(url);
+  if (!match) return url;
+  const suffix = opts && opts.thumb ? '-thumb.webp' : '.webp';
+  return `/src/assets/images/${match[1]}${suffix}`;
+}
+
 export const SWATCH_FORMATS = [
   { key: 'bottle', short: '50ml', label: '50ml Flacon', swatch: '#17140f', ring: '#c59b27' },
   { key: 'flacon30', short: '30ml', label: '30ml Flacon', swatch: '#1a365d', ring: '#1a365d' },

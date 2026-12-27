@@ -10,7 +10,8 @@ import {
   filterCatalog,
   calculateBagTotals,
   computeFragranceMetrics,
-  matchFragrances
+  matchFragrances,
+  toLocalWebpUrl
 } from './editorial-logic.js';
 
 test('formatBdt formats Taka values cleanly with Indian/BD grouping', () => {
@@ -150,4 +151,23 @@ test('calculateBagTotals applies COMBO-DUO, COMBO-TRIO, and legacy isCombo pair 
   assert.equal(legacyPairTotals.subtotal, 6670);
   assert.equal(legacyPairTotals.deliveryCost, 0);
   assert.equal(legacyPairTotals.finalTotal, 6670);
+});
+
+test('toLocalWebpUrl maps local JPG assets to WebP and thumb variants safely', () => {
+  assert.equal(
+    toLocalWebpUrl('/src/assets/images/nefertum_hero_sanctuary_1795070136056.jpg'),
+    '/src/assets/images/nefertum_hero_sanctuary_1795070136056.webp'
+  );
+  assert.equal(
+    toLocalWebpUrl('/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg', { thumb: true }),
+    '/src/assets/images/nefertum_flacon_lotus_1795070135671-thumb.webp'
+  );
+  // Leaves external, non-JPG, already-WebP, traversal, and malformed URLs untouched
+  assert.equal(toLocalWebpUrl('https://evil.test/foo.jpg'), 'https://evil.test/foo.jpg');
+  assert.equal(toLocalWebpUrl('/src/assets/images/../secret.jpg'), '/src/assets/images/../secret.jpg');
+  assert.equal(toLocalWebpUrl('/src/assets/images/foo.svg'), '/src/assets/images/foo.svg');
+  assert.equal(toLocalWebpUrl('/src/assets/images/foo.webp'), '/src/assets/images/foo.webp');
+  assert.equal(toLocalWebpUrl('/src/assets/images/foo.jpg?x=1'), '/src/assets/images/foo.jpg?x=1');
+  assert.equal(toLocalWebpUrl('javascript:alert(1)'), 'javascript:alert(1)');
+  assert.equal(toLocalWebpUrl(''), '');
 });

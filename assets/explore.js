@@ -5,6 +5,7 @@
  */
 
 import { ACCORD_PALETTE, getAccessibleAccordStyle } from './fragranceStats.js';
+import { toLocalWebpUrl } from './editorial-logic.js';
 
 let CATALOG_DATA = {
   atelier: [],
@@ -998,7 +999,10 @@ function renderProductCard(item) {
         <button class="nf-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist">
           ${isWished ? '♥' : '♡'}
         </button>
-        <img class="nf-card__img" src="${escapeHtml(flaconImg)}" alt="${escapeHtml(item.name)}" loading="lazy" />
+        <picture>
+          <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(flaconImg))}" />
+          <img class="nf-card__img" src="${escapeHtml(flaconImg)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" />
+        </picture>
       </div>
 
       <div class="nf-card__content">
@@ -1391,15 +1395,24 @@ function renderPDP() {
     '/src/assets/images/nefertum_atelier_wall_1795070135504.jpg'
   ];
 
-  if (mainImgEl) mainImgEl.src = galleryImages[PDP_STATE.activeImageIndex] || flaconImg;
+  const activeMainImg = galleryImages[PDP_STATE.activeImageIndex] || flaconImg;
+  const mainSourceEl = document.getElementById('nf-pdp-main-source');
+  if (mainSourceEl) mainSourceEl.srcset = toLocalWebpUrl(activeMainImg);
+  if (mainImgEl) mainImgEl.src = activeMainImg;
 
   const thumbsContainer = document.getElementById('nf-pdp-thumbs');
   if (thumbsContainer) {
-    thumbsContainer.innerHTML = galleryImages.map((src, idx) => `
+    thumbsContainer.innerHTML = galleryImages.map((src, idx) => {
+      const safeSrc = sanitizeImageUrl(src) || flaconImg;
+      return `
       <button type="button" class="nf-thumb ${idx === PDP_STATE.activeImageIndex ? 'is-active' : ''}" data-image-idx="${idx}">
-        <img src="${escapeHtml(sanitizeImageUrl(src) || flaconImg)}" alt="Flacon view ${idx + 1}" />
+        <picture>
+          <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(safeSrc, { thumb: true }))}" />
+          <img src="${escapeHtml(safeSrc)}" alt="Flacon view ${idx + 1}" decoding="async" />
+        </picture>
       </button>
-    `).join('');
+    `;
+    }).join('');
   }
 
   // Universal Olfactory Accord Cards
@@ -1486,7 +1499,10 @@ function renderPDPRelated(p) {
     return `
       <div class="nf-related-card" data-card-id="${escapeHtml(item.id)}">
         <div class="nf-related-card__media" role="button" tabindex="0" data-related-open="${escapeHtml(item.id)}" aria-label="View ${escapeHtml(item.name)}">
-          <img src="${escapeHtml(img)}" alt="${escapeHtml(item.name)}" loading="lazy" />
+          <picture>
+            <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(img))}" />
+            <img src="${escapeHtml(img)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" />
+          </picture>
           <button class="nf-related-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist">
             ${isWished ? '♥' : '♡'}
           </button>
@@ -1518,8 +1534,11 @@ window.selectNfImage = function(index) {
     '/src/assets/images/nefertum_custom_atelier_1795070135577.jpg',
     '/src/assets/images/nefertum_atelier_wall_1795070135504.jpg'
   ];
+  const nextMainImg = galleryImages[index];
+  const mainSourceEl = document.getElementById('nf-pdp-main-source');
+  if (mainSourceEl) mainSourceEl.srcset = toLocalWebpUrl(nextMainImg);
   const mainImgEl = document.getElementById('nf-pdp-main-img');
-  if (mainImgEl) mainImgEl.src = galleryImages[index];
+  if (mainImgEl) mainImgEl.src = nextMainImg;
 
   document.querySelectorAll('.nf-thumb').forEach((btn, idx) => {
     btn.classList.toggle('is-active', idx === index);
@@ -1906,7 +1925,7 @@ export function updateNfBagBadge() {
         const span = document.createElement('span');
         span.className = 'nf-cartpill__pic';
         span.setAttribute('aria-hidden', 'true');
-        span.style.backgroundImage = `url("${p}")`;
+        span.style.backgroundImage = `url("${toLocalWebpUrl(p, { thumb: true }) || p}")`;
         container.appendChild(span);
       }
       container.style.display = 'inline-flex';
@@ -1966,7 +1985,7 @@ function flyToBag(sourceEl, imgSrc) {
     pointer-events: none;
     transition: transform 0.65s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.65s ease-in;
   `;
-  flyer.style.backgroundImage = `url("${safeImgSrc}")`;
+  flyer.style.backgroundImage = `url("${toLocalWebpUrl(safeImgSrc, { thumb: true }) || safeImgSrc}")`;
   document.body.appendChild(flyer);
 
   flyer.getBoundingClientRect();
