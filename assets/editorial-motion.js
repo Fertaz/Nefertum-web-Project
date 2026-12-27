@@ -30,6 +30,22 @@ function prefersReducedMotion() {
   );
 }
 
+function isOverlayHash() {
+  const h = window.location.hash || '';
+  return h.startsWith('#/explore') || h.startsWith('#/product/');
+}
+
+function isOverlayCoveringStorefront() {
+  return Boolean(
+    document.getElementById('nf-explore-overlay')?.classList.contains('is-active') ||
+    document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')
+  );
+}
+
+function isStorefrontPaused() {
+  return Boolean(document.hidden || isOverlayCoveringStorefront());
+}
+
 function isAutostart() {
   try {
     return new URLSearchParams(window.location.search).get('autostart') === '1';
@@ -236,18 +252,41 @@ function initHeroMotion() {
   if (!hero || !heroMedia || !heroImg || prefersReducedMotion()) return;
 
   const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const POINTER_LERP = 0.22;
+  const POINTER_EPSILON = 0.3;
+  const POINTER_MAX_TAIL_FRAMES = 14;
   let targetX = 0;
   let targetY = 0;
   let curX = 0;
   let curY = 0;
+  let tailFrames = 0;
   let pointerRaf = 0;
 
+  const cancelPointerRaf = () => {
+    if (pointerRaf) {
+      cancelAnimationFrame(pointerRaf);
+      pointerRaf = 0;
+    }
+  };
+
   const tickPointer = () => {
-    curX = lerp(curX, targetX, 0.08);
-    curY = lerp(curY, targetY, 0.08);
+    if (isStorefrontPaused() || prefersReducedMotion()) {
+      pointerRaf = 0;
+      return;
+    }
+    tailFrames++;
+    curX = lerp(curX, targetX, POINTER_LERP);
+    curY = lerp(curY, targetY, POINTER_LERP);
+    const settled =
+      tailFrames >= POINTER_MAX_TAIL_FRAMES ||
+      (Math.abs(curX - targetX) <= POINTER_EPSILON && Math.abs(curY - targetY) <= POINTER_EPSILON);
+    if (settled) {
+      curX = targetX;
+      curY = targetY;
+    }
     const baseScale = parseFloat(heroImg.dataset.baseScale || '1.04');
     heroImg.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(${baseScale.toFixed(4)})`;
-    if (Math.abs(curX - targetX) > 0.05 || Math.abs(curY - targetY) > 0.05) {
+    if (!settled) {
       pointerRaf = requestAnimationFrame(tickPointer);
     } else {
       pointerRaf = 0;
@@ -259,16 +298,29 @@ function initHeroMotion() {
 
   if (finePointer) {
     hero.addEventListener('pointermove', e => {
+      if (isStorefrontPaused() || prefersReducedMotion()) {
+        cancelPointerRaf();
+        return;
+      }
       const r = hero.getBoundingClientRect();
       targetX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * -14;
       targetY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * -9;
+      tailFrames = 0;
       heroMedia.dataset.pointerActive = '1';
       if (!pointerRaf) pointerRaf = requestAnimationFrame(tickPointer);
     });
     hero.addEventListener('pointerleave', () => {
+      if (isStorefrontPaused() || prefersReducedMotion()) {
+        cancelPointerRaf();
+        return;
+      }
       targetX = 0;
       targetY = 0;
+      tailFrames = 0;
       if (!pointerRaf) pointerRaf = requestAnimationFrame(tickPointer);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelPointerRaf();
     });
   }
 
@@ -330,11 +382,15 @@ const REVEAL_SELECTOR =
   '[data-split-reveal], [data-reveal], [data-curtain], .s-values__grid, .s-cats__grid, .s-gallery__track, .s-carousel-wrap, .s-footer__wordmark';
 
 let activeRevealSweep = null;
+let syncPendingRevealTargets = null;
 
 export function refreshScrollReveals() {
   document.querySelectorAll('.s-carousel-wrap .s-card').forEach((card, i) => {
     card.style.setProperty('--card-idx', String(Math.min(i, 5)));
   });
+  if (typeof syncPendingRevealTargets === 'function') {
+    syncPendingRevealTargets();
+  }
   if (typeof activeRevealSweep === 'function') {
     activeRevealSweep();
   }
@@ -365,12 +421,24 @@ function initScrollReveals() {
   // Flush hidden initial state so below-the-fold sections animate when revealed
   void document.body.offsetHeight;
 
+  const pendingTargets = new Set(revealTargets);
+
   const revealElement = (el, observer) => {
-    if (!el || el.classList.contains('is-revealed')) return;
+    if (!el || el.classList.contains('is-revealed')) {
+      pendingTargets.delete(el);
+      return;
+    }
     el.classList.add('is-revealed');
+    pendingTargets.delete(el);
     if (observer) {
       try { observer.unobserve(el); } catch (_) {}
     }
+  };
+
+  syncPendingRevealTargets = () => {
+    document.querySelectorAll(REVEAL_SELECTOR).forEach(el => {
+      if (!el.classList.contains('is-revealed')) pendingTargets.add(el);
+    });
   };
 
   let io = null;
@@ -398,27 +466,39 @@ function initScrollReveals() {
   let sweepScheduled = false;
   const sweepVisible = () => {
     sweepScheduled = false;
+    if (isStorefrontPaused() || pendingTargets.size === 0) return;
     const vh = window.innerHeight || document.documentElement.clientHeight || 900;
     const triggerBottom = vh * 0.96;
-    const pending = document.querySelectorAll(REVEAL_SELECTOR);
-    pending.forEach(el => {
-      if (el.classList.contains('is-revealed')) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0 && rect.height === 0) return;
-      if (rect.top <= triggerBottom && rect.bottom >= -40) {
-        revealElement(el, io);
-      } else if (rect.bottom < 0) {
-        // Already scrolled past — ensure it is revealed if user scrolls back up
-        revealElement(el, io);
+    const toReveal = [];
+    // Batch all layout reads before class writes to avoid forced reflow thrashing.
+    for (const el of pendingTargets) {
+      if (!el.isConnected || el.classList.contains('is-revealed')) {
+        pendingTargets.delete(el);
+        continue;
       }
-    });
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      if ((rect.top <= triggerBottom && rect.bottom >= -40) || rect.bottom < 0) {
+        toReveal.push(el);
+      }
+    }
+    for (const el of toReveal) {
+      revealElement(el, io);
+    }
   };
 
   const scheduleSweep = () => {
-    if (!sweepScheduled) {
-      sweepScheduled = true;
-      requestAnimationFrame(sweepVisible);
-    }
+    if (sweepScheduled || isStorefrontPaused() || isOverlayHash() || pendingTargets.size === 0) return;
+    sweepScheduled = true;
+    requestAnimationFrame(sweepVisible);
+  };
+
+  const onHashChangeSweep = () => {
+    // Allow closing #/explore or #/product/ to schedule a sweep even if this
+    // handler runs before explore.js removes .is-active synchronously.
+    if (sweepScheduled || document.hidden || isOverlayHash() || pendingTargets.size === 0) return;
+    sweepScheduled = true;
+    requestAnimationFrame(sweepVisible);
   };
 
   activeRevealSweep = scheduleSweep;
@@ -428,7 +508,7 @@ function initScrollReveals() {
   document.addEventListener('nefertum:intro-complete', () => nextPaintFrames(scheduleSweep));
   window.addEventListener('scroll', scheduleSweep, { passive: true });
   window.addEventListener('resize', scheduleSweep, { passive: true });
-  window.addEventListener('hashchange', scheduleSweep, { passive: true });
+  window.addEventListener('hashchange', onHashChangeSweep, { passive: true });
 
   // Reviews 0.0 → 4.9 score count-up on enter
   const reviewsBox = document.querySelector('.s-reviews__box');
@@ -722,13 +802,13 @@ export function initEditorialMotion() {
     let scheduled = false;
     const runAll = () => {
       scheduled = false;
+      if (isStorefrontPaused()) return;
       scrollTasks.forEach(fn => fn());
     };
     const schedule = () => {
-      if (!scheduled) {
-        scheduled = true;
-        requestAnimationFrame(runAll);
-      }
+      if (scheduled || isStorefrontPaused() || isOverlayHash()) return;
+      scheduled = true;
+      requestAnimationFrame(runAll);
     };
     runAll();
     window.addEventListener('scroll', schedule, { passive: true });
