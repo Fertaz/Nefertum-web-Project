@@ -17,7 +17,63 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./assets/editorial.css" />
-  <link rel="stylesheet" href="./assets/explore.css" />
+  <style id="nf-explore-critical">
+    html:not(.nf-explore-css-ready) .nf-explore-overlay:not(.is-active),
+    html:not(.nf-explore-css-ready) .nf-pdp-overlay:not(.is-active),
+    html:not(.nf-explore-css-ready) .nf-filter-drawer:not(.is-open) { display: none; }
+  </style>
+  <script>
+    (function () {
+      var loadPromise = null;
+      var loaded = false;
+      function markReady() {
+        loaded = true;
+        document.documentElement.classList.add('nf-explore-css-ready');
+      }
+      function ensureExploreCss() {
+        if (loaded) return Promise.resolve();
+        var existing = document.getElementById('nf-explore-css');
+        if (existing && existing.sheet) {
+          markReady();
+          return Promise.resolve();
+        }
+        if (loadPromise) return loadPromise;
+        loadPromise = new Promise(function (resolve) {
+          var settled = false;
+          var timer = null;
+          function done() {
+            if (settled) return;
+            settled = true;
+            if (timer) clearTimeout(timer);
+            resolve();
+          }
+          var link = existing || document.createElement('link');
+          if (!existing) {
+            link.id = 'nf-explore-css';
+            link.rel = 'stylesheet';
+            link.href = './assets/explore.css';
+          }
+          link.addEventListener('load', function () {
+            markReady();
+            done();
+          }, { once: true });
+          link.addEventListener('error', function () {
+            loadPromise = null;
+            if (link.parentNode) link.parentNode.removeChild(link);
+            done();
+          }, { once: true });
+          timer = setTimeout(done, 1000);
+          if (!existing) document.head.appendChild(link);
+        });
+        return loadPromise;
+      }
+      window.__ensureExploreCss = ensureExploreCss;
+      var h = window.location.hash || '';
+      if (h.indexOf('#/explore') === 0 || h.indexOf('#/product/') === 0) {
+        ensureExploreCss();
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="./assets/rubber-segments.bundle.css" />
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
 </head>

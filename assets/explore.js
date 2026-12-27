@@ -116,23 +116,47 @@ function isPdpTopmost() {
   return true;
 }
 
+let exploreOpenSeq = 0;
+
+function ensureExploreCssReady() {
+  if (document.documentElement.classList.contains('nf-explore-css-ready')) {
+    return Promise.resolve();
+  }
+  if (typeof window.__ensureExploreCss === 'function') {
+    return window.__ensureExploreCss();
+  }
+  return Promise.resolve();
+}
+
 function openExplore() {
   const exploreEl = document.getElementById('nf-explore-overlay');
   if (!exploreEl) return false;
-  const wasActive = exploreEl.classList.contains('is-active');
-  exploreEl.classList.add('is-active');
-  if (!wasActive && !deactivateExploreA11y && window.NefertumStore?.activateModalA11y) {
-    deactivateExploreA11y = window.NefertumStore.activateModalA11y(exploreEl, {
-      initialFocus: () => pickFirstVisible(exploreEl, ['.nf-back-btn', '#nf-search-input']),
-      isTopmost: isExploreTopmost
-    });
+  const seq = ++exploreOpenSeq;
+  const activate = () => {
+    if (seq !== exploreOpenSeq) return;
+    if (!window.location.hash.startsWith('#/explore')) return;
+    const wasActive = exploreEl.classList.contains('is-active');
+    exploreEl.classList.add('is-active');
+    if (!wasActive && !deactivateExploreA11y && window.NefertumStore?.activateModalA11y) {
+      deactivateExploreA11y = window.NefertumStore.activateModalA11y(exploreEl, {
+        initialFocus: () => pickFirstVisible(exploreEl, ['.nf-back-btn', '#nf-search-input']),
+        isTopmost: isExploreTopmost
+      });
+    }
+    syncBackgroundInert();
+    syncScrollLock();
+  };
+  if (document.documentElement.classList.contains('nf-explore-css-ready')) {
+    const wasActive = exploreEl.classList.contains('is-active');
+    activate();
+    return wasActive;
   }
-  syncBackgroundInert();
-  syncScrollLock();
-  return wasActive;
+  ensureExploreCssReady().then(activate);
+  return exploreEl.classList.contains('is-active');
 }
 
 function closeExplore({ restoreFocus = true } = {}) {
+  exploreOpenSeq++;
   const sidebarEl = document.getElementById('nf-sidebar');
   if (sidebarEl?.classList.contains('is-mobile-open')) {
     sidebarEl.classList.remove('is-mobile-open');
@@ -1307,8 +1331,10 @@ async function openPDP(id) {
 
   renderPDP();
 
+  await ensureExploreCssReady();
   const pdpEl = document.getElementById('nf-pdp-overlay');
   if (pdpEl) {
+    if (!window.location.hash.startsWith('#/product/')) return;
     const wasActive = pdpEl.classList.contains('is-active');
     pdpEl.classList.add('is-active');
     pdpEl.scrollTop = 0;
@@ -1844,13 +1870,20 @@ window.openWholesaleModal = function() {
     waBtn.href = `https://wa.me/8801711000001?text=${msg}`;
   }
   if (modal) {
-    modal.style.display = 'flex';
-    if (!deactivateWholesaleA11y && window.NefertumStore?.activateModalA11y) {
-      deactivateWholesaleA11y = window.NefertumStore.activateModalA11y(modal, {
-        initialFocus: () => modal.querySelector('.nf-drawer-close, button')
-      });
+    const show = () => {
+      modal.style.display = 'flex';
+      if (!deactivateWholesaleA11y && window.NefertumStore?.activateModalA11y) {
+        deactivateWholesaleA11y = window.NefertumStore.activateModalA11y(modal, {
+          initialFocus: () => modal.querySelector('.nf-drawer-close, button')
+        });
+      }
+      syncScrollLock();
+    };
+    if (document.documentElement.classList.contains('nf-explore-css-ready')) {
+      show();
+    } else {
+      ensureExploreCssReady().then(show);
     }
-    syncScrollLock();
   }
 };
 
@@ -2534,6 +2567,14 @@ async function bootstrapExplore() {
 
   loadWishlist();
   window.addEventListener('hashchange', handleRoute);
+
+  // Warm-preload explore.css when user hovers/focuses Explore or Product links
+  const prefetchExploreCss = (e) => {
+    const link = e.target?.closest?.('a[href^="#/explore"], a[href^="#/product/"]');
+    if (link) ensureExploreCssReady();
+  };
+  document.addEventListener('pointerover', prefetchExploreCss, { passive: true });
+  document.addEventListener('focusin', prefetchExploreCss, { passive: true });
 
   // Register Escape/shortcut handler immediately (before async catalog fetch) so stacked modals layer deterministically
   window.addEventListener('keydown', (e) => {
