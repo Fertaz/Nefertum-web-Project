@@ -709,41 +709,120 @@ function renderInvoiceHtml(order) {
 }
 
 
-function readBody(req, { allowString = false } = {}) {
+const SERVER_HEADERS_TIMEOUT_MS = 10_000;
+const SERVER_REQUEST_TIMEOUT_MS = 30_000;
+const SERVER_KEEP_ALIVE_TIMEOUT_MS = 5_000;
+const SERVER_CONNECTIONS_CHECKING_INTERVAL_MS = 1_000;
+const DEFAULT_BODY_TIMEOUT_MS = 15_000;
+
+function readBody(req, { allowString = false, timeoutMs } = {}) {
+  const configuredTimeout = typeof server !== 'undefined' && Number.isFinite(server?.bodyTimeoutMs) && server.bodyTimeoutMs > 0
+    ? server.bodyTimeoutMs
+    : DEFAULT_BODY_TIMEOUT_MS;
+  const effectiveTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0
+    ? timeoutMs
+    : configuredTimeout;
+
   return new Promise((resolve, reject) => {
     let data = '';
-    req.on('data', chunk => {
+    let settled = false;
+    let timer = null;
+
+    const cleanup = () => {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      req.removeListener('data', onData);
+      req.removeListener('end', onEnd);
+      req.removeListener('close', onClose);
+    };
+
+    const finishResolve = (value) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(value);
+    };
+
+    const finishReject = (err) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err);
+    };
+
+    const onData = (chunk) => {
+      if (settled) return;
       data += chunk;
       if (data.length > 2e6) {
-        req.destroy();
         const sizeErr = new Error('Payload too large');
         sizeErr.statusCode = 413;
-        reject(sizeErr);
+        finishReject(sizeErr);
+        req.destroy();
       }
-    });
-    req.on('end', () => {
-      if (!data) return resolve({});
+    };
+
+    const onEnd = () => {
+      if (settled) return;
+      if (!data) return finishResolve({});
       try {
         const parsed = JSON.parse(data);
         if (hasReservedProtoKeysDeep(parsed)) {
           const err = new Error('Reserved object key is not permitted');
           err.statusCode = 400;
-          return reject(err);
+          return finishReject(err);
         }
         const isPlainObject = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
         if (!isPlainObject && !(allowString && typeof parsed === 'string')) {
           const err = new Error('Invalid JSON object payload');
           err.statusCode = 400;
-          return reject(err);
+          return finishReject(err);
         }
-        resolve(parsed);
+        finishResolve(parsed);
       } catch (err) {
         const parseErr = new Error('Invalid JSON payload');
         parseErr.statusCode = 400;
-        reject(parseErr);
+        finishReject(parseErr);
       }
-    });
-    req.on('error', reject);
+    };
+
+    const onError = (err) => {
+      finishReject(err);
+    };
+
+    const onClose = () => {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      if (!settled && !req.complete) {
+        const abortErr = new Error('Request aborted');
+        abortErr.statusCode = 400;
+        finishReject(abortErr);
+      }
+    };
+
+    timer = setTimeout(() => {
+      if (settled) return;
+      const timeoutErr = new Error('Request Timeout');
+      timeoutErr.statusCode = 408;
+      const res = req._res || req.res;
+      finishReject(timeoutErr);
+      if (res && !res.destroyed && !res.writableEnded) {
+        // Ask Node HTTP to emit Connection: close and release the socket cleanly after flushing 408 JSON.
+        res.shouldKeepAlive = false;
+        if (typeof req.pause === 'function') req.pause();
+      } else if (typeof req.destroy === 'function') {
+        req.destroy();
+      }
+    }, effectiveTimeoutMs);
+
+    req.on('data', onData);
+    req.on('end', onEnd);
+    // Keep error listener attached so async errors emitted after destroy cannot crash the process.
+    req.on('error', onError);
+    req.on('close', onClose);
   });
 }
 
@@ -817,6 +896,7 @@ function requireRole(req, res, allowedRoles) {
 
 const server = http.createServer(async (req, res) => {
   res._req = req;
+  req._res = res;
   let cleanUrl = req.url.split('?')[0].split('#')[0];
 
   // Gracefully handle legacy prefix mount point /gesso
@@ -1761,6 +1841,13 @@ const server = http.createServer(async (req, res) => {
     fs.createReadStream(filePath).pipe(res);
   });
 });
+
+server.headersTimeout = SERVER_HEADERS_TIMEOUT_MS;
+server.requestTimeout = SERVER_REQUEST_TIMEOUT_MS;
+server.keepAliveTimeout = SERVER_KEEP_ALIVE_TIMEOUT_MS;
+server.connectionsCheckingInterval = SERVER_CONNECTIONS_CHECKING_INTERVAL_MS;
+server.bodyTimeoutMs = DEFAULT_BODY_TIMEOUT_MS;
+server.readBody = readBody;
 
 if (require.main === module) {
   server.listen(PORT, () => {
