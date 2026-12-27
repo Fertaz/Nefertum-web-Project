@@ -1432,6 +1432,7 @@
       }
 
       let lastThreadsSig = '';
+      const threadTsCache = new Map();
       async function loadDashboardThreads(force = false) {
         window.loadDashboardThreads = loadDashboardThreads;
         if (!currentUser || currentUser.role === 'customer') return;
@@ -1446,65 +1447,148 @@
           const threads = data.threads || [];
 
           // Compare signature to prevent unnecessary DOM re-renders and draft wiping
-          const currentSig = threads.map(t => `${t.customerId}:${t.latestTimestamp}:${t.unreadCount}:${t.messages.length}`).join('|');
+          let currentSig = '';
+          for (let i = 0; i < threads.length; i++) {
+            const t = threads[i];
+            const mLen = t.messages ? t.messages.length : 0;
+            if (i > 0) currentSig += '|';
+            currentSig += `${t.customerId}:${t.latestTimestamp}:${t.unreadCount}:${mLen}`;
+          }
           if (!force && currentSig === lastThreadsSig) {
             return;
           }
           lastThreadsSig = currentSig;
 
-          // Process in reverse so that threads[0] (most recent) ends up at index 0 of window.$.threads
-          threads.slice().reverse().forEach(th => {
-            // Ensure customer is registered in window.$.customers
-            let cust = window.$.customers ? window.$.customers.find(c => c.id === th.customerId) : null;
-            if (!cust && window.$.customers) {
-              cust = {
-                id: th.customerId,
-                name: th.customerName || 'Valued Patron',
-                city: th.customerCity || 'Dhaka',
-                tags: ['vip'],
-                hue: 45,
-                channel: 'online',
-                note: 'Customer via Atelier Concierge',
-                email: th.customerEmail || 'customer@nefertum.com.bd',
-                phone: th.customerPhone || '+880 1712-345678',
-                joined: Date.now() - 30 * 86400000
-              };
-              window.$.customers.push(cust);
+          const now = Date.now();
+          const defaultJoined = now - 30 * 86400000;
+          if (threadTsCache.size > 20000) threadTsCache.clear();
+          const parseTs = (ts) => {
+            if (typeof ts === 'number') return ts;
+            if (!ts) return now;
+            let parsed = threadTsCache.get(ts);
+            if (parsed === undefined) {
+              parsed = Date.parse(ts);
+              if (Number.isNaN(parsed)) parsed = now;
+              threadTsCache.set(ts, parsed);
             }
+            return parsed;
+          };
 
-            const threadId = 'th-' + th.customerId;
-            const mappedMsgs = (th.messages || []).map((m, idx) => ({
-              id: m.id || `m-${idx}`,
-              from: m.senderRole === 'customer' ? 'them' : 'me',
-              text: m.message,
-              at: new Date(m.timestamp || Date.now()).getTime(),
-              by: m.senderName || (m.senderRole === 'customer' ? th.customerName : 'Staff')
-            }));
+          const customers = window.$.customers;
+          let customersById = null;
+          let customersByEmail = null;
+          if (customers) {
+            customersById = new Map();
+            customersByEmail = new Map();
+            for (let i = 0; i < customers.length; i++) {
+              const c = customers[i];
+              if (!c) continue;
+              if (c.id != null) customersById.set(c.id, c);
+              if (c.email) customersByEmail.set(String(c.email).trim().toLowerCase(), c);
+            }
+          }
 
-            if (window.$.threads) {
-              const existingIdx = window.$.threads.findIndex(t => t.id === threadId || t.customerId === th.customerId);
-              if (existingIdx !== -1) {
-                const existing = window.$.threads[existingIdx];
-                existing.msgs = mappedMsgs;
-                existing.unread = th.unreadCount > 0;
-                existing.subject = 'Order & Fragrance Concierge';
-                window.$.threads.splice(existingIdx, 1);
-                window.$.threads.unshift(existing);
-              } else {
-                window.$.threads.unshift({
-                  id: threadId,
-                  customerId: th.customerId,
-                  channel: 'chat',
-                  subject: 'Order & Fragrance Concierge',
-                  unread: th.unreadCount > 0,
-                  done: false,
-                  starred: false,
-                  orderId: (th.messages.find(m => m.orderId)?.orderId) || null,
-                  msgs: mappedMsgs
-                });
+          const existingThreads = window.$.threads;
+          let threadsById = null;
+          let threadsByCustId = null;
+          if (existingThreads) {
+            threadsById = new Map();
+            threadsByCustId = new Map();
+            for (let i = 0; i < existingThreads.length; i++) {
+              const t = existingThreads[i];
+              if (!t) continue;
+              if (t.id != null && !threadsById.has(t.id)) threadsById.set(t.id, t);
+              if (t.customerId != null && !threadsByCustId.has(t.customerId)) threadsByCustId.set(t.customerId, t);
+            }
+          }
+
+          // Build incoming threads in exact API order (most recent first), then append untouched existing threads.
+          // Matches prior reverse().forEach(splice + unshift) order in O(threads + msgs + customers).
+          const frontThreads = [];
+          const movedSet = existingThreads ? new Set() : null;
+          const seenIncoming = existingThreads ? new Set() : null;
+
+          for (let i = 0; i < threads.length; i++) {
+            const th = threads[i];
+            const custId = th.customerId;
+
+            if (customers) {
+              if (!customersById.has(custId)) {
+                const emailKey = th.customerEmail ? String(th.customerEmail).trim().toLowerCase() : '';
+                const byEmail = emailKey && emailKey !== 'customer@nefertum.com.bd' ? customersByEmail.get(emailKey) : null;
+                const cust = {
+                  id: custId,
+                  name: th.customerName || byEmail?.name || 'Valued Patron',
+                  city: th.customerCity || byEmail?.city || 'Dhaka',
+                  tags: ['vip'],
+                  hue: 45,
+                  channel: 'online',
+                  note: 'Customer via Atelier Concierge',
+                  email: th.customerEmail || byEmail?.email || 'customer@nefertum.com.bd',
+                  phone: th.customerPhone || byEmail?.phone || '+880 1712-345678',
+                  joined: defaultJoined
+                };
+                customers.push(cust);
+                customersById.set(custId, cust);
+                if (emailKey && !customersByEmail.has(emailKey)) customersByEmail.set(emailKey, cust);
               }
             }
-          });
+
+            if (!existingThreads) continue;
+
+            const threadId = 'th-' + custId;
+            const srcMsgs = th.messages || [];
+            const mappedMsgs = new Array(srcMsgs.length);
+            let orderId = null;
+            for (let j = 0; j < srcMsgs.length; j++) {
+              const m = srcMsgs[j];
+              if (orderId === null && m.orderId) orderId = m.orderId;
+              mappedMsgs[j] = {
+                id: m.id || `m-${j}`,
+                from: m.senderRole === 'customer' ? 'them' : 'me',
+                text: m.message,
+                at: parseTs(m.timestamp),
+                by: m.senderName || (m.senderRole === 'customer' ? th.customerName : 'Staff')
+              };
+            }
+
+            const existing = threadsById.get(threadId) || threadsByCustId.get(custId);
+            if (existing) {
+              if (seenIncoming.has(existing)) continue;
+              seenIncoming.add(existing);
+              existing.msgs = mappedMsgs;
+              existing.unread = th.unreadCount > 0;
+              existing.subject = 'Order & Fragrance Concierge';
+              existing._searchText = undefined;
+              movedSet.add(existing);
+              frontThreads.push(existing);
+            } else {
+              const created = {
+                id: threadId,
+                customerId: custId,
+                channel: 'chat',
+                subject: 'Order & Fragrance Concierge',
+                unread: th.unreadCount > 0,
+                done: false,
+                starred: false,
+                orderId,
+                msgs: mappedMsgs
+              };
+              threadsById.set(threadId, created);
+              if (custId != null) threadsByCustId.set(custId, created);
+              seenIncoming.add(created);
+              frontThreads.push(created);
+            }
+          }
+
+          if (existingThreads) {
+            const remaining = [];
+            for (let i = 0; i < existingThreads.length; i++) {
+              const t = existingThreads[i];
+              if (!movedSet.has(t)) remaining.push(t);
+            }
+            window.$.threads = frontThreads.length ? frontThreads.concat(remaining) : remaining;
+          }
 
           if (window.__refreshMessages) {
             window.__refreshMessages();
