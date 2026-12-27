@@ -264,3 +264,146 @@ test('Explicit saveDb() folds pending WAL into data/db.json and unlinks db.wal',
     fs.rmSync(stage, { recursive: true, force: true });
   }
 });
+
+test('Corrupted/truncated WAL header recovers cleanly from data/db.json without crashing', () => {
+  const stage = makeTempStage();
+  try {
+    runInStage(stage, `const db = require('./db.js'); db.loadDb();`);
+    const walPath = path.join(stage, 'data', 'db.wal');
+    fs.writeFileSync(walPath, '{"op":"header","v":1,"baseSha256":"trunc', 'utf8');
+
+    const res = spawnSync(process.execPath, ['-e', `
+      const fs = require('fs');
+      const db = require('./db.js');
+      const d = db.loadDb();
+      console.log(JSON.stringify({
+        ok: Array.isArray(d.users) && d.users.length > 0,
+        walExists: fs.existsSync('./data/db.wal')
+      }));
+    `], {
+      cwd: stage,
+      env: { ...process.env, NODE_ENV: 'test', NEFERTUM_DEMO_SEED: '1' },
+      encoding: 'utf8'
+    });
+    assert.equal(res.status, 0, res.stderr);
+    const parsed = JSON.parse(res.stdout.trim());
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.walExists, false, 'Corrupt WAL header must be unlinked on startup');
+    assert.match(res.stderr, /Corrupt\/truncated db\.wal header/);
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
+});
+
+test('Mid-file corrupt JSONL line and torn trailing line are skipped while preserving valid records', () => {
+  const stage = makeTempStage();
+  try {
+    const out1 = runInStage(stage, `
+      const db = require('./db.js');
+      const d = db.loadDb();
+      const tok1 = db.createSession(d.users[0]);
+      console.log(tok1);
+    `);
+    const tok1 = out1.trim();
+    const walPath = path.join(stage, 'data', 'db.wal');
+    // Inject a corrupt mid-file JSONL line, then a valid stock update, then a torn trailing line
+    fs.appendFileSync(walPath, '{NOT VALID JSON MID-FILE\n', 'utf8');
+    fs.appendFileSync(walPath, '{"op":"stock.set","skuId":"A3","qty":42}\n', 'utf8');
+    fs.appendFileSync(walPath, '{"op":"stock.set","skuId":"A4","qty":', 'utf8');
+
+    const res = spawnSync(process.execPath, ['-e', `
+      const fs = require('fs');
+      const db = require('./db.js');
+      const d = db.loadDb();
+      console.log(JSON.stringify({
+        tok1Alive: Boolean(db.getSession(${JSON.stringify(tok1)})),
+        stockA3: db.getStock()['A3'],
+        stockA4NotPoisoned: typeof db.getStock()['A4'] === 'number',
+        walExists: fs.existsSync('./data/db.wal'),
+        tmpExists: fs.existsSync('./data/db.json.tmp')
+      }));
+    `], {
+      cwd: stage,
+      env: { ...process.env, NODE_ENV: 'test', NEFERTUM_DEMO_SEED: '1' },
+      encoding: 'utf8'
+    });
+    assert.equal(res.status, 0, res.stderr);
+    const parsed = JSON.parse(res.stdout.trim());
+    assert.equal(parsed.tok1Alive, true, 'Record before corrupt mid-file line must survive');
+    assert.equal(parsed.stockA3, 42, 'Valid record after corrupt mid-file line must survive');
+    assert.equal(parsed.stockA4NotPoisoned, true);
+    assert.equal(parsed.walExists, false, 'Mixed corrupt WAL must compact cleanly into db.json');
+    assert.equal(parsed.tmpExists, false);
+    assert.match(res.stderr, /Skipped 2 corrupt\/invalid db\.wal record\(s\)/);
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
+});
+
+test('Crash-mid-compaction leaves stale db.json.tmp which is cleaned up on startup while replaying valid WAL', () => {
+  const stage = makeTempStage();
+  try {
+    const out1 = runInStage(stage, `
+      const db = require('./db.js');
+      const d = db.loadDb();
+      const tok = db.createSession(d.users[0]);
+      console.log(tok);
+    `);
+    const tok = out1.trim();
+    // Simulate mid-compaction crash leaving a half-written db.json.tmp
+    fs.writeFileSync(path.join(stage, 'data', 'db.json.tmp'), '{"users":[PARTIAL_TMP', 'utf8');
+
+    const out2 = runInStage(stage, `
+      const fs = require('fs');
+      const db = require('./db.js');
+      db.loadDb();
+      console.log(JSON.stringify({
+        alive: Boolean(db.getSession(${JSON.stringify(tok)})),
+        tmpExists: fs.existsSync('./data/db.json.tmp'),
+        validDbJson: (() => { JSON.parse(fs.readFileSync('./data/db.json','utf8')); return true; })()
+      }));
+    `);
+    const parsed = JSON.parse(out2);
+    assert.equal(parsed.alive, true, 'Valid WAL must still replay after mid-compaction crash');
+    assert.equal(parsed.tmpExists, false, 'Orphaned db.json.tmp must be cleaned up on startup');
+    assert.equal(parsed.validDbJson, true);
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
+});
+
+test('WAL append failure falls back cleanly to atomic db.json snapshot without crashing request', () => {
+  const stage = makeTempStage();
+  try {
+    runInStage(stage, `const db = require('./db.js'); db.loadDb();`);
+    // Make data/db.wal a directory so opening it for WAL writes fails with EISDIR/EPERM
+    const walDirPath = path.join(stage, 'data', 'db.wal');
+    fs.mkdirSync(walDirPath);
+
+    const res = spawnSync(process.execPath, ['-e', `
+      const fs = require('fs');
+      const db = require('./db.js');
+      const d = db.loadDb();
+      const tok = db.createSession(d.users[0]);
+      db.setStock('A2', 33);
+      const raw = JSON.parse(fs.readFileSync('./data/db.json', 'utf8'));
+      console.log(JSON.stringify({
+        hasSessionInDbJson: Boolean(raw.sessions[tok]),
+        stockA2InDbJson: raw.stock['A2'],
+        tmpExists: fs.existsSync('./data/db.json.tmp')
+      }));
+    `], {
+      cwd: stage,
+      env: { ...process.env, NODE_ENV: 'test', NEFERTUM_DEMO_SEED: '1' },
+      encoding: 'utf8'
+    });
+    assert.equal(res.status, 0, res.stderr);
+    const parsed = JSON.parse(res.stdout.trim());
+    assert.equal(parsed.hasSessionInDbJson, true, 'Fallback snapshot must persist session directly in db.json');
+    assert.equal(parsed.stockA2InDbJson, 33, 'Fallback snapshot must persist stock directly in db.json');
+    assert.equal(parsed.tmpExists, false);
+    assert.match(res.stderr, /WAL append failed, falling back to atomic snapshot checkpoint/);
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
+});

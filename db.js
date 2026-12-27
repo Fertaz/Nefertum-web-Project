@@ -320,6 +320,7 @@ function loadDb() {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
     if (fs.existsSync(DB_FILE)) {
+      unlinkQuietSync(DB_TEMP_FILE);
       const rawBytes = fs.readFileSync(DB_FILE);
       const baseSha256 = computeSha256Hex(rawBytes);
       const fileFingerprint = getStatFingerprint(DB_FILE, baseSha256);
@@ -439,9 +440,10 @@ function unlinkQuietSync(filePath) {
   try {
     retryFsSync(() => fs.unlinkSync(filePath), 5, 10);
   } catch (err) {
-    if (!err || err.code !== 'ENOENT') {
-      try { fs.unlinkSync(filePath); } catch (_) {}
+    if (err && (err.code === 'ENOENT' || err.code === 'EISDIR' || err.code === 'EPERM' || err.code === 'EBUSY' || err.code === 'EACCES')) {
+      return;
     }
+    try { fs.unlinkSync(filePath); } catch (_) {}
   }
 }
 
@@ -632,73 +634,87 @@ function applyWalRecord(targetDb, rec) {
 function replayWalIfValid(targetDb, fileFingerprint) {
   resetWalState({ unlinkFile: false });
   if (!fs.existsSync(DB_WAL_FILE)) {
-    return { replayed: 0, needsCompact: false };
+    return { replayed: 0, skipped: 0, needsCompact: false };
   }
-  let rawBuf;
   try {
-    rawBuf = fs.readFileSync(DB_WAL_FILE);
-  } catch (_) {
-    resetWalState({ unlinkFile: true });
-    return { replayed: 0, needsCompact: false };
-  }
-  if (!rawBuf.length) {
-    resetWalState({ unlinkFile: true });
-    return { replayed: 0, needsCompact: false };
-  }
-  const text = rawBuf.toString('utf8');
-  const endsWithNewline = text.endsWith('\n');
-  const rawLines = text.split('\n');
-  const lines = [];
-  for (let i = 0; i < rawLines.length; i++) {
-    const trimmed = rawLines[i].trim();
-    if (trimmed) lines.push({ line: trimmed, isLast: i === rawLines.length - 1 });
-  }
-  if (!lines.length) {
-    resetWalState({ unlinkFile: true });
-    return { replayed: 0, needsCompact: false };
-  }
-  let header;
-  try {
-    header = JSON.parse(lines[0].line);
-  } catch (_) {
-    resetWalState({ unlinkFile: true });
-    return { replayed: 0, needsCompact: false };
-  }
-  if (!header || header.op !== 'header' || header.v !== WAL_VERSION || !fingerprintsMatch(header, fileFingerprint)) {
-    // External modification or snapshot restore of db.json detected — discard stale WAL
-    resetWalState({ unlinkFile: true });
-    return { replayed: 0, needsCompact: false };
-  }
-  let replayed = 0;
-  let needsCompact = !endsWithNewline;
-  for (let i = 1; i < lines.length; i++) {
-    const entry = lines[i];
-    const isFinalEntry = i === lines.length - 1;
-    let rec;
+    let rawBuf;
     try {
-      rec = JSON.parse(entry.line);
-    } catch (_) {
-      if (isFinalEntry && !endsWithNewline) {
-        // Tolerate torn final line from abrupt power loss mid-append
+      rawBuf = fs.readFileSync(DB_WAL_FILE);
+    } catch (readErr) {
+      console.warn('[Nefertum] Unreadable db.wal, recovering from db.json:', readErr.message);
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    if (!rawBuf.length) {
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    const text = rawBuf.toString('utf8');
+    const endsWithNewline = text.endsWith('\n');
+    const rawLines = text.split('\n');
+    const lines = [];
+    for (let i = 0; i < rawLines.length; i++) {
+      const trimmed = rawLines[i].trim();
+      if (trimmed) lines.push({ line: trimmed, isLast: i === rawLines.length - 1 });
+    }
+    if (!lines.length) {
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    let header;
+    try {
+      header = JSON.parse(lines[0].line);
+    } catch (hdrErr) {
+      console.warn('[Nefertum] Corrupt/truncated db.wal header, recovering from db.json:', hdrErr.message);
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    if (!header || header.op !== 'header' || header.v !== WAL_VERSION || !fingerprintsMatch(header, fileFingerprint)) {
+      // External modification or snapshot restore of db.json detected — discard stale WAL
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    let replayed = 0;
+    let skipped = 0;
+    let needsCompact = !endsWithNewline;
+    for (let i = 1; i < lines.length; i++) {
+      const entry = lines[i];
+      const isFinalEntry = i === lines.length - 1;
+      let rec;
+      try {
+        rec = JSON.parse(entry.line);
+      } catch (_) {
+        skipped++;
         needsCompact = true;
-        break;
+        if (isFinalEntry && !endsWithNewline) {
+          // Tolerate torn final line from abrupt power loss mid-append
+          break;
+        }
+        // Skip corrupt mid-file JSONL line and continue replaying valid subsequent records
+        continue;
       }
-      needsCompact = true;
-      break;
+      if (!applyWalRecord(targetDb, rec)) {
+        skipped++;
+        needsCompact = true;
+        continue;
+      }
+      replayed++;
     }
-    if (!applyWalRecord(targetDb, rec)) {
-      needsCompact = true;
-      break;
+    if (skipped > 0) {
+      console.warn(`[Nefertum] Skipped ${skipped} corrupt/invalid db.wal record(s); compacting clean snapshot.`);
     }
-    replayed++;
+    walHasHeaderOnDisk = true;
+    walOpsCount = replayed;
+    walByteSize = rawBuf.length;
+    if (walOpsCount >= WAL_COMPACT_OPS || walByteSize >= WAL_COMPACT_BYTES) {
+      needsCompact = true;
+    }
+    return { replayed, skipped, needsCompact };
+  } catch (err) {
+    console.warn('[Nefertum] Unexpected db.wal replay error, recovering from db.json:', err.message);
+    resetWalState({ unlinkFile: true });
+    return { replayed: 0, skipped: 0, needsCompact: false };
   }
-  walHasHeaderOnDisk = true;
-  walOpsCount = replayed;
-  walByteSize = rawBuf.length;
-  if (walOpsCount >= WAL_COMPACT_OPS || walByteSize >= WAL_COMPACT_BYTES) {
-    needsCompact = true;
-  }
-  return { replayed, needsCompact };
 }
 
 function ensureWalOpen() {
@@ -772,8 +788,9 @@ function appendWal(record, sections) {
     }
     return true;
   } catch (err) {
-    console.error('Failed to append DB WAL:', err);
-    throw new Error(`Database persistence failure: ${err.message}`);
+    console.warn('[Nefertum] WAL append failed, falling back to atomic snapshot checkpoint:', err.message);
+    resetWalState({ unlinkFile: true });
+    return checkpointDb(null);
   }
 }
 
@@ -817,8 +834,7 @@ function checkpointDb(dirtySections = null) {
       let fd = null;
       try {
         fd = fs.openSync(DB_TEMP_FILE, 'w');
-        hash.update(WAL_OPEN_BRACE);
-        fs.writeSync(fd, WAL_OPEN_BRACE, 0, WAL_OPEN_BRACE.length);
+        writeAndHash(fd, WAL_OPEN_BRACE);
         for (let i = 0; i < buffers.length; i++) {
           if (i > 0) writeAndHash(fd, WAL_COMMA);
           writeAndHash(fd, buffers[i]);
