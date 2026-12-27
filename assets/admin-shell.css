@@ -1,0 +1,838 @@
+/* ==========================================================================
+   NEFERTUM STOREFRONT PALETTE — APPLIED TO OPERATIONS DASHBOARD
+   Exact tokens from /assets/editorial.css:
+     --bg: #f4f1ea (Papyrus Ivory)        --surface: #fbfaf6 (Alabaster Cream)
+     --sand: #eae4d8 (Warm Sandstone)     --sand-deep: #dfd7c7 (Deep Sandstone)
+     --ink: #17140f (Obsidian Ink)        --ink-soft: #3a342c (Soft Espresso)
+     --muted: #665f54 (Muted Stone)       --line: #e2dccf / --line-strong: #c9c1b0
+     --lapis: #1a365d (Deep Lapis)        --midnight: #0d1b2a (Midnight Sanctuary)
+     --gold: #c59b27 (Solar Crown Gold)   --gold-glow: #e6c564 / --gold-text: #785904
+     --moss: #2b5944 (Sacred Cedar Moss)  --ember: #a85012 / --danger: #b1412a
+   ========================================================================== */
+:root,
+:root[data-palette="mono"],
+:root[data-palette="pastel"],
+:root[data-palette="ocean"],
+:root[data-palette="sage"] {
+  --bg: #f4f1ea;
+  --mesh-a: #eae4d8;
+  --mesh-b: #fbfaf6;
+  --mesh-c: #dfd7c7;
+  --glass: rgba(251, 250, 246, 0.92);
+  --glass-2: rgba(251, 250, 246, 0.98);
+  --glass-3: #fbfaf6;
+  --rim: #e2dccf;
+  --float: #fbfaf6;
+  --surface: #fbfaf6;
+  --surface-2: rgba(234, 228, 216, 0.45);
+  --well: rgba(23, 20, 15, 0.06);
+  --line: #e2dccf;
+  --line-2: #c9c1b0;
+  --shadow: 0 1px 0 rgba(251, 250, 246, 0.9) inset, 0 22px 44px -30px rgba(23, 20, 15, 0.22);
+  --shadow-lift: 0 1px 2px rgba(23, 20, 15, 0.06), 0 14px 30px -16px rgba(23, 20, 15, 0.22);
+  --shadow-pop: 0 24px 60px -18px rgba(13, 27, 42, 0.36), 0 2px 6px rgba(23, 20, 15, 0.08);
+  --text: #17140f;
+  --muted: #665f54;
+  --faint: #7d7467;
+  --primary: #1a365d;
+  --primary-2: #c59b27;
+  --primary-ink: #1a365d;
+  --primary-soft: rgba(26, 54, 93, 0.11);
+  --on-primary: #fbfaf6;
+  --pill: #17140f;
+  --on-pill: #f4f1ea;
+  --ink-btn: #17140f;
+  --on-ink-btn: #f4f1ea;
+  --dock: #17140f;
+  --on-dock: #f4f1ea;
+  --sky: #17140f;
+  --mint: #fbfaf6;
+  --lemon: #eae4d8;
+  --coral: #dfd7c7;
+  --ocean: #17140f;
+  --on-ocean: #f4f1ea;
+  --oc-1: #e6c564;
+  --oc-2: #8c7f6d;
+  --oc-3: #f4f1ea;
+  --on-tile: #17140f;
+  --c1: #17140f;
+  --c2: #c59b27;
+  --c3: #2b5944;
+  --c4: #1a365d;
+  --c5: #a85012;
+  --hatch: rgba(23, 20, 15, 0.18);
+  --hatch-bg: rgba(197, 155, 39, 0.07);
+  --heat-0: #eae4d8;
+  --heat-1: #dfd7c7;
+  --heat-2: rgba(197, 155, 39, 0.42);
+  --heat-3: #785904;
+  --heat-4: #17140f;
+  --up: #2b5944;
+  --up-soft: rgba(43, 89, 68, 0.13);
+  --down: #b1412a;
+  --down-soft: rgba(177, 65, 42, 0.12);
+  --warn: #785904;
+  --warn-soft: rgba(197, 155, 39, 0.18);
+  --sea: #1a365d;
+  --sea-soft: rgba(26, 54, 93, 0.12);
+  --sat: 0.45;
+}
+
+:root[data-theme="dark"],
+:root[data-palette="mono"][data-theme="dark"],
+:root[data-palette="pastel"][data-theme="dark"],
+:root[data-palette="ocean"][data-theme="dark"],
+:root[data-palette="sage"][data-theme="dark"] {
+  --bg: #120f0b;
+  --mesh-a: rgba(197, 155, 39, 0.08);
+  --mesh-b: rgba(26, 54, 93, 0.12);
+  --mesh-c: rgba(230, 197, 100, 0.06);
+  --glass: rgba(28, 24, 18, 0.88);
+  --glass-2: rgba(36, 31, 24, 0.94);
+  --glass-3: #262119;
+  --rim: rgba(244, 241, 234, 0.12);
+  --float: #1e1a14;
+  --surface: #1b1711;
+  --surface-2: rgba(244, 241, 234, 0.05);
+  --well: rgba(244, 241, 234, 0.08);
+  --line: rgba(244, 241, 234, 0.12);
+  --line-2: rgba(244, 241, 234, 0.22);
+  --shadow: 0 1px 0 rgba(244, 241, 234, 0.06) inset, 0 24px 48px -30px rgba(0, 0, 0, 0.78);
+  --text: #f4f1ea;
+  --muted: #b8afa0;
+  --faint: #8f8678;
+  --primary: #e6c564;
+  --primary-2: #c59b27;
+  --primary-ink: #e6c564;
+  --primary-soft: rgba(230, 197, 100, 0.16);
+  --on-primary: #17140f;
+  --pill: #f4f1ea;
+  --on-pill: #17140f;
+  --ink-btn: #f4f1ea;
+  --on-ink-btn: #17140f;
+  --dock: #1e1a14;
+  --on-dock: #f4f1ea;
+  --sky: #1e1a14;
+  --mint: #241f18;
+  --lemon: #2a241b;
+  --coral: #211c16;
+  --ocean: #0d1b2a;
+  --on-ocean: #f4f1ea;
+  --oc-1: #e6c564;
+  --oc-2: #8f8678;
+  --oc-3: #f4f1ea;
+  --on-tile: #f4f1ea;
+  --c1: #e6c564;
+  --c2: #c59b27;
+  --c3: #68b891;
+  --c4: #7ca4d9;
+  --c5: #e0915a;
+  --hatch: rgba(230, 197, 100, 0.24);
+  --hatch-bg: rgba(230, 197, 100, 0.07);
+  --heat-0: #1e1a14;
+  --heat-1: #2f281d;
+  --heat-2: #57451b;
+  --heat-3: #9c791e;
+  --heat-4: #e6c564;
+  --up: #68b891;
+  --up-soft: rgba(104, 184, 145, 0.16);
+  --down: #f08f7a;
+  --down-soft: rgba(240, 143, 122, 0.16);
+  --warn: #e6c564;
+  --warn-soft: rgba(230, 197, 100, 0.16);
+  --sea: #7ca4d9;
+  --sea-soft: rgba(124, 164, 217, 0.16);
+}
+
+/* Obsidian dark tiles glow with Solar Crown Gold & Papyrus Ivory (matching storefront hero/footer) */
+.tile--ocean,
+:root:not([data-theme="dark"]) :is(.tile--sky, .statbar > :first-child) {
+  --text: #f4f1ea;
+  --muted: rgba(244, 241, 234, 0.72);
+  --faint: rgba(244, 241, 234, 0.56);
+  --well: rgba(244, 241, 234, 0.12);
+  --line: rgba(244, 241, 234, 0.16);
+  --line-2: rgba(244, 241, 234, 0.28);
+  --surface: #17140f;
+  --surface-2: rgba(244, 241, 234, 0.08);
+  --up: #8ee0b5;
+  --up-soft: rgba(142, 224, 181, 0.18);
+  --down: #f4a492;
+  --down-soft: rgba(244, 164, 146, 0.18);
+  --primary: #e6c564;
+  --primary-ink: #e6c564;
+  --c1: #e6c564;
+  --c2: #8c7f6d;
+  --c4: #f4f1ea;
+  --rim: rgba(230, 197, 100, 0.22);
+  background: #17140f;
+  color: #f4f1ea;
+  box-shadow: 0 20px 44px -26px rgba(13, 27, 42, 0.48), inset 0 0 0 1px rgba(230, 197, 100, 0.14);
+}
+
+/* Brand emblem matches storefront floating pill */
+.brand__mark {
+  background: #17140f !important;
+  color: #e6c564 !important;
+  box-shadow: inset 0 0 0 1px rgba(230, 197, 100, 0.25);
+}
+
+/* Skip-to-content accessibility link (DESIGN.md Obsidian / Papyrus tokens) */
+.skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10050;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #17140f;
+  color: #f4f1ea;
+  border: 1px solid #c59b27;
+  font-family: "Urbanist", ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-220%);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.skip:focus,
+.skip:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid #c59b27;
+  outline-offset: 2px;
+  color: #f4f1ea;
+}
+
+.live {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 6px 14px;
+  border-radius: 999px;
+  gap: 8px;
+}
+.live__dot {
+  background: #2b5944;
+  color: #2b5944;
+}
+:root[data-theme="dark"] .live {
+  background: #241f18;
+  border-color: rgba(244, 241, 234, 0.14);
+  color: #f4f1ea;
+}
+
+/* Warm light tiles on light theme keep obsidian ink & parchment borders */
+:root:not([data-theme="dark"]) .tile--mint,
+:root:not([data-theme="dark"]) .tile--lemon,
+:root:not([data-theme="dark"]) .tile--coral {
+  --text: #17140f;
+  --muted: #665f54;
+  --faint: #7d7467;
+  --line: #e2dccf;
+  --line-2: #c9c1b0;
+  --up: #2b5944;
+  --up-soft: rgba(43, 89, 68, 0.13);
+  --down: #b1412a;
+  --down-soft: rgba(177, 65, 42, 0.12);
+  --primary: #17140f;
+  --primary-ink: #1a365d;
+  --c1: #17140f;
+  --c2: #c59b27;
+  box-shadow: inset 0 0 0 1px #e2dccf;
+}
+
+/* Dark theme KPI tiles: crisp Papyrus Ivory text & Solar Gold data accents */
+:root[data-theme="dark"] :is(.tile--sky, .tile--mint, .tile--lemon, .tile--coral, .statbar > :first-child) {
+  --text: #f4f1ea;
+  --muted: #b8afa0;
+  --faint: #8f8678;
+  --well: rgba(244, 241, 234, 0.1);
+  --line: rgba(244, 241, 234, 0.14);
+  --line-2: rgba(244, 241, 234, 0.24);
+  --surface: #1e1a14;
+  --surface-2: rgba(244, 241, 234, 0.06);
+  --up: #68b891;
+  --up-soft: rgba(104, 184, 145, 0.18);
+  --down: #f08f7a;
+  --down-soft: rgba(240, 143, 122, 0.18);
+  --primary: #e6c564;
+  --primary-ink: #e6c564;
+  --c1: #e6c564;
+  --c2: #c59b27;
+  --c3: #68b891;
+  --rim: rgba(244, 241, 234, 0.14);
+  color: #f4f1ea;
+  box-shadow: inset 0 0 0 1px rgba(244, 241, 234, 0.12);
+}
+:root[data-theme="dark"] .tile--sky,
+:root[data-theme="dark"] .statbar > :first-child {
+  box-shadow: inset 0 0 0 1px rgba(230, 197, 100, 0.28);
+}
+
+/* ==========================================================================
+   NEFERTUM OPERATIONS DASHBOARD TYPOGRAPHY
+   ========================================================================== */
+body, .app {
+  font-family: "Urbanist", ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Headings */
+.head__title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.brand__txt b {
+  font-family: "Cinzel", Georgia, serif;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.modal__head h2, .sheet__head h2 {
+  font-family: "Urbanist", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* Card Labels, Metric Eyebrows & Table Headers */
+.card__label,
+.stat__label,
+.live__label,
+.dock__tip,
+.table th,
+.top__tools label {
+  font-family: "Urbanist", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Tabular Numerals & Monospace Figures */
+.tabular,
+.is-num,
+.t-num,
+.num,
+.table th.num,
+.table td.num,
+.ord-id,
+.stat__val,
+.live__n,
+.tab__count,
+.chip b,
+.badge,
+.badge-count,
+.thumb,
+.cus-spend,
+.prd-tstock b,
+code,
+kbd {
+  font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Table Alignment & Typography */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+  text-wrap: pretty;
+}
+
+/* WCAG 2.5.8 Target Size (>= 24x24px) for Admin Orders & Analytics interactive controls */
+.ord-cbox {
+  width: 44px;
+}
+.ord-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  cursor: pointer;
+}
+.ord-check input[type="checkbox"],
+.view input[type="checkbox"] {
+  min-width: 24px;
+  min-height: 24px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+}
+button.ord-id,
+a.ord-id,
+.link-btn,
+.an-plink,
+.cus-link,
+.ws-card__open,
+.au-card__link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 4px 6px;
+  margin-block: -2px;
+  line-height: 1.25;
+}
+
+/* Numeric columns right alignment */
+.table th.num,
+.table td.num,
+.table th.t-num,
+.table td.t-num,
+.table th.is-num,
+.table td.is-num,
+.table td:has(.ord-total),
+.table td:nth-child(4):has(b),
+.table td:nth-child(5):has(b) {
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.table th.num button.sort,
+.table th.t-num button.sort,
+.table th.is-num button.sort {
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+/* Status columns center alignment */
+.table th.t-status,
+.table td.t-status,
+.table th.t-opt,
+.table td.t-opt {
+  text-align: center;
+}
+
+/* Browser Surfaces Theming in Admin */
+::selection {
+  background: #1a365d;
+  color: #fbfaf6;
+}
+
+input, textarea, select {
+  caret-color: #c59b27;
+}
+
+* {
+  scrollbar-color: #c9c1b0 transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c9c1b0;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6f685e;
+}
+
+a {
+  text-underline-offset: 0.25em;
+}
+
+kbd {
+  border-radius: 8px !important;
+  color: var(--muted) !important;
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.finder__box {
+  border-radius: 28px !important;
+}
+
+.top__store-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f4f1ea;
+  background: #1a365d;
+  border: 1px solid #c59b27;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(13, 27, 42, 0.14);
+}
+.top__store-switch:hover {
+  background: #17140f;
+  color: #e6c564;
+  border-color: #e6c564;
+  transform: translateY(-1px);
+}
+/* Auth Modal Styling — Storefront Obsidian, Papyrus Ivory & Solar Gold */
+.admin-auth-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 27, 42, 0.86);
+  backdrop-filter: blur(10px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.admin-auth-card {
+  background: #fbfaf6;
+  color: #17140f;
+  width: 100%;
+  max-width: 440px;
+  padding: 32px;
+  border-radius: 20px;
+  border: 1px solid #e2dccf;
+  box-shadow: 0 24px 60px rgba(13, 27, 42, 0.38);
+  font-family: "Urbanist", -apple-system, sans-serif;
+}
+.admin-auth-card h2 {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 8px 0 4px;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: #17140f;
+}
+.admin-auth-card input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #c9c1b0;
+  border-radius: 8px;
+  font-family: "Urbanist", ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  background: #f4f1ea;
+  color: #17140f;
+  margin-top: 4px;
+  box-sizing: border-box;
+}
+.admin-auth-card input::placeholder {
+  color: #575248;
+  opacity: 1;
+}
+.admin-auth-card input:focus {
+  outline: none;
+  border-color: #c59b27;
+  background: #fbfaf6;
+}
+.admin-auth-card button {
+  font-family: "Urbanist", ui-sans-serif, system-ui, sans-serif;
+}
+.admin-auth-card .btn-submit {
+  width: 100%;
+  padding: 12px;
+  border-radius: 999px;
+  background: #17140f;
+  color: #f4f1ea;
+  font-family: "Urbanist", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  border: 1px solid #c59b27;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 16px;
+  transition: background 0.2s, color 0.2s;
+}
+.admin-auth-card .btn-submit:hover {
+  background: #1a365d;
+  color: #fbfaf6;
+}
+.top {
+  gap: 12px !important;
+}
+.top__tools {
+  gap: 8px !important;
+}
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.role-badge--admin {
+  background: #17140f;
+  color: #e6c564;
+  border: 1px solid #c59b27;
+}
+.role-badge--worker {
+  background: #eae4d8;
+  color: #1a365d;
+  border: 1px solid #c9c1b0;
+}
+.role-badge--cust {
+  background: #eae4d8;
+  color: #785904;
+  border: 1px solid #c59b27;
+}
+.atelier-ops-dock {
+  margin-top: 24px;
+  display: grid;
+  gap: 20px;
+}
+.atelier-ops-dock[hidden] {
+  display: none !important;
+}
+.ops-card {
+  background: #fbfaf6;
+  border: 1px solid #e2dccf;
+  border-radius: 20px;
+  padding: 20px 22px;
+  color: #17140f;
+  box-shadow: 0 22px 44px -30px rgba(23, 20, 15, 0.16);
+}
+[data-theme="dark"] .ops-card {
+  background: #1b1711;
+  border-color: rgba(244, 241, 234, 0.12);
+  color: #f4f1ea;
+}
+.ops-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.ops-card__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #785904;
+  display: block;
+}
+[data-theme="dark"] .ops-card__eyebrow {
+  color: #e6c564;
+}
+.ops-card__title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 2px 0 0;
+}
+.ops-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.ops-pill--gold {
+  border-color: #c59b27;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.ops-pill--navy {
+  border-color: var(--sea);
+  background: var(--sea-soft);
+  color: var(--sea);
+}
+.ops-invoice-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--ink-btn);
+  background: var(--ink-btn);
+  color: var(--on-ink-btn);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.ops-invoice-link:hover {
+  background: #1a365d;
+  border-color: #c59b27;
+  color: #fbfaf6;
+}
+.ops-coupon-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  align-items: end;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.ops-coupon-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.ops-coupon-form input,
+.ops-coupon-form select,
+.ops-status-select,
+.role-select {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--text);
+  font-family: "Urbanist", ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+}
+.ops-status-select,
+.role-select {
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.ops-muted {
+  color: var(--muted);
+}
+.ops-accent {
+  color: var(--warn);
+}
+.ops-error {
+  color: var(--down);
+}
+.ops-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ink-btn);
+  background: var(--ink-btn);
+  color: var(--on-ink-btn);
+  font-family: "Urbanist", ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.ops-btn:hover {
+  background: #1a365d;
+  border-color: #c59b27;
+  color: #fbfaf6;
+}
+.ops-btn--ghost {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line-2);
+}
+.ops-btn--ghost:hover {
+  background: var(--surface-2);
+  border-color: var(--text);
+  color: var(--text);
+}
+.ops-btn--danger {
+  background: var(--down-soft);
+  color: var(--down);
+  border-color: var(--down);
+}
+.ops-btn--danger:hover {
+  background: #b1412a;
+  color: #fbfaf6;
+  border-color: #b1412a;
+}
+
+/* Bottom clearance so floating ⌘K dock never covers bottom table rows */
+main,
+.main,
+#main,
+.views,
+.table-wrap,
+.tbl-wrap,
+.app-main,
+.prd-list,
+.prd-tablecard,
+.view {
+  padding-bottom: 104px !important;
+}
+
+/* Sticky table headers and clean zebra striping for tables */
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line-2);
+}
+.table tbody tr:nth-child(even) {
+  background: rgba(234, 228, 216, 0.18);
+}
+[data-theme="dark"] .table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.03);
+}

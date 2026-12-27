@@ -1369,15 +1369,24 @@ describe('F15 — Admin Ops & Order Status Unification (Tier 1)', () => {
     const res = await server.request('GET', '/admin');
     assert.equal(res.status, 200);
     const html = res.rawText;
+    const shellJsRes = await server.request('GET', '/assets/admin-shell.js');
+    assert.equal(shellJsRes.status, 200);
+    assert.match(String(shellJsRes.headers['content-type'] || ''), /javascript/);
+    assert.equal(shellJsRes.headers['cache-control'], 'no-cache');
+    const shellCssRes = await server.request('GET', '/assets/admin-shell.css');
+    assert.equal(shellCssRes.status, 200);
+    assert.match(String(shellCssRes.headers['content-type'] || ''), /text\/css/);
+    assert.equal(shellCssRes.headers['cache-control'], 'no-cache');
+    const combined = html + '\n' + shellJsRes.rawText;
 
     for (const status of CANONICAL_ORDER_STATUSES) {
       assert.ok(
-        html.includes(`value="${status}"`) || html.includes(`'${status}'`) || html.includes(`"${status}"`),
-        `admin.html must support canonical status "${status}"`
+        combined.includes(`value="${status}"`) || combined.includes(`'${status}'`) || combined.includes(`"${status}"`),
+        `admin shell must support canonical status "${status}"`
       );
     }
     assert.ok(html.includes('id="admin-coupon-feedback"'), 'admin.html must include #admin-coupon-feedback');
-    assert.equal(html.includes('rgba(27,49,87,0.28)'), false, '#admin-signout-btn must not use low-contrast rgba(27,49,87,0.28)');
+    assert.equal(combined.includes('rgba(27,49,87,0.28)'), false, '#admin-signout-btn must not use low-contrast rgba(27,49,87,0.28)');
   });
 
   it('[F15-T1-05] Updated order status persists across cold server restart in GET /api/orders/:id and tracker', async () => {

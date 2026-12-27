@@ -317,9 +317,21 @@ async function runTests() {
   const adminHtmlPath = path.join(ROOT, 'admin.html');
   assert(fs.existsSync(adminHtmlPath), 'admin.html must exist');
   const adminHtml = fs.readFileSync(adminHtmlPath, 'utf8');
-  assert(adminHtml.includes('window.$ = $'), 'admin.html must assign window.$ for shared state');
-  assert(adminHtml.includes('BroadcastChannel(\'nefertum-sync\')'), 'admin.html must wire BroadcastChannel for real-time cross-tab sync');
-  assert(adminHtml.includes('syncNefertumStore'), 'admin.html must contain syncNefertumStore hydration bridge');
+  const adminShellJsPath = path.join(ROOT, 'assets', 'admin-shell.js');
+  const adminShellCssPath = path.join(ROOT, 'assets', 'admin-shell.css');
+  assert(fs.existsSync(adminShellJsPath), 'assets/admin-shell.js must exist');
+  assert(fs.existsSync(adminShellCssPath), 'assets/admin-shell.css must exist');
+  const adminShellJs = fs.readFileSync(adminShellJsPath, 'utf8');
+  const adminShellCss = fs.readFileSync(adminShellCssPath, 'utf8');
+  assert(adminHtml.includes('./assets/admin-shell.css'), 'admin.html must link ./assets/admin-shell.css');
+  assert(adminHtml.includes('./assets/admin-shell.js'), 'admin.html must load ./assets/admin-shell.js');
+  assert(Buffer.byteLength(adminHtml, 'utf8') < 25000, 'admin.html (no-store) must stay under 25KB after shell extraction');
+  assert(adminHtml.includes("localStorage.getItem('nefertum:theme'"), 'admin.html must keep inline anti-FOUC theme script');
+  const adminCombined = adminHtml + '\n' + adminShellJs + '\n' + adminShellCss;
+  assert(adminCombined.includes('window.$ = $'), 'admin shell must assign window.$ for shared state');
+  assert(adminCombined.includes('BroadcastChannel(\'nefertum-sync\')'), 'admin shell must wire BroadcastChannel for real-time cross-tab sync');
+  assert(adminCombined.includes('syncNefertumStore'), 'admin shell must contain syncNefertumStore hydration bridge');
+  assert(fs.readFileSync(path.join(ROOT, 'assets', 'index-CPU6Hf-a.js'), 'utf8').includes('queueMicrotask'), 'index-CPU6Hf-a.js notifyStore must coalesce via queueMicrotask');
 
   const editorialJsContent = fs.readFileSync(path.join(ROOT, 'assets/editorial.js'), 'utf8');
   assert(editorialJsContent.includes('new BroadcastChannel(\'nefertum-sync\')'), 'editorial.js must wire BroadcastChannel for real-time dispatch');
@@ -739,9 +751,9 @@ async function runTests() {
         assert(!adminHtml.includes('id="staff-chat-float-btn"'), 'admin.html must have staff-chat-float-btn completely removed');
         assert(!adminHtml.includes('.staff-chat-panel'), 'admin.html must have .staff-chat-panel styles removed');
 
-        // Verify native big Messages view and synchronization logic in admin.html
+        // Verify native big Messages view and synchronization logic in admin.html + admin-shell.js
         assert(adminHtml.includes('data-view="messages"'), 'admin.html must preserve big native Messages view');
-        assert(adminHtml.includes('loadDashboardThreads'), 'admin.html must implement loadDashboardThreads for big Messages view');
+        assert(adminCombined.includes('loadDashboardThreads'), 'admin shell must implement loadDashboardThreads for big Messages view');
 
         // Verify storefront customer concierge launcher and drawer in index.html
         assert(html.includes('id="customer-concierge-launcher"'), 'index.html must have customer concierge launcher button');

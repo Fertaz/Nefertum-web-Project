@@ -1,0 +1,912 @@
+import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
+window.$ = $;
+window.notifyStore = notifyStore;
+
+function normalizeStatusLocal(status) {
+  if (window.__nefertumAdminApi?.normalizeOrderStatus) {
+    return window.__nefertumAdminApi.normalizeOrderStatus(status);
+  }
+  const k = String(status || 'pending').trim().toLowerCase();
+  if (k === 'confirmed' || k === 'macerating') return 'paid';
+  if (k === 'dispatched') return 'shipped';
+  if (k === 'refunded' || k === 'closed' || k === 'canceled') return 'cancelled';
+  return ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'].includes(k) ? k : 'pending';
+}
+
+async function syncNefertumStore() {
+  window.syncNefertumStore = syncNefertumStore;
+  if (!window.$ || !window.__adminAuthenticated) return;
+  const role = window.__adminRole || 'worker';
+  const changedKeys = [];
+  try {
+    const tasks = [
+      // 1. Hydrate products from real /api/products (worker + admin)
+      (async () => {
+        try {
+          const prodRes = await fetch('/api/products');
+          if (prodRes.ok) {
+            const prodData = await prodRes.json();
+            if (prodData.ok && Array.isArray(prodData.products)) {
+              window.$.products = prodData.products.map(item => ({
+                id: item.id,
+                sku: item.sku || item.id,
+                name: item.name || item.rawName || item.id,
+                brand: item.brand || 'Nefertum Atelier',
+                range: item.range || 'curated',
+                category: item.category || (item.range === 'expressions' ? 'Expressions' : item.range === 'atelier' ? 'Atelier' : 'Curated'),
+                price: Number(item.sellPriceBdt ?? item.price ?? item.startingPrice ?? 0),
+                cost: Number(item.costStorePriceBdt ?? item.costPrice100mlBdt ?? 0),
+                stock: Number(item.stock ?? 0),
+                reorderAt: Number(item.reorderAt ?? 5),
+                sold30: Number(item.sold30 ?? 0),
+                rating: Number(item.rating ?? 0),
+                reviews: Number(item.reviews ?? 0),
+                hue: item.range === 'atelier' ? 45 : (item.range === 'expressions' ? 215 : 165),
+                status: item.status || 'active',
+                desc: item.description || (item.brand ? `${item.brand} · ${item.concentration || 'Extrait de Parfum'}` : 'Handcrafted formulation'),
+                format: item.size || (item.bottleSizeMl ? `${item.bottleSizeMl}ml Flacon` : '50ml Extrait'),
+                family: item.family || 'Woody'
+              }));
+              changedKeys.push('products');
+            }
+          }
+        } catch (_) {}
+      })(),
+      // 2. Hydrate orders strictly from /api/orders (worker + admin)
+      (async () => {
+        try {
+          const ordRes = await fetch('/api/orders');
+          if (ordRes.ok) {
+            const ordData = await ordRes.json();
+            const apiOrders = Array.isArray(ordData.orders) ? ordData.orders : [];
+            window.$.orders = apiOrders.map(ord => {
+              const pd = ord.paymentDetails || {};
+              const status = normalizeStatusLocal(ord.status || 'pending');
+              return {
+                id: ord.orderId || ord.id,
+                orderRef: ord.orderId || ord.id,
+                customerId: ord.userId && ord.userId !== 'guest' ? ord.userId : (ord.phone || 'guest'),
+                lines: (ord.items || []).map(i => ({ productId: i.id, name: i.name || i.id, qty: Number(i.qty || 1), price: Number(i.price || 0) })),
+                shipping: Number(ord.deliveryCost || 0),
+                discount: Number(ord.discount || ord.couponDiscount || 0),
+                total: Number(ord.finalTotal || 0),
+                status,
+                channel: ord.channel || 'online',
+                paymentMethod: ord.paymentMethod || 'cod',
+                trxId: pd.trxId || '',
+                senderPhone: pd.senderPhone || '',
+                couponCode: ord.couponCode || null,
+                giftWrap: Boolean(ord.giftWrap),
+                giftNote: ord.giftNote || '',
+                payment: ord.paymentMethod === 'cod'
+                  ? 'Cash on Delivery (COD)'
+                  : `${String(ord.paymentMethod || '').toUpperCase()}${pd.trxId ? ` · TrxID: ${pd.trxId}` : ''}`,
+                placed: new Date(ord.placedAt || ord.createdAt || Date.now()).getTime() || Date.now(),
+                address: `${ord.address || ''}${ord.city ? ', ' + ord.city : ''}`,
+                city: ord.city || '',
+                phone: ord.phone || '',
+                customerName: ord.customerName || 'Atelier Patron'
+              };
+            });
+            changedKeys.push('orders');
+          }
+        } catch (_) {}
+      })(),
+      // 3. Hydrate Atelier Commissions Kanban from /api/commissions (worker + admin)
+      (async () => {
+        try {
+          const cmRes = await fetch('/api/commissions');
+          if (cmRes.ok) {
+            const cmData = await cmRes.json();
+            const comms = Array.isArray(cmData.commissions) ? cmData.commissions : [];
+            const cols = [
+              { id: 'submitted', name: 'Submitted', cards: [] },
+              { id: 'consulting', name: 'Consulting', cards: [] },
+              { id: 'compounding', name: 'Compounding', cards: [] },
+              { id: 'completed', name: 'Completed', cards: [] },
+              { id: 'cancelled', name: 'Cancelled', cards: [] }
+            ];
+            const colMap = new Map(cols.map(c => [c.id, c]));
+            for (const c of comms) {
+              const st = String(c.status || 'submitted').toLowerCase();
+              const target = colMap.get(st) || cols[0];
+              target.cards.push({
+                id: c.id,
+                title: `${c.patronName || 'Patron'} — ${c.accordFamily || 'Signature Accord'}`,
+                tag: c.occasion || 'Atelier',
+                status: st,
+                phone: c.phone || '',
+                desc: c.notes || '',
+                createdAt: c.createdAt
+              });
+            }
+            window.$.boards = [{
+              id: 'atelier-workflow',
+              name: 'Atelier Custom Commissions',
+              cols
+            }];
+            changedKeys.push('boards');
+          }
+        } catch (_) {}
+      })()
+    ];
+
+    // 4. Admin-only datasets (strictly role-gated to avoid 403 for workers)
+    if (role === 'admin') {
+      tasks.push(
+        (async () => {
+          try {
+            const cusRes = await fetch('/api/customers');
+            if (cusRes.ok) {
+              const cusData = await cusRes.json();
+              if (Array.isArray(cusData.customers)) {
+                window.$.customers = cusData.customers;
+                changedKeys.push('customers');
+              }
+            }
+          } catch (_) {}
+        })(),
+        (async () => {
+          try {
+            const setRes = await fetch('/api/admin/settings');
+            if (setRes.ok) {
+              const setData = await setRes.json();
+              if (setData.settings) {
+                window.$.settings = { ...window.$.settings, ...setData.settings };
+                changedKeys.push('settings');
+              }
+            }
+          } catch (_) {}
+        })()
+      );
+    }
+
+    await Promise.all(tasks);
+    // Emit all dirty keys in one synchronous tick so notifyStore() coalesces them into a single microtask flush
+    for (const key of changedKeys) {
+      window.notifyStore?.(key);
+    }
+  } catch (e) {
+    console.warn('Nefertum sync error:', e);
+  }
+}
+
+// Expose for post-authentication sync (called by applyRolePermissions)
+window.syncNefertumStore = syncNefertumStore;
+if (window.__adminAuthenticated) syncNefertumStore();
+
+if (typeof BroadcastChannel !== 'undefined') {
+  const channel = new BroadcastChannel('nefertum-sync');
+  channel.onmessage = () => {
+    if (window.__adminAuthenticated) syncNefertumStore();
+  };
+}
+
+(function () {
+  let currentUser = null;
+
+  async function checkAuth() {
+    try {
+      const res = await fetch('/api/auth/me');
+      if (res.ok) {
+        const data = await res.json();
+        currentUser = data.user;
+        currentUser.role = data.role || data.user.role;
+        applyRolePermissions(currentUser);
+      } else {
+        promptLogin();
+      }
+    } catch (e) {
+      promptLogin();
+    }
+  }
+
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[m]));
+  }
+
+  function showAdminToast(message, isError = false) {
+    const host = document.getElementById('toasts');
+    if (!host) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.style.cssText = isError
+      ? 'background:#b1412a;color:#fbfaf6;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(13,27,42,0.26)'
+      : 'background:#17140f;color:#f4f1ea;border:1px solid #c59b27;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(13,27,42,0.26)';
+    el.textContent = message;
+    host.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => el.remove(), 260);
+    }, 3200);
+  }
+
+  function promptLogin(msg) {
+    const overlay = document.getElementById('admin-auth-overlay');
+    const desc = document.getElementById('admin-auth-desc');
+    if (overlay) {
+      overlay.style.display = 'flex';
+      if (msg) desc.textContent = msg;
+    }
+  }
+
+  function applyRolePermissions(user) {
+    const overlay = document.getElementById('admin-auth-overlay');
+    if (overlay) overlay.style.display = 'none';
+
+    const statusBar = document.getElementById('auth-status-bar');
+    if (statusBar) {
+      const roleClass = user.role === 'admin' ? 'role-badge--admin' : (user.role === 'worker' ? 'role-badge--worker' : 'role-badge--cust');
+      const roleLabel = user.role === 'admin' ? 'Admin' : (user.role === 'worker' ? 'Worker' : 'Patron');
+      statusBar.innerHTML = `
+        <span class="role-badge ${roleClass}" title="${escapeHtml(user.name)}">${roleLabel}</span>
+        <button id="admin-signout-btn" style="background:var(--surface);border:1px solid var(--line-2);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text);white-space:nowrap">Sign Out</button>
+      `;
+      document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
+        window.__adminAuthenticated = false;
+        window.__adminRole = null;
+        await fetch('/api/auth/logout', { method: 'POST' });
+        location.href = '/';
+      });
+    }
+
+    if (user.role === 'customer') {
+      // Strictly barred from admin views
+      window.__adminAuthenticated = false;
+      window.__adminRole = 'customer';
+      promptLogin('Access Restricted: You are signed in as a Customer. The Operations Dashboard requires Worker or Admin credentials.');
+      return;
+    }
+
+    window.__adminAuthenticated = true;
+    window.__adminRole = user.role;
+    window.dispatchEvent(new CustomEvent('nefertum:admin-auth', { detail: { role: user.role } }));
+    loadAdminStaffHeader(user);
+    if (window.syncNefertumStore) window.syncNefertumStore();
+
+    if (user.role === 'worker') {
+      // Restrict to: Orders, Products (Stock), Messages (Customer chat)
+      // Barred from: Settings, User management, Analytics, Automations, Dashboard
+      const restrictedRoutes = ['dashboard', 'analytics', 'automations', 'customers', 'settings', 'email', 'integrations'];
+      
+      restrictedRoutes.forEach(route => {
+        const tab = document.querySelector(`.tab[data-route="${route}"]`);
+        if (tab) tab.style.display = 'none';
+      });
+
+      // Hide settings in dock and profile avatar
+      const settingsDock = document.querySelector('.dock__btn[data-route="settings"]');
+      if (settingsDock) settingsDock.style.display = 'none';
+      const meLink = document.querySelector('.me');
+      if (meLink) meLink.style.display = 'none';
+
+      // Route worker to orders if on restricted page
+      const currentHash = location.hash.replace(/^#\/?/, '').split('/')[0] || 'dashboard';
+      if (restrictedRoutes.includes(currentHash) || currentHash === 'dashboard') {
+        location.hash = '#/orders';
+      }
+
+      window.addEventListener('hashchange', () => {
+        const h = location.hash.replace(/^#\/?/, '').split('/')[0];
+        if (restrictedRoutes.includes(h)) {
+          showAdminToast('Worker Access Restricted: Authorized for Orders, Stock, and Messages only.', true);
+          location.hash = '#/orders';
+        }
+      });
+    } else if (user.role === 'admin') {
+      // Admin has full control of remaining dashboard
+      // Inject user/worker management into Settings
+      injectAdminUserManagement();
+    }
+
+    // Initialize Big Native Messages Sync for Worker and Admin
+    initAtelierOperationsDock(user);
+    loadDashboardThreads();
+    initBigMessagesSync();
+  }
+
+  async function loadAdminStaffHeader(user) {
+    const teamEl = document.getElementById('admin-team-stack');
+    const meAv = document.querySelector('.me .av');
+    if (meAv && user?.name) {
+      const parts = String(user.name).trim().split(/\s+/).filter(Boolean);
+      meAv.textContent = parts.length >= 2
+        ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+        : String(parts[0] || 'NF').slice(0, 2).toUpperCase();
+    }
+    if (!teamEl) return;
+    try {
+      const res = await fetch('/api/admin/staff');
+      if (!res.ok) return;
+      const data = await res.json();
+      const staff = Array.isArray(data.staff) ? data.staff : [];
+      if (!staff.length) {
+        teamEl.innerHTML = '';
+        return;
+      }
+      const shown = staff.slice(0, 3);
+      const extra = staff.length - shown.length;
+      teamEl.setAttribute('aria-label', `Active staff: ${staff.length}`);
+      teamEl.innerHTML = shown.map((m, idx) => {
+        const hue = m.role === 'admin' ? 42 : (idx === 1 ? 215 : 165);
+        return `<span class="av av--sm" style="--h:${hue}" title="${escapeHtml(m.name)} (${escapeHtml(m.role)})">${escapeHtml(m.initials || 'ST')}</span>`;
+      }).join('') + (extra > 0 ? `<span class="av av--sm av--more">+${extra}</span>` : '');
+    } catch (_) {}
+  }
+
+  let lastThreadsSig = '';
+  async function loadDashboardThreads(force = false) {
+    window.loadDashboardThreads = loadDashboardThreads;
+    if (!currentUser || currentUser.role === 'customer') return;
+    if (!window.$) {
+      setTimeout(() => loadDashboardThreads(force), 150);
+      return;
+    }
+    try {
+      const res = await fetch('/api/chat/threads');
+      if (!res.ok) return;
+      const data = await res.json();
+      const threads = data.threads || [];
+
+      // Compare signature to prevent unnecessary DOM re-renders and draft wiping
+      const currentSig = threads.map(t => `${t.customerId}:${t.latestTimestamp}:${t.unreadCount}:${t.messages.length}`).join('|');
+      if (!force && currentSig === lastThreadsSig) {
+        return;
+      }
+      lastThreadsSig = currentSig;
+
+      // Process in reverse so that threads[0] (most recent) ends up at index 0 of window.$.threads
+      threads.slice().reverse().forEach(th => {
+        // Ensure customer is registered in window.$.customers
+        let cust = window.$.customers ? window.$.customers.find(c => c.id === th.customerId) : null;
+        if (!cust && window.$.customers) {
+          cust = {
+            id: th.customerId,
+            name: th.customerName || 'Valued Patron',
+            city: th.customerCity || 'Dhaka',
+            tags: ['vip'],
+            hue: 45,
+            channel: 'online',
+            note: 'Customer via Atelier Concierge',
+            email: th.customerEmail || 'customer@nefertum.com.bd',
+            phone: th.customerPhone || '+880 1712-345678',
+            joined: Date.now() - 30 * 86400000
+          };
+          window.$.customers.push(cust);
+        }
+
+        const threadId = 'th-' + th.customerId;
+        const mappedMsgs = (th.messages || []).map((m, idx) => ({
+          id: m.id || `m-${idx}`,
+          from: m.senderRole === 'customer' ? 'them' : 'me',
+          text: m.message,
+          at: new Date(m.timestamp || Date.now()).getTime(),
+          by: m.senderName || (m.senderRole === 'customer' ? th.customerName : 'Staff')
+        }));
+
+        if (window.$.threads) {
+          const existingIdx = window.$.threads.findIndex(t => t.id === threadId || t.customerId === th.customerId);
+          if (existingIdx !== -1) {
+            const existing = window.$.threads[existingIdx];
+            existing.msgs = mappedMsgs;
+            existing.unread = th.unreadCount > 0;
+            existing.subject = 'Order & Fragrance Concierge';
+            window.$.threads.splice(existingIdx, 1);
+            window.$.threads.unshift(existing);
+          } else {
+            window.$.threads.unshift({
+              id: threadId,
+              customerId: th.customerId,
+              channel: 'chat',
+              subject: 'Order & Fragrance Concierge',
+              unread: th.unreadCount > 0,
+              done: false,
+              starred: false,
+              orderId: (th.messages.find(m => m.orderId)?.orderId) || null,
+              msgs: mappedMsgs
+            });
+          }
+        }
+      });
+
+      if (window.__refreshMessages) {
+        window.__refreshMessages();
+      }
+    } catch (e) {
+      console.warn('Failed to load dashboard threads:', e);
+    }
+  }
+
+  function initBigMessagesSync() {
+    // Staff reply callback triggered from native big Messages view composer
+    window.__onStaffChatMessage = async (thread, text) => {
+      if (!thread || !text || !currentUser) return;
+      const custId = thread.customerId;
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerId: custId,
+            message: text
+          })
+        });
+        if (res.ok) {
+          if (typeof BroadcastChannel !== 'undefined') {
+            try {
+              const bc = new BroadcastChannel('nefertum-sync');
+              bc.postMessage({ type: 'NEW_CHAT_MESSAGE', customerId: custId });
+              bc.close();
+            } catch (e) {}
+          }
+          loadDashboardThreads(true);
+        }
+      } catch (err) {
+        console.warn('Network error dispatching staff reply:', err);
+      }
+    };
+
+    // Real-time broadcast listener
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        const bc = new BroadcastChannel('nefertum-sync');
+        bc.onmessage = (evt) => {
+          if (!evt.data) return;
+          if (evt.data.type === 'NEW_CHAT_MESSAGE') {
+            loadDashboardThreads(true);
+          } else if (evt.data.type === 'NEW_ORDER') {
+            loadLiveOrdersLedger();
+            if (window.syncNefertumStore) window.syncNefertumStore();
+            showAdminToast(`New storefront order received: ${evt.data.orderId || ''}`.trim());
+          } else if (evt.data.type === 'NEW_REVIEW') {
+            loadAdminReviews(currentUser);
+          }
+        };
+      } catch (e) {}
+    }
+
+    // Visibility-aware, authentication-gated background sync polling (avoids networkidle storms)
+    if (!window.__nefertumPollTimerInitialized) {
+      window.__nefertumPollTimerInitialized = true;
+      let pollTimer = null;
+      const startPolling = () => {
+        if (pollTimer || document.visibilityState !== 'visible' || !currentUser || currentUser.role === 'customer') return;
+        pollTimer = setInterval(() => {
+          if (document.visibilityState === 'visible' && currentUser && currentUser.role !== 'customer') {
+            loadDashboardThreads(false);
+          }
+        }, 15000);
+      };
+      const stopPolling = () => {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      };
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') startPolling();
+        else stopPolling();
+      });
+      startPolling();
+    }
+  }
+
+  function injectAdminUserManagement() {
+    const tryMount = () => {
+      const teamPanel = document.getElementById('set-panel-team');
+      if (teamPanel && !document.getElementById('admin-role-manager')) {
+        const managerDiv = document.createElement('section');
+        managerDiv.id = 'admin-role-manager';
+        managerDiv.className = 'card set-sec';
+        managerDiv.style.marginTop = '24px';
+        managerDiv.innerHTML = `
+          <header class="set-sec__head set-sec__head--row">
+            <div>
+              <h2>Worker & Customer Role Assignment</h2>
+              <p class="card__sub">Assign or revoke Worker access to the operations panel.</p>
+            </div>
+            <button class="btn btn--sm" id="btn-refresh-users" type="button">↻ Refresh Users</button>
+          </header>
+          <div id="admin-users-list" style="margin-top:12px">Loading accounts...</div>
+        `;
+        teamPanel.appendChild(managerDiv);
+
+        document.getElementById('btn-refresh-users')?.addEventListener('click', loadAdminUsers);
+        loadAdminUsers();
+        return true;
+      }
+      return false;
+    };
+    if (!tryMount()) {
+      window.addEventListener('hashchange', () => {
+        if (location.hash.startsWith('#/settings')) {
+          setTimeout(tryMount, 120);
+          setTimeout(tryMount, 450);
+        }
+      });
+    }
+  }
+
+  async function loadAdminUsers() {
+    const listEl = document.getElementById('admin-users-list');
+    if (!listEl) return;
+    try {
+      const res = await fetch('/api/admin/users');
+      if (!res.ok) throw new Error('Failed to fetch user directory');
+      const data = await res.json();
+      const users = data.users || [];
+
+      let html = '<div style="display:flex;flex-direction:column;gap:8px">';
+      users.forEach(u => {
+        const isAdmin = u.role === 'admin';
+        html += `
+          <div class="admin-user-row">
+            <div>
+              <strong>${escapeHtml(u.name)}</strong> <span class="ops-muted" style="font-size:12px">(${escapeHtml(u.email)})</span>
+              <div style="font-size:12px;margin-top:2px">Phone: ${escapeHtml(u.phone || 'N/A')} · Current Role: <b>${escapeHtml(u.role ? u.role.toUpperCase() : '')}</b></div>
+            </div>
+            <div>
+              ${isAdmin ? '<span class="role-badge role-badge--admin">Admin</span>' : `
+                <select data-user-id="${escapeHtml(u.id)}" class="role-select">
+                  <option value="customer" ${u.role === 'customer' ? 'selected' : ''}>Customer</option>
+                  <option value="worker" ${u.role === 'worker' ? 'selected' : ''}>Worker</option>
+                </select>
+              `}
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      listEl.innerHTML = html;
+
+      listEl.querySelectorAll('.role-select').forEach(sel => {
+        sel.addEventListener('change', async (e) => {
+          const uid = e.target.dataset.userId;
+          const newRole = e.target.value;
+          try {
+            const r = await fetch(`/api/admin/users/${uid}/role`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ role: newRole })
+            });
+            if (r.ok) {
+              showAdminToast(`Role updated to ${newRole.toUpperCase()}`);
+              loadAdminUsers();
+            } else {
+              const errData = await r.json();
+              showAdminToast(`Error: ${errData.error || 'Failed to update role'}`, true);
+              loadAdminUsers();
+            }
+          } catch (err) {
+            showAdminToast('Network error updating role', true);
+          }
+        });
+      });
+    } catch (err) {
+      listEl.innerHTML = `<span class="ops-error">Error loading users: ${escapeHtml(err.message)}</span>`;
+    }
+  }
+
+  let opsBound = false;
+  function updateOpsDockVisibility() {
+    const dock = document.getElementById('atelier-ops-dock');
+    if (!dock || !currentUser || currentUser.role === 'customer') {
+      if (dock) dock.hidden = true;
+      return;
+    }
+    const route = location.hash.replace(/^#\/?/, '').split('/')[0] || 'dashboard';
+    dock.hidden = !['dashboard', 'orders', 'settings'].includes(route);
+  }
+
+  function initAtelierOperationsDock(user) {
+    const dock = document.getElementById('atelier-ops-dock');
+    const couponCard = document.getElementById('admin-coupon-manager');
+    if (!dock) return;
+
+    if (couponCard) {
+      couponCard.hidden = user.role !== 'admin';
+    }
+    updateOpsDockVisibility();
+
+    if (!opsBound) {
+      opsBound = true;
+      window.addEventListener('hashchange', updateOpsDockVisibility);
+      document.getElementById('btn-refresh-live-orders')?.addEventListener('click', loadLiveOrdersLedger);
+      document.getElementById('btn-refresh-coupons')?.addEventListener('click', loadAdminCoupons);
+      document.getElementById('btn-refresh-reviews')?.addEventListener('click', () => loadAdminReviews(currentUser));
+
+      document.getElementById('admin-coupon-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('coupon-form-code').value.trim().toUpperCase();
+        const type = document.getElementById('coupon-form-type').value;
+        const value = Number(document.getElementById('coupon-form-value').value);
+        const minSubtotal = Number(document.getElementById('coupon-form-min').value || 0);
+        const maxRaw = document.getElementById('coupon-form-max').value.trim();
+        const maxDiscount = maxRaw ? Number(maxRaw) : null;
+        const label = document.getElementById('coupon-form-label').value.trim();
+
+        const fb = document.getElementById('admin-coupon-feedback');
+        try {
+          const res = await fetch('/api/admin/coupons', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code, type, value, minSubtotal, maxDiscount, label, active: true })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            const msg = data.error || 'Failed to save coupon';
+            if (fb) {
+              fb.style.color = 'var(--down)';
+              fb.textContent = msg;
+            }
+            showAdminToast(msg, true);
+            return;
+          }
+          if (fb) fb.textContent = '';
+          document.getElementById('admin-coupon-form').reset();
+          document.getElementById('coupon-form-min').value = '3499';
+          showAdminToast(`Coupon ${code} saved.`);
+          loadAdminCoupons();
+        } catch (err) {
+          if (fb) {
+            fb.style.color = 'var(--down)';
+            fb.textContent = 'Network error saving coupon';
+          }
+          showAdminToast('Network error saving coupon', true);
+        }
+      });
+    }
+
+    loadLiveOrdersLedger();
+    if (user.role === 'admin') {
+      loadAdminCoupons();
+    }
+    loadAdminReviews(user);
+  }
+
+  async function loadLiveOrdersLedger() {
+    const listEl = document.getElementById('admin-live-orders-list');
+    if (!listEl) return;
+    try {
+      const res = await fetch('/api/orders');
+      if (!res.ok) throw new Error('Unable to load orders');
+      const data = await res.json();
+      const orders = data.orders || [];
+      if (!orders.length) {
+        listEl.innerHTML = '<p class="ops-muted" style="margin:0;font-size:13px">No storefront orders recorded yet. New patron orders appear here immediately with printable invoices.</p>';
+        return;
+      }
+      let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Order Ref</th><th>Patron &amp; Dispatch</th><th>Payment &amp; TrxID</th><th>Promotions &amp; Gift</th><th>Status</th><th class="num">Total (৳)</th><th>Invoice</th></tr></thead><tbody>';
+      orders.slice(0, 25).forEach(ord => {
+        const pd = ord.paymentDetails || {};
+        const payBadge = ord.paymentMethod === 'cod'
+          ? '<span class="ops-pill">COD</span>'
+          : `<span class="ops-pill ops-pill--navy">${escapeHtml((ord.paymentMethod || '').toUpperCase())}${pd.trxId ? ' · ' + escapeHtml(pd.trxId) : ' · PENDING TRX'}</span>`;
+        const promoAmt = Number(ord.couponDiscount ?? ord.discountAmount ?? 0);
+        const promoHtml = ord.couponCode
+          ? `<span class="ops-pill ops-pill--gold">${escapeHtml(ord.couponCode)} (-৳${promoAmt.toLocaleString('en-BD')})</span>`
+          : '<span class="ops-muted" style="font-size:12px">—</span>';
+        const giftHtml = ord.giftWrap
+          ? `<div class="ops-accent" style="margin-top:4px;font-size:11px;font-weight:600">Gift Wrap (৳0)${ord.giftNote ? ': “' + escapeHtml(ord.giftNote) + '”' : ''}</div>`
+          : '';
+        const invoiceUrl = `/api/orders/${encodeURIComponent(ord.orderId)}/invoice`;
+        const statusVal = window.__nefertumAdminApi?.normalizeOrderStatus
+          ? window.__nefertumAdminApi.normalizeOrderStatus(ord.status || 'pending')
+          : (ord.status || 'pending');
+        html += `
+          <tr data-order-row="${escapeHtml(ord.orderId)}">
+            <td><strong class="tabular">${escapeHtml(ord.orderId)}</strong><div class="ops-muted" style="font-size:11px">${escapeHtml(statusVal.toUpperCase())}</div></td>
+            <td><strong>${escapeHtml(ord.customerName)}</strong><div class="ops-muted" style="font-size:12px">${escapeHtml(ord.phone)} · ${escapeHtml(ord.city)}</div></td>
+            <td>${payBadge}${pd.senderPhone ? `<div class="ops-muted" style="font-size:11px;margin-top:2px">Sender: ${escapeHtml(pd.senderPhone)}</div>` : ''}</td>
+            <td>${promoHtml}${giftHtml}</td>
+            <td>
+              <select class="ops-status-select" data-order-id="${escapeHtml(ord.orderId)}" aria-label="Order status for ${escapeHtml(ord.orderId)}">
+                <option value="pending" ${statusVal === 'pending' ? 'selected' : ''}>Pending</option>
+                <option value="paid" ${statusVal === 'paid' ? 'selected' : ''}>Paid</option>
+                <option value="packed" ${statusVal === 'packed' ? 'selected' : ''}>Packed</option>
+                <option value="shipped" ${statusVal === 'shipped' ? 'selected' : ''}>Shipped</option>
+                <option value="delivered" ${statusVal === 'delivered' ? 'selected' : ''}>Delivered</option>
+                <option value="cancelled" ${statusVal === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+              </select>
+            </td>
+            <td class="num"><strong>৳${Number(ord.finalTotal || 0).toLocaleString('en-BD')}</strong></td>
+            <td><a class="ops-invoice-link" href="${invoiceUrl}" target="_blank" rel="noopener">Invoice ↗</a></td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table></div>';
+      listEl.innerHTML = html;
+
+      listEl.querySelectorAll('.ops-status-select').forEach(sel => {
+        sel.addEventListener('change', async (e) => {
+          const oid = e.target.dataset.orderId;
+          const nextStatus = e.target.value;
+          try {
+            const resp = await fetch(`/api/orders/${encodeURIComponent(oid)}/status`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status: nextStatus })
+            });
+            const out = await resp.json().catch(() => ({}));
+            if (resp.ok) {
+              showAdminToast(`Order ${oid} marked ${nextStatus.toUpperCase()}.`);
+              loadLiveOrdersLedger();
+              window.syncNefertumStore?.();
+            } else {
+              showAdminToast(out.error || 'Failed to update status', true);
+              loadLiveOrdersLedger();
+            }
+          } catch (err) {
+            showAdminToast('Network error updating order status', true);
+          }
+        });
+      });
+    } catch (err) {
+      listEl.innerHTML = `<span class="ops-error">Error loading storefront orders: ${escapeHtml(err.message)}</span>`;
+    }
+  }
+
+  async function loadAdminCoupons() {
+    const listEl = document.getElementById('admin-coupons-list');
+    if (!listEl) return;
+    try {
+      const res = await fetch('/api/admin/coupons');
+      if (!res.ok) throw new Error('Unable to load coupons');
+      const data = await res.json();
+      const coupons = data.coupons || [];
+      if (!coupons.length) {
+        listEl.innerHTML = '<p class="ops-muted" style="margin:0;font-size:13px">No coupons configured.</p>';
+        return;
+      }
+      let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Code</th><th>Privilege</th><th class="num">Min Order</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+      coupons.forEach(c => {
+        const valLabel = c.type === 'percent' ? `${c.value}% OFF` : `৳${Number(c.value).toLocaleString('en-BD')} OFF`;
+        const capLabel = c.maxDiscount ? ` (cap ৳${Number(c.maxDiscount).toLocaleString('en-BD')})` : '';
+        html += `
+          <tr data-coupon-row="${escapeHtml(c.code)}">
+            <td><span class="ops-pill ops-pill--gold">${escapeHtml(c.code)}</span></td>
+            <td><strong>${escapeHtml(valLabel)}${escapeHtml(capLabel)}</strong><div class="ops-muted" style="font-size:12px">${escapeHtml(c.label || '')}</div></td>
+            <td class="num">৳${Number(c.minSubtotal || 0).toLocaleString('en-BD')}</td>
+            <td><span class="ops-pill">${c.active ? 'ACTIVE' : 'PAUSED'}</span></td>
+            <td style="display:flex;gap:6px">
+              <button type="button" class="ops-btn ops-btn--ghost btn-toggle-coupon" data-code="${escapeHtml(c.code)}" data-next-active="${c.active ? 'false' : 'true'}" data-type="${escapeHtml(c.type)}" data-value="${escapeHtml(c.value)}" data-min="${escapeHtml(c.minSubtotal || 0)}" data-max="${escapeHtml(c.maxDiscount || '')}" data-label="${escapeHtml(c.label || '')}">${c.active ? 'Pause' : 'Activate'}</button>
+              <button type="button" class="ops-btn ops-btn--danger btn-delete-coupon" data-code="${escapeHtml(c.code)}">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table></div>';
+      listEl.innerHTML = html;
+
+      listEl.querySelectorAll('.btn-toggle-coupon').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const maxStr = btn.dataset.max;
+          const fb = document.getElementById('admin-coupon-feedback');
+          const resp = await fetch('/api/admin/coupons', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              code: btn.dataset.code,
+              type: btn.dataset.type,
+              value: Number(btn.dataset.value),
+              minSubtotal: Number(btn.dataset.min || 0),
+              maxDiscount: maxStr ? Number(maxStr) : null,
+              label: btn.dataset.label,
+              active: btn.dataset.nextActive === 'true'
+            })
+          });
+          const out = await resp.json().catch(() => ({}));
+          if (!resp.ok && fb) {
+            fb.style.color = 'var(--down)';
+            fb.textContent = out.error || 'Failed to update coupon status.';
+          }
+          loadAdminCoupons();
+        });
+      });
+
+      listEl.querySelectorAll('.btn-delete-coupon').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const fb = document.getElementById('admin-coupon-feedback');
+          const resp = await fetch(`/api/admin/coupons/${encodeURIComponent(btn.dataset.code)}`, { method: 'DELETE' });
+          const out = await resp.json().catch(() => ({}));
+          if (!resp.ok && fb) {
+            fb.style.color = 'var(--down)';
+            fb.textContent = out.error || 'Failed to delete coupon.';
+          }
+          loadAdminCoupons();
+        });
+      });
+    } catch (err) {
+      listEl.innerHTML = `<span class="ops-error">Error loading coupons: ${escapeHtml(err.message)}</span>`;
+    }
+  }
+
+  async function loadAdminReviews(user) {
+    const listEl = document.getElementById('admin-reviews-list');
+    if (!listEl) return;
+    try {
+      const res = await fetch('/api/admin/reviews');
+      if (!res.ok) throw new Error('Unable to load reviews');
+      const data = await res.json();
+      const reviews = data.reviews || [];
+      if (!reviews.length) {
+        listEl.innerHTML = '<p class="ops-muted" style="margin:0;font-size:13px">No patron reviews submitted yet.</p>';
+        return;
+      }
+      const isAdmin = user && user.role === 'admin';
+      const starSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
+      let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>SKU</th><th>Patron</th><th>Rating</th><th>Impression</th>' + (isAdmin ? '<th>Action</th>' : '') + '</tr></thead><tbody>';
+      reviews.slice(0, 20).forEach(rv => {
+        const ratingNum = Math.max(1, Math.min(5, Number(rv.rating) || 5));
+        const stars = starSvg.repeat(ratingNum);
+        html += `
+          <tr data-review-row="${escapeHtml(rv.id)}">
+            <td><span class="ops-pill">${escapeHtml(rv.productId)}</span><div class="ops-muted" style="font-size:11px;margin-top:2px">${escapeHtml(rv.formatPurchased || '')}</div></td>
+            <td><strong>${escapeHtml(rv.customerName)}</strong> · <span class="ops-muted" style="font-size:12px">${escapeHtml(rv.city || 'Dhaka')}</span>${rv.verifiedPurchase ? '<div class="ops-accent" style="font-size:11px;font-weight:600">Verified Patron</div>' : ''}</td>
+            <td class="ops-accent" style="font-weight:700;white-space:nowrap" aria-label="${ratingNum} out of 5 stars">${stars} <span class="tabular" style="font-size:11px">${ratingNum}/5</span></td>
+            <td>${rv.title ? `<strong>${escapeHtml(rv.title)}</strong> — ` : ''}${escapeHtml(rv.comment)}</td>
+            ${isAdmin ? `<td><button type="button" class="ops-btn ops-btn--danger btn-delete-review" data-id="${escapeHtml(rv.id)}">Remove</button></td>` : ''}
+          </tr>
+        `;
+      });
+      html += '</tbody></table></div>';
+      listEl.innerHTML = html;
+
+      if (isAdmin) {
+        listEl.querySelectorAll('.btn-delete-review').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const resp = await fetch(`/api/admin/reviews/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+            if (resp.ok) loadAdminReviews(user);
+          });
+        });
+      }
+    } catch (err) {
+      listEl.innerHTML = `<span class="ops-error">Error loading reviews: ${escapeHtml(err.message)}</span>`;
+    }
+  }
+
+  // Login form handler
+  document.getElementById('admin-login-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('admin-login-email').value.trim();
+    const password = document.getElementById('admin-login-pass').value;
+    const errEl = document.getElementById('admin-auth-error');
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        currentUser = data.user;
+        currentUser.role = data.user.role;
+        if (currentUser.role === 'customer') {
+          errEl.textContent = 'Access Restricted: You are signed in as a Customer. The Operations Dashboard requires Worker or Admin credentials.';
+          errEl.style.display = 'block';
+          return;
+        }
+        errEl.style.display = 'none';
+        applyRolePermissions(currentUser);
+      } else {
+        errEl.textContent = data.error || 'Invalid credentials';
+        errEl.style.display = 'block';
+      }
+    } catch (err) {
+      errEl.textContent = 'Server connection error';
+      errEl.style.display = 'block';
+    }
+  });
+
+  // Initialize
+  checkAuth();
+})();
