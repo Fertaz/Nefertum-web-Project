@@ -183,6 +183,59 @@ const DEFAULT_DB = {
 
 let db = null;
 
+// Derived in-memory cache versioning (invalidated on internal mutations, DB ref swaps, and structural array/key changes)
+const derivedVersions = {
+  reviews: 0,
+  products: 0,
+  orders: 0,
+  users: 0,
+  newsletter: 0,
+  customerMeta: 0
+};
+
+function bumpDerivedVersion(...domains) {
+  for (const d of domains) {
+    derivedVersions[d] = (derivedVersions[d] || 0) + 1;
+  }
+}
+
+let reviewsIndexCache = null;
+let customersCache = null;
+const analyticsCache = new Map();
+let analyticsCacheState = null;
+const REVIEWS_NORM_PID_CACHE_MAX = 2048;
+
+function clearDerivedCaches() {
+  reviewsIndexCache = null;
+  customersCache = null;
+  analyticsCache.clear();
+  analyticsCacheState = null;
+  bumpDerivedVersion('reviews', 'products', 'orders', 'users', 'newsletter', 'customerMeta');
+}
+
+function getArraySnapshot(arr) {
+  const isArr = Array.isArray(arr);
+  const len = isArr ? arr.length : 0;
+  return {
+    ref: isArr ? arr : null,
+    len,
+    first: len > 0 ? arr[0] : null,
+    last: len > 0 ? arr[len - 1] : null
+  };
+}
+
+function isArraySnapshotValid(snap, arr) {
+  const isArr = Array.isArray(arr);
+  if (!isArr) return snap.ref === null && snap.len === 0;
+  const len = arr.length;
+  return (
+    snap.ref === arr &&
+    snap.len === len &&
+    snap.first === (len > 0 ? arr[0] : null) &&
+    snap.last === (len > 0 ? arr[len - 1] : null)
+  );
+}
+
 function ensureBootstrapUsers(targetDb) {
   if (!Array.isArray(targetDb.users)) targetDb.users = [];
   let changed = false;
@@ -368,6 +421,7 @@ function loadDb() {
     ensureBootstrapUsers(db);
     ensureCatalogStockInitialized(db);
   }
+  clearDerivedCaches();
   return db;
 }
 
@@ -491,6 +545,7 @@ function registerUser(payload) {
   };
 
   currentDb.users.push(newUser);
+  bumpDerivedVersion('users');
   saveDb();
   return sanitizeUser(newUser);
 }
@@ -605,6 +660,7 @@ function updateUserRole(adminUserId, targetUserId, newRole) {
   }
 
   target.role = newRole;
+  bumpDerivedVersion('users');
   saveDb();
 
   // Update active sessions for target user
@@ -714,6 +770,7 @@ function updateUserProfile(userId, payload) {
   }
 
   saveDb();
+  bumpDerivedVersion('users');
   return sanitizeUser(user);
 }
 
@@ -2118,6 +2175,7 @@ function createOrder(userId, orderPayload) {
   };
 
   currentDb.orders.unshift(orderRecord);
+  bumpDerivedVersion('orders');
   saveDb();
   return orderRecord;
 }
@@ -2274,6 +2332,7 @@ function updateOrderStatus(orderId, status, actorRole) {
 
   order.status = nextStatus;
   order.updatedAt = new Date().toISOString();
+  bumpDerivedVersion('orders', 'products');
   saveDb();
   return order;
 }
@@ -2512,6 +2571,7 @@ function setStock(skuId, qty) {
   const currentDb = loadDb();
   if (!currentDb.stock) currentDb.stock = {};
   currentDb.stock[canonicalId] = Math.round(num);
+  bumpDerivedVersion('products');
   saveDb();
   return currentDb.stock[canonicalId];
 }
@@ -2526,37 +2586,118 @@ function normalizeReviewProductId(rawPid) {
   return isBlend ? `${canonBase}-blend` : canonBase;
 }
 
+function getReviewsIndexCache(currentDb) {
+  const stockObj = currentDb.stock && typeof currentDb.stock === 'object' ? currentDb.stock : null;
+  if (
+    reviewsIndexCache &&
+    reviewsIndexCache.dbRef === currentDb &&
+    reviewsIndexCache.reviewsVersion === derivedVersions.reviews &&
+    reviewsIndexCache.productsVersion === derivedVersions.products &&
+    isArraySnapshotValid(reviewsIndexCache.reviewsSnap, currentDb.reviews) &&
+    isArraySnapshotValid(reviewsIndexCache.productsSnap, currentDb.products) &&
+    reviewsIndexCache.stockRef === stockObj
+  ) {
+    return reviewsIndexCache;
+  }
+
+  const normPidMap = new Map();
+  const resolveNormPid = (rawPid) => {
+    const key = String(rawPid || '').trim();
+    if (normPidMap.has(key)) return normPidMap.get(key);
+    const val = normalizeReviewProductId(key);
+    if (normPidMap.size < REVIEWS_NORM_PID_CACHE_MAX) {
+      normPidMap.set(key, val);
+    }
+    return val;
+  };
+
+  const buckets = new Map();
+  for (const r of (currentDb.reviews || [])) {
+    if (!r) continue;
+    const rawPid = String(r.productId || '').trim();
+    const canonPid = resolveNormPid(rawPid) || rawPid;
+    let bucket = buckets.get(canonPid);
+    if (!bucket) {
+      bucket = [];
+      buckets.set(canonPid, bucket);
+    }
+    const { userId: _uid, ...pub } = r;
+    const stars = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+    const ts = new Date(r.createdAt).getTime();
+    bucket.push({ pub, stars, ts });
+  }
+
+  const byProduct = new Map();
+  for (const [canonPid, items] of buckets.entries()) {
+    items.sort((a, b) => b.ts - a.ts);
+    const ratingBreakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    let sum = 0;
+    const publicReviews = new Array(items.length);
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      ratingBreakdown[it.stars] = (ratingBreakdown[it.stars] || 0) + 1;
+      sum += it.stars;
+      publicReviews[i] = it.pub;
+    }
+    const totalReviews = items.length;
+    const averageRating = totalReviews > 0 ? Number((sum / totalReviews).toFixed(1)) : 0;
+    byProduct.set(canonPid, {
+      averageRating,
+      totalReviews,
+      ratingBreakdown,
+      publicReviews
+    });
+  }
+
+  reviewsIndexCache = {
+    dbRef: currentDb,
+    reviewsVersion: derivedVersions.reviews,
+    productsVersion: derivedVersions.products,
+    reviewsSnap: getArraySnapshot(currentDb.reviews),
+    productsSnap: getArraySnapshot(currentDb.products),
+    stockRef: stockObj,
+    normPidMap,
+    byProduct
+  };
+  return reviewsIndexCache;
+}
+
 function getProductReviews(productId) {
   const currentDb = loadDb();
+  const cache = getReviewsIndexCache(currentDb);
   const pid = String(productId || '').trim();
-  const canonicalPid = normalizeReviewProductId(pid) || pid;
-  const list = (currentDb.reviews || [])
-    .filter(r => {
-      const rPid = String(r.productId || '').trim();
-      return rPid === pid || rPid === canonicalPid || normalizeReviewProductId(rPid) === canonicalPid;
-    })
-    .slice()
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-  const ratingBreakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-  let sum = 0;
-  for (const r of list) {
-    const stars = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
-    ratingBreakdown[stars] = (ratingBreakdown[stars] || 0) + 1;
-    sum += stars;
+  let canonicalPid;
+  if (cache.normPidMap.has(pid)) {
+    canonicalPid = cache.normPidMap.get(pid) || pid;
+  } else {
+    const resolved = normalizeReviewProductId(pid);
+    if (cache.normPidMap.size < REVIEWS_NORM_PID_CACHE_MAX) {
+      cache.normPidMap.set(pid, resolved);
+    }
+    canonicalPid = resolved || pid;
   }
-  const totalReviews = list.length;
-  const averageRating = totalReviews > 0 ? Number((sum / totalReviews).toFixed(1)) : 0;
-  const publicReviews = list.map(({ userId: _uid, ...pub }) => pub);
+
+  const entry = cache.byProduct.get(canonicalPid);
+  if (!entry) {
+    return {
+      productId: canonicalPid,
+      averageRating: 0,
+      totalReviews: 0,
+      totalCount: 0,
+      ratingBreakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+      distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+      reviews: []
+    };
+  }
 
   return {
     productId: canonicalPid,
-    averageRating,
-    totalReviews,
-    totalCount: totalReviews,
-    ratingBreakdown,
-    distribution: ratingBreakdown,
-    reviews: publicReviews
+    averageRating: entry.averageRating,
+    totalReviews: entry.totalReviews,
+    totalCount: entry.totalReviews,
+    ratingBreakdown: { ...entry.ratingBreakdown },
+    distribution: { ...entry.ratingBreakdown },
+    reviews: entry.publicReviews.map(r => ({ ...r }))
   };
 }
 
@@ -2697,6 +2838,7 @@ function addProductReview(payload) {
 
   if (!Array.isArray(currentDb.reviews)) currentDb.reviews = [];
   currentDb.reviews.unshift(review);
+  bumpDerivedVersion('reviews');
   saveDb();
   const { userId: _uid, ...publicReview } = review;
   return {
@@ -2725,6 +2867,7 @@ function deleteReview(adminUserId, reviewId) {
     throw new Error('Review not found');
   }
   const [removed] = currentDb.reviews.splice(idx, 1);
+  bumpDerivedVersion('reviews');
   saveDb();
   return removed;
 }
@@ -2873,6 +3016,7 @@ function subscribeNewsletter(payload = {}) {
     createdAt: nowIso
   };
   currentDb.newsletter.unshift(subscriber);
+  bumpDerivedVersion('newsletter');
   saveDb();
   return { alreadySubscribed: false, subscriber };
 }
@@ -3394,6 +3538,7 @@ function createAdminProduct(actorRole, payload = {}) {
   currentDb.products.push(record);
   if (!currentDb.stock) currentDb.stock = {};
   currentDb.stock[id] = stockVal;
+  bumpDerivedVersion('products');
   saveDb();
 
   return {
@@ -3716,7 +3861,7 @@ function updateAdminProduct(actorRole, productId, payload = {}) {
   const idx = currentDb.products.findIndex(p => p && (p.id === cleanId || p.sku === cleanId));
   if (idx >= 0) currentDb.products[idx] = updated;
   else currentDb.products.push(updated);
-
+  bumpDerivedVersion('products');
   saveDb();
   return stripProductInternalCosts({ ...updated, stock: nextStock }, actorRole);
 }
@@ -3773,6 +3918,7 @@ function updateProductStock(actorRole, skuId, payload = {}) {
   }
 
   currentDb.stock[cleanId] = nextQty;
+  bumpDerivedVersion('products');
   saveDb();
   return { id: cleanId, stock: nextQty };
 }
@@ -3836,6 +3982,7 @@ function archiveAdminProduct(actorRole, productId) {
   const idx = currentDb.products.findIndex(p => p && (p.id === cleanId || p.sku === cleanId));
   if (idx >= 0) currentDb.products[idx] = archivedRecord;
   else currentDb.products.push(archivedRecord);
+  bumpDerivedVersion('products');
   saveDb();
   return archivedRecord;
 }
@@ -3847,6 +3994,25 @@ function getCustomers(actorRole) {
     throw err;
   }
   const currentDb = loadDb();
+  const metaObj = currentDb.customerMeta && typeof currentDb.customerMeta === 'object' ? currentDb.customerMeta : null;
+  const metaKeyCount = metaObj ? Object.keys(metaObj).length : 0;
+
+  if (
+    customersCache &&
+    customersCache.dbRef === currentDb &&
+    customersCache.usersVersion === derivedVersions.users &&
+    customersCache.ordersVersion === derivedVersions.orders &&
+    customersCache.newsletterVersion === derivedVersions.newsletter &&
+    customersCache.customerMetaVersion === derivedVersions.customerMeta &&
+    isArraySnapshotValid(customersCache.usersSnap, currentDb.users) &&
+    isArraySnapshotValid(customersCache.ordersSnap, currentDb.orders) &&
+    isArraySnapshotValid(customersCache.newsletterSnap, currentDb.newsletter) &&
+    customersCache.customerMetaRef === metaObj &&
+    customersCache.customerMetaKeyCount === metaKeyCount
+  ) {
+    return customersCache.list.map(c => ({ ...c, tags: c.tags.slice() }));
+  }
+
   const byKey = new Map();
   const keyById = new Map();
   const keyByPhone = new Map();
@@ -3923,7 +4089,7 @@ function getCustomers(actorRole) {
     });
   }
 
-  for (const [metaId, meta] of Object.entries(currentDb.customerMeta || {})) {
+  for (const [metaId, meta] of Object.entries(metaObj || {})) {
     if (!meta || typeof meta !== 'object') continue;
     const email = String(meta.email || '').trim().toLowerCase();
     const normPh = normalizeBdPhone(meta.phone);
@@ -3948,6 +4114,7 @@ function getCustomers(actorRole) {
     keyById.set(metaId, targetKey);
   }
 
+  const lastOrderMsByKey = new Map();
   for (const ord of (currentDb.orders || [])) {
     if (!ord) continue;
     const ordEmail = String(ord.email || ord.customerEmail || '').trim().toLowerCase();
@@ -3963,14 +4130,15 @@ function getCustomers(actorRole) {
       targetKey = ordEmail || (normPh.length >= 8 ? `phone:${normPh}` : `guest:${ord.orderId}`);
     }
 
+    const prev = byKey.get(targetKey);
     const rec = upsertRecord(targetKey, {
-      id: byKey.get(targetKey)?.id || (ord.userId && ord.userId !== 'guest' ? ord.userId : `guest_${normPh || ord.orderId}`),
-      name: byKey.get(targetKey)?.name || ord.customerName || 'Guest Patron',
-      email: byKey.get(targetKey)?.email || ordEmail,
-      phone: byKey.get(targetKey)?.phone || ord.phone || '',
-      city: byKey.get(targetKey)?.city || ord.city || '',
-      source: byKey.get(targetKey)?.source || 'guest_order',
-      createdAt: byKey.get(targetKey)?.createdAt || ord.placedAt || null
+      id: prev?.id || (ord.userId && ord.userId !== 'guest' ? ord.userId : `guest_${normPh || ord.orderId}`),
+      name: prev?.name || ord.customerName || 'Guest Patron',
+      email: prev?.email || ordEmail,
+      phone: prev?.phone || ord.phone || '',
+      city: prev?.city || ord.city || '',
+      source: prev?.source || 'guest_order',
+      createdAt: prev?.createdAt || ord.placedAt || null
     });
 
     rec.ordersCount += 1;
@@ -3978,16 +4146,39 @@ function getCustomers(actorRole) {
       rec.totalSpent += Number(ord.finalTotal) || 0;
     }
     const ordTs = ord.placedAt || ord.createdAt || null;
-    if (ordTs && (!rec.lastOrderAt || new Date(ordTs) > new Date(rec.lastOrderAt))) {
-      rec.lastOrderAt = ordTs;
+    if (ordTs) {
+      const ordMs = new Date(ordTs).getTime();
+      const prevMs = lastOrderMsByKey.get(targetKey);
+      if (!rec.lastOrderAt || ordMs > prevMs) {
+        rec.lastOrderAt = ordTs;
+        lastOrderMsByKey.set(targetKey, ordMs);
+      }
     }
   }
 
-  return Array.from(byKey.values()).sort((a, b) => {
-    const tb = new Date(b.lastOrderAt || b.createdAt || 0).getTime() || 0;
-    const ta = new Date(a.lastOrderAt || a.createdAt || 0).getTime() || 0;
-    return tb - ta;
-  });
+  const list = Array.from(byKey.values())
+    .map(rec => ({
+      rec,
+      sortMs: new Date(rec.lastOrderAt || rec.createdAt || 0).getTime() || 0
+    }))
+    .sort((a, b) => b.sortMs - a.sortMs)
+    .map(x => x.rec);
+
+  customersCache = {
+    dbRef: currentDb,
+    usersVersion: derivedVersions.users,
+    ordersVersion: derivedVersions.orders,
+    newsletterVersion: derivedVersions.newsletter,
+    customerMetaVersion: derivedVersions.customerMeta,
+    usersSnap: getArraySnapshot(currentDb.users),
+    ordersSnap: getArraySnapshot(currentDb.orders),
+    newsletterSnap: getArraySnapshot(currentDb.newsletter),
+    customerMetaRef: metaObj,
+    customerMetaKeyCount: metaKeyCount,
+    list
+  };
+
+  return list.map(c => ({ ...c, tags: c.tags.slice() }));
 }
 
 function createCustomer(actorRole, payload = {}) {
@@ -4051,6 +4242,7 @@ function createCustomer(actorRole, payload = {}) {
     createdAt: existing?.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
+  bumpDerivedVersion('customerMeta');
   saveDb();
   return getCustomers(actorRole).find(c => c.id === id) || currentDb.customerMeta[id];
 }
@@ -4123,8 +4315,30 @@ function updateCustomer(actorRole, customerId, payload = {}) {
   };
 
   currentDb.customerMeta[targetId] = nextMeta;
+  bumpDerivedVersion('customerMeta');
   saveDb();
   return getCustomers(actorRole).find(c => c.id === targetId) || nextMeta;
+}
+
+function cloneAnalyticsResult(entry) {
+  return {
+    range: entry.range,
+    channel: entry.channel,
+    totalRevenue: entry.totalRevenue,
+    revenue: entry.revenue,
+    totalOrders: entry.totalOrders,
+    ordersCount: entry.ordersCount,
+    orderCount: entry.orderCount,
+    averageOrderValue: entry.averageOrderValue,
+    aov: entry.aov,
+    cancelledOrders: entry.cancelledOrders,
+    kpis: { ...entry.kpis },
+    series: entry.series.map(s => ({ ...s })),
+    channels: entry.channels.map(c => ({ ...c })),
+    topProducts: entry.topProducts.map(p => ({ ...p })),
+    weekdayHistogram: entry.weekdayHistogram.slice(),
+    hourHistogram: entry.hourHistogram.slice()
+  };
 }
 
 function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
@@ -4142,6 +4356,33 @@ function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
 
   const currentDb = loadDb();
   const nowMs = Date.now();
+  const utcDay = Math.floor(nowMs / 86400000);
+  const dhakaDay = Math.floor((nowMs + 6 * 60 * 60 * 1000) / 86400000);
+
+  if (
+    !analyticsCacheState ||
+    analyticsCacheState.dbRef !== currentDb ||
+    analyticsCacheState.ordersVersion !== derivedVersions.orders ||
+    !isArraySnapshotValid(analyticsCacheState.ordersSnap, currentDb.orders) ||
+    analyticsCacheState.utcDay !== utcDay ||
+    analyticsCacheState.dhakaDay !== dhakaDay
+  ) {
+    analyticsCache.clear();
+    analyticsCacheState = {
+      dbRef: currentDb,
+      ordersVersion: derivedVersions.orders,
+      ordersSnap: getArraySnapshot(currentDb.orders),
+      utcDay,
+      dhakaDay
+    };
+  }
+
+  const cacheKey = `${normRange}|${normChannel}`;
+  const cached = analyticsCache.get(cacheKey);
+  if (cached) {
+    return cloneAnalyticsResult(cached);
+  }
+
   const cutoffMs = nowMs - daysWindow * 24 * 60 * 60 * 1000;
 
   const windowOrders = (currentDb.orders || []).filter(o => {
@@ -4213,7 +4454,7 @@ function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
   const channels = Array.from(channelsMap.values()).sort((a, b) => b.revenue - a.revenue);
   const topProducts = Array.from(productTotals.values()).sort((a, b) => b.revenue - a.revenue || b.units - a.units).slice(0, 10);
 
-  return {
+  const result = {
     range: normRange,
     channel: normChannel,
     totalRevenue,
@@ -4235,6 +4476,8 @@ function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
     weekdayHistogram,
     hourHistogram
   };
+  analyticsCache.set(cacheKey, result);
+  return cloneAnalyticsResult(result);
 }
 
 function getSettings(actorRole) {

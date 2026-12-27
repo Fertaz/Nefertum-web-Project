@@ -75,6 +75,8 @@ export function roundToNearest50(amount) {
   return Math.round(amount / 50) * 50;
 }
 
+const BDT_FORMATTER = new Intl.NumberFormat('en-IN');
+
 /**
  * Strict Bangladeshi Taka (৳) Formatter
  * @param {number|string|null} value - Numeric amount in BDT
@@ -91,7 +93,7 @@ export function formatBDT(value, { perMl = false, fallback = 'Price TBA' } = {})
   if (perMl) {
     return `৳${num.toFixed(2)}/ml`;
   }
-  return `৳${Math.round(num).toLocaleString('en-IN')}`;
+  return `৳${BDT_FORMATTER.format(Math.round(num))}`;
 }
 
 /**
