@@ -4,7 +4,7 @@
  * Hash router: #/explore, #/product/:id
  */
 
-import { ACCORD_PALETTE, getAccessibleAccordStyle } from './fragranceStats.js';
+import { ACCORD_PALETTE, getAccessibleAccordStyle, hydrateCatalogData } from './fragranceStats.js';
 
 let CATALOG_DATA = {
   atelier: [],
@@ -352,7 +352,7 @@ async function initCatalogData() {
   try {
     const res = await fetch('./assets/publicCatalog.json');
     if (res.ok) {
-      const data = await res.json();
+      const data = hydrateCatalogData(await res.json());
       const all = [
         ...(data.atelier || []),
         ...(data.expressions || []),
@@ -369,7 +369,7 @@ async function initCatalogData() {
   try {
     const res = await fetch('/assets/publicCatalog.json');
     if (res.ok) {
-      const data = await res.json();
+      const data = hydrateCatalogData(await res.json());
       const all = [
         ...(data.atelier || []),
         ...(data.expressions || []),
