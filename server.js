@@ -1,6 +1,8 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const zlib = require('zlib');
 const db = require('./db.js');
 const catalogService = require('./src/catalogService.js');
 const { getFragranceStats } = require('./src/data/fragranceStats.js');
@@ -758,6 +760,259 @@ function sendJson(res, statusCode, payload, extraHeaders = {}, req = null) {
   res.end(JSON.stringify(payload));
 }
 
+// ==================== BOUNDED HOT-READ JSON CACHE ====================
+const API_CACHE_MAX_ENTRIES = 64;
+const API_CACHE_MAX_BYTES = 16 * 1024 * 1024; // 16 MB total (raw + compressed buffers)
+const API_CACHE_MAX_KEY_LEN = 512;
+const API_COMPRESS_MIN_BYTES = 1024;
+const API_DB_FILE = path.join(ROOT, 'data', 'db.json');
+
+const apiHotCache = new Map();
+let apiHotCacheBytes = 0;
+let apiCacheEpoch = 0;
+let catalogVersion = 0;
+let apiCacheHits = 0;
+let apiCacheMisses = 0;
+let apiCacheEvictions = 0;
+
+const objRefIds = new WeakMap();
+let nextObjRefId = 1;
+
+function getRefId(val) {
+  if (!val || typeof val !== 'object') return 0;
+  let id = objRefIds.get(val);
+  if (!id) {
+    id = nextObjRefId++;
+    objRefIds.set(val, id);
+  }
+  return id;
+}
+
+function getDbFileSignature() {
+  try {
+    const st = fs.statSync(API_DB_FILE);
+    return `${st.ino}:${st.size}:${st.mtimeMs}:${st.ctimeMs}`;
+  } catch (_) {
+    return 'missing';
+  }
+}
+
+function getLastItemSignature(arr) {
+  if (!Array.isArray(arr) || arr.length === 0) return '0';
+  const last = arr[arr.length - 1];
+  if (!last || typeof last !== 'object') return String(arr.length);
+  return `${arr.length}:${last.id || ''}:${last.updatedAt || last.placedAt || last.createdAt || ''}:${last.status || ''}:${last.sellPriceBdt ?? ''}`;
+}
+
+function getCatalogVersionKey(currentDb) {
+  const products = currentDb && Array.isArray(currentDb.products) ? currentDb.products : null;
+  const stock = currentDb && currentDb.stock ? currentDb.stock : null;
+  return `e${apiCacheEpoch}:c${catalogVersion}:d${getRefId(currentDb)}:p${getRefId(products)}:${getLastItemSignature(products)}:s${getRefId(stock)}:f${getDbFileSignature()}`;
+}
+
+function getAdminProductsVersionKey(currentDb, role) {
+  const orders = currentDb && Array.isArray(currentDb.orders) ? currentDb.orders : null;
+  const reviews = currentDb && Array.isArray(currentDb.reviews) ? currentDb.reviews : null;
+  const hourBucket = Math.floor(Date.now() / 3600000);
+  return `${getCatalogVersionKey(currentDb)}:r${role}:o${getRefId(orders)}:${getLastItemSignature(orders)}:v${getRefId(reviews)}:${getLastItemSignature(reviews)}:h${hourBucket}`;
+}
+
+function getConfigVersionKey(currentDb) {
+  const settings = currentDb && currentDb.settings ? currentDb.settings : null;
+  const bkash = process.env.NEFERTUM_BKASH_MERCHANT || '';
+  const nagad = process.env.NEFERTUM_NAGAD_MERCHANT || '';
+  return `e${apiCacheEpoch}:d${getRefId(currentDb)}:t${getRefId(settings)}:f${getDbFileSignature()}:b${bkash}:n${nagad}`;
+}
+
+function getEntryBytes(entry) {
+  return entry.raw.length + (entry.br ? entry.br.length : 0) + (entry.gzip ? entry.gzip.length : 0);
+}
+
+function deleteApiHotCacheEntry(key) {
+  const existing = apiHotCache.get(key);
+  if (!existing) return false;
+  apiHotCacheBytes -= existing.totalBytes;
+  if (apiHotCacheBytes < 0) apiHotCacheBytes = 0;
+  apiHotCache.delete(key);
+  return true;
+}
+
+function evictApiHotCacheIfNeeded() {
+  while (apiHotCache.size > API_CACHE_MAX_ENTRIES || apiHotCacheBytes > API_CACHE_MAX_BYTES) {
+    const oldestKey = apiHotCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    deleteApiHotCacheEntry(oldestKey);
+    apiCacheEvictions++;
+  }
+}
+
+function bumpApiCacheEpoch() {
+  apiCacheEpoch++;
+  apiHotCache.clear();
+  apiHotCacheBytes = 0;
+}
+
+function negotiateEncoding(acceptEncodingHeader) {
+  if (!acceptEncodingHeader) return 'identity';
+  const raw = String(acceptEncodingHeader).toLowerCase();
+  if (!raw.includes('br') && !raw.includes('gzip')) return 'identity';
+
+  let brQ = null;
+  let gzipQ = null;
+  const parts = raw.split(',');
+  for (let i = 0; i < parts.length; i++) {
+    const seg = parts[i].trim();
+    if (!seg) continue;
+    const sub = seg.split(';');
+    const name = sub[0].trim();
+    if (name !== 'br' && name !== 'gzip') continue;
+    let q = 1;
+    for (let j = 1; j < sub.length; j++) {
+      const param = sub[j].trim();
+      if (param.startsWith('q=')) {
+        const parsed = Number(param.slice(2).trim());
+        q = Number.isFinite(parsed) && parsed >= 0 && parsed <= 1 ? parsed : 0;
+        break;
+      }
+    }
+    if (name === 'br') brQ = brQ === null ? q : Math.max(brQ, q);
+    if (name === 'gzip') gzipQ = gzipQ === null ? q : Math.max(gzipQ, q);
+  }
+
+  const effBr = brQ === null ? 0 : brQ;
+  const effGz = gzipQ === null ? 0 : gzipQ;
+  if (effBr > 0 && effBr >= effGz) return 'br';
+  if (effGz > 0) return 'gzip';
+  return 'identity';
+}
+
+function ifNoneMatchMatches(headerVal, etag) {
+  if (!headerVal || !etag) return false;
+  const raw = String(headerVal).trim();
+  if (!raw) return false;
+  if (raw === '*') return true;
+  const target = etag.replace(/^W\//, '');
+  const parts = raw.split(',');
+  for (let i = 0; i < parts.length; i++) {
+    const token = parts[i].trim();
+    if (!token) continue;
+    if (token === '*') return true;
+    if (token.replace(/^W\//, '') === target) return true;
+  }
+  return false;
+}
+
+function compressBuffer(rawBuf, encoding) {
+  if (encoding === 'br') {
+    return zlib.brotliCompressSync(rawBuf, {
+      params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 }
+    });
+  }
+  if (encoding === 'gzip') {
+    return zlib.gzipSync(rawBuf, { level: 6 });
+  }
+  return rawBuf;
+}
+
+function buildHotCacheEntry(versionKey, payload) {
+  const raw = Buffer.from(JSON.stringify(payload), 'utf8');
+  const hash = crypto.createHash('sha1').update(raw).digest('hex').slice(0, 16);
+  const etag = `W/"${raw.length}-${hash}"`;
+  return {
+    versionKey,
+    raw,
+    br: null,
+    gzip: null,
+    etag,
+    totalBytes: raw.length
+  };
+}
+
+function getCanonicalCatalogQueryKey(searchParams) {
+  const entries = Array.from(searchParams.entries())
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)));
+  return new URLSearchParams(entries).toString();
+}
+
+function sendCachedJson(req, res, cacheKey, versionKey, computePayload, extraHeaders = {}) {
+  const canCache = typeof cacheKey === 'string' && cacheKey.length <= API_CACHE_MAX_KEY_LEN;
+  let entry = null;
+
+  if (canCache) {
+    const existing = apiHotCache.get(cacheKey);
+    if (existing && existing.versionKey === versionKey) {
+      // Refresh LRU position (O(1) delete + re-insert on Map)
+      apiHotCache.delete(cacheKey);
+      apiHotCache.set(cacheKey, existing);
+      entry = existing;
+      apiCacheHits++;
+    } else {
+      if (existing) deleteApiHotCacheEntry(cacheKey);
+      apiCacheMisses++;
+      entry = buildHotCacheEntry(versionKey, computePayload());
+      if (entry.totalBytes <= API_CACHE_MAX_BYTES) {
+        apiHotCache.set(cacheKey, entry);
+        apiHotCacheBytes += entry.totalBytes;
+        evictApiHotCacheIfNeeded();
+      }
+    }
+  } else {
+    apiCacheMisses++;
+    entry = buildHotCacheEntry(versionKey, computePayload());
+  }
+
+  if (ifNoneMatchMatches(req.headers['if-none-match'], entry.etag)) {
+    res.writeHead(304, {
+      'ETag': entry.etag,
+      'Cache-Control': 'no-store',
+      'Vary': 'Accept-Encoding',
+      ...getSecurityHeaders(req),
+      ...extraHeaders
+    });
+    return res.end();
+  }
+
+  const shouldCompress = entry.raw.length >= API_COMPRESS_MIN_BYTES;
+  const encoding = shouldCompress ? negotiateEncoding(req.headers['accept-encoding']) : 'identity';
+  let bodyBuf = entry.raw;
+
+  if (encoding === 'br' || encoding === 'gzip') {
+    if (!entry[encoding]) {
+      const compressed = compressBuffer(entry.raw, encoding);
+      // Only cache compressed variant if compression actually saved bytes
+      entry[encoding] = compressed.length < entry.raw.length ? compressed : entry.raw;
+      if (canCache && apiHotCache.get(cacheKey) === entry) {
+        const nextTotal = getEntryBytes(entry);
+        const delta = nextTotal - entry.totalBytes;
+        entry.totalBytes = nextTotal;
+        apiHotCacheBytes += delta;
+        if (entry.totalBytes > API_CACHE_MAX_BYTES) {
+          deleteApiHotCacheEntry(cacheKey);
+        } else {
+          evictApiHotCacheIfNeeded();
+        }
+      }
+    }
+    bodyBuf = entry[encoding];
+  }
+
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Vary': 'Accept-Encoding',
+    'ETag': entry.etag,
+    'Content-Length': bodyBuf.length,
+    ...getSecurityHeaders(req),
+    ...extraHeaders
+  };
+  if (encoding !== 'identity' && bodyBuf !== entry.raw) {
+    headers['Content-Encoding'] = encoding;
+  }
+
+  res.writeHead(200, headers);
+  return res.end(bodyBuf);
+}
+
 function parseCookies(req) {
   const list = {};
   const rc = req.headers.cookie;
@@ -853,20 +1108,36 @@ const server = http.createServer(async (req, res) => {
     if (cleanUrl === '/api') {
       return sendJson(res, 404, { error: 'API endpoint not found' });
     }
+    if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH' || req.method === 'DELETE') {
+      const origEnd = res.end.bind(res);
+      let epochBumped = false;
+      res.end = function (...args) {
+        if (!epochBumped && res.statusCode >= 200 && res.statusCode < 400) {
+          epochBumped = true;
+          bumpApiCacheEpoch();
+        }
+        return origEnd(...args);
+      };
+    }
     try {
       // 0a. Public Catalog List & Search API
       if (req.method === 'GET' && cleanUrl === '/api/catalog') {
         const urlObj = parseApiUrl(req, safeHost);
-        const params = Object.fromEntries(urlObj.searchParams.entries());
         const currentDb = db.loadDb();
-        const result = catalogService.queryCatalog(params, {
-          dbProducts: currentDb.products || [],
-          excludeAdditionIds: Object.keys(db.CATALOG_PRICES)
+        const canonicalQuery = getCanonicalCatalogQueryKey(urlObj.searchParams);
+        const cacheKey = `GET:/api/catalog?${canonicalQuery}`;
+        const versionKey = getCatalogVersionKey(currentDb);
+        return sendCachedJson(req, res, cacheKey, versionKey, () => {
+          const params = Object.fromEntries(urlObj.searchParams.entries());
+          const result = catalogService.queryCatalog(params, {
+            dbProducts: currentDb.products || [],
+            excludeAdditionIds: Object.keys(db.CATALOG_PRICES)
+          });
+          if (Array.isArray(result.items)) {
+            result.items = result.items.map(({ costs, costStorePriceBdt, costRegularPriceBdt, costPerMlBdt, ...pub }) => pub);
+          }
+          return { ok: true, ...result };
         });
-        if (Array.isArray(result.items)) {
-          result.items = result.items.map(({ costs, costStorePriceBdt, costRegularPriceBdt, costPerMlBdt, ...pub }) => pub);
-        }
-        return sendJson(res, 200, { ok: true, ...result });
       }
 
       // 0b. Single Product Details API
@@ -964,73 +1235,90 @@ const server = http.createServer(async (req, res) => {
       // 0d. Catalog Filter Metadata API (All Brands & Accords)
       if (req.method === 'GET' && cleanUrl === '/api/catalog-meta') {
         const currentDb = db.loadDb();
-        const catalogOpts = {
-          dbProducts: currentDb.products || [],
-          excludeAdditionIds: Object.keys(db.CATALOG_PRICES)
-        };
-        return sendJson(res, 200, {
-          ok: true,
-          counts: {
-            all: catalogService.queryCatalog({ limit: 1 }, catalogOpts).total,
-            expressions: catalogService.queryCatalog({ range: 'expressions', limit: 1 }, catalogOpts).total,
-            atelier: catalogService.queryCatalog({ range: 'atelier', limit: 1 }, catalogOpts).total,
-            curated: catalogService.queryCatalog({ range: 'curated', limit: 1 }, catalogOpts).total,
-            bdInspired: catalogService.queryCatalog({ inspiredType: 'bd_inspired', limit: 1 }, catalogOpts).total,
-            importedClone: catalogService.queryCatalog({ inspiredType: 'imported_clone', limit: 1 }, catalogOpts).total,
-            authenticOriginal: catalogService.queryCatalog({ inspiredType: 'none', limit: 1 }, catalogOpts).total,
-            inspiredAll: catalogService.queryCatalog({ inspired: 'yes', limit: 1 }, catalogOpts).total
-          },
-          brands: catalogService.getAllBrands(),
-          accords: catalogService.getAllAccords(),
-          accordStats: catalogService.getDetailedAccords()
+        const versionKey = getCatalogVersionKey(currentDb);
+        return sendCachedJson(req, res, 'GET:/api/catalog-meta', versionKey, () => {
+          const catalogOpts = {
+            dbProducts: currentDb.products || [],
+            excludeAdditionIds: Object.keys(db.CATALOG_PRICES)
+          };
+          return {
+            ok: true,
+            counts: {
+              all: catalogService.queryCatalog({ limit: 1 }, catalogOpts).total,
+              expressions: catalogService.queryCatalog({ range: 'expressions', limit: 1 }, catalogOpts).total,
+              atelier: catalogService.queryCatalog({ range: 'atelier', limit: 1 }, catalogOpts).total,
+              curated: catalogService.queryCatalog({ range: 'curated', limit: 1 }, catalogOpts).total,
+              bdInspired: catalogService.queryCatalog({ inspiredType: 'bd_inspired', limit: 1 }, catalogOpts).total,
+              importedClone: catalogService.queryCatalog({ inspiredType: 'imported_clone', limit: 1 }, catalogOpts).total,
+              authenticOriginal: catalogService.queryCatalog({ inspiredType: 'none', limit: 1 }, catalogOpts).total,
+              inspiredAll: catalogService.queryCatalog({ inspired: 'yes', limit: 1 }, catalogOpts).total
+            },
+            brands: catalogService.getAllBrands(),
+            accords: catalogService.getAllAccords(),
+            accordStats: catalogService.getDetailedAccords()
+          };
         });
       }
 
       // 0e. Public Storefront Configuration (Merchant Wallets & Delivery Config)
       if (req.method === 'GET' && cleanUrl === '/api/config') {
-        const delivery = db.getPublicDeliveryConfig();
-        return sendJson(res, 200, {
-          ok: true,
-          merchants: {
-            bkash: process.env.NEFERTUM_BKASH_MERCHANT || '01712-345678',
-            nagad: process.env.NEFERTUM_NAGAD_MERCHANT || '01912-876543'
-          },
-          delivery,
-          deliveryDhaka: delivery.deliveryDhaka,
-          deliveryOutside: delivery.deliveryOutside,
-          freeDeliveryThreshold: delivery.freeDeliveryThreshold
+        const currentDb = db.loadDb();
+        const versionKey = getConfigVersionKey(currentDb);
+        return sendCachedJson(req, res, 'GET:/api/config', versionKey, () => {
+          const delivery = db.getPublicDeliveryConfig();
+          return {
+            ok: true,
+            merchants: {
+              bkash: process.env.NEFERTUM_BKASH_MERCHANT || '01712-345678',
+              nagad: process.env.NEFERTUM_NAGAD_MERCHANT || '01912-876543'
+            },
+            delivery,
+            deliveryDhaka: delivery.deliveryDhaka,
+            deliveryOutside: delivery.deliveryOutside,
+            freeDeliveryThreshold: delivery.freeDeliveryThreshold
+          };
         });
       }
 
       // 0f. Public Brands Directory API
       if (req.method === 'GET' && cleanUrl === '/api/brands') {
         const urlObj = parseApiUrl(req, safeHost);
-        const brands = catalogService.getAllBrands();
-        const payload = { ok: true, total: brands.length, brands };
-        if (urlObj.searchParams.get('detailed') === 'true') {
-          const allItems = catalogService.queryCatalog({ limit: 3000 }).items || [];
-          const counts = new Map();
-          for (const item of allItems) {
-            if (item.brand) counts.set(item.brand, (counts.get(item.brand) || 0) + 1);
-            if (item.inspiredBy && item.inspiredBy !== item.brand) {
-              counts.set(item.inspiredBy, (counts.get(item.inspiredBy) || 0) + 1);
+        const detailed = urlObj.searchParams.get('detailed') === 'true';
+        const currentDb = db.loadDb();
+        const cacheKey = detailed ? 'GET:/api/brands?detailed=true' : 'GET:/api/brands';
+        const versionKey = getCatalogVersionKey(currentDb);
+        return sendCachedJson(req, res, cacheKey, versionKey, () => {
+          const brands = catalogService.getAllBrands();
+          const payload = { ok: true, total: brands.length, brands };
+          if (detailed) {
+            const allItems = catalogService.queryCatalog({ limit: 3000 }).items || [];
+            const counts = new Map();
+            for (const item of allItems) {
+              if (item.brand) counts.set(item.brand, (counts.get(item.brand) || 0) + 1);
+              if (item.inspiredBy && item.inspiredBy !== item.brand) {
+                counts.set(item.inspiredBy, (counts.get(item.inspiredBy) || 0) + 1);
+              }
             }
+            payload.brandCounts = Array.from(counts.entries())
+              .map(([name, count]) => ({ name, count }))
+              .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
           }
-          payload.brandCounts = Array.from(counts.entries())
-            .map(([name, count]) => ({ name, count }))
-            .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-        }
-        return sendJson(res, 200, payload);
+          return payload;
+        });
       }
 
       // 0g. Public Accords Directory API
       if (req.method === 'GET' && cleanUrl === '/api/accords') {
-        const accords = catalogService.getAllAccords();
-        return sendJson(res, 200, {
-          ok: true,
-          total: accords.length,
-          accords,
-          accordStats: catalogService.getDetailedAccords()
+        const currentDb = db.loadDb();
+        const versionKey = getCatalogVersionKey(currentDb);
+        return sendCachedJson(req, res, 'GET:/api/accords', versionKey, () => {
+          const accords = catalogService.getAllAccords();
+          return {
+            ok: true,
+            total: accords.length,
+            accords,
+            accordStats: catalogService.getDetailedAccords()
+          };
         });
       }
 
@@ -1039,6 +1327,8 @@ const server = http.createServer(async (req, res) => {
         const session = requireRole(req, res, ['admin']);
         if (!session) return;
         catalogService.loadCatalogs();
+        catalogVersion++;
+        bumpApiCacheEpoch();
         return sendJson(res, 200, { ok: true, message: 'Catalog reloaded successfully' });
       }
       // 1. Auth Registration (Public: Strictly assigns role 'customer')
@@ -1382,8 +1672,13 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'GET') {
           const session = requireRole(req, res, ['worker', 'admin']);
           if (!session) return;
-          const products = db.listAdminProducts(session.role);
-          return sendJson(res, 200, { ok: true, products });
+          const currentDb = db.loadDb();
+          const cacheKey = `GET:/api/products:${session.role}`;
+          const versionKey = getAdminProductsVersionKey(currentDb, session.role);
+          return sendCachedJson(req, res, cacheKey, versionKey, () => ({
+            ok: true,
+            products: db.listAdminProducts(session.role)
+          }));
         }
         if (req.method === 'POST') {
           const session = requireRole(req, res, ['admin']);
@@ -1767,5 +2062,34 @@ if (require.main === module) {
     console.log(`Nefertum Luxury Fragrance House running at http://localhost:${PORT}/`);
   });
 }
+
+Object.defineProperty(server, '_hotReadCache', {
+  enumerable: false,
+  configurable: false,
+  value: {
+    limits: { maxEntries: API_CACHE_MAX_ENTRIES, maxBytes: API_CACHE_MAX_BYTES, compressMinBytes: API_COMPRESS_MIN_BYTES },
+    getStats() {
+      return {
+        entries: apiHotCache.size,
+        bytes: apiHotCacheBytes,
+        epoch: apiCacheEpoch,
+        catalogVersion,
+        hits: apiCacheHits,
+        misses: apiCacheMisses,
+        evictions: apiCacheEvictions,
+        keys: Array.from(apiHotCache.keys())
+      };
+    },
+    clear() {
+      apiHotCache.clear();
+      apiHotCacheBytes = 0;
+    },
+    bumpEpoch() {
+      bumpApiCacheEpoch();
+    },
+    negotiateEncoding,
+    ifNoneMatchMatches
+  }
+});
 
 module.exports = server;
