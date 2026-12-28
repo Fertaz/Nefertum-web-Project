@@ -2561,29 +2561,49 @@ function getProductReviews(productId) {
 }
 
 let ALL_CATALOG_IDS = null;
+function findDbProductByIdOrSku(products, key, keyLower) {
+  if (!Array.isArray(products) || products.length === 0) return null;
+  for (let i = 0; i < products.length; i++) {
+    const p = products[i];
+    if (!p) continue;
+    const pid = p.id;
+    const psku = p.sku;
+    if (pid === key || psku === key) return p;
+    if (pid && String(pid).toLowerCase() === keyLower) return p;
+    if (psku && String(psku).toLowerCase() === keyLower) return p;
+  }
+  return null;
+}
+
 function isValidCatalogProductId(pid) {
   const raw = String(pid || '').trim();
   if (!raw || isReservedProtoKey(raw)) return false;
   const cleanPid = raw.replace(/-blend$/i, '');
   if (!cleanPid || isReservedProtoKey(cleanPid)) return false;
-  const canonicalPid = resolveCanonicalSkuId(cleanPid, { stripBlend: false }) || cleanPid;
-  if (!canonicalPid || isReservedProtoKey(canonicalPid)) return false;
   const currentDb = loadDb();
+  const products = currentDb.products;
   const cleanLower = cleanPid.toLowerCase();
-  const canonicalLower = canonicalPid.toLowerCase();
-  const dbProd = (currentDb.products || []).find(
-    p => p && (
-      p.id === cleanPid || p.sku === cleanPid ||
-      p.id === canonicalPid || p.sku === canonicalPid ||
-      String(p.id || '').toLowerCase() === cleanLower ||
-      String(p.id || '').toLowerCase() === canonicalLower
-    )
-  );
-  if (dbProd) {
-    return !dbProd.status || dbProd.status === 'active';
+  const directMatch = findDbProductByIdOrSku(products, cleanPid, cleanLower);
+  if (directMatch) {
+    if (directMatch.id && isReservedProtoKey(String(directMatch.id))) return false;
+    return !directMatch.status || directMatch.status === 'active';
   }
-  if (hasOwn(CATALOG_PRICES, cleanPid) || hasOwn(CATALOG_PRICES, canonicalPid)) return true;
-  if (catalogService && (catalogService.getProductById(cleanPid) || catalogService.getProductById(canonicalPid))) return true;
+  const upperPid = cleanPid.toUpperCase();
+  if (hasOwn(CATALOG_PRICES, cleanPid) || hasOwn(CATALOG_PRICES, upperPid)) return true;
+  if (catalogService) {
+    const prod = catalogService.getProductById(cleanPid);
+    if (!prod || !prod.id) return false;
+    const prodId = String(prod.id);
+    if (isReservedProtoKey(prodId)) return false;
+    const prodIdLower = prodId.toLowerCase();
+    if (prodIdLower !== cleanLower) {
+      const canonicalOverride = findDbProductByIdOrSku(products, prodId, prodIdLower);
+      if (canonicalOverride) {
+        return !canonicalOverride.status || canonicalOverride.status === 'active';
+      }
+    }
+    return true;
+  }
   if (!ALL_CATALOG_IDS) {
     try {
       const p = path.join(__dirname, 'assets', 'publicCatalog.json');
@@ -2598,7 +2618,7 @@ function isValidCatalogProductId(pid) {
       ALL_CATALOG_IDS = new Set();
     }
   }
-  return ALL_CATALOG_IDS.has(cleanPid) || ALL_CATALOG_IDS.has(canonicalPid);
+  return ALL_CATALOG_IDS.has(cleanPid) || ALL_CATALOG_IDS.has(upperPid);
 }
 
 function addProductReview(payload) {
