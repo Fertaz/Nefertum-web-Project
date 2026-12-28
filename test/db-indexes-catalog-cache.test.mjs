@@ -28,6 +28,8 @@ function withIsolatedDb(fn) {
     fs.mkdirSync(path.join(tmp, 'assets'), { recursive: true });
     const pubCat = path.join(ROOT, 'assets', 'publicCatalog.json');
     if (fs.existsSync(pubCat)) fs.copyFileSync(pubCat, path.join(tmp, 'assets', 'publicCatalog.json'));
+    const fragStats = path.join(ROOT, 'assets', 'fragranceStats.js');
+    if (fs.existsSync(fragStats)) fs.copyFileSync(fragStats, path.join(tmp, 'assets', 'fragranceStats.js'));
 
     const isoDb = require(path.join(tmp, 'db.js'));
     const isoCat = require(path.join(tmp, 'src', 'catalogService.js'));
