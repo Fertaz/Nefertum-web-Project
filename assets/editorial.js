@@ -169,11 +169,30 @@ function broadcastSync(payload) {
 
 let isHydratingCloudCart = false;
 let cloudCartSyncTimer = null;
+let cartStorageTimer = null;
+let cartStorageDirty = false;
+const CART_STORAGE_DEBOUNCE_MS = 120;
 
-function saveCart() {
+function flushCartStorage() {
+  if (cartStorageTimer) {
+    clearTimeout(cartStorageTimer);
+    cartStorageTimer = null;
+  }
+  if (!cartStorageDirty) return;
+  cartStorageDirty = false;
   try {
     localStorage.setItem('nefertum:cart', JSON.stringify(STATE.cart));
   } catch (_) {}
+}
+
+function saveCart({ immediate = false } = {}) {
+  cartStorageDirty = true;
+  if (immediate) {
+    flushCartStorage();
+  } else {
+    if (cartStorageTimer) clearTimeout(cartStorageTimer);
+    cartStorageTimer = setTimeout(flushCartStorage, CART_STORAGE_DEBOUNCE_MS);
+  }
   if (!isHydratingCloudCart && window.NefertumFirebase?.getCurrentPatron()) {
     clearTimeout(cloudCartSyncTimer);
     cloudCartSyncTimer = setTimeout(() => {
@@ -250,7 +269,7 @@ window.NefertumStore = {
       });
     }
     STATE.lastOrderReceipt = null;
-    saveCart();
+    saveCart({ immediate: true });
     updateBagHeaderCount();
     showToast(`Added ${item.name} (${formatLabel}) to your Scent Bag`);
   },
@@ -488,6 +507,9 @@ function openOverlay(el, triggerEl = null) {
 
 function closeOverlays() {
   const closingOverlay = activeOverlay;
+  if (closingOverlay?.id === 'cart-drawer' || cartStorageDirty) {
+    flushCartStorage();
+  }
   if (activeOverlay) {
     activeOverlay.classList.remove('is-open');
     activeOverlay = null;
@@ -666,7 +688,7 @@ function addItemToBag(fragId, formatKey, triggerImgEl) {
   }
 
   STATE.lastOrderReceipt = null;
-  saveCart();
+  saveCart({ immediate: true });
   updateBagHeaderCount();
   animateBottleToBag(triggerImgEl, frag.photo);
   showToast(`Added ${frag.name} (${formatLabel}) to your Scent Bag`);
@@ -831,375 +853,545 @@ function updateCarouselProgress() {
 // ============================================================================
 // CART & BANGLADESH CHECKOUT DRAWER
 // ============================================================================
-function renderCartDrawer() {
-  const body = document.getElementById('cart-drawer-body');
-  if (!body) return;
+let cartDrawerBoundBody = null;
+let cartDrawerRenderedMode = null; // 'empty' | 'receipt' | 'cart' | null
+let cartDrawerRows = [];
+let cartDrawerRefs = null;
 
-  if (STATE.lastOrderReceipt) {
-    const ord = STATE.lastOrderReceipt;
-    const invoiceUrl = `/api/orders/${encodeURIComponent(ord.orderId)}/invoice?phone=${encodeURIComponent(ord.phone)}`;
-    body.innerHTML = `
-      <div class="s-alert s-alert--ok">
-        <strong>Order Confirmed — Preparing Dispatch</strong>
-        <p style="margin:6px 0 0">Your order has been logged with our Dhaka atelier and synced to the operations dashboard.</p>
+function getCartItemRenderKey(item) {
+  return [
+    item?.id || '',
+    item?.formatKey || '',
+    item?.format || '',
+    item?.name || '',
+    item?.concentration || 'Extrait',
+    Number(item?.price) || 0,
+    item?.photo || ''
+  ].join('\u0001');
+}
+
+function getMerchantDisplayNumber(paymentMethod) {
+  return paymentMethod === 'bkash'
+    ? (STATE.merchantNumbers?.bkash || '01712-345678')
+    : (STATE.merchantNumbers?.nagad || '01912-876543');
+}
+
+function buildMerchantSectionHtml(paymentMethod, totals) {
+  if (paymentMethod === 'cod') return '';
+  const merchantNumDisplay = getMerchantDisplayNumber(paymentMethod);
+  const label = paymentMethod === 'bkash' ? 'bKash' : 'Nagad';
+  return `
+    <div class="s-merchant-card" style="margin-top:10px;padding:12px;background:var(--sand,#e8e3d7);border:1px solid var(--line-strong,#c9c1b0);border-radius:8px;font-size:12.5px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-weight:700;color:var(--ink,#17140f)">
+          ${label} Merchant Gateway
+        </span>
+        <span class="s-mono" style="font-size:11px;padding:2px 6px;border-radius:4px;background:var(--paper,#f4f1ea);color:var(--gold-text,#785904);font-weight:700;border:1px solid var(--line,#e2dccf)">
+          Official Merchant
+        </span>
       </div>
-      <div class="s-totals">
-        <div class="s-totals__row"><span>Order Reference</span><strong class="s-mono">${escapeHtml(ord.orderId)}</strong></div>
-        <div class="s-totals__row"><span>Patron</span><strong>${escapeHtml(ord.customerName)}</strong></div>
-        <div class="s-totals__row"><span>Destination</span><span>${escapeHtml(ord.city)} (${ord.zone === 'outside_dhaka' ? 'Outside Dhaka' : 'Inside Dhaka'})</span></div>
-        <div class="s-totals__row"><span>Payment</span><strong class="s-mono">${escapeHtml((ord.paymentMethod || 'COD').toUpperCase())}</strong></div>
-        ${ord.couponCode ? `<div class="s-totals__row"><span>Promo (${escapeHtml(ord.couponCode)})</span><span class="s-mono">−${formatBdt(ord.couponDiscount || 0)}</span></div>` : ''}
-        <div class="s-totals__row s-totals__grand"><span>Total BDT</span><span class="s-mono">${formatBdt(ord.finalTotal)}</span></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--paper,#f4f1ea);padding:8px 10px;border-radius:6px;border:1px solid var(--line,#e2dccf);margin-bottom:8px">
+        <div>
+          <div style="font-size:11px;color:var(--muted,#665f54);text-transform:uppercase;letter-spacing:0.04em">Merchant Recipient Number</div>
+          <strong class="s-mono" id="merchant-wallet-num" style="font-size:14px;color:var(--ink,#17140f)">
+            ${escapeHtml(merchantNumDisplay)}
+          </strong>
+        </div>
+        <button type="button" class="s-btn s-btn--outline" id="btn-copy-merchant-num" style="padding:4px 10px;font-size:11.5px;height:auto">
+          Copy Number
+        </button>
       </div>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <a class="s-btn s-btn--ink" href="${invoiceUrl}" target="_blank" rel="noopener" style="width:100%">Print Official Atelier Invoice ↗</a>
-        <button class="s-btn s-btn--ghost" type="button" id="btn-receipt-track" style="width:100%">Track This Dispatch</button>
-        <button class="s-btn s-btn--ghost" type="button" id="btn-receipt-continue" style="width:100%">Continue Exploring</button>
+
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+        <div style="width:52px;height:52px;background:#fff;border:1px solid var(--line-strong,#c9c1b0);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0" title="Scan to pay in app">
+          <svg style="width:26px;height:26px;opacity:0.85"><use href="#i-mark"/></svg>
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.02em;color:var(--muted,#665f54)">PAY QR</span>
+        </div>
+        <ol style="margin:0;padding-left:16px;font-size:11.5px;color:var(--ink-soft,#3a342c);line-height:1.4">
+          <li>Open ${label} app &amp; select <strong>Make Payment</strong></li>
+          <li>Recipient: <strong>${escapeHtml(merchantNumDisplay)}</strong> · Amt: <strong id="merchant-amt-text">${formatBdt(totals.finalTotal)}</strong></li>
+          <li>Enter Reference <strong>NEFERTUM</strong> &amp; complete transaction</li>
+        </ol>
       </div>
-    `;
-    document.getElementById('btn-receipt-track')?.addEventListener('click', () => {
+      <div style="font-size:11px;color:var(--muted,#665f54);font-style:italic">
+        After sending payment, enter your wallet phone and Transaction ID (TrxID) below:
+      </div>
+    </div>
+
+    <div class="s-grid-2" style="margin-top:8px">
+      <div class="s-form-group">
+        <label for="chk-sender">Wallet Sender Phone</label>
+        <input class="s-input s-mono" id="chk-sender" type="tel" placeholder="01712345678" value="${escapeHtml(STATE.senderPhone || '')}" />
+      </div>
+      <div class="s-form-group">
+        <label for="chk-trx">Transaction ID (TrxID)</label>
+        <input class="s-input s-mono" id="chk-trx" type="text" placeholder="BK92A84X1" value="${escapeHtml(STATE.trxId || '')}" />
+      </div>
+    </div>
+  `;
+}
+
+function buildGiftNoteHtml() {
+  if (!STATE.giftWrap) return '';
+  return `
+    <div class="s-form-group">
+      <label for="bag-gift-note">Handwritten Card Note (optional)</label>
+      <input class="s-input" id="bag-gift-note" type="text" maxlength="200" placeholder="For an unforgettable evening…" value="${escapeHtml(STATE.giftNote)}" />
+    </div>
+  `;
+}
+
+function computeCurrentBagTotals() {
+  return calculateBagTotals(STATE.cart, {
+    zone: STATE.deliveryZone,
+    appliedCoupon: STATE.appliedCoupon,
+    deliverySettings: STATE.deliverySettings
+  });
+}
+
+function syncCouponValidityAfterCartMutation() {
+  if (!STATE.appliedCoupon) return false;
+  const nextTotals = computeCurrentBagTotals();
+  if (!nextTotals.couponValid) {
+    const prevCode = STATE.appliedCoupon.code;
+    STATE.appliedCoupon = null;
+    STATE.couponMessage = STATE.cart.length
+      ? `${prevCode} cleared: subtotal fell below minimum requirement.`
+      : '';
+    return true;
+  }
+  return false;
+}
+
+function patchCartDrawerShippingBar(totals) {
+  if (!cartDrawerRefs) return;
+  const isFree = totals.freeShippingRemaining === 0;
+  if (cartDrawerRefs.lastShippingFree !== isFree || cartDrawerRefs.lastShippingRemaining !== totals.freeShippingRemaining) {
+    cartDrawerRefs.lastShippingFree = isFree;
+    cartDrawerRefs.lastShippingRemaining = totals.freeShippingRemaining;
+    if (cartDrawerRefs.shippingText) {
+      cartDrawerRefs.shippingText.innerHTML = isFree
+        ? '<strong style="color:var(--moss)">Complimentary Nationwide Shipping Unlocked (৳0)</strong>'
+        : `Add <strong class="s-mono">${formatBdt(totals.freeShippingRemaining)}</strong> more for complimentary delivery anywhere in Bangladesh.`;
+    }
+  }
+  const pctStr = `${totals.freeShippingPct}%`;
+  if (cartDrawerRefs.lastShippingPct !== pctStr && cartDrawerRefs.shippingFill) {
+    cartDrawerRefs.lastShippingPct = pctStr;
+    cartDrawerRefs.shippingFill.style.width = pctStr;
+  }
+}
+
+function patchCartDrawerPromo() {
+  if (!cartDrawerRefs) return;
+  const input = cartDrawerRefs.promoInput;
+  const targetCode = STATE.appliedCoupon?.code || '';
+  if (input && document.activeElement !== input && input.value !== targetCode) {
+    input.value = targetCode;
+  }
+  const msgEl = cartDrawerRefs.promoMsg;
+  if (msgEl) {
+    const msg = STATE.couponMessage || '';
+    const color = STATE.appliedCoupon ? 'var(--moss)' : 'var(--danger)';
+    if (cartDrawerRefs.lastPromoMsg !== msg) {
+      cartDrawerRefs.lastPromoMsg = msg;
+      msgEl.textContent = msg;
+      msgEl.hidden = !msg;
+    }
+    if (cartDrawerRefs.lastPromoColor !== color) {
+      cartDrawerRefs.lastPromoColor = color;
+      msgEl.style.color = color;
+    }
+  }
+}
+
+function patchCartDrawerGiftWrap() {
+  if (!cartDrawerRefs) return;
+  if (cartDrawerRefs.giftWrapCheckbox && cartDrawerRefs.giftWrapCheckbox.checked !== Boolean(STATE.giftWrap)) {
+    cartDrawerRefs.giftWrapCheckbox.checked = Boolean(STATE.giftWrap);
+  }
+  const activeGift = Boolean(STATE.giftWrap);
+  if (cartDrawerRefs.lastGiftWrap !== activeGift && cartDrawerRefs.giftNoteWrap) {
+    cartDrawerRefs.lastGiftWrap = activeGift;
+    cartDrawerRefs.giftNoteWrap.innerHTML = buildGiftNoteHtml();
+    cartDrawerRefs.giftNoteWrap.hidden = !activeGift;
+  }
+}
+
+function patchCartDrawerZoneControls() {
+  if (!cartDrawerRefs) return;
+  if (cartDrawerRefs.zoneInsideRadio) {
+    cartDrawerRefs.zoneInsideRadio.checked = STATE.deliveryZone === 'inside_dhaka';
+  }
+  if (cartDrawerRefs.zoneOutsideRadio) {
+    cartDrawerRefs.zoneOutsideRadio.checked = STATE.deliveryZone === 'outside_dhaka';
+  }
+  const dhakaFee = `৳${Number(STATE.deliverySettings?.deliveryDhaka ?? 80)}`;
+  const outsideFee = `৳${Number(STATE.deliverySettings?.deliveryOutside ?? 150)}`;
+  if (cartDrawerRefs.lastDhakaFee !== dhakaFee && cartDrawerRefs.zoneInsideFee) {
+    cartDrawerRefs.lastDhakaFee = dhakaFee;
+    cartDrawerRefs.zoneInsideFee.textContent = dhakaFee;
+  }
+  if (cartDrawerRefs.lastOutsideFee !== outsideFee && cartDrawerRefs.zoneOutsideFee) {
+    cartDrawerRefs.lastOutsideFee = outsideFee;
+    cartDrawerRefs.zoneOutsideFee.textContent = outsideFee;
+  }
+}
+
+function patchCartDrawerMerchantSection(totals) {
+  if (!cartDrawerRefs) return;
+  if (cartDrawerRefs.payCodRadio) cartDrawerRefs.payCodRadio.checked = STATE.paymentMethod === 'cod';
+  if (cartDrawerRefs.payBkashRadio) cartDrawerRefs.payBkashRadio.checked = STATE.paymentMethod === 'bkash';
+  if (cartDrawerRefs.payNagadRadio) cartDrawerRefs.payNagadRadio.checked = STATE.paymentMethod === 'nagad';
+
+  const merchantKey = STATE.paymentMethod === 'cod'
+    ? 'cod'
+    : `${STATE.paymentMethod}:${getMerchantDisplayNumber(STATE.paymentMethod)}`;
+  if (cartDrawerRefs.lastMerchantKey !== merchantKey && cartDrawerRefs.merchantWrap) {
+    cartDrawerRefs.lastMerchantKey = merchantKey;
+    cartDrawerRefs.merchantWrap.innerHTML = buildMerchantSectionHtml(STATE.paymentMethod, totals);
+    cartDrawerRefs.merchantWrap.hidden = STATE.paymentMethod === 'cod';
+    cartDrawerRefs.merchantAmtText = cartDrawerRefs.merchantWrap.querySelector('#merchant-amt-text');
+    cartDrawerRefs.lastMerchantAmt = cartDrawerRefs.merchantAmtText?.textContent || '';
+  } else if (cartDrawerRefs.merchantAmtText) {
+    const amtStr = formatBdt(totals.finalTotal);
+    if (cartDrawerRefs.lastMerchantAmt !== amtStr) {
+      cartDrawerRefs.lastMerchantAmt = amtStr;
+      cartDrawerRefs.merchantAmtText.textContent = amtStr;
+    }
+  }
+}
+
+function patchCartDrawerTotals(totalsInput) {
+  if (!cartDrawerRefs) return;
+  const totals = totalsInput || computeCurrentBagTotals();
+  patchCartDrawerShippingBar(totals);
+
+  const rawSubStr = formatBdt(totals.rawSubtotal);
+  if (cartDrawerRefs.lastRawSub !== rawSubStr && cartDrawerRefs.rawSubVal) {
+    cartDrawerRefs.lastRawSub = rawSubStr;
+    cartDrawerRefs.rawSubVal.textContent = rawSubStr;
+  }
+
+  const showCombo = totals.comboDiscount > 0;
+  if (cartDrawerRefs.comboRow && cartDrawerRefs.lastShowCombo !== showCombo) {
+    cartDrawerRefs.lastShowCombo = showCombo;
+    cartDrawerRefs.comboRow.hidden = !showCombo;
+  }
+  if (showCombo && cartDrawerRefs.comboVal) {
+    const comboStr = `−${formatBdt(totals.comboDiscount)}`;
+    if (cartDrawerRefs.lastComboVal !== comboStr) {
+      cartDrawerRefs.lastComboVal = comboStr;
+      cartDrawerRefs.comboVal.textContent = comboStr;
+    }
+  }
+
+  const showCoupon = totals.couponDiscount > 0 && Boolean(STATE.appliedCoupon);
+  if (cartDrawerRefs.couponRow && cartDrawerRefs.lastShowCoupon !== showCoupon) {
+    cartDrawerRefs.lastShowCoupon = showCoupon;
+    cartDrawerRefs.couponRow.hidden = !showCoupon;
+  }
+  if (showCoupon) {
+    const couponLabel = `Promo (${STATE.appliedCoupon.code})`;
+    const couponStr = `−${formatBdt(totals.couponDiscount)}`;
+    if (cartDrawerRefs.couponLabel && cartDrawerRefs.lastCouponLabel !== couponLabel) {
+      cartDrawerRefs.lastCouponLabel = couponLabel;
+      cartDrawerRefs.couponLabel.textContent = couponLabel;
+    }
+    if (cartDrawerRefs.couponVal && cartDrawerRefs.lastCouponVal !== couponStr) {
+      cartDrawerRefs.lastCouponVal = couponStr;
+      cartDrawerRefs.couponVal.textContent = couponStr;
+    }
+  }
+
+  const delivStr = totals.deliveryCost === 0 ? '৳0 (Free)' : formatBdt(totals.deliveryCost);
+  if (cartDrawerRefs.lastDeliv !== delivStr && cartDrawerRefs.delivVal) {
+    cartDrawerRefs.lastDeliv = delivStr;
+    cartDrawerRefs.delivVal.textContent = delivStr;
+  }
+
+  const finalStr = formatBdt(totals.finalTotal);
+  if (cartDrawerRefs.lastFinal !== finalStr && cartDrawerRefs.finalVal) {
+    cartDrawerRefs.lastFinal = finalStr;
+    cartDrawerRefs.finalVal.textContent = finalStr;
+  }
+  if (cartDrawerRefs.submitBtn && !cartDrawerRefs.submitBtn.disabled) {
+    const btnLabel = `Confirm Order · ${finalStr}`;
+    if (cartDrawerRefs.lastBtnLabel !== btnLabel) {
+      cartDrawerRefs.lastBtnLabel = btnLabel;
+      cartDrawerRefs.submitBtn.textContent = btnLabel;
+    }
+  }
+  if (cartDrawerRefs.merchantAmtText && cartDrawerRefs.lastMerchantAmt !== finalStr) {
+    cartDrawerRefs.lastMerchantAmt = finalStr;
+    cartDrawerRefs.merchantAmtText.textContent = finalStr;
+  }
+}
+
+function patchCartDrawerRow(idx) {
+  const item = STATE.cart[idx];
+  const row = cartDrawerRows[idx];
+  if (!item || !row) return;
+  const qtyStr = String(item.qty);
+  if (row.lastQty !== qtyStr) {
+    row.lastQty = qtyStr;
+    row.qtySpan.textContent = qtyStr;
+  }
+  const priceStr = formatBdt(item.price * item.qty);
+  if (row.lastPrice !== priceStr) {
+    row.lastPrice = priceStr;
+    row.priceSpan.textContent = priceStr;
+  }
+}
+
+function removeCartDrawerRow(idx) {
+  if (!STATE.cart[idx]) return;
+  STATE.cart.splice(idx, 1);
+  const couponChanged = syncCouponValidityAfterCartMutation();
+  if (!STATE.cart.length) {
+    saveCart({ immediate: true });
+    updateBagHeaderCount();
+    renderCartDrawer();
+    return;
+  }
+  const [removed] = cartDrawerRows.splice(idx, 1);
+  removed?.el?.remove();
+  for (let j = idx; j < cartDrawerRows.length; j++) {
+    const r = cartDrawerRows[j];
+    const idxStr = String(j);
+    r.el.dataset.bagRow = idxStr;
+    r.decBtn.dataset.qtyDec = idxStr;
+    r.incBtn.dataset.qtyInc = idxStr;
+    r.remBtn.dataset.removeItem = idxStr;
+  }
+  saveCart();
+  updateBagHeaderCount();
+  if (couponChanged) patchCartDrawerPromo();
+  patchCartDrawerTotals();
+}
+
+function canPatchExistingCartDrawer(body) {
+  if (
+    cartDrawerRenderedMode !== 'cart' ||
+    !cartDrawerRefs?.form?.isConnected ||
+    !body.contains(cartDrawerRefs.form)
+  ) {
+    return false;
+  }
+  if (cartDrawerRows.length !== STATE.cart.length) return false;
+  for (let i = 0; i < STATE.cart.length; i++) {
+    if (cartDrawerRows[i].key !== getCartItemRenderKey(STATE.cart[i])) return false;
+  }
+  return true;
+}
+
+function ensureCartDrawerDelegation(body) {
+  if (!body || cartDrawerBoundBody === body) return;
+  cartDrawerBoundBody = body;
+
+  body.addEventListener('click', async e => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    const incBtn = target.closest('[data-qty-inc]');
+    if (incBtn && body.contains(incBtn)) {
+      const i = Number(incBtn.dataset.qtyInc);
+      if (STATE.cart[i]) {
+        STATE.cart[i].qty += 1;
+        const couponChanged = syncCouponValidityAfterCartMutation();
+        saveCart();
+        updateBagHeaderCount();
+        if (cartDrawerRenderedMode === 'cart' && cartDrawerRows[i]) {
+          patchCartDrawerRow(i);
+          if (couponChanged) patchCartDrawerPromo();
+          patchCartDrawerTotals();
+        } else {
+          renderCartDrawer();
+        }
+      }
+      return;
+    }
+
+    const decBtn = target.closest('[data-qty-dec]');
+    if (decBtn && body.contains(decBtn)) {
+      const i = Number(decBtn.dataset.qtyDec);
+      if (STATE.cart[i]) {
+        if (STATE.cart[i].qty - 1 <= 0) {
+          if (cartDrawerRenderedMode === 'cart' && cartDrawerRows[i]) {
+            removeCartDrawerRow(i);
+          } else {
+            STATE.cart.splice(i, 1);
+            syncCouponValidityAfterCartMutation();
+            saveCart({ immediate: STATE.cart.length === 0 });
+            updateBagHeaderCount();
+            renderCartDrawer();
+          }
+        } else {
+          STATE.cart[i].qty -= 1;
+          const couponChanged = syncCouponValidityAfterCartMutation();
+          saveCart();
+          updateBagHeaderCount();
+          if (cartDrawerRenderedMode === 'cart' && cartDrawerRows[i]) {
+            patchCartDrawerRow(i);
+            if (couponChanged) patchCartDrawerPromo();
+            patchCartDrawerTotals();
+          } else {
+            renderCartDrawer();
+          }
+        }
+      }
+      return;
+    }
+
+    const remBtn = target.closest('[data-remove-item]');
+    if (remBtn && body.contains(remBtn)) {
+      const i = Number(remBtn.dataset.removeItem);
+      if (cartDrawerRenderedMode === 'cart' && cartDrawerRows[i]) {
+        removeCartDrawerRow(i);
+      } else if (STATE.cart[i]) {
+        STATE.cart.splice(i, 1);
+        syncCouponValidityAfterCartMutation();
+        saveCart({ immediate: STATE.cart.length === 0 });
+        updateBagHeaderCount();
+        renderCartDrawer();
+      }
+      return;
+    }
+
+    if (target.closest('#btn-copy-merchant-num')) {
+      const num = getMerchantDisplayNumber(STATE.paymentMethod);
+      window.copyMerchantNumber(num.replace(/\D/g, ''));
+      return;
+    }
+
+    if (target.closest('#btn-apply-promo')) {
+      const code = document.getElementById('bag-promo-input')?.value.trim().toUpperCase();
+      if (!code) {
+        STATE.appliedCoupon = null;
+        STATE.couponMessage = '';
+        patchCartDrawerPromo();
+        patchCartDrawerTotals();
+        return;
+      }
+      const prePromoTotals = calculateBagTotals(STATE.cart, {
+        zone: STATE.deliveryZone,
+        deliverySettings: STATE.deliverySettings
+      });
+      try {
+        const res = await fetch(`/api/coupons/${encodeURIComponent(code)}?subtotal=${prePromoTotals.subtotalAfterCombo}`);
+        const data = await res.json();
+        if (!res.ok) {
+          STATE.appliedCoupon = null;
+          STATE.couponMessage = data.error || 'Unable to apply coupon';
+        } else {
+          STATE.appliedCoupon = data.coupon || data;
+          STATE.couponMessage = `Applied ${STATE.appliedCoupon.code}: −${formatBdt(data.discountAmount)}`;
+        }
+      } catch (_) {
+        STATE.couponMessage = 'Network error checking coupon';
+      }
+      if (cartDrawerRenderedMode === 'cart' && cartDrawerRefs?.form?.isConnected) {
+        patchCartDrawerPromo();
+        patchCartDrawerTotals();
+      } else {
+        renderCartDrawer();
+      }
+      return;
+    }
+
+    if (target.closest('#btn-receipt-track') && STATE.lastOrderReceipt) {
+      const ord = STATE.lastOrderReceipt;
       const idIn = document.getElementById('track-order-id');
       const phIn = document.getElementById('track-order-phone');
       if (idIn) idIn.value = ord.orderId;
       if (phIn) phIn.value = ord.phone;
       openOverlay(document.getElementById('modal-track'));
       document.getElementById('track-order-form')?.dispatchEvent(new Event('submit', { cancelable: true }));
-    });
-    document.getElementById('btn-receipt-continue')?.addEventListener('click', () => {
-      STATE.lastOrderReceipt = null;
-      closeOverlays();
-    });
-    return;
-  }
-
-  if (!STATE.cart.length) {
-    body.innerHTML = `
-      <div style="padding:36px 16px;text-align:center">
-        <p style="font-family:var(--serif);font-style:italic;font-size:26px;margin:0 0 8px">Your Scent Bag is empty</p>
-        <p style="font-size:14px;color:var(--muted);margin:0 0 22px">Explore our 30% Extraits, In-House Dhaka Atelier custom blends, or 2ml–10ml travel decants.</p>
-        <button class="s-btn s-btn--ink" type="button" id="btn-empty-browse">Browse Fragrances</button>
-      </div>
-    `;
-    document.getElementById('btn-empty-browse')?.addEventListener('click', () => {
-      closeOverlays();
-      document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
-    });
-    return;
-  }
-
-  const totals = calculateBagTotals(STATE.cart, {
-    zone: STATE.deliveryZone,
-    appliedCoupon: STATE.appliedCoupon,
-    deliverySettings: STATE.deliverySettings
-  });
-  const savedName = STATE.currentUser?.name || '';
-  const savedPhone = STATE.currentUser?.phone || '';
-  const savedAddr = STATE.deliveryZone === 'outside_dhaka'
-    ? (STATE.currentUser?.addresses?.outsideDhaka?.detail || '')
-    : (STATE.currentUser?.addresses?.insideDhaka?.detail || '');
-  const savedCity = STATE.deliveryZone === 'outside_dhaka'
-    ? (STATE.currentUser?.addresses?.outsideDhaka?.city || '')
-    : (STATE.currentUser?.addresses?.insideDhaka?.city || '');
-
-  const itemsHtml = STATE.cart.map((item, idx) => `
-    <div class="s-bag-item">
-      <img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" />
-      <div>
-        <p class="s-bag-item__title">${escapeHtml(item.name)}</p>
-        <div class="s-bag-item__meta">${escapeHtml(item.format)} · ${escapeHtml(item.concentration || 'Extrait')}</div>
-        <div class="s-qty">
-          <button type="button" data-qty-dec="${idx}" aria-label="Decrease quantity of ${escapeHtml(item.name)}">−</button>
-          <span>${item.qty}</span>
-          <button type="button" data-qty-inc="${idx}" aria-label="Increase quantity of ${escapeHtml(item.name)}">+</button>
-        </div>
-      </div>
-      <div class="s-bag-item__right">
-        <span class="s-bag-item__price">${formatBdt(item.price * item.qty)}</span>
-        <button type="button" class="s-link-danger" data-remove-item="${idx}">Remove</button>
-      </div>
-    </div>
-  `).join('');
-
-  body.innerHTML = `
-    <div class="s-shipping-bar">
-      ${totals.freeShippingRemaining === 0
-        ? '<strong style="color:var(--moss)">Complimentary Nationwide Shipping Unlocked (৳0)</strong>'
-        : `Add <strong class="s-mono">${formatBdt(totals.freeShippingRemaining)}</strong> more for complimentary delivery anywhere in Bangladesh.`}
-      <div class="s-shipping-bar__track"><div class="s-shipping-bar__fill" style="width:${totals.freeShippingPct}%"></div></div>
-    </div>
-
-    <div class="s-bag-list">${itemsHtml}</div>
-
-    <div class="s-form-group">
-      <label for="bag-promo-input">Atelier Promo Code (try DECANT8 for 8% off ৳3,499+)</label>
-      <div class="s-promo-row">
-        <input class="s-input s-mono" id="bag-promo-input" type="text" placeholder="DECANT8" value="${escapeHtml(STATE.appliedCoupon?.code || '')}" />
-        <button class="s-btn s-btn--ghost" type="button" id="btn-apply-promo" style="height:42px;padding:0 18px">Apply</button>
-      </div>
-      ${STATE.couponMessage ? `<div style="font-size:12px;color:${STATE.appliedCoupon ? 'var(--moss)' : 'var(--danger)'}">${escapeHtml(STATE.couponMessage)}</div>` : ''}
-    </div>
-
-    <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer">
-      <input type="checkbox" id="bag-gift-wrap" ${STATE.giftWrap ? 'checked' : ''} style="accent-color:var(--ink)" />
-      <span>Complimentary Atelier Wax-Sealed Gift Wrap (৳0)</span>
-    </label>
-    ${STATE.giftWrap ? `
-      <div class="s-form-group">
-        <label for="bag-gift-note">Handwritten Card Note (optional)</label>
-        <input class="s-input" id="bag-gift-note" type="text" maxlength="200" placeholder="For an unforgettable evening…" value="${escapeHtml(STATE.giftNote)}" />
-      </div>
-    ` : ''}
-
-    <form id="bag-checkout-form" style="display:flex;flex-direction:column;gap:12px;padding-top:10px;border-top:1px solid var(--line)" novalidate>
-      <div class="s-grid-2">
-        <div class="s-form-group">
-          <label for="chk-name">Full Name</label>
-          <input class="s-input" id="chk-name" type="text" required placeholder="Navid Chowdhury" value="${escapeHtml(savedName)}" />
-        </div>
-        <div class="s-form-group">
-          <label for="chk-phone">Bangladesh Mobile</label>
-          <input class="s-input s-mono" id="chk-phone" type="tel" required placeholder="01712345678" value="${escapeHtml(savedPhone)}" />
-        </div>
-      </div>
-
-      <div class="s-form-group">
-        <label for="chk-address">Street Address / Apartment</label>
-        <input class="s-input" id="chk-address" type="text" required placeholder="House 14, Road 45, Gulshan 2" value="${escapeHtml(savedAddr)}" />
-      </div>
-
-      <div class="s-form-group">
-        <label for="chk-city">City / Area (auto-detects Dhaka vs Nationwide)</label>
-        <input class="s-input" id="chk-city" type="text" required placeholder="Gulshan, Dhaka or Chattogram" value="${escapeHtml(savedCity)}" />
-      </div>
-
-      <div class="s-radio-row" role="radiogroup" aria-label="Delivery zone">
-        <label class="s-radio-card">
-          <input type="radio" name="zone" value="inside_dhaka" ${STATE.deliveryZone === 'inside_dhaka' ? 'checked' : ''} />
-          <span>Inside Dhaka (<span class="s-mono">৳${Number(STATE.deliverySettings?.deliveryDhaka ?? 80)}</span>)</span>
-        </label>
-        <label class="s-radio-card">
-          <input type="radio" name="zone" value="outside_dhaka" ${STATE.deliveryZone === 'outside_dhaka' ? 'checked' : ''} />
-          <span>Outside Dhaka (<span class="s-mono">৳${Number(STATE.deliverySettings?.deliveryOutside ?? 150)}</span>)</span>
-        </label>
-      </div>
-
-      <div class="s-radio-row s-radio-row--3" role="radiogroup" aria-label="Payment method">
-        <label class="s-radio-card">
-          <input type="radio" name="pay" value="cod" ${STATE.paymentMethod === 'cod' ? 'checked' : ''} />
-          <span>COD</span>
-        </label>
-        <label class="s-radio-card">
-          <input type="radio" name="pay" value="bkash" ${STATE.paymentMethod === 'bkash' ? 'checked' : ''} />
-          <span>bKash</span>
-        </label>
-        <label class="s-radio-card">
-          <input type="radio" name="pay" value="nagad" ${STATE.paymentMethod === 'nagad' ? 'checked' : ''} />
-          <span>Nagad</span>
-        </label>
-      </div>
-
-      ${STATE.paymentMethod !== 'cod' ? (() => {
-        const merchantNumDisplay = STATE.paymentMethod === 'bkash'
-          ? (STATE.merchantNumbers?.bkash || '01712-345678')
-          : (STATE.merchantNumbers?.nagad || '01912-876543');
-        return `
-        <div class="s-merchant-card" style="margin-top:10px;padding:12px;background:var(--sand,#e8e3d7);border:1px solid var(--line-strong,#c9c1b0);border-radius:8px;font-size:12.5px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <span style="font-weight:700;color:var(--ink,#17140f)">
-              ${STATE.paymentMethod === 'bkash' ? 'bKash Merchant Gateway' : 'Nagad Merchant Gateway'}
-            </span>
-            <span class="s-mono" style="font-size:11px;padding:2px 6px;border-radius:4px;background:var(--paper,#f4f1ea);color:var(--gold-text,#785904);font-weight:700;border:1px solid var(--line,#e2dccf)">
-              Official Merchant
-            </span>
-          </div>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--paper,#f4f1ea);padding:8px 10px;border-radius:6px;border:1px solid var(--line,#e2dccf);margin-bottom:8px">
-            <div>
-              <div style="font-size:11px;color:var(--muted,#665f54);text-transform:uppercase;letter-spacing:0.04em">Merchant Recipient Number</div>
-              <strong class="s-mono" id="merchant-wallet-num" style="font-size:14px;color:var(--ink,#17140f)">
-                ${escapeHtml(merchantNumDisplay)}
-              </strong>
-            </div>
-            <button type="button" class="s-btn s-btn--outline" id="btn-copy-merchant-num" style="padding:4px 10px;font-size:11.5px;height:auto">
-              Copy Number
-            </button>
-          </div>
-
-          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
-            <div style="width:52px;height:52px;background:#fff;border:1px solid var(--line-strong,#c9c1b0);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0" title="Scan to pay in app">
-              <svg style="width:26px;height:26px;opacity:0.85"><use href="#i-mark"/></svg>
-              <span style="font-size:11px;font-weight:700;letter-spacing:0.02em;color:var(--muted,#665f54)">PAY QR</span>
-            </div>
-            <ol style="margin:0;padding-left:16px;font-size:11.5px;color:var(--ink-soft,#3a342c);line-height:1.4">
-              <li>Open ${STATE.paymentMethod === 'bkash' ? 'bKash' : 'Nagad'} app &amp; select <strong>Make Payment</strong></li>
-              <li>Recipient: <strong>${escapeHtml(merchantNumDisplay)}</strong> · Amt: <strong>${formatBdt(totals.finalTotal)}</strong></li>
-              <li>Enter Reference <strong>NEFERTUM</strong> &amp; complete transaction</li>
-            </ol>
-          </div>
-          <div style="font-size:11px;color:var(--muted,#665f54);font-style:italic">
-            After sending payment, enter your wallet phone and Transaction ID (TrxID) below:
-          </div>
-        </div>
-
-        <div class="s-grid-2" style="margin-top:8px">
-          <div class="s-form-group">
-            <label for="chk-sender">Wallet Sender Phone</label>
-            <input class="s-input s-mono" id="chk-sender" type="tel" placeholder="01712345678" value="${escapeHtml(STATE.senderPhone || '')}" />
-          </div>
-          <div class="s-form-group">
-            <label for="chk-trx">Transaction ID (TrxID)</label>
-            <input class="s-input s-mono" id="chk-trx" type="text" placeholder="BK92A84X1" value="${escapeHtml(STATE.trxId || '')}" />
-          </div>
-        </div>
-      `;
-      })() : ''}
-
-      <div class="s-totals">
-        <div class="s-totals__row"><span>Items Subtotal</span><span class="s-mono">${formatBdt(totals.rawSubtotal)}</span></div>
-        ${totals.comboDiscount > 0 ? `<div class="s-totals__row" style="color:var(--moss)"><span>Signature Duet / Triptych Savings</span><span class="s-mono">−${formatBdt(totals.comboDiscount)}</span></div>` : ''}
-        ${totals.couponDiscount > 0 ? `<div class="s-totals__row" style="color:var(--moss)"><span>Promo (${escapeHtml(STATE.appliedCoupon.code)})</span><span class="s-mono">−${formatBdt(totals.couponDiscount)}</span></div>` : ''}
-        <div class="s-totals__row"><span>Courier Dispatch</span><span class="s-mono">${totals.deliveryCost === 0 ? '৳0 (Free)' : formatBdt(totals.deliveryCost)}</span></div>
-        <div class="s-totals__row s-totals__grand"><span>Total BDT</span><span class="s-mono">${formatBdt(totals.finalTotal)}</span></div>
-      </div>
-
-      <div id="checkout-error-box" aria-live="polite"></div>
-      <button class="s-btn s-btn--ink" type="submit" id="btn-place-order" style="width:100%">
-        Confirm Order · ${formatBdt(totals.finalTotal)}
-      </button>
-    </form>
-  `;
-
-  const syncCouponValidityAfterCartMutation = () => {
-    if (!STATE.appliedCoupon) return;
-    const nextTotals = calculateBagTotals(STATE.cart, {
-      zone: STATE.deliveryZone,
-      appliedCoupon: STATE.appliedCoupon,
-      deliverySettings: STATE.deliverySettings
-    });
-    if (!nextTotals.couponValid) {
-      const prevCode = STATE.appliedCoupon.code;
-      STATE.appliedCoupon = null;
-      STATE.couponMessage = STATE.cart.length
-        ? `${prevCode} cleared: subtotal fell below minimum requirement.`
-        : '';
-    }
-  };
-
-  // Wire cart controls
-  body.querySelectorAll('[data-qty-inc]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const i = Number(btn.dataset.qtyInc);
-      if (STATE.cart[i]) {
-        STATE.cart[i].qty += 1;
-        syncCouponValidityAfterCartMutation();
-        saveCart();
-        updateBagHeaderCount();
-        renderCartDrawer();
-      }
-    });
-  });
-
-  body.querySelectorAll('[data-qty-dec]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const i = Number(btn.dataset.qtyDec);
-      if (STATE.cart[i]) {
-        STATE.cart[i].qty -= 1;
-        if (STATE.cart[i].qty <= 0) STATE.cart.splice(i, 1);
-        syncCouponValidityAfterCartMutation();
-        saveCart();
-        updateBagHeaderCount();
-        renderCartDrawer();
-      }
-    });
-  });
-
-  body.querySelectorAll('[data-remove-item]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const i = Number(btn.dataset.removeItem);
-      STATE.cart.splice(i, 1);
-      syncCouponValidityAfterCartMutation();
-      saveCart();
-      updateBagHeaderCount();
-      renderCartDrawer();
-    });
-  });
-
-  document.getElementById('btn-copy-merchant-num')?.addEventListener('click', () => {
-    const num = STATE.paymentMethod === 'bkash'
-      ? (STATE.merchantNumbers?.bkash || '01712-345678')
-      : (STATE.merchantNumbers?.nagad || '01912-876543');
-    window.copyMerchantNumber(num.replace(/\D/g, ''));
-  });
-
-  document.getElementById('chk-sender')?.addEventListener('input', e => {
-    STATE.senderPhone = e.target.value;
-  });
-
-  document.getElementById('chk-trx')?.addEventListener('input', e => {
-    STATE.trxId = e.target.value;
-  });
-
-  document.getElementById('btn-apply-promo')?.addEventListener('click', async () => {
-    const code = document.getElementById('bag-promo-input')?.value.trim().toUpperCase();
-    if (!code) {
-      STATE.appliedCoupon = null;
-      STATE.couponMessage = '';
-      renderCartDrawer();
       return;
     }
-    const prePromoTotals = calculateBagTotals(STATE.cart, {
-      zone: STATE.deliveryZone,
-      deliverySettings: STATE.deliverySettings
-    });
-    try {
-      const res = await fetch(`/api/coupons/${encodeURIComponent(code)}?subtotal=${prePromoTotals.subtotalAfterCombo}`);
-      const data = await res.json();
-      if (!res.ok) {
-        STATE.appliedCoupon = null;
-        STATE.couponMessage = data.error || 'Unable to apply coupon';
-      } else {
-        STATE.appliedCoupon = data.coupon || data;
-        STATE.couponMessage = `Applied ${STATE.appliedCoupon.code}: −${formatBdt(data.discountAmount)}`;
-      }
-    } catch (_) {
-      STATE.couponMessage = 'Network error checking coupon';
+
+    if (target.closest('#btn-receipt-continue')) {
+      STATE.lastOrderReceipt = null;
+      closeOverlays();
+      return;
     }
-    renderCartDrawer();
+
+    if (target.closest('#btn-empty-browse')) {
+      closeOverlays();
+      document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
+    }
   });
 
-  document.getElementById('bag-gift-wrap')?.addEventListener('change', e => {
-    STATE.giftWrap = e.target.checked;
-    renderCartDrawer();
+  body.addEventListener('change', e => {
+    const target = e.target;
+    if (!(target instanceof HTMLInputElement)) return;
+
+    if (target.id === 'bag-gift-wrap') {
+      STATE.giftWrap = target.checked;
+      if (cartDrawerRenderedMode === 'cart' && cartDrawerRefs?.giftNoteWrap) {
+        patchCartDrawerGiftWrap();
+      } else {
+        renderCartDrawer();
+      }
+      return;
+    }
+
+    if (target.name === 'zone') {
+      STATE.deliveryZone = target.value;
+      if (cartDrawerRenderedMode === 'cart' && cartDrawerRefs?.form?.isConnected) {
+        patchCartDrawerZoneControls();
+        patchCartDrawerTotals();
+      } else {
+        renderCartDrawer();
+      }
+      return;
+    }
+
+    if (target.name === 'pay') {
+      STATE.paymentMethod = target.value;
+      if (cartDrawerRenderedMode === 'cart' && cartDrawerRefs?.merchantWrap) {
+        patchCartDrawerMerchantSection(computeCurrentBagTotals());
+      } else {
+        renderCartDrawer();
+      }
+    }
   });
 
-  document.getElementById('bag-gift-note')?.addEventListener('input', e => {
-    STATE.giftNote = e.target.value;
+  body.addEventListener('input', e => {
+    const target = e.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (target.id === 'chk-sender') {
+      STATE.senderPhone = target.value;
+    } else if (target.id === 'chk-trx') {
+      STATE.trxId = target.value;
+    } else if (target.id === 'bag-gift-note') {
+      STATE.giftNote = target.value;
+    }
   });
 
-  body.querySelectorAll('input[name="zone"]').forEach(r => {
-    r.addEventListener('change', e => {
-      STATE.deliveryZone = e.target.value;
-      renderCartDrawer();
-    });
-  });
-
-  body.querySelectorAll('input[name="pay"]').forEach(r => {
-    r.addEventListener('change', e => {
-      STATE.paymentMethod = e.target.value;
-      renderCartDrawer();
-    });
-  });
-
-  document.getElementById('chk-city')?.addEventListener('blur', e => {
-    const predicted = predictDeliveryZone(e.target.value);
+  body.addEventListener('focusout', e => {
+    const target = e.target;
+    if (!(target instanceof HTMLInputElement) || target.id !== 'chk-city') return;
+    const predicted = predictDeliveryZone(target.value);
     if (predicted && predicted !== STATE.deliveryZone) {
       STATE.deliveryZone = predicted;
-      renderCartDrawer();
+      if (cartDrawerRenderedMode === 'cart' && cartDrawerRefs?.form?.isConnected) {
+        patchCartDrawerZoneControls();
+        patchCartDrawerTotals();
+      } else {
+        renderCartDrawer();
+      }
     }
   });
 
-  document.getElementById('bag-checkout-form')?.addEventListener('submit', async e => {
+  body.addEventListener('submit', async e => {
+    const target = e.target;
+    if (!(target instanceof HTMLFormElement) || target.id !== 'bag-checkout-form') return;
     e.preventDefault();
+    flushCartStorage();
+
+    const totals = computeCurrentBagTotals();
     const errBox = document.getElementById('checkout-error-box');
     const name = document.getElementById('chk-name')?.value.trim();
     const phone = document.getElementById('chk-phone')?.value.trim();
@@ -1273,7 +1465,9 @@ function renderCartDrawer() {
         if (errBox) errBox.innerHTML = `<div class="s-alert s-alert--error">${escapeHtml(data.error || 'Could not place order')}</div>`;
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = `Confirm Order · ${formatBdt(totals.finalTotal)}`;
+          const label = `Confirm Order · ${formatBdt(totals.finalTotal)}`;
+          submitBtn.textContent = label;
+          if (cartDrawerRefs) cartDrawerRefs.lastBtnLabel = label;
         }
         return;
       }
@@ -1321,7 +1515,7 @@ function renderCartDrawer() {
       STATE.senderPhone = '';
       STATE.trxId = '';
       STATE.lastOrderReceipt = placedOrder;
-      saveCart();
+      saveCart({ immediate: true });
       updateBagHeaderCount();
       renderCartDrawer();
       showToast(`Order ${placedOrder.orderId} confirmed!`);
@@ -1329,10 +1523,277 @@ function renderCartDrawer() {
       if (errBox) errBox.innerHTML = '<div class="s-alert s-alert--error">Network error placing order. Please try again.</div>';
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = `Confirm Order · ${formatBdt(totals.finalTotal)}`;
+        const label = `Confirm Order · ${formatBdt(totals.finalTotal)}`;
+        submitBtn.textContent = label;
+        if (cartDrawerRefs) cartDrawerRefs.lastBtnLabel = label;
       }
     }
   });
+}
+
+function renderCartDrawer() {
+  const body = document.getElementById('cart-drawer-body');
+  if (!body) return;
+  ensureCartDrawerDelegation(body);
+
+  if (STATE.lastOrderReceipt) {
+    const ord = STATE.lastOrderReceipt;
+    const invoiceUrl = `/api/orders/${encodeURIComponent(ord.orderId)}/invoice?phone=${encodeURIComponent(ord.phone)}`;
+    cartDrawerRenderedMode = 'receipt';
+    cartDrawerRows = [];
+    cartDrawerRefs = null;
+    body.innerHTML = `
+      <div class="s-alert s-alert--ok">
+        <strong>Order Confirmed — Preparing Dispatch</strong>
+        <p style="margin:6px 0 0">Your order has been logged with our Dhaka atelier and synced to the operations dashboard.</p>
+      </div>
+      <div class="s-totals">
+        <div class="s-totals__row"><span>Order Reference</span><strong class="s-mono">${escapeHtml(ord.orderId)}</strong></div>
+        <div class="s-totals__row"><span>Patron</span><strong>${escapeHtml(ord.customerName)}</strong></div>
+        <div class="s-totals__row"><span>Destination</span><span>${escapeHtml(ord.city)} (${ord.zone === 'outside_dhaka' ? 'Outside Dhaka' : 'Inside Dhaka'})</span></div>
+        <div class="s-totals__row"><span>Payment</span><strong class="s-mono">${escapeHtml((ord.paymentMethod || 'COD').toUpperCase())}</strong></div>
+        ${ord.couponCode ? `<div class="s-totals__row"><span>Promo (${escapeHtml(ord.couponCode)})</span><span class="s-mono">−${formatBdt(ord.couponDiscount || 0)}</span></div>` : ''}
+        <div class="s-totals__row s-totals__grand"><span>Total BDT</span><span class="s-mono">${formatBdt(ord.finalTotal)}</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a class="s-btn s-btn--ink" href="${invoiceUrl}" target="_blank" rel="noopener" style="width:100%">Print Official Atelier Invoice ↗</a>
+        <button class="s-btn s-btn--ghost" type="button" id="btn-receipt-track" style="width:100%">Track This Dispatch</button>
+        <button class="s-btn s-btn--ghost" type="button" id="btn-receipt-continue" style="width:100%">Continue Exploring</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (!STATE.cart.length) {
+    cartDrawerRenderedMode = 'empty';
+    cartDrawerRows = [];
+    cartDrawerRefs = null;
+    body.innerHTML = `
+      <div style="padding:36px 16px;text-align:center">
+        <p style="font-family:var(--serif);font-style:italic;font-size:26px;margin:0 0 8px">Your Scent Bag is empty</p>
+        <p style="font-size:14px;color:var(--muted);margin:0 0 22px">Explore our 30% Extraits, In-House Dhaka Atelier custom blends, or 2ml–10ml travel decants.</p>
+        <button class="s-btn s-btn--ink" type="button" id="btn-empty-browse">Browse Fragrances</button>
+      </div>
+    `;
+    return;
+  }
+
+  const totals = computeCurrentBagTotals();
+
+  if (canPatchExistingCartDrawer(body)) {
+    for (let i = 0; i < STATE.cart.length; i++) {
+      patchCartDrawerRow(i);
+    }
+    patchCartDrawerPromo();
+    patchCartDrawerGiftWrap();
+    patchCartDrawerZoneControls();
+    patchCartDrawerMerchantSection(totals);
+    patchCartDrawerTotals(totals);
+    return;
+  }
+
+  const savedName = STATE.currentUser?.name || '';
+  const savedPhone = STATE.currentUser?.phone || '';
+  const savedAddr = STATE.deliveryZone === 'outside_dhaka'
+    ? (STATE.currentUser?.addresses?.outsideDhaka?.detail || '')
+    : (STATE.currentUser?.addresses?.insideDhaka?.detail || '');
+  const savedCity = STATE.deliveryZone === 'outside_dhaka'
+    ? (STATE.currentUser?.addresses?.outsideDhaka?.city || '')
+    : (STATE.currentUser?.addresses?.insideDhaka?.city || '');
+
+  const dhakaFee = Number(STATE.deliverySettings?.deliveryDhaka ?? 80);
+  const outsideFee = Number(STATE.deliverySettings?.deliveryOutside ?? 150);
+  const showCombo = totals.comboDiscount > 0;
+  const showCoupon = totals.couponDiscount > 0 && Boolean(STATE.appliedCoupon);
+  const merchantKey = STATE.paymentMethod === 'cod'
+    ? 'cod'
+    : `${STATE.paymentMethod}:${getMerchantDisplayNumber(STATE.paymentMethod)}`;
+  const rawSubStr = formatBdt(totals.rawSubtotal);
+  const comboStr = showCombo ? `−${formatBdt(totals.comboDiscount)}` : '';
+  const couponLabel = showCoupon ? `Promo (${STATE.appliedCoupon.code})` : '';
+  const couponStr = showCoupon ? `−${formatBdt(totals.couponDiscount)}` : '';
+  const delivStr = totals.deliveryCost === 0 ? '৳0 (Free)' : formatBdt(totals.deliveryCost);
+  const finalStr = formatBdt(totals.finalTotal);
+  const btnLabel = `Confirm Order · ${finalStr}`;
+
+  const itemsHtml = STATE.cart.map((item, idx) => `
+    <div class="s-bag-item" data-bag-row="${idx}">
+      <img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" />
+      <div>
+        <p class="s-bag-item__title">${escapeHtml(item.name)}</p>
+        <div class="s-bag-item__meta">${escapeHtml(item.format)} · ${escapeHtml(item.concentration || 'Extrait')}</div>
+        <div class="s-qty">
+          <button type="button" data-qty-dec="${idx}" aria-label="Decrease quantity of ${escapeHtml(item.name)}">−</button>
+          <span>${item.qty}</span>
+          <button type="button" data-qty-inc="${idx}" aria-label="Increase quantity of ${escapeHtml(item.name)}">+</button>
+        </div>
+      </div>
+      <div class="s-bag-item__right">
+        <span class="s-bag-item__price">${formatBdt(item.price * item.qty)}</span>
+        <button type="button" class="s-link-danger" data-remove-item="${idx}">Remove</button>
+      </div>
+    </div>
+  `).join('');
+
+  body.innerHTML = `
+    <div class="s-shipping-bar">
+      <div id="bag-shipping-text">${totals.freeShippingRemaining === 0
+        ? '<strong style="color:var(--moss)">Complimentary Nationwide Shipping Unlocked (৳0)</strong>'
+        : `Add <strong class="s-mono">${formatBdt(totals.freeShippingRemaining)}</strong> more for complimentary delivery anywhere in Bangladesh.`}</div>
+      <div class="s-shipping-bar__track"><div class="s-shipping-bar__fill" style="width:${totals.freeShippingPct}%"></div></div>
+    </div>
+
+    <div class="s-bag-list">${itemsHtml}</div>
+
+    <div class="s-form-group">
+      <label for="bag-promo-input">Atelier Promo Code (try DECANT8 for 8% off ৳3,499+)</label>
+      <div class="s-promo-row">
+        <input class="s-input s-mono" id="bag-promo-input" type="text" placeholder="DECANT8" value="${escapeHtml(STATE.appliedCoupon?.code || '')}" />
+        <button class="s-btn s-btn--ghost" type="button" id="btn-apply-promo" style="height:42px;padding:0 18px">Apply</button>
+      </div>
+      <div id="bag-promo-msg" style="font-size:12px;color:${STATE.appliedCoupon ? 'var(--moss)' : 'var(--danger)'}"${STATE.couponMessage ? '' : ' hidden'}>${escapeHtml(STATE.couponMessage)}</div>
+    </div>
+
+    <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;cursor:pointer">
+      <input type="checkbox" id="bag-gift-wrap" ${STATE.giftWrap ? 'checked' : ''} style="accent-color:var(--ink)" />
+      <span>Complimentary Atelier Wax-Sealed Gift Wrap (৳0)</span>
+    </label>
+    <div id="bag-gift-note-wrap"${STATE.giftWrap ? '' : ' hidden'}>${buildGiftNoteHtml()}</div>
+
+    <form id="bag-checkout-form" style="display:flex;flex-direction:column;gap:12px;padding-top:10px;border-top:1px solid var(--line)" novalidate>
+      <div class="s-grid-2">
+        <div class="s-form-group">
+          <label for="chk-name">Full Name</label>
+          <input class="s-input" id="chk-name" type="text" required placeholder="Navid Chowdhury" value="${escapeHtml(savedName)}" />
+        </div>
+        <div class="s-form-group">
+          <label for="chk-phone">Bangladesh Mobile</label>
+          <input class="s-input s-mono" id="chk-phone" type="tel" required placeholder="01712345678" value="${escapeHtml(savedPhone)}" />
+        </div>
+      </div>
+
+      <div class="s-form-group">
+        <label for="chk-address">Street Address / Apartment</label>
+        <input class="s-input" id="chk-address" type="text" required placeholder="House 14, Road 45, Gulshan 2" value="${escapeHtml(savedAddr)}" />
+      </div>
+
+      <div class="s-form-group">
+        <label for="chk-city">City / Area (auto-detects Dhaka vs Nationwide)</label>
+        <input class="s-input" id="chk-city" type="text" required placeholder="Gulshan, Dhaka or Chattogram" value="${escapeHtml(savedCity)}" />
+      </div>
+
+      <div class="s-radio-row" role="radiogroup" aria-label="Delivery zone">
+        <label class="s-radio-card">
+          <input type="radio" name="zone" value="inside_dhaka" ${STATE.deliveryZone === 'inside_dhaka' ? 'checked' : ''} />
+          <span>Inside Dhaka (<span class="s-mono" data-zone-fee="inside_dhaka">৳${dhakaFee}</span>)</span>
+        </label>
+        <label class="s-radio-card">
+          <input type="radio" name="zone" value="outside_dhaka" ${STATE.deliveryZone === 'outside_dhaka' ? 'checked' : ''} />
+          <span>Outside Dhaka (<span class="s-mono" data-zone-fee="outside_dhaka">৳${outsideFee}</span>)</span>
+        </label>
+      </div>
+
+      <div class="s-radio-row s-radio-row--3" role="radiogroup" aria-label="Payment method">
+        <label class="s-radio-card">
+          <input type="radio" name="pay" value="cod" ${STATE.paymentMethod === 'cod' ? 'checked' : ''} />
+          <span>COD</span>
+        </label>
+        <label class="s-radio-card">
+          <input type="radio" name="pay" value="bkash" ${STATE.paymentMethod === 'bkash' ? 'checked' : ''} />
+          <span>bKash</span>
+        </label>
+        <label class="s-radio-card">
+          <input type="radio" name="pay" value="nagad" ${STATE.paymentMethod === 'nagad' ? 'checked' : ''} />
+          <span>Nagad</span>
+        </label>
+      </div>
+
+      <div id="bag-merchant-wrap"${STATE.paymentMethod === 'cod' ? ' hidden' : ''}>${buildMerchantSectionHtml(STATE.paymentMethod, totals)}</div>
+
+      <div class="s-totals">
+        <div class="s-totals__row"><span>Items Subtotal</span><span class="s-mono" id="bag-raw-sub">${rawSubStr}</span></div>
+        <div class="s-totals__row" id="bag-combo-row" style="color:var(--moss)"${showCombo ? '' : ' hidden'}><span>Signature Duet / Triptych Savings</span><span class="s-mono" id="bag-combo-val">${comboStr}</span></div>
+        <div class="s-totals__row" id="bag-coupon-row" style="color:var(--moss)"${showCoupon ? '' : ' hidden'}><span id="bag-coupon-label">${escapeHtml(couponLabel)}</span><span class="s-mono" id="bag-coupon-val">${couponStr}</span></div>
+        <div class="s-totals__row"><span>Courier Dispatch</span><span class="s-mono" id="bag-deliv-val">${delivStr}</span></div>
+        <div class="s-totals__row s-totals__grand"><span>Total BDT</span><span class="s-mono" id="bag-final-val">${finalStr}</span></div>
+      </div>
+
+      <div id="checkout-error-box" aria-live="polite"></div>
+      <button class="s-btn s-btn--ink" type="submit" id="btn-place-order" style="width:100%">
+        ${btnLabel}
+      </button>
+    </form>
+  `;
+
+  const listEl = body.querySelector('.s-bag-list');
+  const rowChildren = listEl ? listEl.children : [];
+  cartDrawerRows = new Array(rowChildren.length);
+  for (let i = 0; i < rowChildren.length; i++) {
+    const el = rowChildren[i];
+    const item = STATE.cart[i];
+    const qtyBox = el.children[1]?.children[2];
+    const rightBox = el.children[2];
+    cartDrawerRows[i] = {
+      key: getCartItemRenderKey(item),
+      el,
+      decBtn: qtyBox?.children[0],
+      qtySpan: qtyBox?.children[1],
+      incBtn: qtyBox?.children[2],
+      priceSpan: rightBox?.children[0],
+      remBtn: rightBox?.children[1],
+      lastQty: String(item.qty),
+      lastPrice: formatBdt(item.price * item.qty)
+    };
+  }
+
+  const merchantWrap = body.querySelector('#bag-merchant-wrap');
+  cartDrawerRefs = {
+    form: body.querySelector('#bag-checkout-form'),
+    shippingText: body.querySelector('#bag-shipping-text'),
+    shippingFill: body.querySelector('.s-shipping-bar__fill'),
+    lastShippingFree: totals.freeShippingRemaining === 0,
+    lastShippingRemaining: totals.freeShippingRemaining,
+    lastShippingPct: `${totals.freeShippingPct}%`,
+    promoInput: body.querySelector('#bag-promo-input'),
+    promoMsg: body.querySelector('#bag-promo-msg'),
+    lastPromoMsg: STATE.couponMessage || '',
+    lastPromoColor: STATE.appliedCoupon ? 'var(--moss)' : 'var(--danger)',
+    giftWrapCheckbox: body.querySelector('#bag-gift-wrap'),
+    giftNoteWrap: body.querySelector('#bag-gift-note-wrap'),
+    lastGiftWrap: Boolean(STATE.giftWrap),
+    zoneInsideRadio: body.querySelector('input[name="zone"][value="inside_dhaka"]'),
+    zoneOutsideRadio: body.querySelector('input[name="zone"][value="outside_dhaka"]'),
+    zoneInsideFee: body.querySelector('[data-zone-fee="inside_dhaka"]'),
+    zoneOutsideFee: body.querySelector('[data-zone-fee="outside_dhaka"]'),
+    lastDhakaFee: `৳${dhakaFee}`,
+    lastOutsideFee: `৳${outsideFee}`,
+    payCodRadio: body.querySelector('input[name="pay"][value="cod"]'),
+    payBkashRadio: body.querySelector('input[name="pay"][value="bkash"]'),
+    payNagadRadio: body.querySelector('input[name="pay"][value="nagad"]'),
+    merchantWrap,
+    merchantAmtText: merchantWrap?.querySelector('#merchant-amt-text') || null,
+    lastMerchantKey: merchantKey,
+    lastMerchantAmt: finalStr,
+    rawSubVal: body.querySelector('#bag-raw-sub'),
+    comboRow: body.querySelector('#bag-combo-row'),
+    comboVal: body.querySelector('#bag-combo-val'),
+    couponRow: body.querySelector('#bag-coupon-row'),
+    couponLabel: body.querySelector('#bag-coupon-label'),
+    couponVal: body.querySelector('#bag-coupon-val'),
+    delivVal: body.querySelector('#bag-deliv-val'),
+    finalVal: body.querySelector('#bag-final-val'),
+    submitBtn: body.querySelector('#btn-place-order'),
+    lastRawSub: rawSubStr,
+    lastShowCombo: showCombo,
+    lastComboVal: comboStr,
+    lastShowCoupon: showCoupon,
+    lastCouponLabel: couponLabel,
+    lastCouponVal: couponStr,
+    lastDeliv: delivStr,
+    lastFinal: finalStr,
+    lastBtnLabel: btnLabel
+  };
+  cartDrawerRenderedMode = 'cart';
 }
 
 function fallbackCopyMerchantNumber(text) {
@@ -2301,6 +2762,10 @@ function bootstrapStorefront() {
 
   loadCart();
   updateBagHeaderCount();
+  window.addEventListener('pagehide', flushCartStorage);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushCartStorage();
+  });
   renderCatalog();
   initReviewsMarquee();
   initHeaderSearch();
