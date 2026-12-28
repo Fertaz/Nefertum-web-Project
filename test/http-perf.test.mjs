@@ -68,7 +68,8 @@ describe('HTTP compression, caching/304, stream cleanup & rate-limit bounds', ()
     assert.ok(brRes.headers['last-modified']);
     assert.equal(Number(brRes.headers['content-length']), brRes.body.length);
     const decodedBr = zlib.brotliDecompressSync(brRes.body);
-    assert.ok(decodedBr.length > 3_000_000);
+    const expectedCatalogBytes = fs.statSync(path.join(ROOT, 'assets', 'publicCatalog.json')).size;
+    assert.strictEqual(decodedBr.length, expectedCatalogBytes);
     assert.ok(brRes.body.length < decodedBr.length / 15, `Expected >15x br ratio on publicCatalog.json, got ${decodedBr.length}/${brRes.body.length}`);
 
     // gzip fallback when br disabled
