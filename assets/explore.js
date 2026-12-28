@@ -497,10 +497,15 @@ function applyExternalCatalogItems(items, { mode = 'replace', title = 'Google Sh
   let nextList;
   if (mode === 'merge') {
     const byId = new Map(DEFAULT_CATALOG_ITEMS.map(item => [item.id, item]));
+    const extIds = new Set();
     for (const item of items) {
       byId.set(item.id, item);
+      extIds.add(item.id);
     }
-    nextList = [...items, ...Array.from(byId.values()).filter(i => !items.some(s => s.id === i.id))];
+    nextList = [...items];
+    for (const item of byId.values()) {
+      if (!extIds.has(item.id)) nextList.push(item);
+    }
   } else {
     nextList = [...items];
   }
@@ -560,35 +565,83 @@ function updateWishlistCount() {
 
 function triggerWishSpark(btn) {
   if (!btn) return;
-  btn.classList.remove('nf-wish-bump');
-  void btn.offsetWidth;
-  btn.classList.add('nf-wish-bump');
-  setTimeout(() => btn.classList.remove('nf-wish-bump'), 400);
-
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) return;
+  const rect = prefersReduced ? null : btn.getBoundingClientRect();
 
-  const rect = btn.getBoundingClientRect();
+  btn.classList.remove('nf-wish-bump');
+  if (btn._nfBumpTimer) clearTimeout(btn._nfBumpTimer);
+  requestAnimationFrame(() => {
+    btn.classList.add('nf-wish-bump');
+    btn._nfBumpTimer = setTimeout(() => {
+      btn.classList.remove('nf-wish-bump');
+      btn._nfBumpTimer = null;
+    }, 400);
+  });
+
+  if (prefersReduced || !rect) return;
+
   const centerX = rect.left + rect.width / 2;
   const centerY = rect.top + rect.height / 2;
   const numDots = 6;
   const distance = 22;
+  const frag = document.createDocumentFragment();
+  const dots = [];
 
   for (let i = 0; i < numDots; i++) {
     const dot = document.createElement('i');
     dot.className = 'nf-spark-dot';
     dot.style.left = `${centerX}px`;
     dot.style.top = `${centerY}px`;
-    document.body.appendChild(dot);
+    frag.appendChild(dot);
 
     const angle = (i / numDots) * Math.PI * 2 - Math.PI / 2;
-    const destX = Math.cos(angle) * distance;
-    const destY = Math.sin(angle) * distance;
+    dots.push({
+      el: dot,
+      destX: Math.cos(angle) * distance,
+      destY: Math.sin(angle) * distance
+    });
+  }
 
-    dot.getBoundingClientRect();
-    dot.style.transform = `translate(calc(-50% + ${destX}px), calc(-50% + ${destY}px)) scale(0.2)`;
-    dot.style.opacity = '0';
-    setTimeout(() => dot.remove(), 550);
+  document.body.appendChild(frag);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      for (let i = 0; i < dots.length; i++) {
+        const { el, destX, destY } = dots[i];
+        el.style.transform = `translate(calc(-50% + ${destX}px), calc(-50% + ${destY}px)) scale(0.2)`;
+        el.style.opacity = '0';
+      }
+      setTimeout(() => {
+        for (let i = 0; i < dots.length; i++) {
+          dots[i].el.remove();
+        }
+      }, 550);
+    });
+  });
+}
+
+function updateWishlistButtonEl(btn, isWished) {
+  const glyph = isWished ? '♥' : '♡';
+  const pressed = isWished ? 'true' : 'false';
+  btn.classList.toggle('is-wished', isWished);
+  if (btn.textContent !== glyph) btn.textContent = glyph;
+  if (btn.getAttribute('aria-pressed') !== pressed) btn.setAttribute('aria-pressed', pressed);
+}
+
+function updateWishlistButtonsForId(id, fallbackBtn) {
+  const isWished = EXPLORE_STATE.wishlist.has(id);
+  const safeId = (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+    ? CSS.escape(id)
+    : String(id).replace(/["\\]/g, '\\$&');
+  document.querySelectorAll(`[data-wish-id="${safeId}"]`).forEach(btn => {
+    updateWishlistButtonEl(btn, isWished);
+  });
+
+  const pdpWishBtn = document.getElementById('nf-pdp-wish-btn');
+  if (pdpWishBtn && PDP_STATE.product && PDP_STATE.product.id === id) {
+    updateWishlistButtonEl(pdpWishBtn, isWished);
+  }
+  if (fallbackBtn && fallbackBtn !== pdpWishBtn && !fallbackBtn.hasAttribute('data-wish-id')) {
+    updateWishlistButtonEl(fallbackBtn, isWished);
   }
 }
 
@@ -621,25 +674,19 @@ function toggleWishlist(id, btn) {
   try {
     localStorage.setItem('nefertum:wishlist', JSON.stringify(Array.from(EXPLORE_STATE.wishlist)));
   } catch (_) {}
-  updateWishlistButtons();
+  updateWishlistButtonsForId(id, btn);
   updateWishlistCount();
 }
 
 function updateWishlistButtons() {
   document.querySelectorAll('[data-wish-id]').forEach(btn => {
     const id = btn.getAttribute('data-wish-id');
-    const isWished = EXPLORE_STATE.wishlist.has(id);
-    btn.classList.toggle('is-wished', isWished);
-    btn.innerHTML = isWished ? '♥' : '♡';
-    btn.setAttribute('aria-pressed', isWished ? 'true' : 'false');
+    updateWishlistButtonEl(btn, EXPLORE_STATE.wishlist.has(id));
   });
 
   const pdpWishBtn = document.getElementById('nf-pdp-wish-btn');
   if (pdpWishBtn && PDP_STATE.product) {
-    const isWished = EXPLORE_STATE.wishlist.has(PDP_STATE.product.id);
-    pdpWishBtn.classList.toggle('is-wished', isWished);
-    pdpWishBtn.innerHTML = isWished ? '♥' : '♡';
-    pdpWishBtn.setAttribute('aria-pressed', isWished ? 'true' : 'false');
+    updateWishlistButtonEl(pdpWishBtn, EXPLORE_STATE.wishlist.has(PDP_STATE.product.id));
   }
 }
 
