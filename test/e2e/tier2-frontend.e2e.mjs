@@ -1813,7 +1813,7 @@ describe('Tier 2 Frontend — Explore A11y/Cascade, Sheets Guardrails & PDP Secu
   it('[F13-T2-08] Review dates format in en-BD (Asia/Dhaka) and XSS payloads in author/title/body are HTML-escaped on render', async (t) => {
     const exploreSrc = fs.readFileSync(path.join(ROOT, 'assets', 'explore.js'), 'utf8');
     assert.equal(exploreSrc.includes("toLocaleDateString('en-GB'"), false, 'explore.js must not use en-GB for review dates');
-    assert.match(exploreSrc, /toLocaleDateString\(\s*['"]en-BD['"]/);
+    assert.match(exploreSrc, /(?:toLocaleDateString|new Intl\.DateTimeFormat)\(\s*['"]en-BD['"]/);
 
     if (!browser?.available) {
       t.skip(browser?.reason || 'Headless browser unavailable');
