@@ -852,7 +852,7 @@ function bumpApiCacheEpoch() {
   apiHotCacheBytes = 0;
 }
 
-function negotiateEncoding(acceptEncodingHeader) {
+function negotiateHotCacheEncoding(acceptEncodingHeader) {
   if (!acceptEncodingHeader) return 'identity';
   const raw = String(acceptEncodingHeader).toLowerCase();
   if (!raw.includes('br') && !raw.includes('gzip')) return 'identity';
@@ -973,7 +973,7 @@ function sendCachedJson(req, res, cacheKey, versionKey, computePayload, extraHea
   }
 
   const shouldCompress = entry.raw.length >= API_COMPRESS_MIN_BYTES;
-  const encoding = shouldCompress ? negotiateEncoding(req.headers['accept-encoding']) : 'identity';
+  const encoding = shouldCompress ? negotiateHotCacheEncoding(req.headers['accept-encoding']) : 'identity';
   let bodyBuf = entry.raw;
 
   if (encoding === 'br' || encoding === 'gzip') {
@@ -2087,7 +2087,7 @@ Object.defineProperty(server, '_hotReadCache', {
     bumpEpoch() {
       bumpApiCacheEpoch();
     },
-    negotiateEncoding,
+    negotiateHotCacheEncoding,
     ifNoneMatchMatches
   }
 });

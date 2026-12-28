@@ -157,12 +157,12 @@ test('hot-read cache negotiates br/gzip/identity, respects q-values, skips <1024
     const cache = env.server._hotReadCache;
     cache.clear();
 
-    // Unit checks for negotiateEncoding & ifNoneMatchMatches
-    assert.equal(cache.negotiateEncoding(''), 'identity');
-    assert.equal(cache.negotiateEncoding('gzip, deflate, br'), 'br');
-    assert.equal(cache.negotiateEncoding('gzip;q=1.0, br;q=0.5'), 'gzip');
-    assert.equal(cache.negotiateEncoding('br;q=0, gzip;q=0.8'), 'gzip');
-    assert.equal(cache.negotiateEncoding('br;q=0, gzip;q=0'), 'identity');
+    // Unit checks for negotiateHotCacheEncoding & ifNoneMatchMatches
+    assert.equal(cache.negotiateHotCacheEncoding(''), 'identity');
+    assert.equal(cache.negotiateHotCacheEncoding('gzip, deflate, br'), 'br');
+    assert.equal(cache.negotiateHotCacheEncoding('gzip;q=1.0, br;q=0.5'), 'gzip');
+    assert.equal(cache.negotiateHotCacheEncoding('br;q=0, gzip;q=0.8'), 'gzip');
+    assert.equal(cache.negotiateHotCacheEncoding('br;q=0, gzip;q=0'), 'identity');
     assert.equal(cache.ifNoneMatchMatches('W/"10-abc"', 'W/"10-abc"'), true);
     assert.equal(cache.ifNoneMatchMatches('"10-abc"', 'W/"10-abc"'), true);
     assert.equal(cache.ifNoneMatchMatches('W/"99-zzz", W/"10-abc"', 'W/"10-abc"'), true);
