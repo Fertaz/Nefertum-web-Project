@@ -1501,6 +1501,85 @@ const server = http.createServer(async (req, res) => {
       }
 
       // 15. Patron Reviews & 5-Star Histogram (Public GET/POST + Staff/Admin Moderation)
+      // Opt-in pagination / summaryOnly helpers (default responses stay 100% byte-identical)
+      const REVIEWS_OPTIN_DEFAULT_LIMIT = 50;
+      const REVIEWS_OPTIN_MAX_LIMIT = 200;
+
+      function parseReviewsIntParam(searchParams, key) {
+        if (!searchParams.has(key)) return NaN;
+        const raw = searchParams.get(key);
+        const trimmed = raw === null ? '' : String(raw).trim();
+        if (!trimmed) return NaN;
+        const n = Number(trimmed);
+        return Number.isFinite(n) ? Math.trunc(n) : NaN;
+      }
+
+      function isReviewsTruthyFlag(val) {
+        if (val === null || val === undefined) return false;
+        const s = String(val).trim().toLowerCase();
+        return s === '1' || s === 'true' || s === 'yes';
+      }
+
+      function parseReviewsOptIn(reqObj, host) {
+        if (!reqObj.url || !reqObj.url.includes('?')) return null;
+        const searchParams = parseApiUrl(reqObj, host).searchParams;
+        const hasLimit = searchParams.has('limit');
+        const hasOffset = searchParams.has('offset');
+        const hasPage = searchParams.has('page');
+        const summaryOnly = isReviewsTruthyFlag(searchParams.get('summaryOnly'));
+        if (!hasLimit && !hasOffset && !hasPage && !summaryOnly) return null;
+
+        if (summaryOnly) {
+          return { summaryOnly: true, limit: 0, offset: 0, page: null };
+        }
+
+        const rawLimit = parseReviewsIntParam(searchParams, 'limit');
+        const limit = Number.isFinite(rawLimit)
+          ? Math.min(REVIEWS_OPTIN_MAX_LIMIT, Math.max(1, rawLimit))
+          : REVIEWS_OPTIN_DEFAULT_LIMIT;
+
+        let offset = 0;
+        let page = null;
+        if (hasOffset) {
+          const rawOffset = parseReviewsIntParam(searchParams, 'offset');
+          offset = Number.isFinite(rawOffset) ? Math.max(0, rawOffset) : 0;
+        } else if (hasPage) {
+          const rawPage = parseReviewsIntParam(searchParams, 'page');
+          page = Number.isFinite(rawPage) ? Math.max(1, rawPage) : 1;
+          offset = (page - 1) * limit;
+        }
+
+        return { summaryOnly: false, limit, offset, page };
+      }
+
+      function applyReviewsOptIn(summary, optIn) {
+        if (!optIn) return summary;
+        if (optIn.summaryOnly) {
+          return {
+            ...summary,
+            reviews: [],
+            summaryOnly: true
+          };
+        }
+        const allReviews = Array.isArray(summary.reviews) ? summary.reviews : [];
+        const total = allReviews.length;
+        const sliced = allReviews.slice(optIn.offset, optIn.offset + optIn.limit);
+        const page = optIn.page !== null ? optIn.page : Math.floor(optIn.offset / optIn.limit) + 1;
+        const totalPages = Math.ceil(total / optIn.limit);
+        return {
+          ...summary,
+          reviews: sliced,
+          pagination: {
+            page,
+            limit: optIn.limit,
+            offset: optIn.offset,
+            total,
+            totalPages,
+            hasMore: optIn.offset + sliced.length < total
+          }
+        };
+      }
+
       if (cleanUrl === '/api/reviews' && req.method === 'POST') {
         const clientIp = getClientIp(req);
         const rl = checkRateLimit(rateLimitBuckets.reviews, clientIp, 25);
@@ -1509,6 +1588,7 @@ const server = http.createServer(async (req, res) => {
             'Retry-After': String(rl.retryAfterSeconds)
           });
         }
+        const optIn = parseReviewsOptIn(req, safeHost);
         const session = getAuthSession(req);
         const body = await readBody(req);
         const result = db.addProductReview({
@@ -1526,14 +1606,17 @@ const server = http.createServer(async (req, res) => {
           comment: body.comment !== undefined ? body.comment : '',
           body: body.body !== undefined ? body.body : ''
         });
-        return sendJson(res, 201, { ok: true, review: result.review, summary: result.summary });
+        const summary = optIn ? applyReviewsOptIn(result.summary, optIn) : result.summary;
+        return sendJson(res, 201, { ok: true, review: result.review, summary });
       }
 
       const productReviewsMatch = cleanUrl.match(/^\/api\/reviews\/([^/]+)$/);
       if (productReviewsMatch && req.method === 'GET') {
+        const optIn = parseReviewsOptIn(req, safeHost);
         const productId = decodeRouteParam(productReviewsMatch[1]);
         const summary = db.getProductReviews(productId);
-        return sendJson(res, 200, { ok: true, ...summary });
+        const payload = optIn ? applyReviewsOptIn(summary, optIn) : summary;
+        return sendJson(res, 200, { ok: true, ...payload });
       }
 
       if (cleanUrl === '/api/admin/reviews' && req.method === 'GET') {
