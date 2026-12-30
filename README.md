@@ -4,7 +4,8 @@ Dhaka, Bangladesh · Luxury Perfume House & In-House Atelier
 > *"The god of fragrance, reborn."*  
 > **Brand Wordmark:** `NEFERTUM` (Exact spelling: `N-E-F-E-R-T-U-M`)  
 > **Operating Hub:** Dhaka, Bangladesh (`Asia/Dhaka` timezone) · **Primary Currency:** Bangladeshi Taka (`৳` or `BDT`)  
-> **GitHub Repository:** [https://github.com/Fertaz/Nefertum-web-Project](https://github.com/Fertaz/Nefertum-web-Project)
+> **GitHub Repository:** [https://github.com/Fertaz/Nefertum-web-Project](https://github.com/Fertaz/Nefertum-web-Project)  
+> **Live Website:** [https://nefertum.ai.studio/](https://nefertum.ai.studio/)
 
 ---
 
