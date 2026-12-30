@@ -8,6 +8,8 @@ let selectedIds = new Set();
 let rawApiOrders = [];
 let unsubs = [];
 let onAuthBound = null;
+let bulkBusy = false;
+let renderCount = 0;
 
 function mapApiOrder(ord, A) {
   const normStatus = A.normalizeOrderStatus(ord.status || 'pending');
@@ -74,7 +76,7 @@ function getOrdersList() {
   }));
 }
 
-async function transitionOrder(orderId, nextStatus) {
+async function transitionOrder(orderId, nextStatus, { skipRefresh = false, silent = false } = {}) {
   const A = api();
   try {
     const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/status`, {
@@ -84,15 +86,25 @@ async function transitionOrder(orderId, nextStatus) {
     });
     const out = await res.json().catch(() => ({}));
     if (!res.ok) {
-      A?.toast(out.error || 'Failed to update order status', { ico: 'alert' });
+      if (!silent) {
+        A?.toast(out.error || 'Failed to update order status', { ico: 'alert' });
+      }
       return false;
     }
-    A?.toast(`Order ${orderId} marked ${nextStatus.toUpperCase()}.`, { ico: 'check' });
-    await fetchOrders();
-    if (window.syncNefertumStore) await window.syncNefertumStore();
+    const existing = rawApiOrders.find(o => o.orderRef === orderId || o.id === orderId);
+    if (existing) existing.status = A?.normalizeOrderStatus ? A.normalizeOrderStatus(nextStatus) : nextStatus;
+    if (!silent) {
+      A?.toast(`Order ${orderId} marked ${nextStatus.toUpperCase()}.`, { ico: 'check' });
+    }
+    if (!skipRefresh) {
+      if (window.syncNefertumStore) await window.syncNefertumStore();
+      else await fetchOrders();
+    }
     return true;
   } catch (_) {
-    A?.toast('Network error updating order status', { ico: 'alert' });
+    if (!silent) {
+      A?.toast('Network error updating order status', { ico: 'alert' });
+    }
     return false;
   }
 }
@@ -212,6 +224,7 @@ function render() {
   if (!root) return;
   const A = api();
   if (!A) return;
+  renderCount += 1;
   const { escapeHtml, formatBDT, formatNum, formatDateTime, iconSvg, statusPill, emptyState, CANONICAL_STATUSES, STATUS_META, exportCsv, csvEscape } = A;
 
   const prevFocusOid = root.contains(document.activeElement)
@@ -349,8 +362,8 @@ function render() {
   });
 
   root.querySelector('[data-ord-refresh]')?.addEventListener('click', () => {
-    fetchOrders();
-    window.syncNefertumStore?.();
+    if (window.syncNefertumStore) window.syncNefertumStore();
+    else fetchOrders();
   });
 
   root.querySelector('[data-export]')?.addEventListener('click', () => {
@@ -414,13 +427,43 @@ function render() {
 
   root.querySelectorAll('[data-bulk-status]').forEach(btn => {
     btn.addEventListener('click', async () => {
+      if (bulkBusy || selectedIds.size === 0) return;
       const nextStatus = btn.dataset.bulkStatus;
       const ids = Array.from(selectedIds);
-      for (const oid of ids) {
-        await transitionOrder(oid, nextStatus);
+      const A = api();
+      bulkBusy = true;
+      root.querySelectorAll('[data-bulk-status], [data-bulk-clear]').forEach(el => { el.disabled = true; });
+      let okCount = 0;
+      let failCount = 0;
+      try {
+        for (const oid of ids) {
+          const ok = await transitionOrder(oid, nextStatus, { skipRefresh: true, silent: true });
+          if (ok) okCount += 1;
+          else failCount += 1;
+        }
+      } finally {
+        bulkBusy = false;
+        selectedIds.clear();
+        let refreshed = false;
+        if (okCount > 0) {
+          const prevRender = renderCount;
+          if (window.syncNefertumStore) {
+            await window.syncNefertumStore();
+            refreshed = renderCount > prevRender;
+          } else {
+            await fetchOrders();
+            refreshed = true;
+          }
+        }
+        if (!refreshed) render();
+        if (failCount === 0) {
+          A?.toast(`Updated ${okCount} order${okCount === 1 ? '' : 's'} to ${nextStatus.toUpperCase()}.`, { ico: 'check' });
+        } else if (okCount > 0) {
+          A?.toast(`Updated ${okCount}/${ids.length} orders to ${nextStatus.toUpperCase()}; ${failCount} failed.`, { ico: 'alert' });
+        } else {
+          A?.toast(`Failed to update ${failCount} order${failCount === 1 ? '' : 's'}.`, { ico: 'alert' });
+        }
       }
-      selectedIds.clear();
-      render();
     });
   });
 }
