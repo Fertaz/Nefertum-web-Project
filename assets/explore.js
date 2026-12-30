@@ -2370,14 +2370,9 @@ window.openWholesaleModal = function() {
       }
       if (!alreadyOpen) modal.style.display = 'flex';
       if (document.body.style.overflow !== 'hidden') syncScrollLock();
-      if (!deactivateWholesaleA11y && !pendingWholesaleA11yRaf && window.NefertumStore?.activateModalA11y) {
-        pendingWholesaleA11yRaf = requestAnimationFrame(() => {
-          pendingWholesaleA11yRaf = 0;
-          if (modal.style.display === 'flex' && !deactivateWholesaleA11y && window.NefertumStore?.activateModalA11y) {
-            deactivateWholesaleA11y = window.NefertumStore.activateModalA11y(modal, {
-              initialFocus: () => modal.querySelector('.nf-drawer-close, button')
-            });
-          }
+      if (!deactivateWholesaleA11y && window.NefertumStore?.activateModalA11y) {
+        deactivateWholesaleA11y = window.NefertumStore.activateModalA11y(modal, {
+          initialFocus: () => modal.querySelector('.nf-drawer-close, button')
         });
       }
     };
