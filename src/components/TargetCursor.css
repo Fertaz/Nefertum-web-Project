@@ -58,6 +58,28 @@
   transition: transform var(--tc-hover-duration, 0.35s) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.target-cursor__reticle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.target-cursor__reticle.is-idle-spinning {
+  animation: target-cursor-idle-spin var(--target-cursor-spin-duration, 5s) linear infinite;
+}
+
+@keyframes target-cursor-idle-spin {
+  from {
+    transform: translate3d(var(--tc-x, 0px), var(--tc-y, 0px), 0) rotate(var(--tc-start-deg, 0deg));
+  }
+  to {
+    transform: translate3d(var(--tc-x, 0px), var(--tc-y, 0px), 0) rotate(calc(var(--tc-start-deg, 0deg) + 360deg));
+  }
+}
+
 .target-cursor__corner {
   position: absolute;
   top: 0;
@@ -72,12 +94,27 @@
     border-radius var(--tc-hover-duration, 0.35s) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Crisp dark backing stroke for high contrast on light surfaces without mix-blend-mode: difference */
+.target-cursor__corner::after {
+  content: '';
+  position: absolute;
+  top: -3.5px;
+  left: -3.5px;
+  right: -1px;
+  bottom: -1px;
+  border-top: 1px solid rgba(23, 20, 15, 0.55);
+  border-left: 1px solid rgba(23, 20, 15, 0.55);
+  border-top-left-radius: inherit;
+  pointer-events: none;
+}
+
 .target-cursor__dot {
   position: absolute;
   top: 0;
   left: 0;
   border-radius: 50%;
   background: var(--target-cursor-color, #ffffff);
+  box-shadow: 0 0 0 1px rgba(23, 20, 15, 0.6);
   will-change: transform;
 }
 
@@ -90,6 +127,7 @@
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(23, 20, 15, 0.85), 0 0 1px rgba(23, 20, 15, 0.9);
   opacity: 0;
   will-change: transform, opacity;
   transition:

@@ -522,13 +522,21 @@ function initScrollReveals() {
     return null;
   }
 
+  const isStorefrontCoveredByOverlay = () => {
+    const exploreEl = document.getElementById('nf-explore-overlay');
+    if (exploreEl && exploreEl.classList.contains('is-active')) return true;
+    const pdpEl = document.getElementById('nf-pdp-overlay');
+    if (pdpEl && pdpEl.classList.contains('is-active')) return true;
+    return false;
+  };
   let sweepVh = 900;
   const measureRemaining = scrollY => {
-    if (remaining.size === 0) return;
+    if (remaining.size === 0 || isStorefrontCoveredByOverlay()) return;
     remaining.forEach((box, el) => {
       if (!el.isConnected || el.classList.contains('is-revealed')) {
         remaining.delete(el);
         return;
+
       }
       const rect = el.getBoundingClientRect();
       box.docTop = rect.top + scrollY;

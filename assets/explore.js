@@ -16,6 +16,71 @@ let CATALOG_DATA = {
   byId: new Map()
 };
 
+let CATALOG_VERSION = 0;
+let CATALOG_ACCORDS_CACHE = null;
+let LAST_SIDEBAR_ACCORDS_KEY = '';
+let BRAND_RADIO_BY_LOWER = new Map();
+let prevCheckedBrandRadio = null;
+let LAST_FILTERED_CACHE = { key: '', items: null };
+let WISHLIST_VERSION = 0;
+let debouncedExploreSearchRender = null;
+
+function debounce(fn, ms = 200) {
+  let timer = null;
+  const debounced = function(...args) {
+    if (timer !== null) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      fn.apply(this, args);
+    }, ms);
+  };
+  debounced.cancel = () => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+  return debounced;
+}
+
+function buildSearchHaystack(item) {
+  if (!item) return '';
+  const notes = `${item.stats?.pyramid?.top || ''}\n${item.stats?.pyramid?.heart || ''}\n${item.stats?.pyramid?.base || ''}`;
+  const accords = (item.stats?.accords || []).map(a => a.name || '').join('\n');
+  return [
+    item.name || '',
+    item.brand || '',
+    item.inspiredBy || '',
+    item.originTier || '',
+    item.concentration || '',
+    notes,
+    accords
+  ].join('\n').toLowerCase();
+}
+
+function getExploreRenderKey() {
+  return [
+    CATALOG_VERSION,
+    EXPLORE_STATE.range,
+    EXPLORE_STATE.onlyWishlist ? `1:${WISHLIST_VERSION}` : '0',
+    EXPLORE_STATE.inspiredType,
+    EXPLORE_STATE.gender,
+    EXPLORE_STATE.originTier,
+    EXPLORE_STATE.brand,
+    EXPLORE_STATE.accord,
+    EXPLORE_STATE.concentration,
+    EXPLORE_STATE.pricingTier,
+    EXPLORE_STATE.isSellFilterActive ? 1 : 0,
+    EXPLORE_STATE.sellMin ?? '',
+    EXPLORE_STATE.sellMax ?? '',
+    EXPLORE_STATE.minPrice ?? '',
+    EXPLORE_STATE.maxPrice ?? '',
+    EXPLORE_STATE.availability,
+    EXPLORE_STATE.searchQuery,
+    EXPLORE_STATE.sort
+  ].join('|');
+}
+
 const isVaultItem = item => Boolean(item && (item.decantPrices || item.sellPrices?.['6ml']));
 const itemHasTester = item => Boolean(
   item && (item.hasTester || item.hasTesterAvailable || item.isTester || /tester/i.test(item.edition || ''))
@@ -93,7 +158,7 @@ function isConciergePanelOpen() {
 
 function isWholesaleModalOpen() {
   const wsEl = document.getElementById('nf-wholesale-modal');
-  return Boolean(wsEl && ((wsEl.style.display && wsEl.style.display !== 'none') || getComputedStyle(wsEl).display !== 'none'));
+  return Boolean(wsEl && wsEl.style.display && wsEl.style.display !== 'none');
 }
 
 function isExploreTopmost() {
@@ -547,9 +612,16 @@ function populateCatalogs(items, { isDefault = true, skipRouteRefresh = false } 
   CATALOG_DATA.curated = items.filter(i => i.range === 'curated');
   CATALOG_DATA.vault = items.filter(isVaultItem);
 
+  CATALOG_VERSION++;
+  CATALOG_ACCORDS_CACHE = null;
+  LAST_SIDEBAR_ACCORDS_KEY = '';
+  LAST_FILTERED_CACHE = { key: '', items: null };
+  prevCheckedBrandRadio = null;
+
   CATALOG_DATA.byId.clear();
   CATALOG_BY_FAMILY.clear();
   for (const item of items) {
+    item._searchHaystack = buildSearchHaystack(item);
     CATALOG_DATA.byId.set(item.id, item);
 
     // O(1) Pre-indexing by olfactory family for instant recommendation lookups
@@ -745,12 +817,14 @@ function toggleWishlist(id, btn) {
   const isSaved = EXPLORE_STATE.wishlist.has(id);
   if (isSaved) {
     EXPLORE_STATE.wishlist.delete(id);
+    WISHLIST_VERSION++;
     if (window.NefertumStore?.showToast) window.NefertumStore.showToast('Removed from saved wishlist');
     if (window.NefertumFirebase?.getCurrentPatron?.()) {
       window.NefertumFirebase.deleteWishlistItem?.(id)?.catch?.(() => {});
     }
   } else {
     EXPLORE_STATE.wishlist.add(id);
+    WISHLIST_VERSION++;
     if (window.NefertumStore?.showToast) window.NefertumStore.showToast('Saved to your olfactory wishlist ♡');
     if (window.NefertumFirebase?.getCurrentPatron?.()) {
       const found = CATALOG_DATA.byId.get(id) || PDP_STATE.product;
@@ -790,6 +864,7 @@ function updateWishlistButtons() {
 // 2. HASH ROUTER
 // ============================================================================
 function handleRoute() {
+  debouncedExploreSearchRender?.cancel();
   closeQsizePop();
   const hash = window.location.hash || '';
   updateNfBagBadge();
@@ -961,18 +1036,12 @@ function getFilteredProducts() {
     list = list.filter(i => i.sellPriceBdt !== null || (i.sellPrices && i.sellPrices['50ml']));
   }
 
-  // Search Query
+  // Search Query (uses precomputed lowercase haystack)
   if (EXPLORE_STATE.searchQuery.trim()) {
     const q = EXPLORE_STATE.searchQuery.toLowerCase().trim();
     list = list.filter(i => {
-      const name = (i.name || '').toLowerCase();
-      const brand = (i.brand || '').toLowerCase();
-      const inspired = (i.inspiredBy || '').toLowerCase();
-      const tier = (i.originTier || '').toLowerCase();
-      const conc = (i.concentration || '').toLowerCase();
-      const notes = `${i.stats?.pyramid?.top || ''} ${i.stats?.pyramid?.heart || ''} ${i.stats?.pyramid?.base || ''}`.toLowerCase();
-      const accords = (i.stats?.accords || []).map(a => a.name.toLowerCase()).join(' ');
-      return name.includes(q) || brand.includes(q) || inspired.includes(q) || tier.includes(q) || conc.includes(q) || notes.includes(q) || accords.includes(q);
+      const hay = i._searchHaystack ?? (i._searchHaystack = buildSearchHaystack(i));
+      return hay.includes(q);
     });
   }
 
@@ -997,9 +1066,34 @@ function getFilteredProducts() {
   return sorted;
 }
 
-function renderExploreView() {
-  const products = getFilteredProducts();
+function renderExploreView({ appendFrom = null } = {}) {
+  const renderKey = getExploreRenderKey();
+  const products = (LAST_FILTERED_CACHE.key === renderKey && LAST_FILTERED_CACHE.items)
+    ? LAST_FILTERED_CACHE.items
+    : (LAST_FILTERED_CACHE = { key: renderKey, items: getFilteredProducts() }).items;
   const total = products.length;
+  const pageLimit = EXPLORE_STATE.page * EXPLORE_STATE.pageSize;
+  const gridEl = document.getElementById('nf-grid');
+  const loadMoreBtn = document.getElementById('nf-load-btn');
+
+  // Incremental "Load More" append: render ONLY newly visible slice
+  if (
+    appendFrom !== null &&
+    gridEl &&
+    gridEl.dataset.nfRenderKey === renderKey &&
+    gridEl.childElementCount === appendFrom &&
+    appendFrom > 0 &&
+    appendFrom < pageLimit
+  ) {
+    const nextSlice = products.slice(appendFrom, pageLimit);
+    if (nextSlice.length > 0) {
+      gridEl.insertAdjacentHTML('beforeend', nextSlice.map(renderProductCard).join(''));
+    }
+    if (loadMoreBtn) {
+      loadMoreBtn.style.display = pageLimit < total ? 'inline-flex' : 'none';
+    }
+    return;
+  }
 
   // Active range tab styling
   document.querySelectorAll('.nf-range-tab').forEach(tab => {
@@ -1025,9 +1119,15 @@ function renderExploreView() {
   renderActiveFilterTags();
   renderSidebarAccords();
   const targetBrandLower = (EXPLORE_STATE.brand || 'all').toLowerCase();
-  document.querySelectorAll('#nf-brand-list-scroll input[name="brand_filter"]').forEach(radio => {
-    radio.checked = targetBrandLower !== 'all' && (radio.dataset.brand || '').toLowerCase() === targetBrandLower;
-  });
+  const targetBrandRadio = targetBrandLower !== 'all' ? (BRAND_RADIO_BY_LOWER.get(targetBrandLower) || null) : null;
+  if (prevCheckedBrandRadio && prevCheckedBrandRadio !== targetBrandRadio) {
+    prevCheckedBrandRadio.checked = false;
+    prevCheckedBrandRadio = null;
+  }
+  if (targetBrandRadio) {
+    if (!targetBrandRadio.checked) targetBrandRadio.checked = true;
+    prevCheckedBrandRadio = targetBrandRadio;
+  }
   const searchInputEl = document.getElementById('nf-search-input');
   if (searchInputEl && searchInputEl.value !== (EXPLORE_STATE.searchQuery || '')) {
     searchInputEl.value = EXPLORE_STATE.searchQuery || '';
@@ -1055,11 +1155,10 @@ function renderExploreView() {
   }
 
   // Paginated chunk
-  const pageLimit = EXPLORE_STATE.page * EXPLORE_STATE.pageSize;
   const pageItems = products.slice(0, pageLimit);
 
-  const gridEl = document.getElementById('nf-grid');
   if (gridEl) {
+    gridEl.dataset.nfRenderKey = renderKey;
     if (pageItems.length === 0) {
       gridEl.innerHTML = `
         <div class="nf-empty-state" style="padding:48px 20px;text-align:center;grid-column:1/-1">
@@ -1082,12 +1181,19 @@ function renderExploreView() {
   }
 
   // Load more button
-  const loadMoreBtn = document.getElementById('nf-load-btn');
   if (loadMoreBtn) {
     loadMoreBtn.style.display = pageLimit < total ? 'inline-flex' : 'none';
   }
 
-  updateWishlistButtons();
+  // renderProductCard already sets is-wished, ♥/♡, and aria-pressed on grid cards;
+  // only sync the PDP wishlist button if open (avoids sweeping all cards again).
+  const pdpWishBtn = document.getElementById('nf-pdp-wish-btn');
+  if (pdpWishBtn && PDP_STATE.product) {
+    const isWished = EXPLORE_STATE.wishlist.has(PDP_STATE.product.id);
+    pdpWishBtn.classList.toggle('is-wished', isWished);
+    pdpWishBtn.innerHTML = isWished ? '♥' : '♡';
+    pdpWishBtn.setAttribute('aria-pressed', isWished ? 'true' : 'false');
+  }
 }
 
 function renderProductCard(item) {
@@ -1146,7 +1252,7 @@ function renderProductCard(item) {
     <article class="nf-card" data-card-id="${escapeHtml(item.id)}" data-product-id="${escapeHtml(item.id)}">
       <div class="nf-card__visual">
         <span class="nf-card__badge">${escapeHtml(badgeText)}</span>
-        <button class="nf-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist">
+        <button class="nf-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist" aria-pressed="${isWished ? 'true' : 'false'}">
           ${isWished ? '♥' : '♡'}
         </button>
         <picture>
@@ -1268,9 +1374,18 @@ function renderBrandFilterOptions() {
       <span>${escapeHtml(b)}</span>
     </label>
   `).join('');
+
+  BRAND_RADIO_BY_LOWER = new Map();
+  prevCheckedBrandRadio = null;
+  container.querySelectorAll('input[name="brand_filter"]').forEach(radio => {
+    const key = (radio.dataset.brand || '').toLowerCase();
+    if (key) BRAND_RADIO_BY_LOWER.set(key, radio);
+    if (radio.checked) prevCheckedBrandRadio = radio;
+  });
 }
 
 function getCatalogAccordsWithCounts() {
+  if (CATALOG_ACCORDS_CACHE) return CATALOG_ACCORDS_CACHE;
   const counts = new Map();
   for (const item of CATALOG_DATA.all) {
     const rawAccords = item.stats?.accords || [];
@@ -1285,13 +1400,14 @@ function getCatalogAccordsWithCounts() {
       counts.set(key, 0);
     }
   }
-  return Array.from(counts.entries())
+  CATALOG_ACCORDS_CACHE = Array.from(counts.entries())
     .map(([raw, count]) => {
       const name = raw.replace(/(?:^|\s|-)\b\w/g, c => c.toUpperCase());
       const pal = getAccessibleAccordStyle(raw);
       return { raw, name, count, color: pal.bg, textColor: pal.text };
     })
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return CATALOG_ACCORDS_CACHE;
 }
 
 let SHOW_ALL_ACCORDS = false;
@@ -1300,11 +1416,15 @@ function renderSidebarAccords() {
   const container = document.getElementById('nf-sidebar-accords');
   if (!container) return;
 
+  const activeRaw = (EXPLORE_STATE.accord || 'all').toLowerCase();
+  const cacheKey = `${CATALOG_VERSION}|${activeRaw}|${SHOW_ALL_ACCORDS ? 1 : 0}`;
+  if (cacheKey === LAST_SIDEBAR_ACCORDS_KEY && container.childElementCount > 0) return;
+  LAST_SIDEBAR_ACCORDS_KEY = cacheKey;
+
   const accords = getCatalogAccordsWithCounts();
   const badge = document.getElementById('nf-accord-count-badge');
   if (badge) badge.textContent = `(${accords.length})`;
 
-  const activeRaw = (EXPLORE_STATE.accord || 'all').toLowerCase();
   const visible = SHOW_ALL_ACCORDS ? accords : accords.slice(0, 16);
 
   const pillsHtml = visible.map(a => {
@@ -1354,6 +1474,7 @@ window.selectNfBrand = function(brand) {
 };
 
 window.resetAllNfFilters = function() {
+  debouncedExploreSearchRender?.cancel();
   EXPLORE_STATE.range = 'all';
   EXPLORE_STATE.gender = 'all';
   EXPLORE_STATE.originTier = 'all';
@@ -2757,7 +2878,7 @@ async function bootstrapExplore() {
         return;
       }
       const wsModal = document.getElementById('nf-wholesale-modal');
-      if (wsModal && ((wsModal.style.display && wsModal.style.display !== 'none') || getComputedStyle(wsModal).display !== 'none')) {
+      if (wsModal && wsModal.style.display && wsModal.style.display !== 'none') {
         e.preventDefault();
         e.stopPropagation();
         window.closeWholesaleModal();
@@ -2826,9 +2947,12 @@ async function bootstrapExplore() {
   // Defer full catalog load until #/explore, search, filter drawer, or PDP opens
   handleRoute();
 
-  // Search input listeners
+  // Search input listeners (debounced 180ms; immediate clear when empty)
   const searchInput = document.getElementById('nf-search-input');
   const clearBtn = document.getElementById('nf-search-clear');
+  debouncedExploreSearchRender = debounce(() => {
+    renderExploreView();
+  }, 180);
   if (searchInput) {
     searchInput.addEventListener('focus', () => {
       if (!CATALOG_FULL_LOADED && !ACTIVE_SHEET_SOURCE) {
@@ -2836,18 +2960,25 @@ async function bootstrapExplore() {
       }
     });
     searchInput.addEventListener('input', e => {
-      EXPLORE_STATE.searchQuery = e.target.value;
+      const val = e.target.value;
+      EXPLORE_STATE.searchQuery = val;
       EXPLORE_STATE.page = 1;
-      if (clearBtn) clearBtn.classList.toggle('is-visible', !!e.target.value);
+      if (clearBtn) clearBtn.classList.toggle('is-visible', Boolean(val));
       if (!CATALOG_FULL_LOADED && !ACTIVE_SHEET_SOURCE) {
         initCatalogData().then(() => renderExploreView());
         return;
       }
-      renderExploreView();
+      if (!val) {
+        debouncedExploreSearchRender.cancel();
+        renderExploreView();
+      } else {
+        debouncedExploreSearchRender();
+      }
     });
   }
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
+      debouncedExploreSearchRender?.cancel();
       if (searchInput) searchInput.value = '';
       EXPLORE_STATE.searchQuery = '';
       EXPLORE_STATE.page = 1;
@@ -2999,12 +3130,13 @@ async function bootstrapExplore() {
     });
   }
 
-  // Load more button
+  // Load more button (incremental append)
   const loadBtn = document.getElementById('nf-load-btn');
   if (loadBtn) {
     loadBtn.addEventListener('click', () => {
+      const prevCount = EXPLORE_STATE.page * EXPLORE_STATE.pageSize;
       EXPLORE_STATE.page++;
-      renderExploreView();
+      renderExploreView({ appendFrom: prevCount });
     });
   }
 
@@ -3013,14 +3145,6 @@ async function bootstrapExplore() {
   const filterCloseBtn = document.getElementById('nf-filter-close');
   const filterDrawer = document.getElementById('nf-filter-drawer');
   const filterBackdrop = document.getElementById('nf-filter-backdrop');
-
-  function debounce(fn, ms = 200) {
-    let timer;
-    return function(...args) {
-      clearTimeout(timer);
-      timer = setTimeout(() => fn.apply(this, args), ms);
-    };
-  }
 
   function updatePricingTierBounds(tier) {
     let sellMax = 0;
@@ -3346,6 +3470,10 @@ async function bootstrapExplore() {
   document.getElementById('nf-brand-list-scroll')?.addEventListener('change', e => {
     const input = e.target.closest('input[name="brand_filter"][data-brand]');
     if (input) {
+      if (prevCheckedBrandRadio && prevCheckedBrandRadio !== input) {
+        prevCheckedBrandRadio.checked = false;
+      }
+      prevCheckedBrandRadio = input;
       window.selectNfBrand(input.dataset.brand);
     }
   });

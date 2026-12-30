@@ -894,8 +894,33 @@ function renderCatalog() {
     `;
   }).join('');
 
-  updateCarouselProgress();
+  invalidateCarouselMetrics();
+  scheduleCarouselProgress();
   refreshScrollReveals();
+}
+
+const carouselMetricsCache = {
+  track: null,
+  scrollWidth: 0,
+  clientWidth: 0,
+  dirty: true,
+  lastThumbPct: '',
+  lastTransform: '',
+  lastPrevDisabled: null,
+  lastNextDisabled: null
+};
+let carouselProgressRaf = 0;
+
+function invalidateCarouselMetrics() {
+  carouselMetricsCache.dirty = true;
+}
+
+function scheduleCarouselProgress() {
+  if (carouselProgressRaf) return;
+  carouselProgressRaf = requestAnimationFrame(() => {
+    carouselProgressRaf = 0;
+    updateCarouselProgress();
+  });
 }
 
 function updateCarouselProgress() {
@@ -906,19 +931,53 @@ function updateCarouselProgress() {
   if (!track || !bar) return;
 
   if (STATE.isGridView) {
-    bar.style.width = '100%';
-    bar.style.transform = 'translateX(0)';
+    if (carouselMetricsCache.lastThumbPct !== '100%') {
+      bar.style.width = '100%';
+      carouselMetricsCache.lastThumbPct = '100%';
+    }
+    if (carouselMetricsCache.lastTransform !== 'translateX(0)') {
+      bar.style.transform = 'translateX(0)';
+      carouselMetricsCache.lastTransform = 'translateX(0)';
+    }
     return;
   }
 
-  const maxScroll = Math.max(1, track.scrollWidth - track.clientWidth);
-  const ratio = Math.min(1, Math.max(0, track.scrollLeft / maxScroll));
-  const thumbPct = Math.max(18, Math.min(100, (track.clientWidth / Math.max(track.clientWidth, track.scrollWidth)) * 100));
-  bar.style.width = `${thumbPct}%`;
-  bar.style.transform = `translateX(${ratio * ((100 - thumbPct) / thumbPct) * 100}%)`;
+  // Read scrollLeft first, and only re-measure scrollWidth/clientWidth when invalidated
+  const scrollLeft = track.scrollLeft;
+  if (carouselMetricsCache.dirty || carouselMetricsCache.track !== track) {
+    carouselMetricsCache.track = track;
+    carouselMetricsCache.scrollWidth = track.scrollWidth;
+    carouselMetricsCache.clientWidth = track.clientWidth;
+    carouselMetricsCache.dirty = false;
+  }
 
-  if (prevBtn) prevBtn.disabled = track.scrollLeft <= 8;
-  if (nextBtn) nextBtn.disabled = track.scrollLeft >= maxScroll - 8;
+  const scrollWidth = carouselMetricsCache.scrollWidth;
+  const clientWidth = carouselMetricsCache.clientWidth;
+  const maxScroll = Math.max(1, scrollWidth - clientWidth);
+  const ratio = Math.min(1, Math.max(0, scrollLeft / maxScroll));
+  const thumbPctNum = Math.max(18, Math.min(100, (clientWidth / Math.max(clientWidth, scrollWidth)) * 100));
+  const thumbPctStr = `${thumbPctNum}%`;
+  const transformStr = `translateX(${ratio * ((100 - thumbPctNum) / thumbPctNum) * 100}%)`;
+
+  if (carouselMetricsCache.lastThumbPct !== thumbPctStr) {
+    bar.style.width = thumbPctStr;
+    carouselMetricsCache.lastThumbPct = thumbPctStr;
+  }
+  if (carouselMetricsCache.lastTransform !== transformStr) {
+    bar.style.transform = transformStr;
+    carouselMetricsCache.lastTransform = transformStr;
+  }
+
+  const prevDisabled = scrollLeft <= 8;
+  const nextDisabled = scrollLeft >= maxScroll - 8;
+  if (prevBtn && carouselMetricsCache.lastPrevDisabled !== prevDisabled) {
+    prevBtn.disabled = prevDisabled;
+    carouselMetricsCache.lastPrevDisabled = prevDisabled;
+  }
+  if (nextBtn && carouselMetricsCache.lastNextDisabled !== nextDisabled) {
+    nextBtn.disabled = nextDisabled;
+    carouselMetricsCache.lastNextDisabled = nextDisabled;
+  }
 }
 
 // ============================================================================
@@ -3035,13 +3094,24 @@ function bootstrapStorefront() {
     }
   });
 
-  // Carousel scroll arrows & progress bar
-  track?.addEventListener('scroll', updateCarouselProgress, { passive: true });
+  // Carousel scroll arrows & progress bar (rAF-throttled + cached dimensions)
+  track?.addEventListener('scroll', scheduleCarouselProgress, { passive: true });
+  window.addEventListener('resize', () => {
+    invalidateCarouselMetrics();
+    scheduleCarouselProgress();
+  }, { passive: true });
+  if (track && typeof ResizeObserver !== 'undefined') {
+    const trackRo = new ResizeObserver(() => {
+      invalidateCarouselMetrics();
+      scheduleCarouselProgress();
+    });
+    trackRo.observe(track);
+  }
   document.getElementById('btn-carousel-prev')?.addEventListener('click', () => {
-    track?.scrollBy({ left: -Math.max(320, track.clientWidth * 0.72), behavior: 'smooth' });
+    track?.scrollBy({ left: -Math.max(320, (carouselMetricsCache.clientWidth || track.clientWidth) * 0.72), behavior: 'smooth' });
   });
   document.getElementById('btn-carousel-next')?.addEventListener('click', () => {
-    track?.scrollBy({ left: Math.max(320, track.clientWidth * 0.72), behavior: 'smooth' });
+    track?.scrollBy({ left: Math.max(320, (carouselMetricsCache.clientWidth || track.clientWidth) * 0.72), behavior: 'smooth' });
   });
 
   // Toggle Carousel vs Full Grid
@@ -3049,7 +3119,8 @@ function bootstrapStorefront() {
     STATE.isGridView = !STATE.isGridView;
     track?.classList.toggle('is-grid', STATE.isGridView);
     e.currentTarget.textContent = STATE.isGridView ? 'Switch to carousel →' : 'View all flacons →';
-    updateCarouselProgress();
+    invalidateCarouselMetrics();
+    scheduleCarouselProgress();
   });
 
   // Range tabs & Family filter
