@@ -1044,25 +1044,16 @@ const server = http.createServer(async (req, res) => {
       // 0d. Catalog Filter Metadata API (All Brands & Accords)
       if (req.method === 'GET' && cleanUrl === '/api/catalog-meta') {
         const currentDb = db.loadDb();
-        const catalogOpts = {
+        const meta = catalogService.getCatalogMeta({
           dbProducts: currentDb.products || [],
           excludeAdditionIds: Object.keys(db.CATALOG_PRICES)
-        };
+        });
         return sendJson(res, 200, {
           ok: true,
-          counts: {
-            all: catalogService.queryCatalog({ limit: 1 }, catalogOpts).total,
-            expressions: catalogService.queryCatalog({ range: 'expressions', limit: 1 }, catalogOpts).total,
-            atelier: catalogService.queryCatalog({ range: 'atelier', limit: 1 }, catalogOpts).total,
-            curated: catalogService.queryCatalog({ range: 'curated', limit: 1 }, catalogOpts).total,
-            bdInspired: catalogService.queryCatalog({ inspiredType: 'bd_inspired', limit: 1 }, catalogOpts).total,
-            importedClone: catalogService.queryCatalog({ inspiredType: 'imported_clone', limit: 1 }, catalogOpts).total,
-            authenticOriginal: catalogService.queryCatalog({ inspiredType: 'none', limit: 1 }, catalogOpts).total,
-            inspiredAll: catalogService.queryCatalog({ inspired: 'yes', limit: 1 }, catalogOpts).total
-          },
-          brands: catalogService.getAllBrands(),
-          accords: catalogService.getAllAccords(),
-          accordStats: catalogService.getDetailedAccords()
+          counts: meta.counts,
+          brands: meta.brands,
+          accords: meta.accords,
+          accordStats: meta.accordStats
         });
       }
 

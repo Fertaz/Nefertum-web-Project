@@ -8,6 +8,27 @@ const DATA_DIR = path.join(__dirname, 'data');
 let CACHED_PUBLIC = null;
 let CACHED_ALL = [];
 let CACHED_BY_ID = new Map();
+let CATALOG_VERSION = 0;
+let MERGED_VERSION = 0;
+let CACHED_BRANDS = null;
+let CACHED_ACCORDS_DETAILED = null;
+let CACHED_ACCORDS_NAMES = null;
+let CACHED_BASE_META = null;
+let MERGED_CACHE = null;
+
+function invalidateCatalogCache() {
+  MERGED_VERSION++;
+  MERGED_CACHE = null;
+}
+
+function resetDerivedCatalogCaches() {
+  CATALOG_VERSION++;
+  CACHED_BRANDS = null;
+  CACHED_ACCORDS_DETAILED = null;
+  CACHED_ACCORDS_NAMES = null;
+  CACHED_BASE_META = null;
+  invalidateCatalogCache();
+}
 
 function parseCSV(text, { asObjects = false } = {}) {
   const lines = [];
@@ -112,6 +133,7 @@ function loadCatalogs() {
           CACHED_BY_ID.set(item.id, item);
           if (item.sl) CACHED_BY_ID.set(String(item.sl), item);
         }
+        resetDerivedCatalogCaches();
         console.log(`[CatalogService] Loaded ${CACHED_ALL.length} total SKUs from publicCatalog.json fallback (${curated.length} Curated, ${expressions.length} Expressions, ${atelier.length} Atelier)`);
         return;
       }
@@ -257,6 +279,7 @@ function loadCatalogs() {
       CACHED_BY_ID.set(item.id, item);
       if (item.sl) CACHED_BY_ID.set(String(item.sl), item);
     }
+    resetDerivedCatalogCaches();
     console.log(`[CatalogService] Loaded ${CACHED_ALL.length} total SKUs (${CACHED_PUBLIC.curated.length} Curated, ${CACHED_PUBLIC.expressions.length} Expressions, ${CACHED_PUBLIC.atelier.length} Atelier)`);
   } catch (err) {
     console.error('[CatalogService] Error loading catalogs:', err.message);
@@ -301,11 +324,94 @@ function resolveCatalogVariants(baseVariants, hostId, getOverrideFn) {
   return resolved;
 }
 
+function shallowArrayEqual(a, b) {
+  if (a === b) return true;
+  if (!Array.isArray(a) || !Array.isArray(b)) return false;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+function captureDbProductSnapshot(dbProducts) {
+  const len = dbProducts.length;
+  const refs = new Array(len);
+  const sigs = new Array(len);
+  for (let i = 0; i < len; i++) {
+    const p = dbProducts[i];
+    refs[i] = p;
+    sigs[i] = p ? [
+      p.id,
+      p.sku,
+      p.status,
+      p.updatedAt,
+      p.sellPriceBdt,
+      p.startingPrice,
+      p.priceOnRequest,
+      p.name,
+      p.brand,
+      p.range,
+      p.inspiredType,
+      p.isInspired,
+      p.decantPrices,
+      p.sellPrices,
+      p.variants,
+      Array.isArray(p.variants) ? p.variants.length : -1
+    ] : null;
+  }
+  return { refs, sigs };
+}
+
+function isMergedCacheValid(dbProducts, excludeList) {
+  const cache = MERGED_CACHE;
+  if (!cache) return false;
+  if (cache.catalogVersion !== CATALOG_VERSION || cache.mergedVersion !== MERGED_VERSION) return false;
+  if (cache.dbProductsRef !== dbProducts || cache.dbProductsLen !== dbProducts.length) return false;
+  if (!shallowArrayEqual(cache.excludeIds, excludeList)) return false;
+  const { itemRefs, sigs } = cache;
+  for (let i = 0; i < dbProducts.length; i++) {
+    const p = dbProducts[i];
+    if (p !== itemRefs[i]) return false;
+    const s = sigs[i];
+    if (!p) {
+      if (s !== null) return false;
+      continue;
+    }
+    if (!s) return false;
+    if (
+      p.id !== s[0] ||
+      p.sku !== s[1] ||
+      p.status !== s[2] ||
+      p.updatedAt !== s[3] ||
+      p.sellPriceBdt !== s[4] ||
+      p.startingPrice !== s[5] ||
+      p.priceOnRequest !== s[6] ||
+      p.name !== s[7] ||
+      p.brand !== s[8] ||
+      p.range !== s[9] ||
+      p.inspiredType !== s[10] ||
+      p.isInspired !== s[11] ||
+      p.decantPrices !== s[12] ||
+      p.sellPrices !== s[13] ||
+      p.variants !== s[14] ||
+      (Array.isArray(p.variants) ? p.variants.length : -1) !== s[15]
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function buildMergedCatalogItems(dbProducts, excludeAdditionIds) {
   if (!Array.isArray(dbProducts) || dbProducts.length === 0) {
     return CACHED_ALL;
   }
-  const excludeSet = new Set(Array.isArray(excludeAdditionIds) ? excludeAdditionIds : []);
+  const excludeList = Array.isArray(excludeAdditionIds) ? excludeAdditionIds : [];
+  if (isMergedCacheValid(dbProducts, excludeList)) {
+    return MERGED_CACHE.items;
+  }
+  const excludeSet = new Set(excludeList);
   const overrideById = new Map();
   for (const p of dbProducts) {
     if (!p || !p.id) continue;
@@ -402,6 +508,19 @@ function buildMergedCatalogItems(dbProducts, excludeAdditionIds) {
       startingPrice: p.startingPrice || p.sellPriceBdt || p.sellPrices?.['6ml'] || null
     });
   }
+
+  const snap = captureDbProductSnapshot(dbProducts);
+  MERGED_CACHE = {
+    catalogVersion: CATALOG_VERSION,
+    mergedVersion: MERGED_VERSION,
+    dbProductsRef: dbProducts,
+    dbProductsLen: dbProducts.length,
+    excludeIds: excludeList.slice(),
+    itemRefs: snap.refs,
+    sigs: snap.sigs,
+    items: merged,
+    metaCounts: null
+  };
 
   return merged;
 }
@@ -615,41 +734,104 @@ function getProductById(id) {
   return null;
 }
 
-function getAllBrands() {
+function ensureBrandsAndAccordsCache() {
   if (!CACHED_PUBLIC) loadCatalogs();
+  if (CACHED_BRANDS && CACHED_ACCORDS_DETAILED && CACHED_ACCORDS_NAMES) return;
   const brands = new Set();
+  const counts = new Map();
   for (const item of CACHED_ALL) {
     if (item.brand) brands.add(item.brand);
     if (item.inspiredBy) brands.add(item.inspiredBy);
-  }
-  return Array.from(brands).sort();
-}
-
-function getAllAccords(options = {}) {
-  if (!CACHED_PUBLIC) loadCatalogs();
-  const counts = new Map();
-  for (const item of CACHED_ALL) {
     const rawAccords = item.stats?.accords || [];
     for (const a of rawAccords) {
       const name = a.name ? a.name.toLowerCase() : '';
       if (name) counts.set(name, (counts.get(name) || 0) + 1);
     }
   }
-  const sorted = Array.from(counts.entries())
+  CACHED_BRANDS = Array.from(brands).sort();
+  CACHED_ACCORDS_DETAILED = Array.from(counts.entries())
     .map(([rawName, count]) => {
       const formattedName = rawName.replace(/(?:^|\s|-)\b\w/g, c => c.toUpperCase());
       return { name: formattedName, raw: rawName, count };
     })
     .sort((a, b) => b.count - a.count);
+  CACHED_ACCORDS_NAMES = CACHED_ACCORDS_DETAILED.map(a => a.name);
+}
 
+function getAllBrands() {
+  ensureBrandsAndAccordsCache();
+  return CACHED_BRANDS.slice();
+}
+
+function getAllAccords(options = {}) {
+  ensureBrandsAndAccordsCache();
   if (options.detailed) {
-    return sorted;
+    return CACHED_ACCORDS_DETAILED.map(a => ({ ...a }));
   }
-  return sorted.map(a => a.name);
+  return CACHED_ACCORDS_NAMES.slice();
 }
 
 function getDetailedAccords() {
-  return getAllAccords({ detailed: true });
+  ensureBrandsAndAccordsCache();
+  return CACHED_ACCORDS_DETAILED.map(a => ({ ...a }));
+}
+
+function computeCatalogMetaCounts(pool) {
+  let expressions = 0;
+  let atelier = 0;
+  let curated = 0;
+  let bdInspired = 0;
+  let importedClone = 0;
+  let authenticOriginal = 0;
+  let inspiredAll = 0;
+  for (let i = 0; i < pool.length; i++) {
+    const item = pool[i];
+    const range = (item.range || '').toLowerCase();
+    if (range === 'expressions') expressions++;
+    else if (range === 'atelier') atelier++;
+    else if (range === 'curated') curated++;
+    const inspiredType = (item.inspiredType || 'none').toLowerCase();
+    if (inspiredType === 'bd_inspired') bdInspired++;
+    else if (inspiredType === 'imported_clone') importedClone++;
+    else if (inspiredType === 'none') authenticOriginal++;
+    if (item.isInspired) inspiredAll++;
+  }
+  return {
+    all: pool.length,
+    expressions,
+    atelier,
+    curated,
+    bdInspired,
+    importedClone,
+    authenticOriginal,
+    inspiredAll
+  };
+}
+
+function getCatalogMeta(options = {}) {
+  ensureBrandsAndAccordsCache();
+  const pool = buildMergedCatalogItems(options?.dbProducts, options?.excludeAdditionIds);
+  let counts;
+  if (pool === CACHED_ALL) {
+    if (!CACHED_BASE_META) {
+      CACHED_BASE_META = computeCatalogMetaCounts(CACHED_ALL);
+    }
+    counts = { ...CACHED_BASE_META };
+  } else if (MERGED_CACHE && MERGED_CACHE.items === pool && MERGED_CACHE.metaCounts) {
+    counts = { ...MERGED_CACHE.metaCounts };
+  } else {
+    const computed = computeCatalogMetaCounts(pool);
+    if (MERGED_CACHE && MERGED_CACHE.items === pool) {
+      MERGED_CACHE.metaCounts = computed;
+    }
+    counts = { ...computed };
+  }
+  return {
+    counts,
+    brands: CACHED_BRANDS.slice(),
+    accords: CACHED_ACCORDS_NAMES.slice(),
+    accordStats: CACHED_ACCORDS_DETAILED.map(a => ({ ...a }))
+  };
 }
 
 module.exports = {
@@ -660,5 +842,8 @@ module.exports = {
   getAllBrands,
   getAllAccords,
   getDetailedAccords,
+  getCatalogMeta,
+  buildMergedCatalogItems,
+  invalidateCatalogCache,
   resolveCatalogVariants
 };
