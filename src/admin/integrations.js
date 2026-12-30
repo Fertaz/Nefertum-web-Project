@@ -6,6 +6,45 @@ let catFilter = 'all';
 let query = '';
 let merchantCfg = { bkash: '01712-345678', nagad: '01912-876543' };
 let onAuthBound = null;
+let isRestrictedView = null;
+let gridEl = null;
+let emptyEl = null;
+let qInputEl = null;
+let chipButtons = [];
+let cardEntries = [];
+
+function buildSearchText(item) {
+  return `${item.name} ${item.cat} ${item.desc}`.toLowerCase();
+}
+
+function applyFilter() {
+  for (let i = 0; i < chipButtons.length; i++) {
+    const btn = chipButtons[i];
+    const active = (btn.dataset.intCat || 'all') === catFilter ? 'true' : 'false';
+    if (btn.getAttribute('aria-pressed') !== active) {
+      btn.setAttribute('aria-pressed', active);
+    }
+  }
+
+  const q = query.trim().toLowerCase();
+  let visibleCount = 0;
+  for (let i = 0; i < cardEntries.length; i++) {
+    const entry = cardEntries[i];
+    const matches = (catFilter === 'all' || entry.cat === catFilter) &&
+      (!q || entry.searchText.includes(q));
+    if (entry.el.hidden === matches) {
+      entry.el.hidden = !matches;
+    }
+    if (matches) visibleCount += 1;
+  }
+
+  if (emptyEl) {
+    const showEmpty = visibleCount === 0;
+    if (emptyEl.hidden === showEmpty) {
+      emptyEl.hidden = !showEmpty;
+    }
+  }
+}
 
 async function fetchConfig() {
   try {
@@ -81,18 +120,40 @@ function render() {
   const { escapeHtml, iconSvg, openModal, emptyState } = A;
 
   if (window.__adminAuthenticated && window.__adminRole === 'worker') {
+    isRestrictedView = true;
+    gridEl = null;
+    emptyEl = null;
+    qInputEl = null;
+    chipButtons = [];
+    cardEntries = [];
     root.innerHTML = `<div class="card"><div class="empty">${iconSvg('alert')}<b>Integrations Restricted</b><span>Only Administrators can inspect platform integrations.</span><a class="btn btn--primary" href="#/orders">Go to Orders</a></div></div>`;
     return;
   }
 
   const list = getIntegrations(A);
-  const q = query.trim().toLowerCase();
-  const filtered = list.filter(item => {
-    if (catFilter !== 'all' && item.cat !== catFilter) return false;
-    if (!q) return true;
-    return `${item.name} ${item.cat} ${item.desc}`.toLowerCase().includes(q);
-  });
+  const canPatch = !isRestrictedView && gridEl && root.contains(gridEl) &&
+    cardEntries.length === list.length &&
+    cardEntries.every((entry, idx) => entry.id === list[idx].id);
 
+  if (canPatch) {
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      const entry = cardEntries[i];
+      entry.item = item;
+      entry.cat = item.cat;
+      entry.searchText = buildSearchText(item);
+      if (entry.descEl && entry.descEl.textContent !== item.desc) {
+        entry.descEl.textContent = item.desc;
+      }
+    }
+    if (qInputEl && document.activeElement !== qInputEl && qInputEl.value !== query) {
+      qInputEl.value = query;
+    }
+    applyFilter();
+    return;
+  }
+
+  isRestrictedView = false;
   root.innerHTML = `
     <article class="card int-head">
       <div class="int-head__main">
@@ -122,8 +183,8 @@ function render() {
     </div>
 
     <div class="int-grid">
-      ${filtered.length ? filtered.map(item => `
-        <article class="card int-card">
+      ${list.map(item => `
+        <article class="card int-card" data-int-card="${escapeHtml(item.id)}">
           <div class="int-card__top">
             <span class="int-logo" style="--h:${item.hue}">${escapeHtml(item.abbr)}</span>
             <div class="int-card__name">
@@ -137,49 +198,67 @@ function render() {
             <button type="button" class="btn btn--sm" data-int-inspect="${escapeHtml(item.id)}">Inspect</button>
           </div>
         </article>
-      `).join('') : `<div class="int-empty">${emptyState('No integrations match', 'Clear filters to view all Nefertum integrations.', 'plug')}</div>`}
+      `).join('')}
+      <div class="int-empty" hidden>${emptyState('No integrations match', 'Clear filters to view all Nefertum integrations.', 'plug')}</div>
     </div>
   `;
 
-  root.querySelectorAll('[data-int-cat]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      catFilter = btn.dataset.intCat || 'all';
-      render();
-    });
+  const chipsEl = root.querySelector('.int-bar .chips');
+  chipButtons = chipsEl ? Array.from(chipsEl.querySelectorAll('[data-int-cat]')) : [];
+  qInputEl = root.querySelector('[data-int-q]');
+  gridEl = root.querySelector('.int-grid');
+  emptyEl = gridEl ? gridEl.querySelector('.int-empty') : null;
+
+  const cardEls = gridEl ? gridEl.querySelectorAll('[data-int-card]') : [];
+  cardEntries = list.map((item, idx) => {
+    const el = cardEls[idx];
+    return {
+      id: item.id,
+      cat: item.cat,
+      item,
+      el,
+      descEl: el ? el.querySelector('.int-card__desc') : null,
+      searchText: buildSearchText(item)
+    };
   });
 
-  const qInput = root.querySelector('[data-int-q]');
-  qInput?.addEventListener('input', () => {
-    query = qInput.value;
-    const pos = qInput.selectionStart;
-    render();
-    const nextQ = root.querySelector('[data-int-q]');
-    if (nextQ) {
-      nextQ.focus();
-      if (pos != null) nextQ.setSelectionRange(pos, pos);
-    }
+  applyFilter();
+
+  chipsEl?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-int-cat]');
+    if (!btn || !chipsEl.contains(btn)) return;
+    const nextCat = btn.dataset.intCat || 'all';
+    if (nextCat === catFilter) return;
+    catFilter = nextCat;
+    applyFilter();
   });
 
-  root.querySelectorAll('[data-int-inspect]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const item = list.find(x => x.id === btn.dataset.intInspect);
-      if (!item) return;
-      openModal({
-        title: item.name,
-        body: `
-          <div class="int-cx">
-            <p class="int-cx__lead">${escapeHtml(item.desc)}</p>
-            <div class="int-cx__perms">
-              <b>Active Runtime Status</b>
-              <ul>
-                <li><span class="int-tick">${iconSvg('check')}</span><span>${escapeHtml(item.detail)}</span></li>
-                <li><span class="int-tick">${iconSvg('check')}</span><span>Category: ${escapeHtml(item.cat)}</span></li>
-              </ul>
-            </div>
+  qInputEl?.addEventListener('input', () => {
+    query = qInputEl.value;
+    applyFilter();
+  });
+
+  gridEl?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-int-inspect]');
+    if (!btn || !gridEl.contains(btn)) return;
+    const entry = cardEntries.find(x => x.id === btn.dataset.intInspect);
+    const item = entry?.item;
+    if (!item) return;
+    openModal({
+      title: item.name,
+      body: `
+        <div class="int-cx">
+          <p class="int-cx__lead">${escapeHtml(item.desc)}</p>
+          <div class="int-cx__perms">
+            <b>Active Runtime Status</b>
+            <ul>
+              <li><span class="int-tick">${iconSvg('check')}</span><span>${escapeHtml(item.detail)}</span></li>
+              <li><span class="int-tick">${iconSvg('check')}</span><span>Category: ${escapeHtml(item.cat)}</span></li>
+            </ul>
           </div>
-        `,
-        foot: `<button class="btn btn--primary" type="button" data-dismiss>Done</button>`
-      });
+        </div>
+      `,
+      foot: `<button class="btn btn--primary" type="button" data-dismiss>Done</button>`
     });
   });
 }
