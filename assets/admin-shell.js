@@ -140,7 +140,9 @@ import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
     async function syncNefertumStore() {
   window.syncNefertumStore = syncNefertumStore;
   if (!window.$ || !window.__adminAuthenticated) return;
+  if (window.__nefertumSyncPromise) return window.__nefertumSyncPromise;
   const role = window.__adminRole || 'worker';
+  const run = (async () => {
   const changedKeys = [];
   try {
     const tasks = [
@@ -183,6 +185,7 @@ import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
           if (ordRes.ok) {
             const ordData = await ordRes.json();
             const apiOrders = Array.isArray(ordData.orders) ? ordData.orders : [];
+            window.__nefertumRawOrders = apiOrders;
             window.$.orders = apiOrders.map(ord => {
               const pd = ord.paymentDetails || {};
               const status = normalizeStatusLocal(ord.status || 'pending');
@@ -223,6 +226,7 @@ import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
           if (cmRes.ok) {
             const cmData = await cmRes.json();
             const comms = Array.isArray(cmData.commissions) ? cmData.commissions : [];
+            window.__nefertumRawCommissions = comms;
             const cols = [
               { id: 'submitted', name: 'Submitted', cards: [] },
               { id: 'consulting', name: 'Consulting', cards: [] },
@@ -286,13 +290,19 @@ import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
     }
 
     await Promise.all(tasks);
+    window.__nefertumStoreSyncedAt = Date.now();
     // Emit all dirty keys in one synchronous tick so notifyStore() coalesces them into a single microtask flush
     for (const key of changedKeys) {
       window.notifyStore?.(key);
     }
   } catch (e) {
     console.warn('Nefertum sync error:', e);
+  } finally {
+    window.__nefertumSyncPromise = null;
   }
+  })();
+  window.__nefertumSyncPromise = run;
+  return run;
 }
 
 // Expose for post-authentication sync (called by applyRolePermissions)
@@ -404,7 +414,7 @@ if (typeof BroadcastChannel !== 'undefined') {
           // Restrict to: Orders, Products (Stock), Messages (Customer chat)
           // Barred from: Settings, User management, Analytics, Automations, Dashboard
           const restrictedRoutes = ['dashboard', 'analytics', 'automations', 'customers', 'settings', 'email', 'integrations'];
-          
+
           restrictedRoutes.forEach(route => {
             const tab = document.querySelector(`.tab[data-route="${route}"]`);
             if (tab) tab.style.display = 'none';
