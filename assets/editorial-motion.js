@@ -30,6 +30,22 @@ function prefersReducedMotion() {
   );
 }
 
+function isOverlayHash() {
+  const h = window.location.hash || '';
+  return h.startsWith('#/explore') || h.startsWith('#/product/');
+}
+
+function isOverlayCoveringStorefront() {
+  return Boolean(
+    document.getElementById('nf-explore-overlay')?.classList.contains('is-active') ||
+    document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')
+  );
+}
+
+function isStorefrontPaused() {
+  return Boolean(document.hidden || isOverlayCoveringStorefront());
+}
+
 function isAutostart() {
   try {
     return new URLSearchParams(window.location.search).get('autostart') === '1';
@@ -236,18 +252,41 @@ function initHeroMotion() {
   if (!hero || !heroMedia || !heroImg || prefersReducedMotion()) return;
 
   const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const POINTER_LERP = 0.22;
+  const POINTER_EPSILON = 0.3;
+  const POINTER_MAX_TAIL_FRAMES = 14;
   let targetX = 0;
   let targetY = 0;
   let curX = 0;
   let curY = 0;
+  let tailFrames = 0;
   let pointerRaf = 0;
 
+  const cancelPointerRaf = () => {
+    if (pointerRaf) {
+      cancelAnimationFrame(pointerRaf);
+      pointerRaf = 0;
+    }
+  };
+
   const tickPointer = () => {
-    curX = lerp(curX, targetX, 0.08);
-    curY = lerp(curY, targetY, 0.08);
+    if (isStorefrontPaused() || prefersReducedMotion()) {
+      pointerRaf = 0;
+      return;
+    }
+    tailFrames++;
+    curX = lerp(curX, targetX, POINTER_LERP);
+    curY = lerp(curY, targetY, POINTER_LERP);
+    const settled =
+      tailFrames >= POINTER_MAX_TAIL_FRAMES ||
+      (Math.abs(curX - targetX) <= POINTER_EPSILON && Math.abs(curY - targetY) <= POINTER_EPSILON);
+    if (settled) {
+      curX = targetX;
+      curY = targetY;
+    }
     const baseScale = parseFloat(heroImg.dataset.baseScale || '1.04');
     heroImg.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(${baseScale.toFixed(4)})`;
-    if (Math.abs(curX - targetX) > 0.05 || Math.abs(curY - targetY) > 0.05) {
+    if (!settled) {
       pointerRaf = requestAnimationFrame(tickPointer);
     } else {
       pointerRaf = 0;
@@ -259,16 +298,29 @@ function initHeroMotion() {
 
   if (finePointer) {
     hero.addEventListener('pointermove', e => {
+      if (isStorefrontPaused() || prefersReducedMotion()) {
+        cancelPointerRaf();
+        return;
+      }
       const r = hero.getBoundingClientRect();
       targetX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * -14;
       targetY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * -9;
+      tailFrames = 0;
       heroMedia.dataset.pointerActive = '1';
       if (!pointerRaf) pointerRaf = requestAnimationFrame(tickPointer);
     });
     hero.addEventListener('pointerleave', () => {
+      if (isStorefrontPaused() || prefersReducedMotion()) {
+        cancelPointerRaf();
+        return;
+      }
       targetX = 0;
       targetY = 0;
+      tailFrames = 0;
       if (!pointerRaf) pointerRaf = requestAnimationFrame(tickPointer);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelPointerRaf();
     });
   }
 
@@ -424,6 +476,7 @@ function initScrollReveals() {
       try { observer.unobserve(el); } catch (_) {}
     }
   };
+
 
   let io = null;
   try {
@@ -948,6 +1001,7 @@ export function initEditorialMotion() {
 
     const runAll = () => {
       scheduled = false;
+      if (isStorefrontPaused()) return;
       const scrollY = window.scrollY || window.pageYOffset || 0;
       // Phase 1: refresh viewport + cached document coordinates only when geometry changes
       if (geometryDirty) {
@@ -972,10 +1026,9 @@ export function initEditorialMotion() {
       }
     };
     const schedule = () => {
-      if (!scheduled) {
-        scheduled = true;
-        requestAnimationFrame(runAll);
-      }
+      if (scheduled || isStorefrontPaused() || isOverlayHash()) return;
+      scheduled = true;
+      requestAnimationFrame(runAll);
     };
     const scheduleRemeasure = () => {
       geometryDirty = true;
