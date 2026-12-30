@@ -18,6 +18,9 @@ let searchTimer = null;
 let fetchAbort = null;
 let isFetching = false;
 let activeView = false;
+let bulkBusy = false;
+let renderCount = 0;
+
 
 function mapApiOrder(ord, A) {
   const normStatus = A.normalizeOrderStatus(ord.status || 'pending');
@@ -141,7 +144,8 @@ async function fetchOrders(force = false) {
   }
 }
 
-async function transitionOrder(orderId, nextStatus) {
+async function transitionOrder(orderId, nextStatus, { skipRefresh = false, silent = false } = {}) {
+
   const A = api();
   try {
     const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/status`, {
@@ -151,15 +155,25 @@ async function transitionOrder(orderId, nextStatus) {
     });
     const out = await res.json().catch(() => ({}));
     if (!res.ok) {
-      A?.toast(out.error || 'Failed to update order status', { ico: 'alert' });
+      if (!silent) {
+        A?.toast(out.error || 'Failed to update order status', { ico: 'alert' });
+      }
       return false;
     }
-    A?.toast(`Order ${orderId} marked ${nextStatus.toUpperCase()}.`, { ico: 'check' });
-    await fetchOrders(true);
-    window.loadLiveOrdersLedger?.(false);
+    const existing = rawApiOrders.find(o => o.orderRef === orderId || o.id === orderId);
+    if (existing) existing.status = A?.normalizeOrderStatus ? A.normalizeOrderStatus(nextStatus) : nextStatus;
+    if (!silent) {
+      A?.toast(`Order ${orderId} marked ${nextStatus.toUpperCase()}.`, { ico: 'check' });
+    }
+    if (!skipRefresh) {
+      await fetchOrders(true);
+      window.loadLiveOrdersLedger?.(false);
+    }
     return true;
   } catch (_) {
-    A?.toast('Network error updating order status', { ico: 'alert' });
+    if (!silent) {
+      A?.toast('Network error updating order status', { ico: 'alert' });
+    }
     return false;
   }
 }
@@ -279,7 +293,9 @@ function ensureShell() {
   if (!root || shellReady) return;
   const A = api();
   if (!A) return;
+  renderCount += 1;
   const { escapeHtml, iconSvg, CANONICAL_STATUSES, STATUS_META, exportCsv, csvEscape } = A;
+
 
   root.innerHTML = `
     <div class="statbar">
@@ -396,6 +412,7 @@ function ensureShell() {
 
   root.querySelector('[data-ord-refresh]')?.addEventListener('click', () => {
     fetchOrders(true);
+
   });
 
   root.querySelector('[data-export]')?.addEventListener('click', () => {
@@ -473,19 +490,43 @@ function ensureShell() {
 
   els.bulkHost?.addEventListener('click', async (e) => {
     if (e.target.closest('[data-bulk-clear]')) {
+      if (bulkBusy) return;
       selectedIds.clear();
       updateList();
       return;
     }
     const statusBtn = e.target.closest('[data-bulk-status]');
-    if (!statusBtn) return;
+    if (!statusBtn || bulkBusy || selectedIds.size === 0) return;
     const nextStatus = statusBtn.dataset.bulkStatus;
     const ids = Array.from(selectedIds);
-    for (const oid of ids) {
-      await transitionOrder(oid, nextStatus);
+    const A = api();
+    bulkBusy = true;
+    els.bulkHost.querySelectorAll('[data-bulk-status], [data-bulk-clear]').forEach(el => { el.disabled = true; });
+    let okCount = 0;
+    let failCount = 0;
+    try {
+      for (const oid of ids) {
+        const ok = await transitionOrder(oid, nextStatus, { skipRefresh: true, silent: true });
+        if (ok) okCount += 1;
+        else failCount += 1;
+      }
+    } finally {
+      bulkBusy = false;
+      selectedIds.clear();
+      if (okCount > 0) {
+        await fetchOrders(true);
+        window.loadLiveOrdersLedger?.(false);
+      } else {
+        updateList();
+      }
+      if (failCount === 0) {
+        A?.toast(`Updated ${okCount} order${okCount === 1 ? '' : 's'} to ${nextStatus.toUpperCase()}.`, { ico: 'check' });
+      } else if (okCount > 0) {
+        A?.toast(`Updated ${okCount}/${ids.length} orders to ${nextStatus.toUpperCase()}; ${failCount} failed.`, { ico: 'alert' });
+      } else {
+        A?.toast(`Failed to update ${failCount} order${failCount === 1 ? '' : 's'}.`, { ico: 'alert' });
+      }
     }
-    selectedIds.clear();
-    updateList();
   });
 
   shellReady = true;
