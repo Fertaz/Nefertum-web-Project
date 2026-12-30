@@ -10,6 +10,14 @@ try {
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const DB_TEMP_FILE = path.join(DATA_DIR, 'db.json.tmp');
+const DB_WAL_FILE = path.join(DATA_DIR, 'db.wal');
+
+const WAL_VERSION = 1;
+const WAL_COMPACT_OPS = 250;
+const WAL_COMPACT_BYTES = 2 * 1024 * 1024; // 2 MiB
+const WAL_OPEN_BRACE = Buffer.from('{', 'utf8');
+const WAL_CLOSE_BRACE = Buffer.from('}', 'utf8');
+const WAL_COMMA = Buffer.from(',', 'utf8');
 
 const PBKDF2_ITERATIONS = 100000;
 const LEGACY_ITERATIONS = 1000;
@@ -182,6 +190,13 @@ const DEFAULT_DB = {
 };
 
 let db = null;
+let walFd = null;
+let walOpsCount = 0;
+let walByteSize = 0;
+let walHasHeaderOnDisk = false;
+const walDirtySections = new Set();
+const sectionCache = new Map();
+let lastDbFingerprint = null;
 
 function ensureBootstrapUsers(targetDb) {
   if (!Array.isArray(targetDb.users)) targetDb.users = [];
@@ -412,8 +427,11 @@ function loadDb() {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
     if (fs.existsSync(DB_FILE)) {
-      const content = fs.readFileSync(DB_FILE, 'utf8');
-      db = JSON.parse(content);
+      unlinkQuietSync(DB_TEMP_FILE);
+      const rawBytes = fs.readFileSync(DB_FILE);
+      const baseSha256 = computeSha256Hex(rawBytes);
+      const fileFingerprint = getStatFingerprint(DB_FILE, baseSha256);
+      db = JSON.parse(rawBytes.toString('utf8'));
       const usersSeeded = ensureBootstrapUsers(db);
       if (!Array.isArray(db.products)) db.products = [];
       const stockInitialized = ensureCatalogStockInitialized(db);
@@ -453,20 +471,30 @@ function loadDb() {
       if (!db.sessions) db.sessions = {};
       if (!Array.isArray(db.newsletter)) db.newsletter = [];
       if (!Array.isArray(db.commissions)) db.commissions = [];
+      lastDbFingerprint = fileFingerprint;
+      sectionCache.clear();
+      const walState = replayWalIfValid(db, fileFingerprint);
       // Evict expired sessions on load
       evictExpiredAndCapSessions(db.sessions, Date.now(), { force: true });
       notifyProductsMutated();
-      if (usersSeeded || stockInitialized) {
-        saveDb();
+      if (usersSeeded || stockInitialized || walState.needsCompact) {
+        checkpointDb(null);
       }
     } else {
       db = JSON.parse(JSON.stringify(DEFAULT_DB));
       ensureBootstrapUsers(db);
       ensureCatalogStockInitialized(db);
-      saveDb();
+      checkpointDb(null);
     }
   } catch (err) {
     console.error('Failed to load DB, falling back to in-memory default:', err);
+    closeWalFd();
+    lastDbFingerprint = null;
+    sectionCache.clear();
+    walOpsCount = 0;
+    walByteSize = 0;
+    walHasHeaderOnDisk = false;
+    walDirtySections.clear();
     db = JSON.parse(JSON.stringify(DEFAULT_DB));
     ensureBootstrapUsers(db);
     ensureCatalogStockInitialized(db);
@@ -483,34 +511,462 @@ function sleepSyncBrief(ms) {
   }
 }
 
-function saveDb() {
-  if (!db) return false;
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+function isTransientFsError(err) {
+  return Boolean(err && (err.code === 'EPERM' || err.code === 'EBUSY' || err.code === 'EACCES'));
+}
+
+function retryFsSync(fn, maxRetries = 10, delayMs = 20) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return fn();
+    } catch (fsErr) {
+      if (isTransientFsError(fsErr) && attempt < maxRetries) {
+        sleepSyncBrief(delayMs);
+        continue;
+      }
+      throw fsErr;
     }
-    // Atomic disk write: write to temp file then rename to avoid partial writes or corruption
-    const payload = JSON.stringify(db);
-    const maxRetries = 10;
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+  }
+}
+
+function closeWalFd() {
+  if (walFd !== null) {
+    const fd = walFd;
+    walFd = null;
+    try {
+      fs.closeSync(fd);
+    } catch (_) {}
+  }
+}
+
+function unlinkQuietSync(filePath) {
+  try {
+    retryFsSync(() => fs.unlinkSync(filePath), 5, 10);
+  } catch (err) {
+    if (err && (err.code === 'ENOENT' || err.code === 'EISDIR' || err.code === 'EPERM' || err.code === 'EBUSY' || err.code === 'EACCES')) {
+      return;
+    }
+    try { fs.unlinkSync(filePath); } catch (_) {}
+  }
+}
+
+function computeSha256Hex(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function getStatFingerprint(filePath, sha256Hex) {
+  const st = fs.statSync(filePath, { bigint: true });
+  return {
+    baseSha256: sha256Hex,
+    baseSize: st.size.toString(),
+    baseIno: st.ino.toString(),
+    baseMtimeNs: st.mtimeNs.toString()
+  };
+}
+
+function fingerprintsMatch(a, b) {
+  if (!a || !b) return false;
+  return (
+    a.baseSha256 === b.baseSha256 &&
+    String(a.baseSize) === String(b.baseSize) &&
+    String(a.baseIno) === String(b.baseIno) &&
+    String(a.baseMtimeNs) === String(b.baseMtimeNs)
+  );
+}
+
+function resetWalState({ unlinkFile = false } = {}) {
+  closeWalFd();
+  walOpsCount = 0;
+  walByteSize = 0;
+  walHasHeaderOnDisk = false;
+  walDirtySections.clear();
+  if (unlinkFile) {
+    unlinkQuietSync(DB_WAL_FILE);
+  }
+}
+
+function applyStockDelta(targetDb, delta) {
+  if (!delta || typeof delta !== 'object' || Array.isArray(delta)) return;
+  if (!targetDb.stock || typeof targetDb.stock !== 'object' || Array.isArray(targetDb.stock)) {
+    targetDb.stock = {};
+  }
+  for (const [skuId, qty] of Object.entries(delta)) {
+    if (isReservedProtoKey(skuId)) continue;
+    const n = Number(qty);
+    if (Number.isFinite(n) && n >= 0) {
+      targetDb.stock[skuId] = Math.round(n);
+    }
+  }
+  walDirtySections.add('stock');
+}
+
+function applyWalRecord(targetDb, rec) {
+  if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return false;
+  switch (rec.op) {
+    case 'session.set': {
+      if (typeof rec.token !== 'string' || !rec.token || isReservedProtoKey(rec.token)) return false;
+      if (!rec.data || typeof rec.data !== 'object' || Array.isArray(rec.data)) return false;
+      if (!targetDb.sessions || typeof targetDb.sessions !== 'object' || Array.isArray(targetDb.sessions)) {
+        targetDb.sessions = {};
+      }
+      targetDb.sessions[rec.token] = rec.data;
+      walDirtySections.add('sessions');
+      return true;
+    }
+    case 'session.del': {
+      if (!Array.isArray(rec.tokens)) return false;
+      if (targetDb.sessions && typeof targetDb.sessions === 'object') {
+        for (const tok of rec.tokens) {
+          if (typeof tok === 'string' && !isReservedProtoKey(tok)) {
+            delete targetDb.sessions[tok];
+          }
+        }
+      }
+      walDirtySections.add('sessions');
+      return true;
+    }
+    case 'order.create': {
+      if (!rec.order || typeof rec.order !== 'object' || Array.isArray(rec.order)) return false;
+      if (!Array.isArray(targetDb.orders)) targetDb.orders = [];
+      const oid = rec.order.orderId || rec.order.id;
+      if (!oid || !targetDb.orders.some(o => o && (o.orderId === oid || o.id === oid))) {
+        targetDb.orders.unshift(rec.order);
+      }
+      walDirtySections.add('orders');
+      if (rec.stockDelta) applyStockDelta(targetDb, rec.stockDelta);
+      return true;
+    }
+    case 'order.update': {
+      if (typeof rec.orderId !== 'string' || !rec.orderId) return false;
+      if (Array.isArray(targetDb.orders)) {
+        const order = targetDb.orders.find(o => o && (o.orderId === rec.orderId || o.id === rec.orderId));
+        if (order) {
+          if (typeof rec.status === 'string') order.status = rec.status;
+          if (typeof rec.updatedAt === 'string') order.updatedAt = rec.updatedAt;
+          if (rec.stockRestored === true) {
+            order.stockRestored = true;
+            if (typeof rec.stockRestoredAt === 'string') order.stockRestoredAt = rec.stockRestoredAt;
+          } else if (rec.stockRestored === false) {
+            order.stockRestored = false;
+            delete order.stockRestoredAt;
+          }
+        }
+      }
+      walDirtySections.add('orders');
+      if (rec.stockDelta) applyStockDelta(targetDb, rec.stockDelta);
+      return true;
+    }
+    case 'chat.add': {
+      if (!rec.message || typeof rec.message !== 'object' || Array.isArray(rec.message)) return false;
+      if (!Array.isArray(targetDb.chats)) targetDb.chats = [];
+      const mid = rec.message.id;
+      if (!mid || !targetDb.chats.some(c => c && c.id === mid)) {
+        targetDb.chats.push(rec.message);
+      }
+      walDirtySections.add('chats');
+      return true;
+    }
+    case 'review.add': {
+      if (!rec.review || typeof rec.review !== 'object' || Array.isArray(rec.review)) return false;
+      if (!Array.isArray(targetDb.reviews)) targetDb.reviews = [];
+      const rid = rec.review.id;
+      if (!rid || !targetDb.reviews.some(r => r && r.id === rid)) {
+        targetDb.reviews.unshift(rec.review);
+      }
+      walDirtySections.add('reviews');
+      return true;
+    }
+    case 'review.del': {
+      if (typeof rec.id !== 'string' || !rec.id) return false;
+      if (Array.isArray(targetDb.reviews)) {
+        const idx = targetDb.reviews.findIndex(r => r && r.id === rec.id);
+        if (idx !== -1) targetDb.reviews.splice(idx, 1);
+      }
+      walDirtySections.add('reviews');
+      return true;
+    }
+    case 'newsletter.add': {
+      if (!rec.subscriber || typeof rec.subscriber !== 'object' || Array.isArray(rec.subscriber)) return false;
+      if (!Array.isArray(targetDb.newsletter)) targetDb.newsletter = [];
+      const sid = rec.subscriber.id;
+      const semail = String(rec.subscriber.email || '').toLowerCase();
+      if (!targetDb.newsletter.some(n => n && ((sid && n.id === sid) || (semail && String(n.email || '').toLowerCase() === semail)))) {
+        targetDb.newsletter.unshift(rec.subscriber);
+      }
+      walDirtySections.add('newsletter');
+      return true;
+    }
+    case 'commission.add': {
+      if (!rec.commission || typeof rec.commission !== 'object' || Array.isArray(rec.commission)) return false;
+      if (!Array.isArray(targetDb.commissions)) targetDb.commissions = [];
+      const cid = rec.commission.id;
+      if (!cid || !targetDb.commissions.some(c => c && c.id === cid)) {
+        targetDb.commissions.unshift(rec.commission);
+      }
+      walDirtySections.add('commissions');
+      return true;
+    }
+    case 'commission.status': {
+      if (typeof rec.id !== 'string' || !rec.id) return false;
+      if (Array.isArray(targetDb.commissions)) {
+        const comm = targetDb.commissions.find(c => c && c.id === rec.id);
+        if (comm) {
+          if (typeof rec.status === 'string') comm.status = rec.status;
+          if (typeof rec.updatedAt === 'string') comm.updatedAt = rec.updatedAt;
+        }
+      }
+      walDirtySections.add('commissions');
+      return true;
+    }
+    case 'stock.set': {
+      if (typeof rec.skuId !== 'string' || !rec.skuId || isReservedProtoKey(rec.skuId)) return false;
+      const n = Number(rec.qty);
+      if (!Number.isFinite(n) || n < 0) return false;
+      if (!targetDb.stock || typeof targetDb.stock !== 'object' || Array.isArray(targetDb.stock)) {
+        targetDb.stock = {};
+      }
+      targetDb.stock[rec.skuId] = Math.round(n);
+      walDirtySections.add('stock');
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
+function replayWalIfValid(targetDb, fileFingerprint) {
+  resetWalState({ unlinkFile: false });
+  if (!fs.existsSync(DB_WAL_FILE)) {
+    return { replayed: 0, skipped: 0, needsCompact: false };
+  }
+  try {
+    let rawBuf;
+    try {
+      rawBuf = fs.readFileSync(DB_WAL_FILE);
+    } catch (readErr) {
+      console.warn('[Nefertum] Unreadable db.wal, recovering from db.json:', readErr.message);
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    if (!rawBuf.length) {
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    const text = rawBuf.toString('utf8');
+    const endsWithNewline = text.endsWith('\n');
+    const rawLines = text.split('\n');
+    const lines = [];
+    for (let i = 0; i < rawLines.length; i++) {
+      const trimmed = rawLines[i].trim();
+      if (trimmed) lines.push({ line: trimmed, isLast: i === rawLines.length - 1 });
+    }
+    if (!lines.length) {
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    let header;
+    try {
+      header = JSON.parse(lines[0].line);
+    } catch (hdrErr) {
+      console.warn('[Nefertum] Corrupt/truncated db.wal header, recovering from db.json:', hdrErr.message);
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    if (!header || header.op !== 'header' || header.v !== WAL_VERSION || !fingerprintsMatch(header, fileFingerprint)) {
+      // External modification or snapshot restore of db.json detected — discard stale WAL
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    let replayed = 0;
+    let skipped = 0;
+    let needsCompact = !endsWithNewline;
+    for (let i = 1; i < lines.length; i++) {
+      const entry = lines[i];
+      const isFinalEntry = i === lines.length - 1;
+      let rec;
       try {
-        fs.writeFileSync(DB_TEMP_FILE, payload, 'utf8');
-        fs.renameSync(DB_TEMP_FILE, DB_FILE);
-        return true;
+        rec = JSON.parse(entry.line);
+      } catch (_) {
+        skipped++;
+        needsCompact = true;
+        if (isFinalEntry && !endsWithNewline) {
+          // Tolerate torn final line from abrupt power loss mid-append
+          break;
+        }
+        // Skip corrupt mid-file JSONL line and continue replaying valid subsequent records
+        continue;
+      }
+      if (!applyWalRecord(targetDb, rec)) {
+        skipped++;
+        needsCompact = true;
+        continue;
+      }
+      replayed++;
+    }
+    if (skipped > 0) {
+      console.warn(`[Nefertum] Skipped ${skipped} corrupt/invalid db.wal record(s); compacting clean snapshot.`);
+    }
+    walHasHeaderOnDisk = true;
+    walOpsCount = replayed;
+    walByteSize = rawBuf.length;
+    if (walOpsCount >= WAL_COMPACT_OPS || walByteSize >= WAL_COMPACT_BYTES) {
+      needsCompact = true;
+    }
+    return { replayed, skipped, needsCompact };
+  } catch (err) {
+    console.warn('[Nefertum] Unexpected db.wal replay error, recovering from db.json:', err.message);
+    resetWalState({ unlinkFile: true });
+    return { replayed: 0, skipped: 0, needsCompact: false };
+  }
+}
+
+function ensureWalOpen() {
+  if (walFd !== null) return true;
+  if (!lastDbFingerprint) return false;
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (walHasHeaderOnDisk && fs.existsSync(DB_WAL_FILE)) {
+    walFd = fs.openSync(DB_WAL_FILE, 'a');
+    return true;
+  }
+  const headerBuf = Buffer.from(JSON.stringify({
+    op: 'header',
+    v: WAL_VERSION,
+    ...lastDbFingerprint
+  }) + '\n', 'utf8');
+  const fd = fs.openSync(DB_WAL_FILE, 'w');
+  try {
+    fs.writeSync(fd, headerBuf, 0, headerBuf.length);
+    fs.fsyncSync(fd);
+    walFd = fd;
+    walHasHeaderOnDisk = true;
+    walOpsCount = 0;
+    walByteSize = headerBuf.length;
+    walDirtySections.clear();
+    return true;
+  } catch (err) {
+    try { fs.closeSync(fd); } catch (_) {}
+    throw err;
+  }
+}
+
+function appendWal(record, sections) {
+  if (!db) return false;
+  if (!lastDbFingerprint) {
+    return checkpointDb(null);
+  }
+  try {
+    const lineBuf = Buffer.from(JSON.stringify(record) + '\n', 'utf8');
+    let wrote = false;
+    for (let attempt = 0; attempt <= 5; attempt++) {
+      try {
+        if (!ensureWalOpen()) {
+          return checkpointDb(null);
+        }
+        fs.writeSync(walFd, lineBuf, 0, lineBuf.length);
+        fs.fsyncSync(walFd);
+        wrote = true;
+        break;
       } catch (fsErr) {
-        const isTransient = fsErr && (fsErr.code === 'EPERM' || fsErr.code === 'EBUSY' || fsErr.code === 'EACCES');
-        if (isTransient && attempt < maxRetries) {
-          sleepSyncBrief(20);
+        closeWalFd();
+        if (isTransientFsError(fsErr) && attempt < 5) {
+          sleepSyncBrief(15);
           continue;
         }
         throw fsErr;
       }
     }
+    if (!wrote) return false;
+    walOpsCount++;
+    walByteSize += lineBuf.length;
+    if (Array.isArray(sections)) {
+      for (const s of sections) {
+        walDirtySections.add(s);
+        sectionCache.delete(s);
+      }
+    }
+    if (walOpsCount >= WAL_COMPACT_OPS || walByteSize >= WAL_COMPACT_BYTES) {
+      checkpointDb([...walDirtySections]);
+    }
+    return true;
+  } catch (err) {
+    console.warn('[Nefertum] WAL append failed, falling back to atomic snapshot checkpoint:', err.message);
+    resetWalState({ unlinkFile: true });
+    return checkpointDb(null);
+  }
+}
+
+function checkpointDb(dirtySections = null) {
+  if (!db) return false;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const keys = Object.keys(db);
+    const fullRebuild = !Array.isArray(dirtySections);
+    const dirtySet = fullRebuild ? null : new Set(dirtySections);
+    if (fullRebuild) {
+      sectionCache.clear();
+    } else {
+      const keySet = new Set(keys);
+      for (const cachedKey of Array.from(sectionCache.keys())) {
+        if (!keySet.has(cachedKey)) sectionCache.delete(cachedKey);
+      }
+    }
+
+    const buffers = new Array(keys.length);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      let buf = sectionCache.get(k);
+      if (!buf || fullRebuild || dirtySet.has(k) || walDirtySections.has(k)) {
+        const serializedVal = JSON.stringify(db[k]);
+        buf = Buffer.from(`${JSON.stringify(k)}:${serializedVal === undefined ? 'null' : serializedVal}`, 'utf8');
+        sectionCache.set(k, buf);
+      }
+      buffers[i] = buf;
+    }
+
+    const hash = crypto.createHash('sha256');
+    const writeAndHash = (fd, chunk) => {
+      fs.writeSync(fd, chunk, 0, chunk.length);
+      hash.update(chunk);
+    };
+
+    retryFsSync(() => {
+      let fd = null;
+      try {
+        fd = fs.openSync(DB_TEMP_FILE, 'w');
+        writeAndHash(fd, WAL_OPEN_BRACE);
+        for (let i = 0; i < buffers.length; i++) {
+          if (i > 0) writeAndHash(fd, WAL_COMMA);
+          writeAndHash(fd, buffers[i]);
+        }
+        writeAndHash(fd, WAL_CLOSE_BRACE);
+        fs.closeSync(fd);
+        fd = null;
+        fs.renameSync(DB_TEMP_FILE, DB_FILE);
+      } catch (err) {
+        if (fd !== null) {
+          try { fs.closeSync(fd); } catch (_) {}
+        }
+        unlinkQuietSync(DB_TEMP_FILE);
+        throw err;
+      }
+    });
+
+    const sha256Hex = hash.digest('hex');
+    lastDbFingerprint = getStatFingerprint(DB_FILE, sha256Hex);
+    resetWalState({ unlinkFile: true });
     return true;
   } catch (err) {
     console.error('Failed to save DB file:', err);
     throw new Error(`Database persistence failure: ${err.message}`);
   }
+}
+
+function saveDb() {
+  return checkpointDb(null);
 }
 
 // User & Auth Management
@@ -594,7 +1050,7 @@ function registerUser(payload) {
   };
 
   currentDb.users.push(newUser);
-  saveDb();
+  checkpointDb(['users']);
   return sanitizeUser(newUser);
 }
 
@@ -614,7 +1070,7 @@ function authenticateUser(email, password) {
     if (legacyHash === user.passwordHash) {
       user.iterations = PBKDF2_ITERATIONS;
       user.passwordHash = hashPassword(password, user.salt, PBKDF2_ITERATIONS);
-      saveDb();
+      checkpointDb(['users']);
       return sanitizeUser(user);
     }
     return null;
@@ -638,8 +1094,12 @@ function createSession(user) {
     expiresAt: now + 7 * 24 * 60 * 60 * 1000 // 7 days
   };
   currentDb.sessions[token] = sessionData;
-  evictExpiredAndCapSessions(currentDb.sessions, now, { keepToken: token });
-  saveDb();
+  const evicted = evictExpiredAndCapSessions(currentDb.sessions, now, { keepToken: token });
+  if (evicted) {
+    checkpointDb(['sessions']);
+  } else {
+    appendWal({ op: 'session.set', token, data: sessionData }, ['sessions']);
+  }
   return token;
 }
 
@@ -651,7 +1111,7 @@ function getSession(token) {
   if (!session) return null;
   if (session.expiresAt < Date.now()) {
     delete currentDb.sessions[token];
-    saveDb();
+    appendWal({ op: 'session.del', tokens: [token] }, ['sessions']);
     return null;
   }
   return session;
@@ -662,7 +1122,7 @@ function deleteSession(token) {
   const currentDb = loadDb();
   if (currentDb.sessions && currentDb.sessions[token]) {
     delete currentDb.sessions[token];
-    saveDb();
+    appendWal({ op: 'session.del', tokens: [token] }, ['sessions']);
   }
 }
 
@@ -710,7 +1170,6 @@ function updateUserRole(adminUserId, targetUserId, newRole) {
   }
 
   target.role = newRole;
-  saveDb();
 
   // Update active sessions for target user
   if (currentDb.sessions) {
@@ -721,6 +1180,7 @@ function updateUserRole(adminUserId, targetUserId, newRole) {
     }
   }
 
+  checkpointDb(['users', 'sessions']);
   return sanitizeUser(target);
 }
 
@@ -818,7 +1278,7 @@ function updateUserProfile(userId, payload) {
     user.wardrobeFormats = cleanFormats;
   }
 
-  saveDb();
+  checkpointDb(['users']);
   return sanitizeUser(user);
 }
 
@@ -1560,7 +2020,7 @@ function upsertCoupon(adminUserId, payload = {}) {
   } else {
     currentDb.coupons.push(record);
   }
-  saveDb();
+  checkpointDb(['coupons']);
   return record;
 }
 
@@ -1576,7 +2036,7 @@ function deleteCoupon(adminUserId, code) {
     throw new Error('Coupon not found');
   }
   const [removed] = currentDb.coupons.splice(idx, 1);
-  saveDb();
+  checkpointDb(['coupons']);
   return removed;
 }
 
@@ -2174,9 +2634,12 @@ function createOrder(userId, orderPayload) {
   }
 
   // Commit stock deductions now that all validations passed
+  const walStockDelta = {};
   for (const d of pendingDeductions) {
     const cur = getStockValue(currentDb, d.fragId);
-    currentDb.stock[d.fragId] = cur - d.qty;
+    const nextVal = cur - d.qty;
+    currentDb.stock[d.fragId] = nextVal;
+    walStockDelta[d.fragId] = nextVal;
   }
 
   const totalDiscount = applicableDiscounts + couponDiscount;
@@ -2224,7 +2687,10 @@ function createOrder(userId, orderPayload) {
   };
 
   currentDb.orders.unshift(orderRecord);
-  saveDb();
+  appendWal(
+    { op: 'order.create', order: orderRecord, stockDelta: Object.keys(walStockDelta).length ? walStockDelta : null },
+    Object.keys(walStockDelta).length ? ['orders', 'stock'] : ['orders']
+  );
   return orderRecord;
 }
 
@@ -2304,10 +2770,13 @@ function updateOrderStatus(orderId, status, actorRole) {
     throw err;
   }
 
+  let walStockDelta = null;
+  let walStockRestored = undefined;
   if (nextStatus === 'cancelled' && !order.stockRestored) {
     if (!currentDb.stock || typeof currentDb.stock !== 'object') {
       currentDb.stock = {};
     }
+    walStockDelta = {};
     for (const item of (order.items || [])) {
       const qty = Math.max(1, parseInt(item.qty, 10) || 1);
       if (Array.isArray(item.blendOilIds) && item.blendOilIds.length > 0) {
@@ -2316,6 +2785,7 @@ function updateOrderStatus(orderId, status, actorRole) {
           if (cleanOid && !isReservedProtoKey(cleanOid)) {
             const cur = getStockValue(currentDb, cleanOid);
             currentDb.stock[cleanOid] = cur + qty;
+            walStockDelta[cleanOid] = currentDb.stock[cleanOid];
           }
         }
       } else if (item.isCombo && Array.isArray(item.comboIds) && item.comboIds.length > 0) {
@@ -2324,6 +2794,7 @@ function updateOrderStatus(orderId, status, actorRole) {
           if (cleanCid && !isReservedProtoKey(cleanCid)) {
             const cur = getStockValue(currentDb, cleanCid);
             currentDb.stock[cleanCid] = cur + qty;
+            walStockDelta[cleanCid] = currentDb.stock[cleanCid];
           }
         }
       } else {
@@ -2331,11 +2802,13 @@ function updateOrderStatus(orderId, status, actorRole) {
         if (cleanId && !isReservedProtoKey(cleanId)) {
           const cur = getStockValue(currentDb, cleanId);
           currentDb.stock[cleanId] = cur + qty;
+          walStockDelta[cleanId] = currentDb.stock[cleanId];
         }
       }
     }
     order.stockRestored = true;
     order.stockRestoredAt = new Date().toISOString();
+    walStockRestored = true;
   } else if (curStatus === 'cancelled' && nextStatus !== 'cancelled' && order.stockRestored) {
     if (!currentDb.stock || typeof currentDb.stock !== 'object') {
       currentDb.stock = {};
@@ -2371,16 +2844,30 @@ function updateOrderStatus(orderId, status, actorRole) {
       }
     }
 
+    walStockDelta = {};
     for (const d of pendingReactivation) {
       currentDb.stock[d.skuId] = getStockValue(currentDb, d.skuId) - d.qty;
+      walStockDelta[d.skuId] = currentDb.stock[d.skuId];
     }
     order.stockRestored = false;
     delete order.stockRestoredAt;
+    walStockRestored = false;
   }
 
   order.status = nextStatus;
   order.updatedAt = new Date().toISOString();
-  saveDb();
+  appendWal(
+    {
+      op: 'order.update',
+      orderId: order.orderId || order.id,
+      status: order.status,
+      updatedAt: order.updatedAt,
+      ...(walStockRestored !== undefined ? { stockRestored: walStockRestored } : {}),
+      ...(order.stockRestoredAt ? { stockRestoredAt: order.stockRestoredAt } : {}),
+      ...(walStockDelta && Object.keys(walStockDelta).length ? { stockDelta: walStockDelta } : {})
+    },
+    walStockDelta && Object.keys(walStockDelta).length ? ['orders', 'stock'] : ['orders']
+  );
   return order;
 }
 
@@ -2427,7 +2914,7 @@ function addOrderChatMessage(orderId, userId, senderName, senderRole, message) {
   };
 
   currentDb.chats.push(chatMessage);
-  saveDb();
+  appendWal({ op: 'chat.add', message: chatMessage }, ['chats']);
   return chatMessage;
 }
 
@@ -2507,7 +2994,7 @@ function addChatMessage(payload) {
   };
 
   currentDb.chats.push(chatMessage);
-  saveDb();
+  appendWal({ op: 'chat.add', message: chatMessage }, ['chats']);
   return chatMessage;
 }
 
@@ -2661,7 +3148,7 @@ function setStock(skuId, qty) {
   const currentDb = loadDb();
   if (!currentDb.stock) currentDb.stock = {};
   currentDb.stock[canonicalId] = Math.round(num);
-  saveDb();
+  appendWal({ op: 'stock.set', skuId: canonicalId, qty: currentDb.stock[canonicalId] }, ['stock']);
   return currentDb.stock[canonicalId];
 }
 
@@ -2870,7 +3357,7 @@ function addProductReview(payload) {
 
   if (!Array.isArray(currentDb.reviews)) currentDb.reviews = [];
   currentDb.reviews.unshift(review);
-  saveDb();
+  appendWal({ op: 'review.add', review }, ['reviews']);
   const { userId: _uid, ...publicReview } = review;
   return {
     review: publicReview,
@@ -2898,7 +3385,7 @@ function deleteReview(adminUserId, reviewId) {
     throw new Error('Review not found');
   }
   const [removed] = currentDb.reviews.splice(idx, 1);
-  saveDb();
+  appendWal({ op: 'review.del', id: cleanId }, ['reviews']);
   return removed;
 }
 
@@ -3046,7 +3533,7 @@ function subscribeNewsletter(payload = {}) {
     createdAt: nowIso
   };
   currentDb.newsletter.unshift(subscriber);
-  saveDb();
+  appendWal({ op: 'newsletter.add', subscriber }, ['newsletter']);
   return { alreadySubscribed: false, subscriber };
 }
 
@@ -3126,7 +3613,7 @@ function createCommission(userId, payload = {}) {
 
   if (!Array.isArray(currentDb.commissions)) currentDb.commissions = [];
   currentDb.commissions.unshift(commission);
-  saveDb();
+  appendWal({ op: 'commission.add', commission }, ['commissions']);
   return commission;
 }
 
@@ -3172,7 +3659,7 @@ function updateCommissionStatus(commissionId, status, actorRole) {
   }
   comm.status = cleanStatus;
   comm.updatedAt = new Date().toISOString();
-  saveDb();
+  appendWal({ op: 'commission.status', id: comm.id, status: comm.status, updatedAt: comm.updatedAt }, ['commissions']);
   return comm;
 }
 
@@ -3568,7 +4055,7 @@ function createAdminProduct(actorRole, payload = {}) {
   if (!currentDb.stock) currentDb.stock = {};
   currentDb.stock[id] = stockVal;
   notifyProductsMutated();
-  saveDb();
+  checkpointDb(['products', 'stock']);
 
   return {
     ...record,
@@ -3892,7 +4379,7 @@ function updateAdminProduct(actorRole, productId, payload = {}) {
   else currentDb.products.push(updated);
 
   notifyProductsMutated();
-  saveDb();
+  checkpointDb(['products', 'stock']);
   return stripProductInternalCosts({ ...updated, stock: nextStock }, actorRole);
 }
 
@@ -3948,7 +4435,7 @@ function updateProductStock(actorRole, skuId, payload = {}) {
   }
 
   currentDb.stock[cleanId] = nextQty;
-  saveDb();
+  checkpointDb(['stock']);
   return { id: cleanId, stock: nextQty };
 }
 
@@ -4012,7 +4499,7 @@ function archiveAdminProduct(actorRole, productId) {
   if (idx >= 0) currentDb.products[idx] = archivedRecord;
   else currentDb.products.push(archivedRecord);
   notifyProductsMutated();
-  saveDb();
+  checkpointDb(['products']);
   return archivedRecord;
 }
 
@@ -4229,7 +4716,7 @@ function createCustomer(actorRole, payload = {}) {
     updatedAt: new Date().toISOString()
   };
   currentDb.customerMeta[id] = metaRecord;
-  saveDb();
+  checkpointDb(['customerMeta']);
   // Avoid redundant second getCustomers() pass when no phone/email cross-record merge can occur
   const normPh = normalizeBdPhone(metaRecord.phone);
   const phoneCollides = normPh.length >= 8 && customers.some(c => c.id !== id && normalizeBdPhone(c.phone) === normPh);
@@ -4267,6 +4754,7 @@ function createCustomer(actorRole, payload = {}) {
     source: metaRecord.source,
     createdAt: metaRecord.createdAt
   };
+
 }
 
 function updateCustomer(actorRole, customerId, payload = {}) {
@@ -4339,7 +4827,7 @@ function updateCustomer(actorRole, customerId, payload = {}) {
   };
 
   currentDb.customerMeta[targetId] = nextMeta;
-  saveDb();
+  checkpointDb(['customerMeta']);
   if (!existing) return nextMeta;
   // Avoid redundant second getCustomers() pass unless a field was cleared or may collide/merge with another record
   const clearedField = (
@@ -4371,6 +4859,7 @@ function updateCustomer(actorRole, customerId, payload = {}) {
     notes: nextMeta.notes !== undefined ? nextMeta.notes : (existing.notes || ''),
     tags: nextTags
   };
+
 }
 
 function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
@@ -4545,7 +5034,7 @@ function updateSettings(actorRole, payload = {}) {
   }
 
   currentDb.settings = next;
-  saveDb();
+  checkpointDb(['settings']);
   return { ...currentDb.settings };
 }
 
@@ -4581,10 +5070,14 @@ if (typeof setInterval !== 'undefined') {
     try {
       if (!db || !db.sessions) return;
       const changed = evictExpiredAndCapSessions(db.sessions, Date.now(), { force: true });
-      if (changed) saveDb();
+      if (changed) checkpointDb(['sessions']);
     } catch (e) {}
   }, 60 * 60 * 1000); // Hourly
   if (sessionCleanupTimer.unref) sessionCleanupTimer.unref();
+}
+
+if (typeof process !== 'undefined' && typeof process.on === 'function') {
+  process.on('exit', closeWalFd);
 }
 
 module.exports = {
