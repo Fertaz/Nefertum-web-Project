@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#f4f1ea" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     (function (d) {
       d.classList.add('js');
@@ -811,6 +811,22 @@
     .top__tools {
       gap: 8px !important;
     }
+    @media (min-width: 769px) {
+      #auth-status-bar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        min-width: 126px;
+        min-height: 28px;
+      }
+    }
+    @media (min-width: 1281px) {
+      #admin-team-stack {
+        min-width: 52px;
+        min-height: 28px;
+      }
+    }
     .role-badge {
       display: inline-flex;
       align-items: center;
@@ -839,6 +855,10 @@
       color: #785904;
       border: 1px solid #c59b27;
     }
+    .views {
+      min-height: calc(100vh - 140px);
+      min-height: calc(100svh - 140px);
+    }
     .atelier-ops-dock {
       margin-top: 24px;
       display: grid;
@@ -854,6 +874,12 @@
       padding: 20px 22px;
       color: #17140f;
       box-shadow: 0 22px 44px -30px rgba(23, 20, 15, 0.16);
+      min-width: 0;
+    }
+    #admin-live-orders-list,
+    #admin-coupons-list,
+    #admin-reviews-list {
+      min-height: 220px;
     }
     [data-theme="dark"] .ops-card {
       background: #1b1711;
