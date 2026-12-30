@@ -790,22 +790,47 @@ export function selectHomepageShowcase(normalizedItems, { range = 'all', family 
   return picked;
 }
 
+const SEARCH_INDEX_CACHE = new WeakMap();
+
+function getSearchIndex(item) {
+  let idx = SEARCH_INDEX_CACHE.get(item);
+  if (idx) return idx;
+  const name = (item.name || '').toLowerCase();
+  const brand = (item.brand || '').toLowerCase();
+  const inspired = (item.inspiredBy || '').toLowerCase();
+  const accord = (item.accord || '').toLowerCase();
+  const notes = `${item.top || ''} ${item.heart || ''} ${item.base || ''} ${(item.accords || []).join(' ')} ${item.family || ''}`.toLowerCase();
+  const haystack = `${name} ${brand} ${inspired} ${accord} ${notes}`;
+  idx = { name, brand, inspired, accord, notes, haystack };
+  SEARCH_INDEX_CACHE.set(item, idx);
+  return idx;
+}
+
 export function searchLiveCatalog(normalizedItems, query, limit = 8) {
   const q = String(query || '').trim().toLowerCase();
   if (!q || !Array.isArray(normalizedItems)) return [];
 
   const tokens = q.split(/\s+/).filter(Boolean);
+  const tokenCount = tokens.length;
   const scored = [];
 
-  for (const item of normalizedItems) {
-    const name = (item.name || '').toLowerCase();
-    const brand = (item.brand || '').toLowerCase();
-    const inspired = (item.inspiredBy || '').toLowerCase();
-    const accord = (item.accord || '').toLowerCase();
-    const notes = `${item.top || ''} ${item.heart || ''} ${item.base || ''} ${(item.accords || []).join(' ')} ${item.family || ''}`.toLowerCase();
-    const haystack = `${name} ${brand} ${inspired} ${accord} ${notes}`;
+  for (let i = 0; i < normalizedItems.length; i++) {
+    const item = normalizedItems[i];
+    if (!item || typeof item !== 'object') continue;
+    const { name, brand, inspired, accord, notes, haystack } = getSearchIndex(item);
 
-    if (!tokens.every(tok => haystack.includes(tok))) continue;
+    if (tokenCount === 1) {
+      if (!haystack.includes(q)) continue;
+    } else {
+      let allMatch = true;
+      for (let t = 0; t < tokenCount; t++) {
+        if (!haystack.includes(tokens[t])) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (!allMatch) continue;
+    }
 
     let score = 0;
     if (name === q) score += 200;

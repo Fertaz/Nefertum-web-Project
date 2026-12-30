@@ -532,15 +532,19 @@ function queryCatalog(params = {}, options = {}) {
 
   // 10. Sorting
   const sort = (params.sort || 'featured').toLowerCase();
-  items = [...items];
-  if (sort === 'price_asc' || sort === 'price-low') {
-    items.sort((a, b) => (getItemEvaluatedSell(a, pricingTier) || a.startingPrice || 0) - (getItemEvaluatedSell(b, pricingTier) || b.startingPrice || 0));
-  } else if (sort === 'price_desc' || sort === 'price-high') {
-    items.sort((a, b) => (getItemEvaluatedSell(b, pricingTier) || b.startingPrice || 0) - (getItemEvaluatedSell(a, pricingTier) || a.startingPrice || 0));
-  } else if (sort === 'rating') {
-    items.sort((a, b) => ((b.stats?.metrics?.rating) || 4.2) - ((a.stats?.metrics?.rating) || 4.2));
-  } else if (sort === 'alpha' || sort === 'a-z') {
-    items.sort((a, b) => (a.name || a.id || '').localeCompare(b.name || b.id || ''));
+  if (sort === 'alpha' || sort === 'a-z') {
+    const keyed = items.map(item => ({ k: getSortName(item), item }));
+    keyed.sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+    items = keyed.map(entry => entry.item);
+  } else {
+    items = [...items];
+    if (sort === 'price_asc' || sort === 'price-low') {
+      items.sort((a, b) => (getItemEvaluatedSell(a, pricingTier) || a.startingPrice || 0) - (getItemEvaluatedSell(b, pricingTier) || b.startingPrice || 0));
+    } else if (sort === 'price_desc' || sort === 'price-high') {
+      items.sort((a, b) => (getItemEvaluatedSell(b, pricingTier) || b.startingPrice || 0) - (getItemEvaluatedSell(a, pricingTier) || a.startingPrice || 0));
+    } else if (sort === 'rating') {
+      items.sort((a, b) => ((b.stats?.metrics?.rating) || 4.2) - ((a.stats?.metrics?.rating) || 4.2));
+    }
   }
 
   // 11. Pagination
@@ -557,6 +561,29 @@ function queryCatalog(params = {}, options = {}) {
     totalPages: Math.ceil(total / limit),
     items: pageItems
   };
+}
+
+const SORT_NAME_CACHE = new WeakMap();
+const NON_ASCII_RE = /[^\x00-\x7f]/;
+const DIACRITIC_RE = /[\u0300-\u036f]/g;
+const CURLY_APOS_RE = /[\u2018\u2019]/g;
+
+function normalizeSortKey(raw) {
+  const lower = String(raw).toLowerCase();
+  if (!NON_ASCII_RE.test(lower)) return lower;
+  return lower.normalize('NFD').replace(DIACRITIC_RE, '').replace(CURLY_APOS_RE, "'");
+}
+
+function getSortName(item) {
+  const raw = item?.name || item?.id || '';
+  if (item && typeof item === 'object') {
+    const cached = SORT_NAME_CACHE.get(item);
+    if (cached && cached.raw === raw) return cached.lower;
+    const lower = normalizeSortKey(raw);
+    SORT_NAME_CACHE.set(item, { raw, lower });
+    return lower;
+  }
+  return normalizeSortKey(raw);
 }
 
 function getProductById(id) {
