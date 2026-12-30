@@ -1,5 +1,6 @@
 const assert = require('assert');
 const fs = require('fs');
+const { hydrateCatalogData } = require('../assets/fragranceStats.js');
 
 console.log('--- TESTING NEFERTUM INTERACTIVE EXTENSIONS & PRICING INTEGRITY ---');
 
@@ -21,7 +22,7 @@ assert(sToastZ > overlayZ, `Toast z-index (${sToastZ}) must be greater than nf o
 console.log(`✔ Z-index hierarchy verified: Drawer (${sDrawerZ}), Modal (${sModalZ}), Toast (${sToastZ}) cleanly overlay Nf View (${overlayZ})`);
 
 // 2. Catalog Pricing Accuracy for Quick Add
-const publicCatalog = JSON.parse(fs.readFileSync('assets/publicCatalog.json', 'utf8'));
+const publicCatalog = hydrateCatalogData(JSON.parse(fs.readFileSync('assets/publicCatalog.json', 'utf8')));
 
 // Test Curated Item with decants (e.g. NCU-0001)
 const rebel = publicCatalog.curated.find(c => c.id === 'NCU-0001');

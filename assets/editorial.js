@@ -82,7 +82,10 @@ async function loadLiveCatalog() {
         try {
           const res = await fetch(fallbackUrl);
           if (res.ok) {
-            const data = JSON.parse(await res.text());
+            const rawJson = JSON.parse(await res.text());
+            const data = rawJson && rawJson.format === 'nefertum-catalog-col-v1'
+              ? (await import('./fragranceStats.js')).hydrateCatalogData(rawJson)
+              : rawJson;
             const combined = [
               ...(data.atelier || []),
               ...(data.expressions || []),

@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { normalizeLiveCatalogItem, searchLiveCatalog } from '../assets/editorial-logic.js';
+import { hydrateCatalogData } from '../assets/fragranceStats.js';
 
 const require = createRequire(import.meta.url);
 const catalogService = require('../src/catalogService.js');
 
-const publicCatalog = JSON.parse(
+const publicCatalog = hydrateCatalogData(JSON.parse(
   fs.readFileSync(new URL('../assets/publicCatalog.json', import.meta.url), 'utf8')
-);
+));
 const allRaw = [
   ...(publicCatalog.atelier || []),
   ...(publicCatalog.expressions || []),

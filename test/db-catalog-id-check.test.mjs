@@ -62,7 +62,8 @@ function loadIsolatedDb({ disableCatalogService = false } = {}) {
 
     const assert = require('assert');
     const db = require(path.join(root, 'db.js'));
-    const pub = JSON.parse(origRead.call(fs, path.join(root, 'assets', 'publicCatalog.json'), 'utf8'));
+    const { hydrateCatalogData } = require(path.join(root, 'assets', 'fragranceStats.js'));
+    const pub = hydrateCatalogData(JSON.parse(origRead.call(fs, path.join(root, 'assets', 'publicCatalog.json'), 'utf8')));
     const d = db.loadDb();
 
     function tryReview(productId) {
@@ -189,7 +190,8 @@ test('isValidCatalogProductId reuses catalogService with zero publicCatalog.json
 
 test('catalogService.getProductById covers 100% of publicCatalog.json IDs with zero circular require', () => {
   const cs = require(path.join(ROOT, 'src', 'catalogService.js'));
-  const pub = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'publicCatalog.json'), 'utf8'));
+  const { hydrateCatalogData } = require(path.join(ROOT, 'assets', 'fragranceStats.js'));
+  const pub = hydrateCatalogData(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'publicCatalog.json'), 'utf8')));
   const allItems = [...(pub.atelier || []), ...(pub.expressions || []), ...(pub.curated || [])];
   assert.ok(allItems.length > 0, 'publicCatalog.json must contain SKUs');
   const missing = [];

@@ -20,6 +20,7 @@ import {
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const catalogService = require('../src/catalogService.js');
+const { hydrateCatalogData } = require('../assets/fragranceStats.js');
 const { parseCSV } = catalogService;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -138,7 +139,7 @@ if (HAS_MASTER_CSV) {
   }
 }
 
-const publicCatalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/publicCatalog.json'), 'utf8'));
+const publicCatalog = hydrateCatalogData(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/publicCatalog.json'), 'utf8')));
 const allFarhanItems = [...atelierCatalog, ...expressionsCatalog];
 
 test('roundToNearest50 helper produces exact multiples of ৳ 50 and handles null/undefined', () => {

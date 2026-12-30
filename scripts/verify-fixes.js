@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const server = require('../server.js');
 const db = require('../db.js');
+const { hydrateCatalogData } = require('../assets/fragranceStats.js');
 const {
   pricingConfig,
   calculateCuratedSellPrice,
@@ -69,9 +70,10 @@ server.listen(0, '127.0.0.1', async () => {
     // Verify public catalog is accessible and completely sanitized
     const rPub = await request('GET', '/assets/publicCatalog.json');
     assert.strictEqual(rPub.status, 200, 'publicCatalog.json should return 200');
-    assert(rPub.json.curated.length === 1439, 'curated count in public catalog should be 1439');
-    assert(rPub.json.expressions.length === 564, 'expressions count in public catalog should be 564');
-    assert(rPub.json.atelier.length === 75, 'atelier count in public catalog should be 75');
+    const pubHydrated = hydrateCatalogData(rPub.json);
+    assert(pubHydrated.curated.length === 1439, 'curated count in public catalog should be 1439');
+    assert(pubHydrated.expressions.length === 564, 'expressions count in public catalog should be 564');
+    assert(pubHydrated.atelier.length === 75, 'atelier count in public catalog should be 75');
 
     // Assert zero cost leaks and zero supplier names in public catalog
     const pubStr = rPub.body;
@@ -79,7 +81,7 @@ server.listen(0, '127.0.0.1', async () => {
     assert(!/regularCostBdt/i.test(pubStr), 'publicCatalog.json must NOT contain regularCostBdt');
     assert(!/farhan perfumes/i.test(pubStr), 'publicCatalog.json must NOT mention Farhan Perfumes');
     assert(!/fragrantica bangladesh/i.test(pubStr), 'publicCatalog.json must NOT mention Fragrantica Bangladesh');
-    for (const item of [...rPub.json.curated, ...rPub.json.expressions, ...rPub.json.atelier]) {
+    for (const item of [...pubHydrated.curated, ...pubHydrated.expressions, ...pubHydrated.atelier]) {
       assert(!('costs' in item), `Item ${item.id} must not leak costs property`);
       assert(!('costPriceBdt' in item), `Item ${item.id} must not leak costPriceBdt`);
       assert(!('regularCostBdt' in item), `Item ${item.id} must not leak regularCostBdt`);
@@ -173,7 +175,7 @@ server.listen(0, '127.0.0.1', async () => {
     // 4. CATALOG DATA INTEGRITY & VARIANT GROUPING
     // ------------------------------------------------------------------------
     console.log('\n--- 4. Testing Curated Catalog Data Quality & Variants ---');
-    const publicCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'publicCatalog.json'), 'utf8'));
+    const publicCatalog = hydrateCatalogData(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'publicCatalog.json'), 'utf8')));
     const curatedJson = publicCatalog.curated || [];
     assert.strictEqual(curatedJson.length, 1439, 'Curated catalog must have exactly 1,439 items');
 
