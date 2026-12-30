@@ -2646,16 +2646,69 @@ window.filterByAccord = function(accordName) {
   }
 };
 
-async function loadProductReviews(productId) {
+const REVIEWS_PAGE_SIZE = 20;
+const REVIEW_DATE_FORMATTER = new Intl.DateTimeFormat('en-BD', {
+  timeZone: 'Asia/Dhaka',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric'
+});
+let activeReviewsProductId = null;
+let activeReviewsVisibleCount = REVIEWS_PAGE_SIZE;
+
+function formatReviewDate(createdAt) {
+  if (!createdAt) return 'Verified Archive';
+  const d = new Date(createdAt);
+  return Number.isNaN(d.getTime()) ? 'Verified Archive' : REVIEW_DATE_FORMATTER.format(d);
+}
+
+function renderReviewItemHtml(r) {
+  const author = escapeHtml(r.authorName || r.customerName || 'Anonymous Patron');
+  const title = escapeHtml(r.title || 'Wear Impression');
+  const body = escapeHtml(r.body || r.comment || '');
+  const rating = Math.min(5, Math.max(1, Number(r.rating) || 5));
+  const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+  const dateStr = formatReviewDate(r.createdAt);
+
+  const fmtBadge = (r.format || r.formatPurchased)
+    ? `<span class="nf-review-item__format s-mono">${escapeHtml(r.format || r.formatPurchased)}</span>`
+    : '';
+
+  return `
+    <div class="nf-review-item">
+      <div class="nf-review-item__head">
+        <div class="nf-review-item__author-row">
+          <span class="nf-review-item__author">${author}</span>
+          ${r.verifiedPurchase === true ? '<span class="nf-review-item__badge">✓ Verified Patron</span>' : ''}
+          ${fmtBadge}
+        </div>
+        <span class="nf-review-item__date s-mono">${dateStr}</span>
+      </div>
+      <div class="nf-review-item__rating-row">
+        <span class="nf-review-item__stars">${stars}</span>
+        <span class="nf-review-item__score s-mono">${rating}.0 / 5.0</span>
+      </div>
+      <h3 class="nf-review-item__title">${title}</h3>
+      <p class="nf-review-item__body">${body}</p>
+    </div>
+  `;
+}
+
+async function loadProductReviews(productId, prefetchedSummary = null) {
   const listEl = document.getElementById('nf-reviews-list');
   const subEl = document.getElementById('nf-reviews-sub');
   const scoreEl = document.getElementById('nf-reviews-score');
   const countEl = document.getElementById('nf-reviews-count-text');
   if (!listEl) return;
 
+  if (activeReviewsProductId !== productId) {
+    activeReviewsProductId = productId;
+    activeReviewsVisibleCount = REVIEWS_PAGE_SIZE;
+  }
+
   function renderReviewsData(summary) {
-    const reviews = Array.isArray(summary.reviews) ? summary.reviews : [];
-    const total = summary.totalReviews ?? reviews.length;
+    const reviews = Array.isArray(summary?.reviews) ? summary.reviews : [];
+    const total = summary?.totalReviews ?? reviews.length;
 
     if (total === 0 || reviews.length === 0) {
       if (scoreEl) scoreEl.textContent = '—';
@@ -2675,42 +2728,41 @@ async function loadProductReviews(productId) {
     if (countEl) countEl.textContent = `/ 5 (${total} review${total === 1 ? '' : 's'})`;
     if (subEl) subEl.textContent = `${total} verified patron impression${total === 1 ? '' : 's'} recorded for this composition.`;
 
-    listEl.innerHTML = reviews.map(r => {
-      const author = escapeHtml(r.authorName || r.customerName || 'Anonymous Patron');
-      const title = escapeHtml(r.title || 'Wear Impression');
-      const body = escapeHtml(r.body || r.comment || '');
-      const rating = Math.min(5, Math.max(1, Number(r.rating) || 5));
-      const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
-      const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-BD', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric' }) : 'Verified Archive';
+    let renderedCount = Math.min(reviews.length, activeReviewsVisibleCount);
+    const remaining = reviews.length - renderedCount;
+    const loadMoreHtml = remaining > 0
+      ? `<div class="nf-pagination" id="nf-reviews-load-more-wrap"><button type="button" class="nf-load-btn" id="nf-reviews-load-more">Load more reviews (${remaining} remaining)</button></div>`
+      : '';
 
-      const fmtBadge = (r.format || r.formatPurchased)
-        ? `<span class="nf-review-item__format s-mono">${escapeHtml(r.format || r.formatPurchased)}</span>`
-        : '';
+    listEl.innerHTML = reviews.slice(0, renderedCount).map(renderReviewItemHtml).join('') + loadMoreHtml;
 
-      return `
-        <div class="nf-review-item">
-          <div class="nf-review-item__head">
-            <div class="nf-review-item__author-row">
-              <span class="nf-review-item__author">${author}</span>
-              ${r.verifiedPurchase === true ? '<span class="nf-review-item__badge">✓ Verified Patron</span>' : ''}
-              ${fmtBadge}
-            </div>
-            <span class="nf-review-item__date s-mono">${dateStr}</span>
-          </div>
-          <div class="nf-review-item__rating-row">
-            <span class="nf-review-item__stars">${stars}</span>
-            <span class="nf-review-item__score s-mono">${rating}.0 / 5.0</span>
-          </div>
-          <h3 class="nf-review-item__title">${title}</h3>
-          <p class="nf-review-item__body">${body}</p>
-        </div>
-      `;
-    }).join('');
+    const loadMoreBtn = document.getElementById('nf-reviews-load-more');
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', () => {
+        const wrap = document.getElementById('nf-reviews-load-more-wrap');
+        if (!wrap) return;
+        const nextEnd = Math.min(reviews.length, renderedCount + REVIEWS_PAGE_SIZE);
+        const nextHtml = reviews.slice(renderedCount, nextEnd).map(renderReviewItemHtml).join('');
+        renderedCount = nextEnd;
+        activeReviewsVisibleCount = Math.max(activeReviewsVisibleCount, renderedCount);
+        wrap.insertAdjacentHTML('beforebegin', nextHtml);
+        const left = reviews.length - renderedCount;
+        if (left <= 0) {
+          wrap.remove();
+        } else {
+          loadMoreBtn.textContent = `Load more reviews (${left} remaining)`;
+        }
+      });
+    }
   }
 
-  // Instant render from in-memory cache (<5ms)
+  // Reuse server-returned summary (e.g. from POST /api/reviews) or in-memory cache (<5ms)
   let serverReviews = [];
-  if (REVIEWS_CACHE.has(productId)) {
+  if (prefetchedSummary && typeof prefetchedSummary === 'object' && Array.isArray(prefetchedSummary.reviews)) {
+    serverReviews = prefetchedSummary.reviews;
+    REVIEWS_CACHE.set(productId, prefetchedSummary);
+    renderReviewsData(prefetchedSummary);
+  } else if (REVIEWS_CACHE.has(productId)) {
     const cached = REVIEWS_CACHE.get(productId);
     serverReviews = Array.isArray(cached.reviews) ? cached.reviews : [];
     renderReviewsData(cached);
@@ -2723,13 +2775,17 @@ async function loadProductReviews(productId) {
         const summary = data.summary || (Array.isArray(data.reviews) ? data : { totalReviews: 0, averageRating: 0, reviews: [] });
         serverReviews = Array.isArray(summary.reviews) ? summary.reviews : [];
         REVIEWS_CACHE.set(productId, summary);
+        if (PDP_STATE.product?.id !== productId) return;
         renderReviewsData(summary);
       }
     } catch (err) {
       console.error('Failed to load reviews:', err);
+      if (PDP_STATE.product?.id !== productId) return;
       listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">Unable to load patron reviews.</div>`;
     }
   }
+
+  if (PDP_STATE.product?.id !== productId) return;
 
   // Subscribe to live public Firestore reviews for this fragrance
   if (typeof window.__nfReviewsUnsub === 'function') {
@@ -2739,9 +2795,10 @@ async function loadProductReviews(productId) {
   if (window.NefertumFirebase?.subscribeProductReviews) {
     window.__nfReviewsUnsub = window.NefertumFirebase.subscribeProductReviews(productId, cloudReviews => {
       if (PDP_STATE.product?.id !== productId) return;
+      const incoming = Array.isArray(cloudReviews) ? cloudReviews : [];
       const seen = new Set();
       const merged = [];
-      for (const r of [...cloudReviews, ...serverReviews]) {
+      for (const r of [...incoming, ...serverReviews]) {
         const dedupeKey = `${(r.authorName || '').toLowerCase()}|${(r.title || '').toLowerCase()}|${(r.comment || r.body || '').slice(0, 40).toLowerCase()}`;
         if (!seen.has(dedupeKey)) {
           seen.add(dedupeKey);
@@ -2828,7 +2885,10 @@ window.handleNfReviewSubmit = async function(e) {
       if (bodyInput) bodyInput.value = '';
       REVIEWS_CACHE.delete(p.id);
       showNfToast('Your scent impression has been recorded in the Nefertum archive.');
-      loadProductReviews(p.id);
+      const prefetchedSummary = (res.ok && data?.ok && data?.summary && Array.isArray(data.summary.reviews))
+        ? data.summary
+        : null;
+      loadProductReviews(p.id, prefetchedSummary);
     } else {
       showNfToast(data.error || 'Failed to submit review.');
     }
