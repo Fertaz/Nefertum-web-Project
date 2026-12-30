@@ -7,8 +7,9 @@ import {
   selectHomepageShowcase,
   searchLiveCatalog
 } from '../assets/editorial-logic.js';
+import { hydrateCatalogData } from '../assets/fragranceStats.js';
 
-const publicCatalog = JSON.parse(fs.readFileSync(new URL('../assets/publicCatalog.json', import.meta.url), 'utf8'));
+const publicCatalog = hydrateCatalogData(JSON.parse(fs.readFileSync(new URL('../assets/publicCatalog.json', import.meta.url), 'utf8')));
 const allRaw = [
   ...(publicCatalog.atelier || []),
   ...(publicCatalog.expressions || []),

@@ -773,7 +773,8 @@ describe('Tier 2 Frontend — Storefront Edge Cases, Keyboard A11y & Concierge (
 
   it('[F3-T2-05] Multi-token note/inspired search ranks matching SKUs across all 2,078 live catalog items', async (t) => {
     const logic = await import(pathToFileURL(path.join(ROOT, 'assets', 'editorial-logic.js')).href);
-    const catalogRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'publicCatalog.json'), 'utf8'));
+    const { hydrateCatalogData } = await import(pathToFileURL(path.join(ROOT, 'assets', 'fragranceStats.js')).href);
+    const catalogRaw = hydrateCatalogData(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'publicCatalog.json'), 'utf8')));
     const allNormalized = [
       ...(catalogRaw.atelier || []),
       ...(catalogRaw.expressions || []),
@@ -1013,7 +1014,8 @@ describe('Tier 2 Frontend — Storefront Edge Cases, Keyboard A11y & Concierge (
 
   it('[F6-T2-03] All 4 vibes x 2 formats via matchFragrances return 2 distinct live-catalog items with price > 0 (no A1-F6 IDs)', async () => {
     const logic = await import(pathToFileURL(path.join(ROOT, 'assets', 'editorial-logic.js')).href);
-    const catalogRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'publicCatalog.json'), 'utf8'));
+    const { hydrateCatalogData } = await import(pathToFileURL(path.join(ROOT, 'assets', 'fragranceStats.js')).href);
+    const catalogRaw = hydrateCatalogData(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'publicCatalog.json'), 'utf8')));
     const allNormalized = [
       ...(catalogRaw.atelier || []),
       ...(catalogRaw.expressions || []),
