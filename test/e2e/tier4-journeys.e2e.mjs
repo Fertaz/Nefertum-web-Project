@@ -866,9 +866,9 @@ describe('Tier 4: Real-World End-to-End Application Journeys', () => {
         await clickInstant(page, '#admin-login-submit');
         await waitFor(
           page,
-          () => window.__adminAuthenticated === true && Boolean(document.getElementById('admin-coupon-feedback')),
+          () => window.__adminAuthenticated === true && Boolean(document.getElementById('admin-coupon-feedback')) && (document.querySelector('.team')?.textContent || '').trim().length > 0,
           6000,
-          'admin authenticated + coupon feedback'
+          'admin authenticated + coupon feedback + staff team header'
         );
 
         const adminCheck = await page.evalJs(() => {
