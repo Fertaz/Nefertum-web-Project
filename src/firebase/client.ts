@@ -1,5 +1,5 @@
 /**
- * NEFERTUM Firebase Client (Auth + Firestore)
+ * NEFERTUM Firebase Client (Auth eagerly loaded + Firestore lazily loaded)
  * Uses client-side Firebase SDK with Google Sign-In (signInWithPopup),
  * structured error reporting (OperationType / FirestoreErrorInfo /
  * handleFirestoreError), and strict blueprint-aligned payload sanitization.
@@ -13,37 +13,17 @@ import {
   onAuthStateChanged,
   type User
 } from 'firebase/auth';
-import {
-  getFirestore,
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  collection,
-  query,
-  where,
-  orderBy,
-  limit,
-  onSnapshot,
-  serverTimestamp,
-  type Unsubscribe
-} from 'firebase/firestore';
+import type { Firestore, Unsubscribe } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
   LIMITS,
   truncateText,
   sanitizeId,
-  makeCartItemKey,
   normalizeBdPhone,
-  sanitizeRange,
-  sanitizeZone,
-  sanitizePaymentMethod,
-  sanitizeOrderItemsList,
-  clampNumber,
   isQuotaExceededError
 } from './validators.ts';
+import { OperationType, type FirestoreErrorInfo, type PatronSummary } from './shared.ts';
+import type { FirestoreOps } from './firestore-ops.ts';
 import {
   SHEET_HEADERS,
   extractSpreadsheetId,
@@ -64,6 +44,8 @@ import {
   appendPerfumeRow
 } from '../sheets/api.ts';
 
+export { OperationType, type FirestoreErrorInfo, type PatronSummary };
+
 // ============================================================================
 // INITIALIZATION
 // ============================================================================
@@ -71,7 +53,7 @@ const app = initializeApp(firebaseConfig);
 const firestoreDatabaseId =
   (firebaseConfig as Record<string, string>).firestoreDatabaseId ||
   'ai-studio-nerfertum-91db7763-faeb-4364-94f7-6580914789eb';
-export const db = getFirestore(app, firestoreDatabaseId); /* CRITICAL: named database binding */
+export let db: Firestore | null = null;
 export const auth = getAuth(app);
 
 export const WORKSPACE_SCOPES = [
@@ -105,38 +87,12 @@ export function clearAccessToken(): void {
 // ============================================================================
 // STRUCTURED FIRESTORE ERROR HANDLER (MANDATORY)
 // ============================================================================
-export enum OperationType {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  LIST = 'list',
-  GET = 'get',
-  WRITE = 'write',
-}
-
-export interface FirestoreErrorInfo {
-  error: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
-}
-
-export function handleFirestoreError(
+function buildFirestoreErrorInfo(
   error: unknown,
   operationType: OperationType,
   path: string | null
-): never {
-  const errInfo: FirestoreErrorInfo = {
+): FirestoreErrorInfo {
+  return {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
       userId: auth.currentUser?.uid,
@@ -153,29 +109,60 @@ export function handleFirestoreError(
     operationType,
     path,
   };
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): never {
+  const errInfo = buildFirestoreErrorInfo(error, operationType, path);
   console.error('Firestore Error: ', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
+}
+
+function logFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): void {
+  console.error('Firestore Error: ', JSON.stringify(buildFirestoreErrorInfo(error, operationType, path)));
+}
+
+// ============================================================================
+// LAZY FIRESTORE CHUNK LOADER
+// ============================================================================
+let firestoreOpsPromise: Promise<FirestoreOps> | null = null;
+
+function loadFirestoreOps(): Promise<FirestoreOps> {
+  if (!firestoreOpsPromise) {
+    firestoreOpsPromise = import('./firestore-ops.ts')
+      .then(mod => {
+        const ops = mod.createFirestoreOps({
+          app,
+          auth,
+          firestoreDatabaseId,
+          handleFirestoreError,
+          getCurrentPatron: () => currentPatron,
+          onPatronUpdated: (patron: PatronSummary) => {
+            currentPatron = patron;
+            emitAuthState();
+          },
+        });
+        db = ops.db;
+        return ops;
+      })
+      .catch(err => {
+        firestoreOpsPromise = null;
+        throw err;
+      });
+  }
+  return firestoreOpsPromise;
 }
 
 // ============================================================================
 // AUTH STATE & USER PROFILE SYNC
 // ============================================================================
-export interface PatronSummary {
-  uid: string;
-  name: string;
-  displayName: string;
-  email: string;
-  emailVerified: boolean;
-  photoURL: string;
-  phone: string;
-  preferredCity: string;
-  preferredAddress: string;
-  preferredZone: 'inside_dhaka' | 'outside_dhaka';
-  theme: 'light' | 'dark';
-  provider: 'firebase';
-  role: 'customer' | 'admin';
-}
-
 let currentPatron: PatronSummary | null = null;
 let authReady = false;
 const authListeners = new Set<(patron: PatronSummary | null, ready: boolean) => void>();
@@ -215,70 +202,8 @@ export async function ensureUserProfile(user: User): Promise<PatronSummary> {
   if (existingPromise) return existingPromise;
 
   const task = (async (): Promise<PatronSummary> => {
-    const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-    const path = `users/${uid}`;
-    const ref = doc(db, 'users', uid);
-
-    let existingData: Record<string, any> | null = null;
-    try {
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        existingData = snap.data();
-      }
-    } catch (error) {
-      handleFirestoreError(error, OperationType.GET, path);
-    }
-
-    const displayName = truncateText(
-      existingData?.displayName || user.displayName || user.email?.split('@')[0] || 'Nefertum Patron',
-      LIMITS.DISPLAY_NAME_MAX
-    );
-    const email = truncateText(user.email || existingData?.email || 'patron@nefertum.com.bd', LIMITS.EMAIL_MAX);
-    const photoURL = truncateText(user.photoURL || existingData?.photoURL || '', LIMITS.PHOTO_URL_MAX);
-    const phone = normalizeBdPhone(existingData?.phone || '');
-    const preferredCity = truncateText(existingData?.preferredCity || '', LIMITS.CITY_MAX);
-    const preferredAddress = truncateText(existingData?.preferredAddress || '', LIMITS.PREF_ADDRESS_MAX);
-    const preferredZone = sanitizeZone(existingData?.preferredZone);
-    const theme: 'light' | 'dark' = existingData?.theme === 'dark' ? 'dark' : 'light';
-
-    if (!existingData && user.emailVerified) {
-      try {
-        await setDoc(ref, {
-          uid,
-          displayName,
-          email,
-          photoURL,
-          phone,
-          preferredCity,
-          preferredAddress,
-          preferredZone,
-          theme,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, path);
-      }
-    }
-
-    const isAdminEmail =
-      email.toLowerCase() === 'ahnaf.tahmid.pushon@gmail.com' && user.emailVerified === true;
-
-    return {
-      uid,
-      name: displayName,
-      displayName,
-      email,
-      emailVerified: Boolean(user.emailVerified),
-      photoURL,
-      phone,
-      preferredCity,
-      preferredAddress,
-      preferredZone,
-      theme,
-      provider: 'firebase',
-      role: isAdminEmail ? 'admin' : 'customer',
-    };
+    const ops = await loadFirestoreOps();
+    return ops.ensureUserProfile(user);
   })();
 
   profileEnsurePromises.set(user.uid, task);
@@ -299,49 +224,8 @@ export async function updateUserProfilePreferences(patch: {
 }): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return;
-  const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const path = `users/${uid}`;
-  await ensureUserProfile(user);
-
-  const updates: Record<string, any> = { updatedAt: serverTimestamp() };
-  if (patch.displayName !== undefined) {
-    const clean = truncateText(patch.displayName, LIMITS.DISPLAY_NAME_MAX);
-    if (clean) updates.displayName = clean;
-  }
-  if (patch.phone !== undefined) {
-    const cleanPhone = normalizeBdPhone(patch.phone);
-    if (cleanPhone || patch.phone === '') updates.phone = cleanPhone;
-  }
-  if (patch.preferredCity !== undefined) {
-    updates.preferredCity = truncateText(patch.preferredCity, LIMITS.CITY_MAX);
-  }
-  if (patch.preferredAddress !== undefined) {
-    updates.preferredAddress = truncateText(patch.preferredAddress, LIMITS.PREF_ADDRESS_MAX);
-  }
-  if (patch.preferredZone !== undefined) {
-    updates.preferredZone = sanitizeZone(patch.preferredZone);
-  }
-  if (patch.theme !== undefined) {
-    updates.theme = patch.theme === 'dark' ? 'dark' : 'light';
-  }
-
-  try {
-    await updateDoc(doc(db, 'users', uid), updates);
-    if (currentPatron && currentPatron.uid === uid) {
-      currentPatron = {
-        ...currentPatron,
-        ...(updates.displayName ? { displayName: updates.displayName, name: updates.displayName } : {}),
-        ...(updates.phone !== undefined ? { phone: updates.phone } : {}),
-        ...(updates.preferredCity !== undefined ? { preferredCity: updates.preferredCity } : {}),
-        ...(updates.preferredAddress !== undefined ? { preferredAddress: updates.preferredAddress } : {}),
-        ...(updates.preferredZone ? { preferredZone: updates.preferredZone } : {}),
-        ...(updates.theme ? { theme: updates.theme } : {}),
-      };
-      emitAuthState();
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
+  const ops = await loadFirestoreOps();
+  return ops.updateUserProfilePreferences(patch);
 }
 
 export async function signInWithGoogle(): Promise<PatronSummary> {
@@ -412,22 +296,25 @@ export function subscribeWishlist(
   const user = auth.currentUser;
   if (!user) return () => {};
   const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const path = `users/${uid}/wishlist`;
-  const q = query(collection(db, 'users', uid, 'wishlist'), where('uid', '==', uid));
+  let disposed = false;
+  let unsub: Unsubscribe | null = null;
 
-  return onSnapshot(
-    q,
-    snapshot => {
-      const items: Record<string, any>[] = snapshot.docs.map(d => ({ id: d.id, ...(d.data() as Record<string, any>) }));
-      onChange(
-        items.map(i => String(i.productId || i.id)),
-        items
-      );
-    },
-    error => {
-      handleFirestoreError(error, OperationType.LIST, path);
+  loadFirestoreOps()
+    .then(ops => {
+      if (disposed || auth.currentUser?.uid !== user.uid) return;
+      unsub = ops.subscribeWishlist(onChange);
+    })
+    .catch(err => {
+      logFirestoreError(err, OperationType.LIST, `users/${uid}/wishlist`);
+    });
+
+  return () => {
+    disposed = true;
+    if (unsub) {
+      unsub();
+      unsub = null;
     }
-  );
+  };
 }
 
 export async function saveWishlistItem(item: {
@@ -440,50 +327,15 @@ export async function saveWishlistItem(item: {
 }): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return;
-  const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const productId = sanitizeId(item.id, LIMITS.PRODUCT_ID_MAX);
-  const path = `users/${uid}/wishlist/${productId}`;
-  await ensureUserProfile(user);
-
-  const ref = doc(db, 'users', uid, 'wishlist', productId);
-  try {
-    const existing = await getDoc(ref);
-    if (existing.exists()) {
-      await updateDoc(ref, {
-        name: truncateText(item.name || productId, LIMITS.PRODUCT_NAME_MAX),
-        brand: truncateText(item.brand || 'Nefertum', LIMITS.BRAND_MAX),
-        range: sanitizeRange(item.range),
-        price: clampNumber(item.price, 0, 500000, 0),
-        image: truncateText(item.image || '', LIMITS.PHOTO_URL_MAX),
-      });
-    } else {
-      await setDoc(ref, {
-        uid,
-        productId,
-        name: truncateText(item.name || productId, LIMITS.PRODUCT_NAME_MAX),
-        brand: truncateText(item.brand || 'Nefertum', LIMITS.BRAND_MAX),
-        range: sanitizeRange(item.range),
-        price: clampNumber(item.price, 0, 500000, 0),
-        image: truncateText(item.image || '', LIMITS.PHOTO_URL_MAX),
-        createdAt: serverTimestamp(),
-      });
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
-  }
+  const ops = await loadFirestoreOps();
+  return ops.saveWishlistItem(item);
 }
 
 export async function deleteWishlistItem(productIdRaw: string): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return;
-  const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const productId = sanitizeId(productIdRaw, LIMITS.PRODUCT_ID_MAX);
-  const path = `users/${uid}/wishlist/${productId}`;
-  try {
-    await deleteDoc(doc(db, 'users', uid, 'wishlist', productId));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
-  }
+  const ops = await loadFirestoreOps();
+  return ops.deleteWishlistItem(productIdRaw);
 }
 
 // ============================================================================
@@ -493,102 +345,32 @@ export function subscribeCart(onChange: (items: any[]) => void): Unsubscribe {
   const user = auth.currentUser;
   if (!user) return () => {};
   const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const path = `users/${uid}/cart`;
-  const q = query(collection(db, 'users', uid, 'cart'), where('uid', '==', uid));
+  let disposed = false;
+  let unsub: Unsubscribe | null = null;
 
-  return onSnapshot(
-    q,
-    snapshot => {
-      const items = snapshot.docs.map(d => {
-        const data = d.data();
-        return {
-          id: data.productId,
-          itemKey: data.itemKey || d.id,
-          name: data.name,
-          range: data.range || 'curated',
-          formatKey: data.formatKey || 'bottle',
-          format: data.format || '50ml Flacon',
-          sizeMl: Number(data.sizeMl) || 50,
-          concentration: data.concentration || 'Extrait de Parfum',
-          price: Number(data.price) || 0,
-          qty: Number(data.qty) || 1,
-          photo: data.photo || '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg',
-        };
-      });
-      onChange(items);
-    },
-    error => {
-      handleFirestoreError(error, OperationType.LIST, path);
+  loadFirestoreOps()
+    .then(ops => {
+      if (disposed || auth.currentUser?.uid !== user.uid) return;
+      unsub = ops.subscribeCart(onChange);
+    })
+    .catch(err => {
+      logFirestoreError(err, OperationType.LIST, `users/${uid}/cart`);
+    });
+
+  return () => {
+    disposed = true;
+    if (unsub) {
+      unsub();
+      unsub = null;
     }
-  );
+  };
 }
 
 export async function syncCartToCloud(cartItems: any[]): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return;
-  const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const colPath = `users/${uid}/cart`;
-  await ensureUserProfile(user);
-
-  const desiredKeys = new Set<string>();
-  for (const item of (Array.isArray(cartItems) ? cartItems : []).slice(0, LIMITS.ORDER_ITEMS_MAX)) {
-    const productId = sanitizeId(item.id, LIMITS.PRODUCT_ID_MAX);
-    const formatKey = truncateText(item.formatKey || 'bottle', LIMITS.FORMAT_KEY_MAX) || 'bottle';
-    const format = truncateText(item.format || `${item.sizeMl || 50}ml Flacon`, LIMITS.FORMAT_MAX) || '50ml Flacon';
-    const itemKey = makeCartItemKey(productId, formatKey, format);
-    desiredKeys.add(itemKey);
-
-    const ref = doc(db, 'users', uid, 'cart', itemKey);
-    const docPath = `${colPath}/${itemKey}`;
-    try {
-      const snap = await getDoc(ref);
-      const price = clampNumber(item.price, 1, 500000, 100);
-      const qty = Math.round(clampNumber(item.qty, 1, 25, 1));
-      const photo = truncateText(item.photo || '', LIMITS.PHOTO_URL_MAX);
-
-      if (snap.exists()) {
-        await updateDoc(ref, {
-          qty,
-          price,
-          format,
-          photo,
-          updatedAt: serverTimestamp(),
-        });
-      } else {
-        await setDoc(ref, {
-          uid,
-          itemKey,
-          productId,
-          name: truncateText(item.name || productId, LIMITS.PRODUCT_NAME_MAX),
-          range: sanitizeRange(item.range),
-          formatKey,
-          format,
-          sizeMl: clampNumber(item.sizeMl, 1, 1000, 50),
-          concentration: truncateText(item.concentration || 'Extrait de Parfum', LIMITS.CONCENTRATION_MAX),
-          price,
-          qty,
-          photo,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, docPath);
-    }
-  }
-
-  // Prune removed items
-  try {
-    const q = query(collection(db, 'users', uid, 'cart'), where('uid', '==', uid));
-    const currentSnap = await getDocs(q);
-    for (const d of currentSnap.docs) {
-      if (!desiredKeys.has(d.id)) {
-        await deleteDoc(d.ref);
-      }
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, colPath);
-  }
+  const ops = await loadFirestoreOps();
+  return ops.syncCartToCloud(cartItems);
 }
 
 // ============================================================================
@@ -613,79 +395,16 @@ export async function createCloudOrder(order: {
 }): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return;
-
-  const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const orderId = sanitizeId(order.orderId || `NF-${Date.now()}`, LIMITS.ORDER_ID_MAX);
-  const path = `orders/${orderId}`;
-  const phone = normalizeBdPhone(order.phone);
-  if (!phone) return;
-
-  const subtotal = clampNumber(order.subtotal ?? order.finalTotal, 1, 5000000, 100);
-  const discount = clampNumber(order.discount ?? 0, 0, subtotal, 0);
-  const deliveryCost = Math.round(clampNumber(order.deliveryCost ?? 0, 0, 2000, 0));
-  const expectedFinal = subtotal - discount + deliveryCost;
-  const candidateFinal = order.finalTotal !== undefined && order.finalTotal !== null ? Number(order.finalTotal) : expectedFinal;
-  const finalTotal = Number.isFinite(candidateFinal) && candidateFinal === expectedFinal && candidateFinal >= 0 && candidateFinal <= 5002000
-    ? candidateFinal
-    : Math.max(0, Math.min(5002000, expectedFinal));
-  const itemNames = sanitizeOrderItemsList(order.items);
-  const itemCount = Math.round(
-    clampNumber(
-      (order.items || []).reduce((acc, i) => acc + (Number(i.qty) || 1), 0),
-      1,
-      50,
-      itemNames.length
-    )
-  );
-
-  try {
-    await setDoc(doc(db, 'orders', orderId), {
-      orderId,
-      userId: uid,
-      customerName: truncateText(order.customerName, LIMITS.CUSTOMER_NAME_MAX) || 'Patron',
-      phone,
-      address: truncateText(order.address, LIMITS.ADDRESS_MAX) || 'Dhaka',
-      city: truncateText(order.city, LIMITS.CITY_MAX) || 'Dhaka',
-      zone: sanitizeZone(order.zone),
-      paymentMethod: sanitizePaymentMethod(order.paymentMethod),
-      couponCode: truncateText(order.couponCode || '', LIMITS.COUPON_MAX),
-      giftWrap: Boolean(order.giftWrap),
-      giftNote: truncateText(order.giftNote || '', LIMITS.GIFT_NOTE_MAX),
-      status: 'pending',
-      subtotal,
-      discount,
-      deliveryCost,
-      finalTotal,
-      itemCount,
-      itemNames,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+  if (!normalizeBdPhone(order.phone)) return;
+  const ops = await loadFirestoreOps();
+  return ops.createCloudOrder(order);
 }
 
 export async function listMyOrders(): Promise<any[]> {
   const user = auth.currentUser;
   if (!user) return [];
-  const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const path = 'orders';
-  try {
-    const q = query(collection(db, 'orders'), where('userId', '==', uid), limit(25));
-    const snap = await getDocs(q);
-    const list = snap.docs.map(d => {
-      const data = d.data();
-      return {
-        ...data,
-        placedAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
-      };
-    });
-    list.sort((a, b) => String(b.placedAt).localeCompare(String(a.placedAt)));
-    return list;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
-  }
+  const ops = await loadFirestoreOps();
+  return ops.listMyOrders();
 }
 
 // ============================================================================
@@ -695,35 +414,25 @@ export function subscribeProductReviews(
   productIdRaw: string,
   onChange: (reviews: any[]) => void
 ): Unsubscribe {
-  const productId = sanitizeId(productIdRaw, LIMITS.PRODUCT_ID_MAX);
-  const path = 'reviews';
-  const q = query(collection(db, 'reviews'), where('productId', '==', productId), limit(50));
+  let disposed = false;
+  let unsub: Unsubscribe | null = null;
 
-  return onSnapshot(
-    q,
-    snapshot => {
-      const list = snapshot.docs.map(d => {
-        const data = d.data();
-        return {
-          id: d.id,
-          productId: data.productId,
-          authorUid: data.authorUid,
-          authorName: data.authorName,
-          rating: Number(data.rating) || 5,
-          title: data.title,
-          comment: data.comment,
-          format: data.format || '',
-          createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
-          source: 'firestore',
-        };
-      });
-      list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-      onChange(list);
-    },
-    error => {
-      handleFirestoreError(error, OperationType.LIST, path);
+  loadFirestoreOps()
+    .then(ops => {
+      if (disposed) return;
+      unsub = ops.subscribeProductReviews(productIdRaw, onChange);
+    })
+    .catch(err => {
+      logFirestoreError(err, OperationType.LIST, 'reviews');
+    });
+
+  return () => {
+    disposed = true;
+    if (unsub) {
+      unsub();
+      unsub = null;
     }
-  );
+  };
 }
 
 export async function submitCloudReview(review: {
@@ -736,32 +445,9 @@ export async function submitCloudReview(review: {
 }): Promise<string | null> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return null;
-
-  const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const productId = sanitizeId(review.productId, LIMITS.PRODUCT_ID_MAX);
-  const reviewId = sanitizeId(`rev_${productId}_${uid.slice(0, 12)}_${Date.now()}`, LIMITS.UID_MAX);
-  const path = `reviews/${reviewId}`;
-
-  const title = truncateText(review.title || 'Patron Impression', LIMITS.REVIEW_TITLE_MAX) || 'Patron Impression';
-  const comment = truncateText(review.comment, LIMITS.REVIEW_COMMENT_MAX);
-  if (comment.length < 3) return null;
-
-  try {
-    await setDoc(doc(db, 'reviews', reviewId), {
-      productId,
-      authorUid: uid,
-      authorName: truncateText(review.authorName || user.displayName || 'Verified Patron', LIMITS.DISPLAY_NAME_MAX) || 'Verified Patron',
-      rating: Math.round(clampNumber(review.rating, 1, 5, 5)),
-      title,
-      comment,
-      format: truncateText(review.format || '', LIMITS.FORMAT_MAX),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-    return reviewId;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+  if (truncateText(review.comment, LIMITS.REVIEW_COMMENT_MAX).length < 3) return null;
+  const ops = await loadFirestoreOps();
+  return ops.submitCloudReview(review);
 }
 
 // ============================================================================
@@ -778,133 +464,54 @@ export async function submitCloudCommission(brief: {
 }): Promise<string | null> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return null;
-
-  const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const phone = normalizeBdPhone(brief.phone);
-  if (!phone) return null;
-
-  const commissionId = sanitizeId(`com_${uid.slice(0, 12)}_${Date.now()}`, LIMITS.UID_MAX);
-  const path = `commissions/${commissionId}`;
-
-  try {
-    await setDoc(doc(db, 'commissions', commissionId), {
-      userId: uid,
-      patronName: truncateText(brief.patronName || user.displayName || 'Patron', LIMITS.CUSTOMER_NAME_MAX),
-      phone,
-      email: truncateText(brief.email || user.email || '', LIMITS.EMAIL_MAX),
-      accordFamily: truncateText(brief.accordFamily || 'Woody · Sylhet Wild Agarwood', LIMITS.ACCORD_FAMILY_MAX),
-      occasion: truncateText(brief.occasion || 'Personal Signature', LIMITS.OCCASION_MAX),
-      inscription: truncateText(brief.inscription || '', LIMITS.INSCRIPTION_MAX),
-      notes: truncateText(brief.notes || '', LIMITS.NOTES_MAX),
-      status: 'submitted',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-    return commissionId;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+  if (!normalizeBdPhone(brief.phone)) return null;
+  const ops = await loadFirestoreOps();
+  return ops.submitCloudCommission(brief);
 }
 
 // ============================================================================
 // REAL-TIME ATELIER CONCIERGE (/conciergeThreads/{uid}/messages/{msgId})
 // ============================================================================
-async function ensureConciergeThread(uid: string, patronName: string, preview = ''): Promise<void> {
-  const path = `conciergeThreads/${uid}`;
-  const ref = doc(db, 'conciergeThreads', uid);
-  try {
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      await setDoc(ref, {
-        userId: uid,
-        patronName: truncateText(patronName, LIMITS.DISPLAY_NAME_MAX) || 'Patron',
-        status: 'open',
-        lastMessagePreview: truncateText(preview, LIMITS.PREVIEW_MAX),
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } else if (preview) {
-      await updateDoc(ref, {
-        patronName: truncateText(patronName, LIMITS.DISPLAY_NAME_MAX) || 'Patron',
-        lastMessagePreview: truncateText(preview, LIMITS.PREVIEW_MAX),
-        updatedAt: serverTimestamp(),
-      });
-    }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
-  }
-}
-
 export function subscribeConciergeMessages(onChange: (messages: any[]) => void): Unsubscribe {
   const user = auth.currentUser;
   if (!user) return () => {};
   const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const path = `conciergeThreads/${uid}/messages`;
-  const q = query(
-    collection(db, 'conciergeThreads', uid, 'messages'),
-    where('threadId', '==', uid),
-    limit(100)
-  );
+  let disposed = false;
+  let unsub: Unsubscribe | null = null;
 
-  return onSnapshot(
-    q,
-    snapshot => {
-      const msgs = snapshot.docs.map(d => {
-        const data = d.data();
-        return {
-          id: d.id,
-          senderName: data.senderName,
-          senderRole: data.senderRole,
-          message: data.message,
-          createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
-        };
-      });
-      msgs.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
-      onChange(msgs);
-    },
-    error => {
-      handleFirestoreError(error, OperationType.LIST, path);
+  loadFirestoreOps()
+    .then(ops => {
+      if (disposed || auth.currentUser?.uid !== user.uid) return;
+      unsub = ops.subscribeConciergeMessages(onChange);
+    })
+    .catch(err => {
+      logFirestoreError(err, OperationType.LIST, `conciergeThreads/${uid}/messages`);
+    });
+
+  return () => {
+    disposed = true;
+    if (unsub) {
+      unsub();
+      unsub = null;
     }
-  );
+  };
 }
 
 export async function sendConciergeMessage(text: string): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return;
-
-  const uid = sanitizeId(user.uid, LIMITS.UID_MAX);
-  const cleanMsg = truncateText(text, LIMITS.MESSAGE_MAX);
-  if (!cleanMsg) return;
-
-  const senderName = truncateText(
-    currentPatron?.displayName || user.displayName || 'Nefertum Patron',
-    LIMITS.DISPLAY_NAME_MAX
-  );
-
-  await ensureConciergeThread(uid, senderName, cleanMsg);
-
-  const msgId = sanitizeId(`msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, LIMITS.UID_MAX);
-  const path = `conciergeThreads/${uid}/messages/${msgId}`;
-
-  try {
-    await setDoc(doc(db, 'conciergeThreads', uid, 'messages', msgId), {
-      threadId: uid,
-      senderUid: uid,
-      senderName,
-      senderRole: 'customer',
-      message: cleanMsg,
-      createdAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+  if (!truncateText(text, LIMITS.MESSAGE_MAX)) return;
+  const ops = await loadFirestoreOps();
+  return ops.sendConciergeMessage(text);
 }
 
 // ============================================================================
 // GLOBAL BRIDGE FOR VANILLA STOREFRONT MODULES (editorial.js & explore.js)
 // ============================================================================
 export const NefertumFirebase = {
-  db,
+  get db() {
+    return db;
+  },
   auth,
   WORKSPACE_SCOPES,
   OperationType,
