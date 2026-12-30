@@ -2131,7 +2131,8 @@ describe('Tier 2 Frontend — Admin RBAC/Ops Persistence & Design/Scroll-Lock/Hy
 
   it('[F15-T2-06] #admin-signout-btn uses var(--line-2) border (not rgba(27,49,87,0.28)), meets AA contrast, and signs out cleanly', async (t) => {
     const adminHtml = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
-    assert.equal(adminHtml.includes('rgba(27,49,87,0.28)'), false, 'admin.html must not use low-contrast rgba(27,49,87,0.28) on #admin-signout-btn');
+    const adminShellJs = fs.readFileSync(path.join(ROOT, 'assets', 'admin-shell.js'), 'utf8');
+    assert.equal((adminHtml + '\n' + adminShellJs).includes('rgba(27,49,87,0.28)'), false, 'admin shell must not use low-contrast rgba(27,49,87,0.28) on #admin-signout-btn');
 
     if (!browser?.available) {
       t.skip(browser?.reason || 'Headless browser unavailable');
@@ -2312,7 +2313,8 @@ describe('Tier 2 Frontend — Admin RBAC/Ops Persistence & Design/Scroll-Lock/Hy
     assert.equal(indexHtml.includes('var(--font-mono'), false, 'index.html must not use undefined var(--font-mono)');
     assert.match(indexHtml, /id="nf-accord-count-badge"[^>]*--mono/);
 
-    const opsPillBlock = adminHtml.match(/\.ops-pill\s*\{[^}]*\}/)?.[0] || '';
+    const adminCss = fs.readFileSync(path.join(ROOT, 'assets', 'admin-shell.css'), 'utf8');
+    const opsPillBlock = adminCss.match(/\.ops-pill\s*\{[^}]*\}/)?.[0] || '';
     assert.match(opsPillBlock, /IBM Plex Mono/);
     assert.match(opsPillBlock, /tabular-nums\s+lining-nums/);
   });
