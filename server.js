@@ -1195,7 +1195,8 @@ function getLastItemSignature(arr) {
 function getCatalogVersionKey(currentDb) {
   const products = currentDb && Array.isArray(currentDb.products) ? currentDb.products : null;
   const stock = currentDb && currentDb.stock ? currentDb.stock : null;
-  return `e${apiCacheEpoch}:c${catalogVersion}:d${getRefId(currentDb)}:p${getRefId(products)}:${getLastItemSignature(products)}:s${getRefId(stock)}:f${getDbFileSignature()}`;
+  const writeEpoch = typeof db.getDbWriteEpoch === 'function' ? db.getDbWriteEpoch() : 0;
+  return `e${apiCacheEpoch}:w${writeEpoch}:c${catalogVersion}:d${getRefId(currentDb)}:p${getRefId(products)}:${getLastItemSignature(products)}:s${getRefId(stock)}:f${getDbFileSignature()}`;
 }
 
 function getAdminProductsVersionKey(currentDb, role) {

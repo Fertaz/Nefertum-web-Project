@@ -19,6 +19,7 @@ function createSandbox() {
   fs.copyFileSync(path.join(REPO_ROOT, 'server.js'), path.join(dir, 'server.js'));
   fs.cpSync(path.join(REPO_ROOT, 'src'), path.join(dir, 'src'), { recursive: true });
   fs.copyFileSync(path.join(REPO_ROOT, 'assets', 'publicCatalog.json'), path.join(dir, 'assets', 'publicCatalog.json'));
+  fs.copyFileSync(path.join(REPO_ROOT, 'assets', 'fragranceStats.js'), path.join(dir, 'assets', 'fragranceStats.js'));
   fs.copyFileSync(path.join(REPO_ROOT, 'data', 'db.json'), path.join(dir, 'data', 'db.json'));
   return dir;
 }

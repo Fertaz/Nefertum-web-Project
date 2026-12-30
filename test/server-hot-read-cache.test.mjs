@@ -229,7 +229,7 @@ test('auth guards run BEFORE cache lookup and admin vs worker entries are strict
     });
     assert.equal(adminRes.status, 200);
     const afterAdminWarm = cache.getStats();
-    assert.ok(afterAdminWarm.keys.includes('GET:/api/products:admin'));
+    assert.ok(afterAdminWarm.keys.includes('GET:/api/products:admin:slim=0'));
 
     // Unauthenticated request gets 401 and does NOT touch cache hits
     const unauth = await request(env.port, 'GET', '/api/products');
@@ -249,7 +249,7 @@ test('auth guards run BEFORE cache lookup and admin vs worker entries are strict
     });
     assert.equal(workerRes.status, 200);
     const afterWorker = cache.getStats();
-    assert.ok(afterWorker.keys.includes('GET:/api/products:worker'), 'worker must have isolated cache key');
+    assert.ok(afterWorker.keys.includes('GET:/api/products:worker:slim=0'), 'worker must have isolated cache key');
 
     const workerBody = JSON.parse(workerRes.rawBuf.toString('utf8'));
     const hasInternalCost = workerBody.products.some(
