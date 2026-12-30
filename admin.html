@@ -2008,7 +2008,7 @@
           opsBound = true;
           window.addEventListener('hashchange', () => updateOpsDockVisibility(false));
           document.getElementById('btn-refresh-live-orders')?.addEventListener('click', () => loadLiveOrdersLedger(true));
-          document.getElementById('btn-refresh-coupons')?.addEventListener('click', loadAdminCoupons);
+          document.getElementById('btn-refresh-coupons')?.addEventListener('click', () => loadAdminCoupons());
           document.getElementById('btn-refresh-reviews')?.addEventListener('click', () => loadAdminReviews(currentUser));
 
           document.getElementById('admin-coupon-form')?.addEventListener('submit', async (e) => {
@@ -2042,7 +2042,7 @@
               document.getElementById('admin-coupon-form').reset();
               document.getElementById('coupon-form-min').value = '3499';
               showAdminToast(`Coupon ${code} saved.`);
-              loadAdminCoupons();
+              loadAdminCoupons({ focusCode: code });
             } catch (err) {
               if (fb) {
                 fb.style.color = 'var(--down)';
@@ -2160,116 +2160,165 @@
         }
       }
 
-      async function loadAdminCoupons() {
+      const COUPONS_PAGE_SIZE = 25;
+      let cachedAdminCoupons = [];
+      let adminCouponsPage = 0;
+
+      function renderAdminCouponsPage() {
+        const listEl = document.getElementById('admin-coupons-list');
+        if (!listEl) return;
+        if (!cachedAdminCoupons.length) {
+          listEl.innerHTML = '<p class="ops-muted" style="margin:0;font-size:13px">No coupons configured.</p>';
+          return;
+        }
+        const totalPages = Math.max(1, Math.ceil(cachedAdminCoupons.length / COUPONS_PAGE_SIZE));
+        if (adminCouponsPage >= totalPages) adminCouponsPage = Math.max(0, totalPages - 1);
+        if (adminCouponsPage < 0) adminCouponsPage = 0;
+        const start = adminCouponsPage * COUPONS_PAGE_SIZE;
+        const pageCoupons = cachedAdminCoupons.slice(start, start + COUPONS_PAGE_SIZE);
+
+        let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Code</th><th>Privilege</th><th class="num">Min Order</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+        pageCoupons.forEach(c => {
+          const valLabel = c.type === 'percent' ? `${c.value}% OFF` : `৳${Number(c.value).toLocaleString('en-BD')} OFF`;
+          const capLabel = c.maxDiscount ? ` (cap ৳${Number(c.maxDiscount).toLocaleString('en-BD')})` : '';
+          html += `
+            <tr data-coupon-row="${escapeHtml(c.code)}">
+              <td><span class="ops-pill ops-pill--gold">${escapeHtml(c.code)}</span></td>
+              <td><strong>${escapeHtml(valLabel)}${escapeHtml(capLabel)}</strong><div class="ops-muted" style="font-size:12px">${escapeHtml(c.label || '')}</div></td>
+              <td class="num">৳${Number(c.minSubtotal || 0).toLocaleString('en-BD')}</td>
+              <td><span class="ops-pill">${c.active ? 'ACTIVE' : 'PAUSED'}</span></td>
+              <td style="display:flex;gap:6px">
+                <button type="button" class="ops-btn ops-btn--ghost btn-toggle-coupon" data-code="${escapeHtml(c.code)}" data-next-active="${c.active ? 'false' : 'true'}" data-type="${escapeHtml(c.type)}" data-value="${escapeHtml(c.value)}" data-min="${escapeHtml(c.minSubtotal || 0)}" data-max="${escapeHtml(c.maxDiscount || '')}" data-label="${escapeHtml(c.label || '')}">${c.active ? 'Pause' : 'Activate'}</button>
+                <button type="button" class="ops-btn ops-btn--danger btn-delete-coupon" data-code="${escapeHtml(c.code)}">Delete</button>
+              </td>
+            </tr>
+          `;
+        });
+        html += '</tbody></table></div>';
+        if (cachedAdminCoupons.length > COUPONS_PAGE_SIZE) {
+          html += `
+            <div data-coupons-pager role="navigation" aria-label="Coupons pagination" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap">
+              <span class="ops-muted" style="font-size:12px">Showing ${start + 1}–${Math.min(cachedAdminCoupons.length, start + pageCoupons.length)} of ${cachedAdminCoupons.length} coupons</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <button type="button" class="ops-btn ops-btn--ghost" data-coupons-prev ${adminCouponsPage <= 0 ? 'disabled' : ''}>Prev</button>
+                <span class="ops-muted" style="font-size:12px">Page ${adminCouponsPage + 1} / ${totalPages}</span>
+                <button type="button" class="ops-btn ops-btn--ghost" data-coupons-next ${adminCouponsPage >= totalPages - 1 ? 'disabled' : ''}>Next</button>
+              </div>
+            </div>
+          `;
+        }
+        listEl.innerHTML = html;
+
+        if (!listEl.dataset.delegated) {
+          listEl.dataset.delegated = '1';
+          listEl.addEventListener('click', async (e) => {
+            if (e.target.closest('[data-coupons-prev]')) {
+              if (adminCouponsPage > 0) {
+                adminCouponsPage -= 1;
+                renderAdminCouponsPage();
+              }
+              return;
+            }
+            if (e.target.closest('[data-coupons-next]')) {
+              const tp = Math.max(1, Math.ceil(cachedAdminCoupons.length / COUPONS_PAGE_SIZE));
+              if (adminCouponsPage < tp - 1) {
+                adminCouponsPage += 1;
+                renderAdminCouponsPage();
+              }
+              return;
+            }
+
+            const toggleBtn = e.target.closest('.btn-toggle-coupon');
+            if (toggleBtn) {
+              const maxStr = toggleBtn.dataset.max;
+              const fb = document.getElementById('admin-coupon-feedback');
+              toggleBtn.disabled = true;
+              try {
+                const resp = await fetch('/api/admin/coupons', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    code: toggleBtn.dataset.code,
+                    type: toggleBtn.dataset.type,
+                    value: Number(toggleBtn.dataset.value),
+                    minSubtotal: Number(toggleBtn.dataset.min || 0),
+                    maxDiscount: maxStr ? Number(maxStr) : null,
+                    label: toggleBtn.dataset.label,
+                    active: toggleBtn.dataset.nextActive === 'true'
+                  })
+                });
+                const out = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                  const msg = out.error || 'Failed to update coupon status.';
+                  if (fb) {
+                    fb.style.color = 'var(--down)';
+                    fb.textContent = msg;
+                  }
+                  showAdminToast(msg, true);
+                } else if (fb) {
+                  fb.textContent = '';
+                }
+                await loadAdminCoupons();
+              } catch (_) {
+                const msg = 'Network error updating coupon status.';
+                if (fb) {
+                  fb.style.color = 'var(--down)';
+                  fb.textContent = msg;
+                }
+                showAdminToast(msg, true);
+              } finally {
+                if (toggleBtn.isConnected) toggleBtn.disabled = false;
+              }
+              return;
+            }
+
+            const delBtn = e.target.closest('.btn-delete-coupon');
+            if (delBtn) {
+              const fb = document.getElementById('admin-coupon-feedback');
+              delBtn.disabled = true;
+              try {
+                const resp = await fetch(`/api/admin/coupons/${encodeURIComponent(delBtn.dataset.code)}`, { method: 'DELETE' });
+                const out = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                  const msg = out.error || 'Failed to delete coupon.';
+                  if (fb) {
+                    fb.style.color = 'var(--down)';
+                    fb.textContent = msg;
+                  }
+                  showAdminToast(msg, true);
+                } else if (fb) {
+                  fb.textContent = '';
+                }
+                await loadAdminCoupons();
+              } catch (_) {
+                const msg = 'Network error deleting coupon.';
+                if (fb) {
+                  fb.style.color = 'var(--down)';
+                  fb.textContent = msg;
+                }
+                showAdminToast(msg, true);
+              } finally {
+                if (delBtn.isConnected) delBtn.disabled = false;
+              }
+            }
+          });
+        }
+      }
+
+      async function loadAdminCoupons(opts) {
         const listEl = document.getElementById('admin-coupons-list');
         if (!listEl) return;
         try {
           const res = await fetch('/api/admin/coupons');
           if (!res.ok) throw new Error('Unable to load coupons');
           const data = await res.json();
-          const coupons = data.coupons || [];
-          if (!coupons.length) {
-            listEl.innerHTML = '<p class="ops-muted" style="margin:0;font-size:13px">No coupons configured.</p>';
-            return;
+          cachedAdminCoupons = Array.isArray(data.coupons) ? data.coupons : [];
+          const focusCode = opts && typeof opts.focusCode === 'string' ? opts.focusCode.trim().toUpperCase() : '';
+          if (focusCode) {
+            const idx = cachedAdminCoupons.findIndex(c => String(c.code || '').toUpperCase() === focusCode);
+            if (idx >= 0) adminCouponsPage = Math.floor(idx / COUPONS_PAGE_SIZE);
           }
-          let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Code</th><th>Privilege</th><th class="num">Min Order</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
-          coupons.forEach(c => {
-            const valLabel = c.type === 'percent' ? `${c.value}% OFF` : `৳${Number(c.value).toLocaleString('en-BD')} OFF`;
-            const capLabel = c.maxDiscount ? ` (cap ৳${Number(c.maxDiscount).toLocaleString('en-BD')})` : '';
-            html += `
-              <tr data-coupon-row="${escapeHtml(c.code)}">
-                <td><span class="ops-pill ops-pill--gold">${escapeHtml(c.code)}</span></td>
-                <td><strong>${escapeHtml(valLabel)}${escapeHtml(capLabel)}</strong><div class="ops-muted" style="font-size:12px">${escapeHtml(c.label || '')}</div></td>
-                <td class="num">৳${Number(c.minSubtotal || 0).toLocaleString('en-BD')}</td>
-                <td><span class="ops-pill">${c.active ? 'ACTIVE' : 'PAUSED'}</span></td>
-                <td style="display:flex;gap:6px">
-                  <button type="button" class="ops-btn ops-btn--ghost btn-toggle-coupon" data-code="${escapeHtml(c.code)}" data-next-active="${c.active ? 'false' : 'true'}" data-type="${escapeHtml(c.type)}" data-value="${escapeHtml(c.value)}" data-min="${escapeHtml(c.minSubtotal || 0)}" data-max="${escapeHtml(c.maxDiscount || '')}" data-label="${escapeHtml(c.label || '')}">${c.active ? 'Pause' : 'Activate'}</button>
-                  <button type="button" class="ops-btn ops-btn--danger btn-delete-coupon" data-code="${escapeHtml(c.code)}">Delete</button>
-                </td>
-              </tr>
-            `;
-          });
-          html += '</tbody></table></div>';
-          listEl.innerHTML = html;
-
-          if (!listEl.dataset.delegated) {
-            listEl.dataset.delegated = '1';
-            listEl.addEventListener('click', async (e) => {
-              const toggleBtn = e.target.closest('.btn-toggle-coupon');
-              if (toggleBtn) {
-                const maxStr = toggleBtn.dataset.max;
-                const fb = document.getElementById('admin-coupon-feedback');
-                toggleBtn.disabled = true;
-                try {
-                  const resp = await fetch('/api/admin/coupons', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                      code: toggleBtn.dataset.code,
-                      type: toggleBtn.dataset.type,
-                      value: Number(toggleBtn.dataset.value),
-                      minSubtotal: Number(toggleBtn.dataset.min || 0),
-                      maxDiscount: maxStr ? Number(maxStr) : null,
-                      label: toggleBtn.dataset.label,
-                      active: toggleBtn.dataset.nextActive === 'true'
-                    })
-                  });
-                  const out = await resp.json().catch(() => ({}));
-                  if (!resp.ok) {
-                    const msg = out.error || 'Failed to update coupon status.';
-                    if (fb) {
-                      fb.style.color = 'var(--down)';
-                      fb.textContent = msg;
-                    }
-                    showAdminToast(msg, true);
-                  } else if (fb) {
-                    fb.textContent = '';
-                  }
-                  await loadAdminCoupons();
-                } catch (_) {
-                  const msg = 'Network error updating coupon status.';
-                  if (fb) {
-                    fb.style.color = 'var(--down)';
-                    fb.textContent = msg;
-                  }
-                  showAdminToast(msg, true);
-                } finally {
-                  if (toggleBtn.isConnected) toggleBtn.disabled = false;
-                }
-                return;
-              }
-
-              const delBtn = e.target.closest('.btn-delete-coupon');
-              if (delBtn) {
-                const fb = document.getElementById('admin-coupon-feedback');
-                delBtn.disabled = true;
-                try {
-                  const resp = await fetch(`/api/admin/coupons/${encodeURIComponent(delBtn.dataset.code)}`, { method: 'DELETE' });
-                  const out = await resp.json().catch(() => ({}));
-                  if (!resp.ok) {
-                    const msg = out.error || 'Failed to delete coupon.';
-                    if (fb) {
-                      fb.style.color = 'var(--down)';
-                      fb.textContent = msg;
-                    }
-                    showAdminToast(msg, true);
-                  } else if (fb) {
-                    fb.textContent = '';
-                  }
-                  await loadAdminCoupons();
-                } catch (_) {
-                  const msg = 'Network error deleting coupon.';
-                  if (fb) {
-                    fb.style.color = 'var(--down)';
-                    fb.textContent = msg;
-                  }
-                  showAdminToast(msg, true);
-                } finally {
-                  if (delBtn.isConnected) delBtn.disabled = false;
-                }
-              }
-            });
-          }
+          renderAdminCouponsPage();
         } catch (err) {
           listEl.innerHTML = `<span class="ops-error">Error loading coupons: ${escapeHtml(err.message)}</span>`;
         }
