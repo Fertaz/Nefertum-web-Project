@@ -2855,11 +2855,13 @@ function createOrder(userId, orderPayload) {
   };
 
   currentDb.orders.unshift(orderRecord);
+  invalidateAdminProductsCache();
   bumpDerivedVersion('orders');
   appendWal(
     { op: 'order.create', order: orderRecord, stockDelta: Object.keys(walStockDelta).length ? walStockDelta : null },
     Object.keys(walStockDelta).length ? ['orders', 'stock'] : ['orders']
   );
+
   return orderRecord;
 }
 
@@ -3025,6 +3027,7 @@ function updateOrderStatus(orderId, status, actorRole) {
 
   order.status = nextStatus;
   order.updatedAt = new Date().toISOString();
+  invalidateAdminProductsCache();
   bumpDerivedVersion('orders', 'products');
   appendWal(
     {
@@ -3038,6 +3041,7 @@ function updateOrderStatus(orderId, status, actorRole) {
     },
     walStockDelta && Object.keys(walStockDelta).length ? ['orders', 'stock'] : ['orders']
   );
+
   return order;
 }
 
@@ -3437,8 +3441,10 @@ function setStock(skuId, qty) {
   const currentDb = loadDb();
   if (!currentDb.stock) currentDb.stock = {};
   currentDb.stock[canonicalId] = Math.round(num);
+  invalidateAdminProductsCache();
   bumpDerivedVersion('products');
   appendWal({ op: 'stock.set', skuId: canonicalId, qty: currentDb.stock[canonicalId] }, ['stock']);
+
   return currentDb.stock[canonicalId];
 }
 
@@ -3737,8 +3743,10 @@ function addProductReview(payload) {
 
   if (!Array.isArray(currentDb.reviews)) currentDb.reviews = [];
   currentDb.reviews.unshift(review);
+  invalidateAdminProductsCache();
   bumpDerivedVersion('reviews');
   appendWal({ op: 'review.add', review }, ['reviews']);
+
   const { userId: _uid, ...publicReview } = review;
   return {
     review: publicReview,
@@ -3766,8 +3774,10 @@ function deleteReview(adminUserId, reviewId) {
     throw new Error('Review not found');
   }
   const [removed] = currentDb.reviews.splice(idx, 1);
+  invalidateAdminProductsCache();
   bumpDerivedVersion('reviews');
   appendWal({ op: 'review.del', id: cleanId }, ['reviews']);
+
   return removed;
 }
 
@@ -4051,7 +4061,7 @@ function updateCommissionStatus(commissionId, status, actorRole) {
 // ============================================================================
 function stripProductInternalCosts(prod, actorRole) {
   if (!prod || actorRole === 'admin') return prod;
-  const { costs: _c, costStorePriceBdt: _cs, costRegularPriceBdt: _cr, costPerMlBdt: _cpm, ...safe } = prod;
+  const { costs: _c, costStorePriceBdt: _cs, costRegularPriceBdt: _cr, costPerMlBdt: _cpm, costPrice100mlBdt: _cp100, ...safe } = prod;
   return safe;
 }
 
@@ -4183,13 +4193,123 @@ function computeSold30AndReviewMaps(currentDb) {
   return { sold30Map, revMap };
 }
 
-function listAdminProducts(actorRole) {
+let adminProductsCacheEpoch = 0;
+const adminProductsCache = {
+  admin: null,
+  worker: null
+};
+
+function invalidateAdminProductsCache() {
+  adminProductsCacheEpoch += 1;
+  adminProductsCache.admin = null;
+  adminProductsCache.worker = null;
+}
+
+function projectSlimAdminProduct(prod, actorRole) {
+  if (!prod) return prod;
+  const slim = {
+    id: prod.id,
+    sku: prod.sku || prod.id,
+    name: prod.name || prod.rawName || prod.id,
+    brand: prod.brand,
+    range: prod.range,
+    category: prod.category,
+    sellPriceBdt: prod.sellPriceBdt,
+    startingPrice: prod.startingPrice,
+    stock: prod.stock,
+    reorderAt: prod.reorderAt,
+    sold30: prod.sold30,
+    reviews: prod.reviews,
+    rating: prod.rating,
+    concentration: prod.concentration,
+    status: prod.status
+  };
+  if (prod.price !== undefined) slim.price = prod.price;
+  if (prod.size !== undefined) slim.size = prod.size;
+  else if (prod.bottleSizeMl !== undefined) slim.bottleSizeMl = prod.bottleSizeMl;
+  if (prod.family !== undefined) slim.family = prod.family;
+  if (actorRole === 'admin') {
+    if (prod.costStorePriceBdt !== undefined) slim.costStorePriceBdt = prod.costStorePriceBdt;
+    if (prod.costPrice100mlBdt !== undefined) slim.costPrice100mlBdt = prod.costPrice100mlBdt;
+  }
+  return slim;
+}
+
+function buildAdminProductsCacheMeta(currentDb, minuteBucket) {
+  const products = Array.isArray(currentDb.products) ? currentDb.products : null;
+  const orders = Array.isArray(currentDb.orders) ? currentDb.orders : null;
+  const reviews = Array.isArray(currentDb.reviews) ? currentDb.reviews : null;
+  const pLen = products ? products.length : 0;
+  const oLen = orders ? orders.length : 0;
+  const rLen = reviews ? reviews.length : 0;
+  return {
+    epoch: adminProductsCacheEpoch,
+    dbRef: currentDb,
+    stockRef: currentDb.stock,
+    productsRef: products,
+    productsLen: pLen,
+    productsFirst: pLen > 0 ? products[0] : null,
+    productsLast: pLen > 0 ? products[pLen - 1] : null,
+    ordersRef: orders,
+    ordersLen: oLen,
+    ordersFirst: oLen > 0 ? orders[0] : null,
+    ordersLast: oLen > 0 ? orders[oLen - 1] : null,
+    reviewsRef: reviews,
+    reviewsLen: rLen,
+    reviewsFirst: rLen > 0 ? reviews[0] : null,
+    reviewsLast: rLen > 0 ? reviews[rLen - 1] : null,
+    minuteBucket
+  };
+}
+
+function isAdminProductsCacheValid(entry, currentDb, minuteBucket) {
+  if (!entry) return false;
+  const products = Array.isArray(currentDb.products) ? currentDb.products : null;
+  const orders = Array.isArray(currentDb.orders) ? currentDb.orders : null;
+  const reviews = Array.isArray(currentDb.reviews) ? currentDb.reviews : null;
+  const pLen = products ? products.length : 0;
+  const oLen = orders ? orders.length : 0;
+  const rLen = reviews ? reviews.length : 0;
+  return (
+    entry.epoch === adminProductsCacheEpoch &&
+    entry.dbRef === currentDb &&
+    entry.stockRef === currentDb.stock &&
+    entry.productsRef === products &&
+    entry.productsLen === pLen &&
+    entry.productsFirst === (pLen > 0 ? products[0] : null) &&
+    entry.productsLast === (pLen > 0 ? products[pLen - 1] : null) &&
+    entry.ordersRef === orders &&
+    entry.ordersLen === oLen &&
+    entry.ordersFirst === (oLen > 0 ? orders[0] : null) &&
+    entry.ordersLast === (oLen > 0 ? orders[oLen - 1] : null) &&
+    entry.reviewsRef === reviews &&
+    entry.reviewsLen === rLen &&
+    entry.reviewsFirst === (rLen > 0 ? reviews[0] : null) &&
+    entry.reviewsLast === (rLen > 0 ? reviews[rLen - 1] : null) &&
+    entry.minuteBucket === minuteBucket
+  );
+}
+
+function listAdminProducts(actorRole, options = {}) {
   if (!['worker', 'admin'].includes(actorRole)) {
     const err = new Error('Unauthorized: Staff access required');
     err.statusCode = 403;
     throw err;
   }
+  const wantSlim = Boolean(options && options.slim);
   const currentDb = loadDb();
+  const minuteBucket = Math.floor(Date.now() / 60000);
+  const cached = adminProductsCache[actorRole];
+  if (isAdminProductsCacheValid(cached, currentDb, minuteBucket)) {
+    if (wantSlim) {
+      if (!cached.slim) {
+        cached.slim = cached.full.map(p => projectSlimAdminProduct(p, actorRole));
+      }
+      return cached.slim.slice();
+    }
+    return cached.full.slice();
+  }
+
   const { sold30Map, revMap } = computeSold30AndReviewMaps(currentDb);
   const prodMap = new Map();
 
@@ -4263,7 +4383,14 @@ function listAdminProducts(actorRole) {
       rating: revStat && revStat.count > 0 ? Number((revStat.sum / revStat.count).toFixed(1)) : (prod.stats?.metrics?.rating || 0)
     });
   }
-  return results;
+
+  const entry = {
+    ...buildAdminProductsCacheMeta(currentDb, minuteBucket),
+    full: results,
+    slim: wantSlim ? results.map(p => projectSlimAdminProduct(p, actorRole)) : null
+  };
+  adminProductsCache[actorRole] = entry;
+  return wantSlim ? entry.slim.slice() : entry.full.slice();
 }
 
 function validatePriceMap(rawMap, fieldName) {
@@ -4437,9 +4564,11 @@ function createAdminProduct(actorRole, payload = {}) {
   currentDb.products.push(record);
   if (!currentDb.stock) currentDb.stock = {};
   currentDb.stock[id] = stockVal;
+  invalidateAdminProductsCache();
   notifyProductsMutated();
   bumpDerivedVersion('products');
   checkpointDb(['products', 'stock']);
+
 
   return {
     ...record,
@@ -4762,9 +4891,11 @@ function updateAdminProduct(actorRole, productId, payload = {}) {
   if (idx >= 0) currentDb.products[idx] = updated;
   else currentDb.products.push(updated);
 
+  invalidateAdminProductsCache();
   notifyProductsMutated();
   bumpDerivedVersion('products');
   checkpointDb(['products', 'stock']);
+
   return stripProductInternalCosts({ ...updated, stock: nextStock }, actorRole);
 }
 
@@ -4820,8 +4951,10 @@ function updateProductStock(actorRole, skuId, payload = {}) {
   }
 
   currentDb.stock[cleanId] = nextQty;
+  invalidateAdminProductsCache();
   bumpDerivedVersion('products');
   checkpointDb(['stock']);
+
   return { id: cleanId, stock: nextQty };
 }
 
@@ -4884,9 +5017,11 @@ function archiveAdminProduct(actorRole, productId) {
   const idx = currentDb.products.findIndex(p => p && (p.id === cleanId || p.sku === cleanId));
   if (idx >= 0) currentDb.products[idx] = archivedRecord;
   else currentDb.products.push(archivedRecord);
+  invalidateAdminProductsCache();
   notifyProductsMutated();
   bumpDerivedVersion('products');
   checkpointDb(['products']);
+
   return archivedRecord;
 }
 
