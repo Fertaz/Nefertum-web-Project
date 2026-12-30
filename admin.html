@@ -39,155 +39,179 @@
       return ['pending', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'].includes(k) ? k : 'pending';
     }
 
-    async function syncNefertumStore() {
-      window.syncNefertumStore = syncNefertumStore;
-      if (!window.$ || !window.__adminAuthenticated) return;
-      const role = window.__adminRole || 'worker';
-      try {
-        // 1. Hydrate products from real /api/products (worker + admin)
-        try {
-          const prodRes = await fetch('/api/products');
-          if (prodRes.ok) {
-            const prodData = await prodRes.json();
-            if (prodData.ok && Array.isArray(prodData.products)) {
-              window.$.products = prodData.products.map(item => ({
-                id: item.id,
-                sku: item.sku || item.id,
-                name: item.name || item.rawName || item.id,
-                brand: item.brand || 'Nefertum Atelier',
-                range: item.range || 'curated',
-                category: item.category || (item.range === 'expressions' ? 'Expressions' : item.range === 'atelier' ? 'Atelier' : 'Curated'),
-                price: Number(item.sellPriceBdt ?? item.price ?? item.startingPrice ?? 0),
-                cost: Number(item.costStorePriceBdt ?? item.costPrice100mlBdt ?? 0),
-                stock: Number(item.stock ?? 0),
-                reorderAt: Number(item.reorderAt ?? 5),
-                sold30: Number(item.sold30 ?? 0),
-                rating: Number(item.rating ?? 0),
-                reviews: Number(item.reviews ?? 0),
-                hue: item.range === 'atelier' ? 45 : (item.range === 'expressions' ? 215 : 165),
-                status: item.status || 'active',
-                desc: item.description || (item.brand ? `${item.brand} · ${item.concentration || 'Extrait de Parfum'}` : 'Handcrafted formulation'),
-                format: item.size || (item.bottleSizeMl ? `${item.bottleSizeMl}ml Flacon` : '50ml Extrait'),
-                family: item.family || 'Woody'
-              }));
-              window.notifyStore?.('products');
-            }
-          }
-        } catch (_) {}
+    function mapApiOrdersForStore(apiOrders) {
+      return apiOrders.map(ord => {
+        const pd = ord.paymentDetails || {};
+        const status = normalizeStatusLocal(ord.status || 'pending');
+        return {
+          id: ord.orderId || ord.id,
+          orderRef: ord.orderId || ord.id,
+          customerId: ord.userId && ord.userId !== 'guest' ? ord.userId : (ord.phone || 'guest'),
+          lines: (ord.items || []).map(i => ({ productId: i.id, name: i.name || i.id, qty: Number(i.qty || 1), price: Number(i.price || 0) })),
+          shipping: Number(ord.deliveryCost || 0),
+          discount: Number(ord.discount || ord.couponDiscount || 0),
+          total: Number(ord.finalTotal || 0),
+          status,
+          channel: ord.channel || 'online',
+          paymentMethod: ord.paymentMethod || 'cod',
+          trxId: pd.trxId || '',
+          senderPhone: pd.senderPhone || '',
+          couponCode: ord.couponCode || null,
+          giftWrap: Boolean(ord.giftWrap),
+          giftNote: ord.giftNote || '',
+          payment: ord.paymentMethod === 'cod'
+            ? 'Cash on Delivery (COD)'
+            : `${String(ord.paymentMethod || '').toUpperCase()}${pd.trxId ? ` · TrxID: ${pd.trxId}` : ''}`,
+          placed: new Date(ord.placedAt || ord.createdAt || Date.now()).getTime() || Date.now(),
+          address: `${ord.address || ''}${ord.city ? ', ' + ord.city : ''}`,
+          city: ord.city || '',
+          phone: ord.phone || '',
+          customerName: ord.customerName || 'Atelier Patron'
+        };
+      });
+    }
 
-        // 2. Hydrate orders strictly from /api/orders (worker + admin)
-        try {
-          const ordRes = await fetch('/api/orders');
-          if (ordRes.ok) {
-            const ordData = await ordRes.json();
-            const apiOrders = Array.isArray(ordData.orders) ? ordData.orders : [];
-            window.$.orders = apiOrders.map(ord => {
-              const pd = ord.paymentDetails || {};
-              const status = normalizeStatusLocal(ord.status || 'pending');
-              return {
-                id: ord.orderId || ord.id,
-                orderRef: ord.orderId || ord.id,
-                customerId: ord.userId && ord.userId !== 'guest' ? ord.userId : (ord.phone || 'guest'),
-                lines: (ord.items || []).map(i => ({ productId: i.id, name: i.name || i.id, qty: Number(i.qty || 1), price: Number(i.price || 0) })),
-                shipping: Number(ord.deliveryCost || 0),
-                discount: Number(ord.discount || ord.couponDiscount || 0),
-                total: Number(ord.finalTotal || 0),
-                status,
-                channel: ord.channel || 'online',
-                paymentMethod: ord.paymentMethod || 'cod',
-                trxId: pd.trxId || '',
-                senderPhone: pd.senderPhone || '',
-                couponCode: ord.couponCode || null,
-                giftWrap: Boolean(ord.giftWrap),
-                giftNote: ord.giftNote || '',
-                payment: ord.paymentMethod === 'cod'
-                  ? 'Cash on Delivery (COD)'
-                  : `${String(ord.paymentMethod || '').toUpperCase()}${pd.trxId ? ` · TrxID: ${pd.trxId}` : ''}`,
-                placed: new Date(ord.placedAt || ord.createdAt || Date.now()).getTime() || Date.now(),
-                address: `${ord.address || ''}${ord.city ? ', ' + ord.city : ''}`,
-                city: ord.city || '',
-                phone: ord.phone || '',
-                customerName: ord.customerName || 'Atelier Patron'
-              };
-            });
-            window.notifyStore?.('orders');
-          }
-        } catch (_) {}
-
-        // 3. Hydrate Atelier Commissions Kanban from /api/commissions (worker + admin)
-        try {
-          const cmRes = await fetch('/api/commissions');
-          if (cmRes.ok) {
-            const cmData = await cmRes.json();
-            const comms = Array.isArray(cmData.commissions) ? cmData.commissions : [];
-            const cols = [
-              { id: 'submitted', name: 'Submitted', cards: [] },
-              { id: 'consulting', name: 'Consulting', cards: [] },
-              { id: 'compounding', name: 'Compounding', cards: [] },
-              { id: 'completed', name: 'Completed', cards: [] },
-              { id: 'cancelled', name: 'Cancelled', cards: [] }
-            ];
-            const colMap = new Map(cols.map(c => [c.id, c]));
-            for (const c of comms) {
-              const st = String(c.status || 'submitted').toLowerCase();
-              const target = colMap.get(st) || cols[0];
-              target.cards.push({
-                id: c.id,
-                title: `${c.patronName || 'Patron'} — ${c.accordFamily || 'Signature Accord'}`,
-                tag: c.occasion || 'Atelier',
-                status: st,
-                phone: c.phone || '',
-                desc: c.notes || '',
-                createdAt: c.createdAt
-              });
-            }
-            window.$.boards = [{
-              id: 'atelier-workflow',
-              name: 'Atelier Custom Commissions',
-              cols
-            }];
-            window.notifyStore?.('boards');
-          }
-        } catch (_) {}
-
-        // 4. Admin-only datasets (strictly role-gated to avoid 403 for workers)
-        if (role === 'admin') {
-          try {
-            const [cusRes, setRes] = await Promise.all([
-              fetch('/api/customers'),
-              fetch('/api/admin/settings')
-            ]);
-            if (cusRes.ok) {
-              const cusData = await cusRes.json();
-              if (Array.isArray(cusData.customers)) {
-                window.$.customers = cusData.customers;
-                window.notifyStore?.('customers');
-              }
-            }
-            if (setRes.ok) {
-              const setData = await setRes.json();
-              if (setData.settings) {
-                window.$.settings = { ...window.$.settings, ...setData.settings };
-                window.notifyStore?.('settings');
-              }
-            }
-          } catch (_) {}
-        }
-      } catch (e) {
-        console.warn('Nefertum sync error:', e);
+    function applyProductsToStore(prodData) {
+      if (prodData?.ok && Array.isArray(prodData.products)) {
+        window.$.products = prodData.products.map(item => ({
+          id: item.id,
+          sku: item.sku || item.id,
+          name: item.name || item.rawName || item.id,
+          brand: item.brand || 'Nefertum Atelier',
+          range: item.range || 'curated',
+          category: item.category || (item.range === 'expressions' ? 'Expressions' : item.range === 'atelier' ? 'Atelier' : 'Curated'),
+          price: Number(item.sellPriceBdt ?? item.price ?? item.startingPrice ?? 0),
+          cost: Number(item.costStorePriceBdt ?? item.costPrice100mlBdt ?? 0),
+          stock: Number(item.stock ?? 0),
+          reorderAt: Number(item.reorderAt ?? 5),
+          sold30: Number(item.sold30 ?? 0),
+          rating: Number(item.rating ?? 0),
+          reviews: Number(item.reviews ?? 0),
+          hue: item.range === 'atelier' ? 45 : (item.range === 'expressions' ? 215 : 165),
+          status: item.status || 'active',
+          desc: item.description || (item.brand ? `${item.brand} · ${item.concentration || 'Extrait de Parfum'}` : 'Handcrafted formulation'),
+          format: item.size || (item.bottleSizeMl ? `${item.bottleSizeMl}ml Flacon` : '50ml Extrait'),
+          family: item.family || 'Woody'
+        }));
+        window.notifyStore?.('products');
       }
     }
 
-    // Expose for post-authentication sync (called by applyRolePermissions)
-    window.syncNefertumStore = syncNefertumStore;
-    if (window.__adminAuthenticated) syncNefertumStore();
-
-    if (typeof BroadcastChannel !== 'undefined') {
-      const channel = new BroadcastChannel('nefertum-sync');
-      channel.onmessage = () => {
-        if (window.__adminAuthenticated) syncNefertumStore();
-      };
+    function applyOrdersToStore(ordData) {
+      const apiOrders = Array.isArray(ordData?.orders) ? ordData.orders : [];
+      window.__nefertumRawOrders = apiOrders;
+      window.$.orders = mapApiOrdersForStore(apiOrders);
+      window.notifyStore?.('orders');
     }
+
+    function applyCommissionsToStore(cmData) {
+      const comms = Array.isArray(cmData?.commissions) ? cmData.commissions : [];
+      window.__nefertumCommissions = comms;
+      const cols = [
+        { id: 'submitted', name: 'Submitted', cards: [] },
+        { id: 'consulting', name: 'Consulting', cards: [] },
+        { id: 'compounding', name: 'Compounding', cards: [] },
+        { id: 'completed', name: 'Completed', cards: [] },
+        { id: 'cancelled', name: 'Cancelled', cards: [] }
+      ];
+      const colMap = new Map(cols.map(c => [c.id, c]));
+      for (const c of comms) {
+        const st = String(c.status || 'submitted').toLowerCase();
+        const target = colMap.get(st) || cols[0];
+        target.cards.push({
+          id: c.id,
+          title: `${c.patronName || 'Patron'} — ${c.accordFamily || 'Signature Accord'}`,
+          tag: c.occasion || 'Atelier',
+          status: st,
+          phone: c.phone || '',
+          desc: c.notes || '',
+          createdAt: c.createdAt
+        });
+      }
+      window.$.boards = [{
+        id: 'atelier-workflow',
+        name: 'Atelier Custom Commissions',
+        cols
+      }];
+      window.notifyStore?.('boards');
+    }
+
+    async function refreshProductsOnly() {
+      if (!window.$ || !window.__adminAuthenticated) return;
+      try {
+        const prodRes = await fetch('/api/products');
+        if (prodRes.ok) applyProductsToStore(await prodRes.json());
+      } catch (_) {}
+    }
+
+    async function refreshOrdersOnly() {
+      if (!window.$ || !window.__adminAuthenticated) return;
+      try {
+        const ordRes = await fetch('/api/orders');
+        if (ordRes.ok) {
+          applyOrdersToStore(await ordRes.json());
+          window.loadLiveOrdersLedger?.(false);
+        }
+      } catch (_) {}
+    }
+
+    async function refreshCommissionsOnly() {
+      if (!window.$ || !window.__adminAuthenticated) return;
+      try {
+        const cmRes = await fetch('/api/commissions');
+        if (cmRes.ok) applyCommissionsToStore(await cmRes.json());
+      } catch (_) {}
+    }
+
+    async function syncNefertumStore() {
+      window.syncNefertumStore = syncNefertumStore;
+      if (!window.$ || !window.__adminAuthenticated) return;
+      if (window.__nefertumSyncPromise) return window.__nefertumSyncPromise;
+
+      const role = window.__adminRole || 'worker';
+      const run = (async () => {
+        try {
+          // Parallelize independent store hydration requests (zero serial waterfall)
+          const fetches = [
+            fetch('/api/products').then(r => (r.ok ? r.json() : null)).then(d => d && applyProductsToStore(d)),
+            fetch('/api/orders').then(r => (r.ok ? r.json() : null)).then(d => d && applyOrdersToStore(d)),
+            fetch('/api/commissions').then(r => (r.ok ? r.json() : null)).then(d => d && applyCommissionsToStore(d))
+          ];
+          if (role === 'admin') {
+            fetches.push(
+              fetch('/api/customers').then(r => (r.ok ? r.json() : null)).then(d => {
+                if (d && Array.isArray(d.customers)) {
+                  window.$.customers = d.customers;
+                  window.notifyStore?.('customers');
+                }
+              }),
+              fetch('/api/admin/settings').then(r => (r.ok ? r.json() : null)).then(d => {
+                if (d?.settings) {
+                  window.$.settings = { ...window.$.settings, ...d.settings };
+                  window.notifyStore?.('settings');
+                }
+              })
+            );
+          }
+          await Promise.allSettled(fetches);
+          window.__nefertumStoreSyncedAt = Date.now();
+        } catch (e) {
+          console.warn('Nefertum sync error:', e);
+        } finally {
+          window.__nefertumSyncPromise = null;
+        }
+      })();
+
+      window.__nefertumSyncPromise = run;
+      return run;
+    }
+
+    // Expose store sync & targeted event-specific refreshers
+    window.syncNefertumStore = syncNefertumStore;
+    window.__nefertumRefreshProductsOnly = refreshProductsOnly;
+    window.__nefertumRefreshOrdersOnly = refreshOrdersOnly;
+    window.__nefertumRefreshCommissionsOnly = refreshCommissionsOnly;
+    if (window.__adminAuthenticated) syncNefertumStore();
   </script>
   <link rel="stylesheet" crossorigin href="./assets/index-RTUh9KzA.css">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
@@ -1281,6 +1305,7 @@
             const data = await res.json();
             currentUser = data.user;
             currentUser.role = data.role || data.user.role;
+            window.__nefertumAuthUser = currentUser;
             applyRolePermissions(currentUser);
           } else {
             promptLogin();
@@ -1420,6 +1445,7 @@
           if (!res.ok) return;
           const data = await res.json();
           const staff = Array.isArray(data.staff) ? data.staff : [];
+          window.__nefertumStaff = staff;
           if (!staff.length) {
             teamEl.innerHTML = '';
             return;
@@ -1442,13 +1468,33 @@
         lastThreadsSig = '';
         lastThreadsMetaEtag = '';
       }
+      let threadsInFlight = false;
+      let threadsAbort = null;
+      let pollBackoffMs = 15000;
+      const POLL_BASE_MS = 15000;
+      const POLL_MAX_MS = 120000;
+      let pollTimeoutId = null;
+      let scheduleNextPoll = () => {};
+
+
       async function loadDashboardThreads(force = false) {
         window.loadDashboardThreads = loadDashboardThreads;
-        if (!currentUser || currentUser.role === 'customer') return;
+        if (!currentUser || currentUser.role === 'customer') return false;
         if (!window.$) {
           setTimeout(() => loadDashboardThreads(force), 150);
-          return;
+          return false;
         }
+        // In-flight guard: never stack overlapping /api/chat/threads requests on Slow 3G
+        if (threadsInFlight) {
+          if (!force) return false;
+          try { threadsAbort?.abort(); } catch (_) {}
+        }
+        const ac = new AbortController();
+        threadsAbort = ac;
+        threadsInFlight = true;
+        const timeoutId = setTimeout(() => {
+          try { ac.abort(); } catch (_) {}
+        }, 10000);
         try {
           let pendingMetaSig = null;
           let pendingMetaEtag = '';
@@ -1458,36 +1504,46 @@
             const metaHeaders = lastThreadsMetaEtag ? { 'If-None-Match': lastThreadsMetaEtag } : undefined;
             const metaRes = await fetch('/api/chat/threads?metaOnly=1', {
               cache: 'no-store',
-              headers: metaHeaders
+              headers: metaHeaders,
+              signal: ac.signal
             });
             if (metaRes.status === 304) {
-              return;
+              pollBackoffMs = POLL_BASE_MS;
+              return true;
             }
             if (metaRes.status === 401 || metaRes.status === 403) {
               resetThreadsPollState();
-              return;
+              return false;
             }
-            if (!metaRes.ok) return;
+            if (!metaRes.ok) {
+              pollBackoffMs = Math.min(POLL_MAX_MS, pollBackoffMs * 2);
+              return false;
+            }
             const metaData = await metaRes.json();
             const metaThreads = metaData.threads || [];
             const metaSig = metaThreads.map(t => `${t.customerId}:${t.latestTimestamp}:${t.unreadCount}:${t.messageCount}`).join('|');
             const metaEtag = metaRes.headers.get('ETag') || '';
             if (metaSig === lastThreadsSig) {
               if (metaEtag) lastThreadsMetaEtag = metaEtag;
-              return;
+              pollBackoffMs = POLL_BASE_MS;
+              return true;
             }
             pendingMetaSig = metaSig;
             pendingMetaEtag = metaEtag;
           }
 
-          const res = await fetch('/api/chat/threads');
+          const res = await fetch('/api/chat/threads', { signal: ac.signal });
           if (res.status === 401 || res.status === 403) {
             resetThreadsPollState();
-            return;
+            return false;
           }
-          if (!res.ok) return;
+          if (!res.ok) {
+            pollBackoffMs = Math.min(POLL_MAX_MS, pollBackoffMs * 2);
+            return false;
+          }
           const data = await res.json();
           const threads = data.threads || [];
+          pollBackoffMs = POLL_BASE_MS;
 
           // Compare signature to prevent unnecessary DOM re-renders and draft wiping
           const currentSig = threads.map(t => `${t.customerId}:${t.latestTimestamp}:${t.unreadCount}:${t.messages.length}`).join('|');
@@ -1498,7 +1554,7 @@
             lastThreadsMetaEtag = '';
           }
           if (!force && currentSig === lastThreadsSig) {
-            return;
+            return true;
           }
           lastThreadsSig = currentSig;
 
@@ -1559,8 +1615,21 @@
           if (window.__refreshMessages) {
             window.__refreshMessages();
           }
+          return true;
         } catch (e) {
-          console.warn('Failed to load dashboard threads:', e);
+          if (e?.name !== 'AbortError') {
+            pollBackoffMs = Math.min(POLL_MAX_MS, pollBackoffMs * 2);
+            console.warn('Failed to load dashboard threads:', e);
+          } else if (threadsAbort === ac) {
+            pollBackoffMs = Math.min(POLL_MAX_MS, pollBackoffMs * 2);
+          }
+          return false;
+        } finally {
+          clearTimeout(timeoutId);
+          if (threadsAbort === ac) {
+            threadsAbort = null;
+            threadsInFlight = false;
+          }
         }
       }
 
@@ -1593,48 +1662,77 @@
           }
         };
 
-        // Real-time broadcast listener
+        // Single guarded BroadcastChannel('nefertum-sync') listener routed strictly by event type
         if (typeof BroadcastChannel !== 'undefined') {
+          if (window.__nefertumBroadcastChannel) {
+            try { window.__nefertumBroadcastChannel.close(); } catch (_) {}
+            window.__nefertumBroadcastChannel = null;
+          }
           try {
             const bc = new BroadcastChannel('nefertum-sync');
             bc.onmessage = (evt) => {
-              if (!evt.data) return;
-              if (evt.data.type === 'NEW_CHAT_MESSAGE') {
-                loadDashboardThreads(true);
-              } else if (evt.data.type === 'NEW_ORDER') {
-                loadLiveOrdersLedger();
-                if (window.syncNefertumStore) window.syncNefertumStore();
-                showAdminToast(`New storefront order received: ${evt.data.orderId || ''}`.trim());
-              } else if (evt.data.type === 'NEW_REVIEW') {
-                loadAdminReviews(currentUser);
+              if (!window.__adminAuthenticated || !evt?.data) return;
+              switch (evt.data.type) {
+                case 'NEW_CHAT_MESSAGE':
+                  loadDashboardThreads(true);
+                  break;
+                case 'NEW_ORDER':
+                  window.__nefertumRefreshOrdersOnly?.();
+                  showAdminToast(`New storefront order received: ${evt.data.orderId || ''}`.trim());
+                  break;
+                case 'NEW_REVIEW':
+                  loadAdminReviews(currentUser);
+                  break;
+                case 'NEW_ATELIER_BRIEF':
+                  window.__nefertumRefreshCommissionsOnly?.();
+                  break;
+                case 'PRODUCT_UPDATED':
+                case 'STOCK_UPDATED':
+                  window.__nefertumRefreshProductsOnly?.();
+                  break;
+                default:
+                  break;
               }
             };
+            window.__nefertumBroadcastChannel = bc;
           } catch (e) {}
         }
 
-        // Visibility-aware, authentication-gated background sync polling (avoids networkidle storms)
+        // Visibility-aware, backoff-guarded background sync polling + online recovery
         if (!window.__nefertumPollTimerInitialized) {
           window.__nefertumPollTimerInitialized = true;
-          let pollTimer = null;
-          const startPolling = () => {
-            if (pollTimer || document.visibilityState !== 'visible' || !currentUser || currentUser.role === 'customer') return;
-            pollTimer = setInterval(() => {
-              if (document.visibilityState === 'visible' && currentUser && currentUser.role !== 'customer') {
-                loadDashboardThreads(false);
-              }
-            }, 15000);
-          };
           const stopPolling = () => {
-            if (pollTimer) {
-              clearInterval(pollTimer);
-              pollTimer = null;
+            if (pollTimeoutId) {
+              clearTimeout(pollTimeoutId);
+              pollTimeoutId = null;
             }
           };
+          scheduleNextPoll = () => {
+            stopPolling();
+            if (document.hidden || document.visibilityState !== 'visible' || !currentUser || currentUser.role === 'customer') return;
+            pollTimeoutId = setTimeout(async () => {
+              pollTimeoutId = null;
+              if (!document.hidden && document.visibilityState === 'visible' && currentUser && currentUser.role !== 'customer') {
+                await loadDashboardThreads(false);
+                scheduleNextPoll();
+              }
+            }, pollBackoffMs);
+          };
           document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') startPolling();
-            else stopPolling();
+            if (!document.hidden && document.visibilityState === 'visible') {
+              pollBackoffMs = POLL_BASE_MS;
+              scheduleNextPoll();
+            } else {
+              stopPolling();
+            }
           });
-          startPolling();
+          window.addEventListener('online', () => {
+            if (!document.hidden && document.visibilityState === 'visible' && currentUser && currentUser.role !== 'customer') {
+              pollBackoffMs = POLL_BASE_MS;
+              loadDashboardThreads(false).finally(() => scheduleNextPoll());
+            }
+          });
+          scheduleNextPoll();
         }
       }
 
@@ -1674,6 +1772,100 @@
         }
       }
 
+      const USERS_PAGE_SIZE = 25;
+      let cachedAdminUsers = [];
+      let adminUsersPage = 0;
+
+      function renderAdminUsersPage() {
+        const listEl = document.getElementById('admin-users-list');
+        if (!listEl) return;
+        if (!cachedAdminUsers.length) {
+          listEl.innerHTML = '<p class="ops-muted" style="margin:0;font-size:13px">No user accounts found.</p>';
+          return;
+        }
+        const totalPages = Math.max(1, Math.ceil(cachedAdminUsers.length / USERS_PAGE_SIZE));
+        if (adminUsersPage >= totalPages) adminUsersPage = Math.max(0, totalPages - 1);
+        const start = adminUsersPage * USERS_PAGE_SIZE;
+        const pageUsers = cachedAdminUsers.slice(start, start + USERS_PAGE_SIZE);
+
+        let html = '<div style="display:flex;flex-direction:column;gap:8px">';
+        pageUsers.forEach(u => {
+          const isAdmin = u.role === 'admin';
+          html += `
+            <div class="admin-user-row">
+              <div>
+                <strong>${escapeHtml(u.name)}</strong> <span class="ops-muted" style="font-size:12px">(${escapeHtml(u.email)})</span>
+                <div style="font-size:12px;margin-top:2px">Phone: ${escapeHtml(u.phone || 'N/A')} · Current Role: <b>${escapeHtml(u.role ? u.role.toUpperCase() : '')}</b></div>
+              </div>
+              <div>
+                ${isAdmin ? '<span class="role-badge role-badge--admin">Admin</span>' : `
+                  <select data-user-id="${escapeHtml(u.id)}" class="role-select">
+                    <option value="customer" ${u.role === 'customer' ? 'selected' : ''}>Customer</option>
+                    <option value="worker" ${u.role === 'worker' ? 'selected' : ''}>Worker</option>
+                  </select>
+                `}
+              </div>
+            </div>
+          `;
+        });
+        html += '</div>';
+        if (cachedAdminUsers.length > USERS_PAGE_SIZE) {
+          html += `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap">
+              <span class="ops-muted" style="font-size:12px">Showing ${start + 1}–${Math.min(cachedAdminUsers.length, start + pageUsers.length)} of ${cachedAdminUsers.length} accounts</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <button type="button" class="ops-btn ops-btn--ghost" data-users-prev ${adminUsersPage <= 0 ? 'disabled' : ''}>Prev</button>
+                <span class="ops-muted" style="font-size:12px">Page ${adminUsersPage + 1} / ${totalPages}</span>
+                <button type="button" class="ops-btn ops-btn--ghost" data-users-next ${adminUsersPage >= totalPages - 1 ? 'disabled' : ''}>Next</button>
+              </div>
+            </div>
+          `;
+        }
+        listEl.innerHTML = html;
+
+        if (!listEl.dataset.delegated) {
+          listEl.dataset.delegated = '1';
+          listEl.addEventListener('click', (e) => {
+            if (e.target.closest('[data-users-prev]') && adminUsersPage > 0) {
+              adminUsersPage -= 1;
+              renderAdminUsersPage();
+            } else if (e.target.closest('[data-users-next]')) {
+              const tp = Math.max(1, Math.ceil(cachedAdminUsers.length / USERS_PAGE_SIZE));
+              if (adminUsersPage < tp - 1) {
+                adminUsersPage += 1;
+                renderAdminUsersPage();
+              }
+            }
+          });
+          listEl.addEventListener('change', async (e) => {
+            const sel = e.target.closest('.role-select');
+            if (!sel) return;
+            const uid = sel.dataset.userId;
+            const newRole = sel.value;
+            sel.disabled = true;
+            try {
+              const r = await fetch(`/api/admin/users/${uid}/role`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: newRole })
+              });
+              if (r.ok) {
+                showAdminToast(`Role updated to ${newRole.toUpperCase()}`);
+                await loadAdminUsers();
+              } else {
+                const errData = await r.json().catch(() => ({}));
+                showAdminToast(`Error: ${errData.error || 'Failed to update role'}`, true);
+                await loadAdminUsers();
+              }
+            } catch (err) {
+              showAdminToast('Network error updating role', true);
+            } finally {
+              if (sel.isConnected) sel.disabled = false;
+            }
+          });
+        }
+      }
+
       async function loadAdminUsers() {
         const listEl = document.getElementById('admin-users-list');
         if (!listEl) return;
@@ -1681,68 +1873,40 @@
           const res = await fetch('/api/admin/users');
           if (!res.ok) throw new Error('Failed to fetch user directory');
           const data = await res.json();
-          const users = data.users || [];
-
-          let html = '<div style="display:flex;flex-direction:column;gap:8px">';
-          users.forEach(u => {
-            const isAdmin = u.role === 'admin';
-            html += `
-              <div class="admin-user-row">
-                <div>
-                  <strong>${escapeHtml(u.name)}</strong> <span class="ops-muted" style="font-size:12px">(${escapeHtml(u.email)})</span>
-                  <div style="font-size:12px;margin-top:2px">Phone: ${escapeHtml(u.phone || 'N/A')} · Current Role: <b>${escapeHtml(u.role ? u.role.toUpperCase() : '')}</b></div>
-                </div>
-                <div>
-                  ${isAdmin ? '<span class="role-badge role-badge--admin">Admin</span>' : `
-                    <select data-user-id="${escapeHtml(u.id)}" class="role-select">
-                      <option value="customer" ${u.role === 'customer' ? 'selected' : ''}>Customer</option>
-                      <option value="worker" ${u.role === 'worker' ? 'selected' : ''}>Worker</option>
-                    </select>
-                  `}
-                </div>
-              </div>
-            `;
-          });
-          html += '</div>';
-          listEl.innerHTML = html;
-
-          listEl.querySelectorAll('.role-select').forEach(sel => {
-            sel.addEventListener('change', async (e) => {
-              const uid = e.target.dataset.userId;
-              const newRole = e.target.value;
-              try {
-                const r = await fetch(`/api/admin/users/${uid}/role`, {
-                  method: 'PUT',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ role: newRole })
-                });
-                if (r.ok) {
-                  showAdminToast(`Role updated to ${newRole.toUpperCase()}`);
-                  loadAdminUsers();
-                } else {
-                  const errData = await r.json();
-                  showAdminToast(`Error: ${errData.error || 'Failed to update role'}`, true);
-                  loadAdminUsers();
-                }
-              } catch (err) {
-                showAdminToast('Network error updating role', true);
-              }
-            });
-          });
+          cachedAdminUsers = Array.isArray(data.users) ? data.users : [];
+          renderAdminUsersPage();
         } catch (err) {
           listEl.innerHTML = `<span class="ops-error">Error loading users: ${escapeHtml(err.message)}</span>`;
         }
       }
 
       let opsBound = false;
-      function updateOpsDockVisibility() {
+      function updateOpsDockVisibility(initialInit = false) {
         const dock = document.getElementById('atelier-ops-dock');
         if (!dock || !currentUser || currentUser.role === 'customer') {
           if (dock) dock.hidden = true;
-          return;
+          return false;
         }
         const route = location.hash.replace(/^#\/?/, '').split('/')[0] || 'dashboard';
-        dock.hidden = !['dashboard', 'orders', 'settings'].includes(route);
+        const show = ['dashboard', 'orders', 'settings'].includes(route);
+        const wasHidden = dock.hidden;
+        dock.hidden = !show;
+        if (!show) {
+          const oList = document.getElementById('admin-live-orders-list');
+          const cList = document.getElementById('admin-coupons-list');
+          const rList = document.getElementById('admin-reviews-list');
+          if (oList) oList.innerHTML = '';
+          if (cList) cList.innerHTML = '';
+          if (rList) rList.innerHTML = '';
+          return false;
+        }
+        if (wasHidden && !initialInit) {
+          loadLiveOrdersLedger(false);
+          if (currentUser.role === 'admin') loadAdminCoupons();
+          loadAdminReviews(currentUser);
+          return true;
+        }
+        return false;
       }
 
       function initAtelierOperationsDock(user) {
@@ -1753,12 +1917,12 @@
         if (couponCard) {
           couponCard.hidden = user.role !== 'admin';
         }
-        updateOpsDockVisibility();
+        updateOpsDockVisibility(true);
 
         if (!opsBound) {
           opsBound = true;
-          window.addEventListener('hashchange', updateOpsDockVisibility);
-          document.getElementById('btn-refresh-live-orders')?.addEventListener('click', loadLiveOrdersLedger);
+          window.addEventListener('hashchange', () => updateOpsDockVisibility(false));
+          document.getElementById('btn-refresh-live-orders')?.addEventListener('click', () => loadLiveOrdersLedger(true));
           document.getElementById('btn-refresh-coupons')?.addEventListener('click', loadAdminCoupons);
           document.getElementById('btn-refresh-reviews')?.addEventListener('click', () => loadAdminReviews(currentUser));
 
@@ -1804,21 +1968,34 @@
           });
         }
 
-        loadLiveOrdersLedger();
+        loadLiveOrdersLedger(false);
         if (user.role === 'admin') {
           loadAdminCoupons();
         }
         loadAdminReviews(user);
       }
 
-      async function loadLiveOrdersLedger() {
+      async function loadLiveOrdersLedger(force = false) {
+        window.loadLiveOrdersLedger = loadLiveOrdersLedger;
         const listEl = document.getElementById('admin-live-orders-list');
         if (!listEl) return;
         try {
-          const res = await fetch('/api/orders');
-          if (!res.ok) throw new Error('Unable to load orders');
-          const data = await res.json();
-          const orders = data.orders || [];
+          let orders = null;
+          if (!force) {
+            if (window.__nefertumSyncPromise) {
+              try { await window.__nefertumSyncPromise; } catch (_) {}
+            }
+            if (Array.isArray(window.__nefertumRawOrders)) {
+              orders = window.__nefertumRawOrders;
+            }
+          }
+          if (!orders) {
+            const res = await fetch('/api/orders');
+            if (!res.ok) throw new Error('Unable to load orders');
+            const data = await res.json();
+            orders = Array.isArray(data.orders) ? data.orders : [];
+            window.__nefertumRawOrders = orders;
+          }
           if (!orders.length) {
             listEl.innerHTML = '<p class="ops-muted" style="margin:0;font-size:13px">No storefront orders recorded yet. New patron orders appear here immediately with printable invoices.</p>';
             return;
@@ -1864,10 +2041,14 @@
           html += '</tbody></table></div>';
           listEl.innerHTML = html;
 
-          listEl.querySelectorAll('.ops-status-select').forEach(sel => {
-            sel.addEventListener('change', async (e) => {
-              const oid = e.target.dataset.orderId;
-              const nextStatus = e.target.value;
+          if (!listEl.dataset.delegated) {
+            listEl.dataset.delegated = '1';
+            listEl.addEventListener('change', async (e) => {
+              const sel = e.target.closest('.ops-status-select');
+              if (!sel) return;
+              const oid = sel.dataset.orderId;
+              const nextStatus = sel.value;
+              sel.disabled = true;
               try {
                 const resp = await fetch(`/api/orders/${encodeURIComponent(oid)}/status`, {
                   method: 'PUT',
@@ -1877,17 +2058,18 @@
                 const out = await resp.json().catch(() => ({}));
                 if (resp.ok) {
                   showAdminToast(`Order ${oid} marked ${nextStatus.toUpperCase()}.`);
-                  loadLiveOrdersLedger();
-                  window.syncNefertumStore?.();
+                  await window.__nefertumRefreshOrdersOnly?.();
                 } else {
                   showAdminToast(out.error || 'Failed to update status', true);
-                  loadLiveOrdersLedger();
+                  await loadLiveOrdersLedger(true);
                 }
               } catch (err) {
                 showAdminToast('Network error updating order status', true);
+              } finally {
+                if (sel.isConnected) sel.disabled = false;
               }
             });
-          });
+          }
         } catch (err) {
           listEl.innerHTML = `<span class="ops-error">Error loading storefront orders: ${escapeHtml(err.message)}</span>`;
         }
@@ -1925,44 +2107,84 @@
           html += '</tbody></table></div>';
           listEl.innerHTML = html;
 
-          listEl.querySelectorAll('.btn-toggle-coupon').forEach(btn => {
-            btn.addEventListener('click', async () => {
-              const maxStr = btn.dataset.max;
-              const fb = document.getElementById('admin-coupon-feedback');
-              const resp = await fetch('/api/admin/coupons', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  code: btn.dataset.code,
-                  type: btn.dataset.type,
-                  value: Number(btn.dataset.value),
-                  minSubtotal: Number(btn.dataset.min || 0),
-                  maxDiscount: maxStr ? Number(maxStr) : null,
-                  label: btn.dataset.label,
-                  active: btn.dataset.nextActive === 'true'
-                })
-              });
-              const out = await resp.json().catch(() => ({}));
-              if (!resp.ok && fb) {
-                fb.style.color = 'var(--down)';
-                fb.textContent = out.error || 'Failed to update coupon status.';
+          if (!listEl.dataset.delegated) {
+            listEl.dataset.delegated = '1';
+            listEl.addEventListener('click', async (e) => {
+              const toggleBtn = e.target.closest('.btn-toggle-coupon');
+              if (toggleBtn) {
+                const maxStr = toggleBtn.dataset.max;
+                const fb = document.getElementById('admin-coupon-feedback');
+                toggleBtn.disabled = true;
+                try {
+                  const resp = await fetch('/api/admin/coupons', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      code: toggleBtn.dataset.code,
+                      type: toggleBtn.dataset.type,
+                      value: Number(toggleBtn.dataset.value),
+                      minSubtotal: Number(toggleBtn.dataset.min || 0),
+                      maxDiscount: maxStr ? Number(maxStr) : null,
+                      label: toggleBtn.dataset.label,
+                      active: toggleBtn.dataset.nextActive === 'true'
+                    })
+                  });
+                  const out = await resp.json().catch(() => ({}));
+                  if (!resp.ok) {
+                    const msg = out.error || 'Failed to update coupon status.';
+                    if (fb) {
+                      fb.style.color = 'var(--down)';
+                      fb.textContent = msg;
+                    }
+                    showAdminToast(msg, true);
+                  } else if (fb) {
+                    fb.textContent = '';
+                  }
+                  await loadAdminCoupons();
+                } catch (_) {
+                  const msg = 'Network error updating coupon status.';
+                  if (fb) {
+                    fb.style.color = 'var(--down)';
+                    fb.textContent = msg;
+                  }
+                  showAdminToast(msg, true);
+                } finally {
+                  if (toggleBtn.isConnected) toggleBtn.disabled = false;
+                }
+                return;
               }
-              loadAdminCoupons();
-            });
-          });
 
-          listEl.querySelectorAll('.btn-delete-coupon').forEach(btn => {
-            btn.addEventListener('click', async () => {
-              const fb = document.getElementById('admin-coupon-feedback');
-              const resp = await fetch(`/api/admin/coupons/${encodeURIComponent(btn.dataset.code)}`, { method: 'DELETE' });
-              const out = await resp.json().catch(() => ({}));
-              if (!resp.ok && fb) {
-                fb.style.color = 'var(--down)';
-                fb.textContent = out.error || 'Failed to delete coupon.';
+              const delBtn = e.target.closest('.btn-delete-coupon');
+              if (delBtn) {
+                const fb = document.getElementById('admin-coupon-feedback');
+                delBtn.disabled = true;
+                try {
+                  const resp = await fetch(`/api/admin/coupons/${encodeURIComponent(delBtn.dataset.code)}`, { method: 'DELETE' });
+                  const out = await resp.json().catch(() => ({}));
+                  if (!resp.ok) {
+                    const msg = out.error || 'Failed to delete coupon.';
+                    if (fb) {
+                      fb.style.color = 'var(--down)';
+                      fb.textContent = msg;
+                    }
+                    showAdminToast(msg, true);
+                  } else if (fb) {
+                    fb.textContent = '';
+                  }
+                  await loadAdminCoupons();
+                } catch (_) {
+                  const msg = 'Network error deleting coupon.';
+                  if (fb) {
+                    fb.style.color = 'var(--down)';
+                    fb.textContent = msg;
+                  }
+                  showAdminToast(msg, true);
+                } finally {
+                  if (delBtn.isConnected) delBtn.disabled = false;
+                }
               }
-              loadAdminCoupons();
             });
-          });
+          }
         } catch (err) {
           listEl.innerHTML = `<span class="ops-error">Error loading coupons: ${escapeHtml(err.message)}</span>`;
         }
@@ -1999,12 +2221,26 @@
           html += '</tbody></table></div>';
           listEl.innerHTML = html;
 
-          if (isAdmin) {
-            listEl.querySelectorAll('.btn-delete-review').forEach(btn => {
-              btn.addEventListener('click', async () => {
+          if (!listEl.dataset.delegated) {
+            listEl.dataset.delegated = '1';
+            listEl.addEventListener('click', async (e) => {
+              const btn = e.target.closest('.btn-delete-review');
+              if (!btn || !currentUser || currentUser.role !== 'admin') return;
+              btn.disabled = true;
+              try {
                 const resp = await fetch(`/api/admin/reviews/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
-                if (resp.ok) loadAdminReviews(user);
-              });
+                if (resp.ok) {
+                  showAdminToast('Review removed.');
+                  await loadAdminReviews(currentUser);
+                } else {
+                  const out = await resp.json().catch(() => ({}));
+                  showAdminToast(out.error || 'Failed to remove review.', true);
+                }
+              } catch (_) {
+                showAdminToast('Network error removing review.', true);
+              } finally {
+                if (btn.isConnected) btn.disabled = false;
+              }
             });
           }
         } catch (err) {
