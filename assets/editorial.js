@@ -28,39 +28,53 @@ async function loadLiveCatalog() {
   if (CATALOG_LOAD_PROMISE) return CATALOG_LOAD_PROMISE;
 
   CATALOG_LOAD_PROMISE = (async () => {
-    let rawItems = [];
-
-    try {
-      const res = await fetch('/api/catalog?limit=3000');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
-          rawItems = data.items;
-        }
-      }
-    } catch (_) {}
-
-    if (!rawItems.length) {
-      for (const fallbackUrl of ['./assets/publicCatalog.json', '/assets/publicCatalog.json']) {
+    if (!window.__nefertumCatalogPromise) {
+      window.__nefertumCatalogPromise = (async () => {
+        let items = [];
         try {
-          const res = await fetch(fallbackUrl);
+          const res = await fetch('/api/catalog?limit=3000');
           if (res.ok) {
             const data = await res.json();
-            const combined = [
-              ...(data.atelier || []),
-              ...(data.expressions || []),
-              ...(data.curated || [])
-            ];
-            if (combined.length > 0) {
-              rawItems = combined;
-              break;
+            if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
+              items = data.items;
             }
           }
         } catch (_) {}
-      }
+
+        if (!items.length) {
+          const seenUrls = new Set();
+          for (const fallbackUrl of ['./assets/publicCatalog.json', '/assets/publicCatalog.json']) {
+            let key = fallbackUrl;
+            try {
+              key = new URL(fallbackUrl, window.location.href).href;
+            } catch (_) {}
+            if (seenUrls.has(key)) continue;
+            seenUrls.add(key);
+            try {
+              const res = await fetch(fallbackUrl);
+              if (res.ok) {
+                const data = await res.json();
+                const combined = [
+                  ...(data.atelier || []),
+                  ...(data.expressions || []),
+                  ...(data.curated || [])
+                ];
+                if (combined.length > 0) {
+                  items = combined;
+                  break;
+                }
+              }
+            } catch (_) {}
+          }
+        }
+
+        return items;
+      })();
     }
 
-    if (rawItems.length > 0) {
+    const rawItems = await window.__nefertumCatalogPromise;
+
+    if (Array.isArray(rawItems) && rawItems.length > 0) {
       LIVE_CATALOG = rawItems.map(normalizeLiveCatalogItem).filter(Boolean);
       LIVE_CATALOG_BY_ID = new Map(LIVE_CATALOG.map(item => [item.id, item]));
       CATALOG_LOADED = true;
@@ -724,6 +738,7 @@ function renderCatalog() {
     `;
     document.getElementById('btn-retry-catalog')?.addEventListener('click', async () => {
       CATALOG_LOAD_PROMISE = null;
+      window.__nefertumCatalogPromise = null;
       CATALOG_LOAD_ERROR = false;
       renderCatalog();
       await loadLiveCatalog();
