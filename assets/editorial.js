@@ -18,64 +18,90 @@ import { initEditorialMotion, refreshScrollReveals } from './editorial-motion.js
 
 let LIVE_CATALOG = [];
 let LIVE_CATALOG_BY_ID = new Map();
+let CATALOG_TOTAL_COUNT = 0;
 let CATALOG_LOADED = false;
+let FULL_CATALOG_LOADED = false;
 let CATALOG_LOAD_ERROR = false;
 let CATALOG_LOAD_PROMISE = null;
+
+// Slim homepage slice: fetch top-rated SKUs per range in parallel (~74 KB raw vs 3.59 MB full catalog)
+// so / renders all 24 showcase cards (36 in grid view), range tabs (all/expressions/atelier/curated/vault),
+// family filters, and ritual matcher without downloading the full 2,078-SKU catalog on cold load.
+const HOMEPAGE_SLICE_PER_RANGE = 16;
 
 async function loadLiveCatalog() {
   if (CATALOG_LOADED && LIVE_CATALOG.length > 0) return LIVE_CATALOG;
   if (CATALOG_LOAD_PROMISE) return CATALOG_LOAD_PROMISE;
 
   CATALOG_LOAD_PROMISE = (async () => {
-    if (!window.__nefertumCatalogPromise) {
-      window.__nefertumCatalogPromise = (async () => {
-        let items = [];
+    let rawItems = [];
+    let totalFromRanges = 0;
+    let allSlicesOk = true;
+
+    try {
+      const ranges = ['expressions', 'atelier', 'curated'];
+      const results = await Promise.allSettled(
+        ranges.map(async range => {
+          const res = await fetch(`/api/catalog?range=${encodeURIComponent(range)}&sort=rating&limit=${HOMEPAGE_SLICE_PER_RANGE}`);
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (data?.ok && Array.isArray(data.items) && data.items.length > 0) {
+            return { items: data.items, total: Number(data.total) || data.items.length };
+          }
+          return null;
+        })
+      );
+      const seenIds = new Set();
+      for (const r of results) {
+        if (r.status === 'fulfilled' && r.value) {
+          totalFromRanges += r.value.total;
+          for (const item of r.value.items) {
+            if (item?.id && !seenIds.has(item.id)) {
+              seenIds.add(item.id);
+              rawItems.push(item);
+            }
+          }
+        } else {
+          allSlicesOk = false;
+        }
+      }
+    } catch (_) {
+      allSlicesOk = false;
+    }
+
+    if (!rawItems.length) {
+      const seenUrls = new Set();
+      for (const fallbackUrl of ['./assets/publicCatalog.json', '/assets/publicCatalog.json']) {
+        let key = fallbackUrl;
         try {
-          const res = await fetch('/api/catalog?limit=3000');
+          key = new URL(fallbackUrl, window.location.href).href;
+        } catch (_) {}
+        if (seenUrls.has(key)) continue;
+        seenUrls.add(key);
+        try {
+          const res = await fetch(fallbackUrl);
           if (res.ok) {
             const data = await res.json();
-            if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
-              items = data.items;
+            const combined = [
+              ...(data.atelier || []),
+              ...(data.expressions || []),
+              ...(data.curated || [])
+            ];
+            if (combined.length > 0) {
+              rawItems = combined;
+              totalFromRanges = combined.length;
+              FULL_CATALOG_LOADED = true;
+              break;
             }
           }
         } catch (_) {}
-
-        if (!items.length) {
-          const seenUrls = new Set();
-          for (const fallbackUrl of ['./assets/publicCatalog.json', '/assets/publicCatalog.json']) {
-            let key = fallbackUrl;
-            try {
-              key = new URL(fallbackUrl, window.location.href).href;
-            } catch (_) {}
-            if (seenUrls.has(key)) continue;
-            seenUrls.add(key);
-            try {
-              const res = await fetch(fallbackUrl);
-              if (res.ok) {
-                const data = await res.json();
-                const combined = [
-                  ...(data.atelier || []),
-                  ...(data.expressions || []),
-                  ...(data.curated || [])
-                ];
-                if (combined.length > 0) {
-                  items = combined;
-                  break;
-                }
-              }
-            } catch (_) {}
-          }
-        }
-
-        return items;
-      })();
+      }
     }
-
-    const rawItems = await window.__nefertumCatalogPromise;
 
     if (Array.isArray(rawItems) && rawItems.length > 0) {
       LIVE_CATALOG = rawItems.map(normalizeLiveCatalogItem).filter(Boolean);
       LIVE_CATALOG_BY_ID = new Map(LIVE_CATALOG.map(item => [item.id, item]));
+      CATALOG_TOTAL_COUNT = allSlicesOk && totalFromRanges > LIVE_CATALOG.length ? totalFromRanges : LIVE_CATALOG.length;
       CATALOG_LOADED = true;
       CATALOG_LOAD_ERROR = false;
     } else {
@@ -762,6 +788,8 @@ function renderCatalog() {
       CATALOG_LOAD_PROMISE = null;
       window.__nefertumCatalogPromise = null;
       CATALOG_LOAD_ERROR = false;
+      CATALOG_TOTAL_COUNT = 0;
+      FULL_CATALOG_LOADED = false;
       renderCatalog();
       await loadLiveCatalog();
       renderCatalog();
@@ -776,7 +804,8 @@ function renderCatalog() {
   });
 
   if (countLabel) {
-    countLabel.textContent = `${filtered.length} featured · ${LIVE_CATALOG.length.toLocaleString('en-BD')} in Live Catalog`;
+    const totalForLabel = CATALOG_TOTAL_COUNT > LIVE_CATALOG.length ? CATALOG_TOTAL_COUNT : LIVE_CATALOG.length;
+    countLabel.textContent = `${filtered.length} featured · ${totalForLabel.toLocaleString('en-BD')} in Live Catalog`;
   }
 
   if (!filtered.length) {
@@ -2524,22 +2553,52 @@ function initHeaderSearch() {
     openProductModal(id);
   }
 
+  let searchSeq = 0;
+
   async function updateSearch() {
     const q = input.value.trim();
     if (!q) {
+      searchSeq++;
       closeResults();
       results.innerHTML = '';
       return;
     }
-    if (!CATALOG_LOADED && !CATALOG_LOAD_ERROR) {
-      results.innerHTML = '<div style="padding:12px;font-size:13px;color:var(--muted)">Loading live catalog…</div>';
-      results.classList.add('is-open');
-      input.setAttribute('aria-expanded', 'true');
-      await loadLiveCatalog();
-      if (input.value.trim() !== q) return;
+    const seq = ++searchSeq;
+    let matches = [];
+
+    if (FULL_CATALOG_LOADED) {
+      matches = searchLiveCatalog(LIVE_CATALOG, q, 8);
+    } else {
+      try {
+        const res = await fetch(`/api/catalog?search=${encodeURIComponent(q)}&limit=8`);
+        if (seq !== searchSeq || input.value.trim() !== q) return;
+        if (res.ok) {
+          const data = await res.json();
+          if (seq !== searchSeq || input.value.trim() !== q) return;
+          if (data?.ok && Array.isArray(data.items)) {
+            matches = data.items.map(normalizeLiveCatalogItem).filter(Boolean);
+          }
+        }
+      } catch (_) {}
+      if (seq !== searchSeq || input.value.trim() !== q) return;
+
+      if (matches.length < 8) {
+        if (!CATALOG_LOADED && !CATALOG_LOAD_ERROR) {
+          await loadLiveCatalog();
+          if (seq !== searchSeq || input.value.trim() !== q) return;
+        }
+        const seen = new Set(matches.map(m => m.id));
+        const localMatches = searchLiveCatalog(LIVE_CATALOG, q, 8);
+        for (const lm of localMatches) {
+          if (!seen.has(lm.id)) {
+            seen.add(lm.id);
+            matches.push(lm);
+            if (matches.length >= 8) break;
+          }
+        }
+      }
     }
 
-    const matches = searchLiveCatalog(LIVE_CATALOG, q, 8);
     activeIndex = -1;
     if (!matches.length) {
       results.innerHTML = '<div style="padding:12px;font-size:13px;color:var(--muted)">No fragrances or notes found for that query.</div>';
@@ -2905,7 +2964,9 @@ function bootstrapStorefront() {
     if (Array.isArray(raw) && raw.length) {
       LIVE_CATALOG = raw.map(normalizeLiveCatalogItem).filter(Boolean);
       LIVE_CATALOG_BY_ID = new Map(LIVE_CATALOG.map(item => [item.id, item]));
+      CATALOG_TOTAL_COUNT = LIVE_CATALOG.length;
       CATALOG_LOADED = true;
+      FULL_CATALOG_LOADED = true;
       CATALOG_LOAD_ERROR = false;
       renderCatalog();
     }
