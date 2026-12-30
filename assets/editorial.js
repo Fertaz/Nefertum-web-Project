@@ -15,7 +15,6 @@ import {
   toLocalWebpUrl
 } from './editorial-logic.js';
 import { initEditorialMotion, refreshScrollReveals } from './editorial-motion.js';
-import { createGoogleSheetsManager } from './sheets-manager.js';
 
 let LIVE_CATALOG = [];
 let LIVE_CATALOG_BY_ID = new Map();
@@ -301,7 +300,11 @@ window.NefertumStore = {
     openOverlay(document.getElementById('cart-drawer'), triggerEl);
   },
   openSheetsManager() {
-    sheetsManager.open();
+    return loadSheetsManager()
+      .then(mgr => mgr.open())
+      .catch(() => {
+        showToast('Could not load Google Sheets manager. Please try again.');
+      });
   },
   openOrderTracker() {
     openOverlay(document.getElementById('modal-track'));
@@ -577,12 +580,30 @@ function closeOverlays() {
   lastFocusedElement = null;
 }
 
-const sheetsManager = createGoogleSheetsManager({
-  openOverlay,
-  closeOverlays,
-  showToast,
-  getCurrentCatalogItems: () => LIVE_CATALOG
-});
+let sheetsManagerInstance = null;
+let sheetsManagerLoadPromise = null;
+
+function loadSheetsManager() {
+  if (sheetsManagerInstance) return Promise.resolve(sheetsManagerInstance);
+  if (!sheetsManagerLoadPromise) {
+    sheetsManagerLoadPromise = import('./sheets-manager.js')
+      .then(({ createGoogleSheetsManager }) => {
+        sheetsManagerInstance = createGoogleSheetsManager({
+          openOverlay,
+          closeOverlays,
+          showToast,
+          getCurrentCatalogItems: () => LIVE_CATALOG
+        });
+        return sheetsManagerInstance;
+      })
+      .catch(err => {
+        sheetsManagerLoadPromise = null;
+        throw err;
+      });
+  }
+  return sheetsManagerLoadPromise;
+}
+window.__loadSheetsManager = loadSheetsManager;
 
 // ============================================================================
 // SIGNATURE ANIMATION: "BOTTLES JUMP INTO THE BAG"
