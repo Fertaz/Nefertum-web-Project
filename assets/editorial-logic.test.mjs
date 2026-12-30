@@ -17,6 +17,28 @@ test('formatBdt formats Taka values cleanly with Indian/BD grouping', () => {
   assert.equal(formatBdt(2450), '৳2,450');
   assert.equal(formatBdt(38500), '৳38,500');
   assert.equal(formatBdt(0), '৳0');
+  for (const val of [0, -0, -0.1, -0.6, 0.4, 0.5, 1234567, -1234567, NaN, null, undefined, '', '2450', Infinity, -Infinity]) {
+    const expected = '৳' + Math.round(Number(val) || 0).toLocaleString('en-BD');
+    assert.equal(formatBdt(val), expected, `formatBdt parity mismatch for ${String(val)}`);
+  }
+});
+
+test('matchFragrances returns empty array without catalog and invalidates cached corpus on mutation', () => {
+  assert.deepEqual(matchFragrances({ vibe: 'sovereign', occasion: 'evening', format: 'bottle' }), []);
+
+  const items = [
+    { id: 'T1', name: 'Calm Mist', family: 'Floral', top: 'lotus', prices: { bottle: 2000 } },
+    { id: 'T2', name: 'Plain Water', family: 'Fresh', top: 'water', prices: { bottle: 2100 } },
+    { id: 'T3', name: 'Cedar Echo', family: 'Fresh', top: 'cedar', prices: { bottle: 1900 } }
+  ];
+  const first = matchFragrances(items, { vibe: 'sovereign', occasion: 'evening', format: 'bottle' });
+  assert.equal(first[0].fragrance.id, 'T2');
+
+  // Mutate T3 in place so cached corpus must invalidate and boost T3 to #1
+  items[2].top = 'oud agarwood ambergris resin frankincense';
+  items[2].season = 'evening winter commanding';
+  const second = matchFragrances(items, { vibe: 'sovereign', occasion: 'evening', format: 'bottle' });
+  assert.equal(second[0].fragrance.id, 'T3');
 });
 
 test('predictDeliveryZone accurately separates Dhaka metro and outside Dhaka districts', () => {
