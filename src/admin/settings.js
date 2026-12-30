@@ -4,6 +4,8 @@ const api = () => window.__nefertumAdminApi;
 
 const STAFF_PAGE_SIZE = 25;
 
+const VALID_TABS = new Set(['store', 'profile', 'notifications', 'team']);
+
 let root = null;
 let activeTab = 'store';
 let serverSettings = null;
@@ -82,6 +84,22 @@ async function fetchSettingsData(force = false) {
   } finally {
     if (fetchAbort === ac) fetchAbort = null;
   }
+}
+
+function syncActiveTab() {
+  if (!root) return;
+  root.querySelectorAll('[data-stab]').forEach(btn => {
+    const selected = String(btn.dataset.stab === activeTab);
+    if (btn.getAttribute('aria-selected') !== selected) {
+      btn.setAttribute('aria-selected', selected);
+    }
+  });
+  root.querySelectorAll('.set-panel').forEach(panel => {
+    const shouldHide = panel.id !== `set-panel-${activeTab}`;
+    if (panel.hidden !== shouldHide) {
+      panel.hidden = shouldHide;
+    }
+  });
 }
 
 function preserveRoleManager(action) {
@@ -294,8 +312,10 @@ function render() {
   root.querySelector('.set-seg')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-stab]');
     if (!btn) return;
-    activeTab = btn.dataset.stab || 'store';
-    render();
+    const nextTab = btn.dataset.stab || 'store';
+    if (!VALID_TABS.has(nextTab) || nextTab === activeTab) return;
+    activeTab = nextTab;
+    syncActiveTab();
   });
 
   root.querySelector('[data-staff-prev]')?.addEventListener('click', () => {
@@ -374,7 +394,7 @@ export const page = {
   },
   enter({ params }) {
     activeView = true;
-    if (params && params[0] && ['store', 'profile', 'notifications', 'team'].includes(params[0])) {
+    if (params && params[0] && VALID_TABS.has(params[0])) {
       activeTab = params[0];
     }
     render();
