@@ -3057,19 +3057,105 @@ function addChatMessage(payload) {
   return chatMessage;
 }
 
+function isDigitCode(c) {
+  return c >= 48 && c <= 57;
+}
+
+function isFastIsoUtcMs(ts) {
+  if (typeof ts !== 'string' || ts.length !== 24) return false;
+  if (
+    ts.charCodeAt(4) !== 45 || // '-'
+    ts.charCodeAt(7) !== 45 || // '-'
+    ts.charCodeAt(10) !== 84 || // 'T'
+    ts.charCodeAt(13) !== 58 || // ':'
+    ts.charCodeAt(16) !== 58 || // ':'
+    ts.charCodeAt(19) !== 46 || // '.'
+    ts.charCodeAt(23) !== 90 // 'Z'
+  ) {
+    return false;
+  }
+  if (
+    !isDigitCode(ts.charCodeAt(0)) || !isDigitCode(ts.charCodeAt(1)) ||
+    !isDigitCode(ts.charCodeAt(2)) || !isDigitCode(ts.charCodeAt(3)) ||
+    !isDigitCode(ts.charCodeAt(5)) || !isDigitCode(ts.charCodeAt(6)) ||
+    !isDigitCode(ts.charCodeAt(8)) || !isDigitCode(ts.charCodeAt(9)) ||
+    !isDigitCode(ts.charCodeAt(11)) || !isDigitCode(ts.charCodeAt(12)) ||
+    !isDigitCode(ts.charCodeAt(14)) || !isDigitCode(ts.charCodeAt(15)) ||
+    !isDigitCode(ts.charCodeAt(17)) || !isDigitCode(ts.charCodeAt(18)) ||
+    !isDigitCode(ts.charCodeAt(20)) || !isDigitCode(ts.charCodeAt(21)) ||
+    !isDigitCode(ts.charCodeAt(22))
+  ) {
+    return false;
+  }
+  const month = (ts.charCodeAt(5) - 48) * 10 + (ts.charCodeAt(6) - 48);
+  const day = (ts.charCodeAt(8) - 48) * 10 + (ts.charCodeAt(9) - 48);
+  if (month < 1 || month > 12 || day < 1) return false;
+  if (month === 2) {
+    // Exclude Feb 29+ so leap/rollover dates fall back to Date parsing for exact parity.
+    if (day > 28) return false;
+  } else if (month === 4 || month === 6 || month === 9 || month === 11) {
+    if (day > 30) return false;
+  } else if (day > 31) {
+    return false;
+  }
+  const hour = (ts.charCodeAt(11) - 48) * 10 + (ts.charCodeAt(12) - 48);
+  const minute = (ts.charCodeAt(14) - 48) * 10 + (ts.charCodeAt(15) - 48);
+  const second = (ts.charCodeAt(17) - 48) * 10 + (ts.charCodeAt(18) - 48);
+  return hour <= 23 && minute <= 59 && second <= 59;
+}
+
 function getConciergeThreads(requestingRole) {
   if (!['worker', 'admin'].includes(requestingRole)) {
     throw new Error('Unauthorized: Staff access required');
   }
 
   const currentDb = loadDb();
+  const chats = currentDb.chats;
+  if (!chats.length) return [];
+
+  const usersById = new Map();
+  const users = currentDb.users;
+  for (let i = 0; i < users.length; i++) {
+    const u = users[i];
+    if (u && !usersById.has(u.id)) usersById.set(u.id, u);
+  }
+
+  // Build orders lookup lazily so calls where every chat has customerId avoid scanning orders.
+  let ordersById = null;
+  function getOrderByKey(key) {
+    if (ordersById === null) {
+      ordersById = new Map();
+      const orders = currentDb.orders;
+      for (let i = 0; i < orders.length; i++) {
+        const o = orders[i];
+        if (!o) continue;
+        if (o.orderId && !ordersById.has(o.orderId)) ordersById.set(o.orderId, o);
+        if (o.id && !ordersById.has(o.id)) ordersById.set(o.id, o);
+      }
+    }
+    return ordersById.get(key);
+  }
+
   const threadsMap = new Map();
 
-  function ensureThread(custUser, fallbackId) {
-    const cId = custUser ? custUser.id : fallbackId;
-    if (!threadsMap.has(cId)) {
+  // Associate all chat messages
+  for (let i = 0; i < chats.length; i++) {
+    const c = chats[i];
+    let cId = c.customerId;
+    if (!cId && c.orderId) {
+      const order = getOrderByKey(c.orderId);
+      if (order && order.userId && order.userId !== 'guest') cId = order.userId;
+    }
+    if (!cId && c.senderRole === 'customer') {
+      cId = c.userId || c.senderId;
+    }
+    if (!cId) continue;
+
+    let thread = threadsMap.get(cId);
+    if (!thread) {
+      const custUser = usersById.get(cId);
       const city = custUser?.addresses?.insideDhaka?.city || custUser?.addresses?.outsideDhaka?.city || 'Dhaka';
-      threadsMap.set(cId, {
+      thread = {
         customerId: cId,
         customerName: custUser?.name || 'Valued Patron',
         customerEmail: custUser?.email || '',
@@ -3079,100 +3165,133 @@ function getConciergeThreads(requestingRole) {
         latestTimestamp: '',
         unreadCount: 0,
         messages: []
-      });
+      };
+      threadsMap.set(cId, thread);
     }
-    return threadsMap.get(cId);
-  }
 
-  const usersById = new Map();
-  for (const u of (currentDb.users || [])) {
-    if (u && u.id !== undefined && !usersById.has(u.id)) usersById.set(u.id, u);
-  }
-  let ordersById = null;
-  function lookupOrder(orderId) {
-    if (!ordersById) {
-      ordersById = new Map();
-      for (const o of (currentDb.orders || [])) {
-        if (!o) continue;
-        if (o.orderId !== undefined && !ordersById.has(o.orderId)) ordersById.set(o.orderId, o);
-        if (o.id !== undefined && !ordersById.has(o.id)) ordersById.set(o.id, o);
-      }
-    }
-    return ordersById.get(orderId) || null;
-  }
-
-  // Associate all chat messages
-  for (const c of currentDb.chats) {
-    let cId = c.customerId;
-    if (!cId && c.orderId) {
-      const order = lookupOrder(c.orderId);
-      if (order && order.userId && order.userId !== 'guest') cId = order.userId;
-    }
-    if (!cId && c.senderRole === 'customer') {
-      cId = c.userId || c.senderId;
-    }
-    if (!cId) continue;
-
-    const user = usersById.get(cId) || null;
-    const thread = ensureThread(user, cId);
     thread.messages.push(c);
   }
 
   const result = [];
   for (const thread of threadsMap.values()) {
-    if (thread.messages.length === 0) continue;
-    let lastMs = NaN;
-    if (thread.messages.length > 1) {
-      let inOrder = true;
-      let prevMs = Date.parse(thread.messages[0].timestamp);
-      for (let i = 1; i < thread.messages.length; i++) {
-        const curMs = Date.parse(thread.messages[i].timestamp);
-        if (!(prevMs <= curMs)) {
-          inOrder = false;
-          break;
+    const msgs = thread.messages;
+    if (msgs.length === 0) continue;
+
+    if (msgs.length > 1) {
+      let allIso = isFastIsoUtcMs(msgs[0].timestamp);
+      let sorted = allIso;
+      if (allIso) {
+        let prevTs = msgs[0].timestamp;
+        for (let i = 1; i < msgs.length; i++) {
+          const curTs = msgs[i].timestamp;
+          if (!isFastIsoUtcMs(curTs)) {
+            allIso = false;
+            sorted = false;
+            break;
+          }
+          if (curTs < prevTs) {
+            sorted = false;
+          }
+          prevTs = curTs;
         }
-        prevMs = curMs;
       }
-      if (inOrder) {
-        lastMs = prevMs;
-      } else {
-        const decorated = new Array(thread.messages.length);
-        for (let i = 0; i < thread.messages.length; i++) {
-          const m = thread.messages[i];
-          decorated[i] = { m, ms: Date.parse(m.timestamp) };
+
+      if (!sorted) {
+        if (allIso) {
+          msgs.sort((a, b) => (a.timestamp < b.timestamp ? -1 : a.timestamp > b.timestamp ? 1 : 0));
+        } else {
+          const keyed = new Array(msgs.length);
+          for (let i = 0; i < msgs.length; i++) {
+            keyed[i] = { msg: msgs[i], ms: new Date(msgs[i].timestamp).getTime() };
+          }
+          let keyedSorted = true;
+          for (let i = 1; i < keyed.length; i++) {
+            const diff = keyed[i].ms - keyed[i - 1].ms;
+            if (diff < 0 || Number.isNaN(diff)) {
+              keyedSorted = false;
+              break;
+            }
+          }
+          if (!keyedSorted) {
+            keyed.sort((a, b) => a.ms - b.ms);
+            for (let i = 0; i < msgs.length; i++) msgs[i] = keyed[i].msg;
+          }
         }
-        decorated.sort((a, b) => a.ms - b.ms);
-        for (let i = 0; i < decorated.length; i++) thread.messages[i] = decorated[i].m;
-        lastMs = decorated[decorated.length - 1].ms;
       }
-    } else {
-      lastMs = thread.messages[0].timestamp ? Date.parse(thread.messages[0].timestamp) : NaN;
     }
-    const latest = thread.messages[thread.messages.length - 1];
+
+    const latest = msgs[msgs.length - 1];
+
     thread.latestMessage = latest.message;
     thread.latestTimestamp = latest.timestamp;
 
     // Accurate unread count: count customer messages sent after the latest staff reply
     let unread = 0;
-    for (let i = thread.messages.length - 1; i >= 0; i--) {
-      if (thread.messages[i].senderRole === 'customer') {
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      if (msgs[i].senderRole === 'customer') {
         unread++;
       } else {
         break; // Reached staff reply
       }
     }
     thread.unreadCount = unread;
-    result.push({ thread, ms: lastMs });
+    result.push(thread);
   }
 
-  result.sort((a, b) => {
-    if (!a.thread.latestTimestamp && !b.thread.latestTimestamp) return 0;
-    if (!a.thread.latestTimestamp) return 1;
-    if (!b.thread.latestTimestamp) return -1;
-    return b.ms - a.ms;
-  });
+  if (result.length > 1) {
+    let prevHasTs = Boolean(result[0].latestTimestamp);
+    let prevTs = prevHasTs ? result[0].latestTimestamp : '';
+    let allThreadIso = !prevHasTs || isFastIsoUtcMs(prevTs);
+    let threadsSorted = allThreadIso;
 
-  return result.map(entry => entry.thread);
+    if (allThreadIso) {
+      for (let i = 1; i < result.length; i++) {
+        const curRawTs = result[i].latestTimestamp;
+        const curHasTs = Boolean(curRawTs);
+        if (curHasTs && !isFastIsoUtcMs(curRawTs)) {
+          allThreadIso = false;
+          threadsSorted = false;
+          break;
+        }
+        if ((!prevHasTs && curHasTs) || (prevHasTs && curHasTs && curRawTs > prevTs)) {
+          threadsSorted = false;
+        }
+        prevHasTs = curHasTs;
+        prevTs = curHasTs ? curRawTs : '';
+      }
+    }
+
+    if (!threadsSorted) {
+      if (allThreadIso) {
+        result.sort((a, b) => {
+          const at = a.latestTimestamp;
+          const bt = b.latestTimestamp;
+          if (!at && !bt) return 0;
+          if (!at) return 1;
+          if (!bt) return -1;
+          return bt < at ? -1 : bt > at ? 1 : 0;
+        });
+      } else {
+        const keyed = new Array(result.length);
+        for (let i = 0; i < result.length; i++) {
+          const thread = result[i];
+          const ts = thread.latestTimestamp;
+          const hasTs = Boolean(ts);
+          keyed[i] = { thread, hasTs, ms: hasTs ? new Date(ts).getTime() : NaN };
+        }
+        keyed.sort((a, b) => {
+          if (!a.hasTs && !b.hasTs) return 0;
+          if (!a.hasTs) return 1;
+          if (!b.hasTs) return -1;
+          return b.ms - a.ms;
+        });
+        for (let i = 0; i < result.length; i++) result[i] = keyed[i].thread;
+      }
+    }
+  }
+
+
+  return result;
 }
 
 function getAllChats(role) {
