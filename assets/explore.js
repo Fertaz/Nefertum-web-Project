@@ -678,21 +678,21 @@ function toggleWishlist(id, btn) {
     EXPLORE_STATE.wishlist.delete(id);
     if (window.NefertumStore?.showToast) window.NefertumStore.showToast('Removed from saved wishlist');
     if (window.NefertumFirebase?.getCurrentPatron?.()) {
-      window.NefertumFirebase.deleteWishlistItem(id).catch(() => {});
+      window.NefertumFirebase.deleteWishlistItem?.(id)?.catch?.(() => {});
     }
   } else {
     EXPLORE_STATE.wishlist.add(id);
     if (window.NefertumStore?.showToast) window.NefertumStore.showToast('Saved to your olfactory wishlist ♡');
     if (window.NefertumFirebase?.getCurrentPatron?.()) {
       const found = CATALOG_DATA.byId.get(id) || PDP_STATE.product;
-      window.NefertumFirebase.saveWishlistItem({
+      window.NefertumFirebase.saveWishlistItem?.({
         id,
         name: found?.name || id,
         brand: found?.brand || 'Nefertum',
         range: found?.range || 'curated',
         price: Number(found?.startingPrice || found?.price || 0),
         image: found?.image || ''
-      }).catch(() => {});
+      })?.catch?.(() => {});
     }
   }
   if (btn) {
