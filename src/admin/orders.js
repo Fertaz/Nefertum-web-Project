@@ -1,26 +1,45 @@
-// Nefertum Admin — Orders Ledger (6 canonical statuses, API-backed)
+// Nefertum Admin — Orders Ledger (6 canonical statuses, API-backed, paginated, event-delegated)
 const api = () => window.__nefertumAdminApi;
 
+const PAGE_SIZE = 25;
+const SEARCH_DEBOUNCE_MS = 180;
+
 let root = null;
+let shellReady = false;
+let els = {};
 let statusFilter = 'all';
 let query = '';
+let pageIdx = 0;
 let selectedIds = new Set();
 let rawApiOrders = [];
 let unsubs = [];
 let onAuthBound = null;
+let searchTimer = null;
+let fetchAbort = null;
+let isFetching = false;
+let activeView = false;
+let bulkBusy = false;
+let renderCount = 0;
+
 
 function mapApiOrder(ord, A) {
   const normStatus = A.normalizeOrderStatus(ord.status || 'pending');
+  const orderRef = ord.orderId || ord.id;
+  const customerName = ord.customerName || 'Atelier Patron';
+  const phone = ord.phone || '';
+  const city = ord.city || '';
+  const paymentMethod = ord.paymentMethod || 'cod';
+  const trxId = ord.paymentDetails?.trxId || '';
   return {
-    id: ord.orderId || ord.id,
-    orderRef: ord.orderId || ord.id,
-    customerName: ord.customerName || 'Atelier Patron',
-    phone: ord.phone || '',
-    city: ord.city || '',
+    id: orderRef,
+    orderRef,
+    customerName,
+    phone,
+    city,
     address: ord.address || '',
     zone: ord.zone || 'inside_dhaka',
-    paymentMethod: ord.paymentMethod || 'cod',
-    trxId: ord.paymentDetails?.trxId || '',
+    paymentMethod,
+    trxId,
     senderPhone: ord.paymentDetails?.senderPhone || '',
     couponCode: ord.couponCode || null,
     discount: Number(ord.discount || ord.couponDiscount || 0),
@@ -30,26 +49,18 @@ function mapApiOrder(ord, A) {
     total: Number(ord.finalTotal || 0),
     lines: Array.isArray(ord.items) ? ord.items : [],
     status: normStatus,
-    placed: new Date(ord.placedAt || ord.createdAt || Date.now()).getTime() || Date.now()
+    placed: new Date(ord.placedAt || ord.createdAt || Date.now()).getTime() || Date.now(),
+    _q: `${orderRef} ${customerName} ${phone} ${city} ${trxId} ${paymentMethod}`.toLowerCase()
   };
-}
-
-async function fetchOrders() {
-  if (!window.__adminAuthenticated) return;
-  const A = api();
-  if (!A) return;
-  try {
-    const res = await fetch('/api/orders');
-    if (!res.ok) return;
-    const data = await res.json();
-    rawApiOrders = Array.isArray(data.orders) ? data.orders.map(o => mapApiOrder(o, A)) : [];
-    render();
-  } catch (_) {}
 }
 
 function getOrdersList() {
   const A = api();
   if (rawApiOrders.length > 0) return rawApiOrders;
+  if (A && Array.isArray(window.__nefertumRawOrders) && window.__nefertumRawOrders.length > 0) {
+    rawApiOrders = window.__nefertumRawOrders.map(o => mapApiOrder(o, A));
+    return rawApiOrders;
+  }
   if (!A || !Array.isArray(A.$.orders)) return [];
   return A.$.orders.map(o => ({
     id: o.orderRef || o.id,
@@ -74,7 +85,67 @@ function getOrdersList() {
   }));
 }
 
-async function transitionOrder(orderId, nextStatus) {
+function filterOrders(orders) {
+  const q = query.trim().toLowerCase();
+  if (statusFilter === 'all' && !q) return orders;
+  return orders.filter(o => {
+    if (statusFilter !== 'all' && o.status !== statusFilter) return false;
+    if (!q) return true;
+    const hay = o._q || `${o.orderRef} ${o.customerName} ${o.phone} ${o.city} ${o.trxId} ${o.paymentMethod}`.toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+async function fetchOrders(force = false) {
+  if (!window.__adminAuthenticated) return;
+  const A = api();
+  if (!A) return;
+
+  if (!force) {
+    if (window.__nefertumSyncPromise) {
+      try { await window.__nefertumSyncPromise; } catch (_) {}
+    }
+    const syncedAt = Number(window.__nefertumStoreSyncedAt || 0);
+    if (Array.isArray(window.__nefertumRawOrders) && syncedAt > 0 && Date.now() - syncedAt < 5000) {
+      rawApiOrders = window.__nefertumRawOrders.map(o => mapApiOrder(o, A));
+      if (activeView) updateList();
+      return;
+    }
+  }
+
+  if (isFetching && !force) return;
+  if (fetchAbort) {
+    try { fetchAbort.abort(); } catch (_) {}
+  }
+  const ac = new AbortController();
+  fetchAbort = ac;
+  isFetching = true;
+  try {
+    const res = await fetch('/api/orders', { signal: ac.signal });
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = Array.isArray(data.orders) ? data.orders : [];
+    window.__nefertumRawOrders = list;
+    rawApiOrders = list.map(o => mapApiOrder(o, A));
+    if (A.$) {
+      A.$.orders = rawApiOrders.map(o => ({ ...o }));
+      A.notifyStore('orders');
+    }
+    if (activeView) updateList();
+  } catch (err) {
+    if (err?.name !== 'AbortError') {
+      // keep existing rows on transient failure
+    }
+  } finally {
+    if (fetchAbort === ac) {
+      fetchAbort = null;
+      isFetching = false;
+    }
+  }
+}
+
+async function transitionOrder(orderId, nextStatus, { skipRefresh = false, silent = false } = {}) {
+
   const A = api();
   try {
     const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/status`, {
@@ -84,15 +155,25 @@ async function transitionOrder(orderId, nextStatus) {
     });
     const out = await res.json().catch(() => ({}));
     if (!res.ok) {
-      A?.toast(out.error || 'Failed to update order status', { ico: 'alert' });
+      if (!silent) {
+        A?.toast(out.error || 'Failed to update order status', { ico: 'alert' });
+      }
       return false;
     }
-    A?.toast(`Order ${orderId} marked ${nextStatus.toUpperCase()}.`, { ico: 'check' });
-    await fetchOrders();
-    if (window.syncNefertumStore) await window.syncNefertumStore();
+    const existing = rawApiOrders.find(o => o.orderRef === orderId || o.id === orderId);
+    if (existing) existing.status = A?.normalizeOrderStatus ? A.normalizeOrderStatus(nextStatus) : nextStatus;
+    if (!silent) {
+      A?.toast(`Order ${orderId} marked ${nextStatus.toUpperCase()}.`, { ico: 'check' });
+    }
+    if (!skipRefresh) {
+      await fetchOrders(true);
+      window.loadLiveOrdersLedger?.(false);
+    }
     return true;
   } catch (_) {
-    A?.toast('Network error updating order status', { ico: 'alert' });
+    if (!silent) {
+      A?.toast('Network error updating order status', { ico: 'alert' });
+    }
     return false;
   }
 }
@@ -192,8 +273,8 @@ function openOrderSheet(order, triggerEl = null) {
     onClose() {
       if (returnFocusEl && document.contains(returnFocusEl) && typeof returnFocusEl.focus === 'function') {
         try { returnFocusEl.focus(); } catch (_) {}
-      } else if (root && order?.orderRef) {
-        const matchRow = Array.from(root.querySelectorAll('tbody tr[data-order-id]')).find(node => node.dataset.orderId === order.orderRef);
+      } else if (els.tbody && order?.orderRef) {
+        const matchRow = Array.from(els.tbody.querySelectorAll('tr[data-order-id]')).find(node => node.dataset.orderId === order.orderRef);
         try { matchRow?.focus?.(); } catch (_) {}
       }
     }
@@ -208,100 +289,34 @@ function openOrderSheet(order, triggerEl = null) {
   });
 }
 
-function render() {
-  if (!root) return;
+function ensureShell() {
+  if (!root || shellReady) return;
   const A = api();
   if (!A) return;
-  const { escapeHtml, formatBDT, formatNum, formatDateTime, iconSvg, statusPill, emptyState, CANONICAL_STATUSES, STATUS_META, exportCsv, csvEscape } = A;
+  renderCount += 1;
+  const { escapeHtml, iconSvg, CANONICAL_STATUSES, STATUS_META, exportCsv, csvEscape } = A;
 
-  const prevFocusOid = root.contains(document.activeElement)
-    ? document.activeElement.closest?.('tbody tr[data-order-id]')?.dataset?.orderId || ''
-    : '';
-  const prevFocusOpenBtn = Boolean(root.contains(document.activeElement) && document.activeElement.matches?.('[data-open-order]'));
-
-  const orders = getOrdersList();
-  const counts = { all: orders.length };
-  for (const st of CANONICAL_STATUSES) counts[st] = 0;
-  for (const o of orders) {
-    counts[o.status] = (counts[o.status] || 0) + 1;
-  }
-
-  const activeRevenue = orders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0);
-  const pendingCount = (counts.pending || 0) + (counts.paid || 0) + (counts.packed || 0);
-  const q = query.trim().toLowerCase();
-
-  const filtered = orders.filter(o => {
-    if (statusFilter !== 'all' && o.status !== statusFilter) return false;
-    if (!q) return true;
-    const hay = `${o.orderRef} ${o.customerName} ${o.phone} ${o.city} ${o.trxId} ${o.paymentMethod}`.toLowerCase();
-    return hay.includes(q);
-  });
-
-  const rowsHtml = filtered.length
-    ? `<div class="table-wrap"><table class="table ord-table">
-        <thead>
-          <tr>
-            <th class="ord-cbox"><label class="ord-check"><input type="checkbox" id="ord-check-all" aria-label="Select all orders" ${filtered.length && filtered.every(o => selectedIds.has(o.orderRef)) ? 'checked' : ''}/></label></th>
-            <th>Order</th>
-            <th>Patron</th>
-            <th>Placed</th>
-            <th class="ord-col-pay">Payment</th>
-            <th>Items</th>
-            <th class="num">Total (৳)</th>
-            <th>Invoice</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${filtered.map(o => {
-            const isSel = selectedIds.has(o.orderRef);
-            const itemCount = o.lines.reduce((s, l) => s + (Number(l.qty) || 1), 0);
-            return `<tr data-order-id="${escapeHtml(o.orderRef)}" class="${isSel ? 'is-selected' : ''}" role="button" tabindex="0" aria-label="Inspect order ${escapeHtml(o.orderRef)} for ${escapeHtml(o.customerName)}">
-              <td class="ord-cbox"><label class="ord-check"><input type="checkbox" class="ord-row-check" data-oid="${escapeHtml(o.orderRef)}" ${isSel ? 'checked' : ''} aria-label="Select ${escapeHtml(o.orderRef)}"/></label></td>
-              <td><button type="button" class="ord-id" data-open-order="${escapeHtml(o.orderRef)}"><b>${escapeHtml(o.orderRef)}</b></button></td>
-              <td><div class="cell-main"><div><b>${escapeHtml(o.customerName)}</b><small>${escapeHtml(o.phone || '')} · ${escapeHtml(o.city || 'Dhaka')}</small></div></div></td>
-              <td>${escapeHtml(formatDateTime(o.placed))}</td>
-              <td class="ord-col-pay"><span class="ord-ch">${escapeHtml(String(o.paymentMethod || 'cod').toUpperCase())}${o.trxId ? ` · ${escapeHtml(o.trxId)}` : ''}</span></td>
-              <td>${formatNum(itemCount)} item${itemCount === 1 ? '' : 's'}</td>
-              <td class="num ord-total">${formatBDT(o.total)}</td>
-              <td><a class="link-btn" href="/api/orders/${encodeURIComponent(o.orderRef)}/invoice" target="_blank" rel="noopener">Invoice ↗</a></td>
-              <td>${statusPill(o.status)}</td>
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table></div>`
-    : emptyState('No orders found', q ? 'Try a different order ID, phone number, or patron name.' : 'No orders recorded in this status yet.', 'cart');
-
-  const bulkHtml = selectedIds.size > 0
-    ? `<div class="ord-bulk">
-        <span class="ord-bulk__n">${selectedIds.size} selected</span>
-        ${['paid', 'packed', 'shipped', 'delivered', 'cancelled'].map(st =>
-          `<button type="button" class="btn btn--sm ord-bulk__btn" data-bulk-status="${st}">${escapeHtml(STATUS_META[st]?.label || st)}</button>`
-        ).join('')}
-        <button type="button" class="btn btn--sm ord-bulk__clear" data-bulk-clear><span>Clear</span></button>
-      </div>`
-    : '';
 
   root.innerHTML = `
     <div class="statbar">
       <article class="card ord-stat">
         <div class="stat__label">Total Orders</div>
-        <div class="stat__val">${formatNum(orders.length)}</div>
+        <div class="stat__val" data-ord-stat="total">0</div>
         <div class="stat__meta">Across all 6 canonical stages</div>
       </article>
       <article class="card ord-stat">
         <div class="stat__label">Gross Active Revenue</div>
-        <div class="stat__val">${formatBDT(activeRevenue)}</div>
+        <div class="stat__val" data-ord-stat="revenue">৳0</div>
         <div class="stat__meta">Excludes cancelled orders</div>
       </article>
       <article class="card ord-stat">
         <div class="stat__label">In Fulfillment</div>
-        <div class="stat__val">${formatNum(pendingCount)}</div>
+        <div class="stat__val" data-ord-stat="pending">0</div>
         <div class="stat__meta">Pending, paid &amp; packed</div>
       </article>
       <article class="card ord-stat">
         <div class="stat__label">Delivered / Cancelled</div>
-        <div class="stat__val">${formatNum(counts.delivered || 0)} / ${formatNum(counts.cancelled || 0)}</div>
+        <div class="stat__val" data-ord-stat="terminal">0 / 0</div>
         <div class="stat__meta">Completed &amp; restored</div>
       </article>
     </div>
@@ -309,8 +324,8 @@ function render() {
     <div class="ord-bar">
       <div class="ord-tabs-scroll">
         <div class="seg ord-tabs" role="tablist" aria-label="Filter orders by status">
-          <button type="button" data-status="all" aria-selected="${statusFilter === 'all'}">All <span class="ord-tabs__n">${counts.all}</span></button>
-          ${CANONICAL_STATUSES.map(st => `<button type="button" data-status="${st}" aria-selected="${statusFilter === st}">${escapeHtml(STATUS_META[st]?.label || st)} <span class="ord-tabs__n">${counts[st] || 0}</span></button>`).join('')}
+          <button type="button" data-status="all" aria-selected="${statusFilter === 'all'}">All <span class="ord-tabs__n" data-tab-n="all">0</span></button>
+          ${CANONICAL_STATUSES.map(st => `<button type="button" data-status="${st}" aria-selected="${statusFilter === st}">${escapeHtml(STATUS_META[st]?.label || st)} <span class="ord-tabs__n" data-tab-n="${st}">0</span></button>`).join('')}
         </div>
       </div>
       <div class="toolbar">
@@ -325,35 +340,83 @@ function render() {
       </div>
     </div>
 
-    <div class="card ord-card">${rowsHtml}</div>
-    ${bulkHtml}
+    <div class="card ord-card">
+      <div class="table-wrap" data-ord-tablewrap>
+        <table class="table ord-table">
+          <thead>
+            <tr>
+              <th class="ord-cbox"><label class="ord-check"><input type="checkbox" id="ord-check-all" aria-label="Select all orders on this page"/></label></th>
+              <th>Order</th>
+              <th>Patron</th>
+              <th>Placed</th>
+              <th class="ord-col-pay">Payment</th>
+              <th>Items</th>
+              <th class="num">Total (৳)</th>
+              <th>Invoice</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody data-ord-tbody></tbody>
+        </table>
+      </div>
+      <div data-ord-empty hidden></div>
+      <div class="toolbar" data-ord-pager style="padding:12px 16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <span class="card__sub" data-ord-pager-info>Showing 0 of 0</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="btn btn--sm" data-ord-prev disabled>Prev</button>
+          <span class="card__sub" data-ord-page-label>Page 1 / 1</span>
+          <button type="button" class="btn btn--sm" data-ord-next disabled>Next</button>
+        </div>
+      </div>
+    </div>
+    <div data-ord-bulk-host></div>
   `;
 
-  root.querySelectorAll('.ord-tabs button[data-status]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      statusFilter = btn.dataset.status || 'all';
-      render();
-    });
+  els = {
+    statTotal: root.querySelector('[data-ord-stat="total"]'),
+    statRevenue: root.querySelector('[data-ord-stat="revenue"]'),
+    statPending: root.querySelector('[data-ord-stat="pending"]'),
+    statTerminal: root.querySelector('[data-ord-stat="terminal"]'),
+    tabs: root.querySelector('.ord-tabs'),
+    searchInput: root.querySelector('[data-ord-q]'),
+    tableWrap: root.querySelector('[data-ord-tablewrap]'),
+    checkAll: root.querySelector('#ord-check-all'),
+    tbody: root.querySelector('[data-ord-tbody]'),
+    emptyHost: root.querySelector('[data-ord-empty]'),
+    pager: root.querySelector('[data-ord-pager]'),
+    pagerInfo: root.querySelector('[data-ord-pager-info]'),
+    pageLabel: root.querySelector('[data-ord-page-label]'),
+    prevBtn: root.querySelector('[data-ord-prev]'),
+    nextBtn: root.querySelector('[data-ord-next]'),
+    bulkHost: root.querySelector('[data-ord-bulk-host]')
+  };
+
+  els.tabs?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-status]');
+    if (!btn) return;
+    statusFilter = btn.dataset.status || 'all';
+    pageIdx = 0;
+    updateList();
   });
 
-  const searchInput = root.querySelector('[data-ord-q]');
-  searchInput?.addEventListener('input', () => {
-    query = searchInput.value;
-    const pos = searchInput.selectionStart;
-    render();
-    const nextInput = root.querySelector('[data-ord-q]');
-    if (nextInput) {
-      nextInput.focus();
-      if (pos != null) nextInput.setSelectionRange(pos, pos);
-    }
+  els.searchInput?.addEventListener('input', () => {
+    const nextVal = els.searchInput.value;
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      searchTimer = null;
+      query = nextVal;
+      pageIdx = 0;
+      updateList();
+    }, SEARCH_DEBOUNCE_MS);
   });
 
   root.querySelector('[data-ord-refresh]')?.addEventListener('click', () => {
-    fetchOrders();
-    window.syncNefertumStore?.();
+    fetchOrders(true);
+
   });
 
   root.querySelector('[data-export]')?.addEventListener('click', () => {
+    const filtered = filterOrders(getOrdersList());
     const csvRows = [
       ['OrderID', 'Patron', 'Phone', 'City', 'Payment', 'TrxID', 'Status', 'Total_BDT', 'Placed'],
       ...filtered.map(o => [o.orderRef, o.customerName, o.phone, o.city, o.paymentMethod, o.trxId, o.status, o.total, new Date(o.placed).toISOString()])
@@ -361,68 +424,219 @@ function render() {
     exportCsv(`nefertum-orders-${new Date().toISOString().slice(0, 10)}.csv`, csvEscape(csvRows));
   });
 
-  root.querySelector('#ord-check-all')?.addEventListener('change', (e) => {
-    if (e.target.checked) filtered.forEach(o => selectedIds.add(o.orderRef));
-    else filtered.forEach(o => selectedIds.delete(o.orderRef));
-    render();
+  els.checkAll?.addEventListener('change', (e) => {
+    const filtered = filterOrders(getOrdersList());
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const safePage = Math.min(pageIdx, totalPages - 1);
+    const pageItems = filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
+    if (e.target.checked) pageItems.forEach(o => selectedIds.add(o.orderRef));
+    else pageItems.forEach(o => selectedIds.delete(o.orderRef));
+    updateList();
   });
 
-  root.querySelectorAll('.ord-row-check').forEach(cb => {
-    cb.addEventListener('click', e => e.stopPropagation());
-    cb.addEventListener('change', (e) => {
-      const oid = e.target.dataset.oid;
-      if (e.target.checked) selectedIds.add(oid);
-      else selectedIds.delete(oid);
-      render();
-    });
-  });
-
-  root.querySelectorAll('[data-open-order]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
+  els.tbody?.addEventListener('click', (e) => {
+    if (e.target.closest('.ord-row-check')) {
       e.stopPropagation();
-      const ord = orders.find(o => o.orderRef === btn.dataset.openOrder);
-      if (ord) openOrderSheet(ord, btn);
-    });
+      return;
+    }
+    const openBtn = e.target.closest('[data-open-order]');
+    if (openBtn) {
+      e.stopPropagation();
+      const ord = getOrdersList().find(o => o.orderRef === openBtn.dataset.openOrder);
+      if (ord) openOrderSheet(ord, openBtn);
+      return;
+    }
+    if (e.target.closest('a, input, label, button')) return;
+    const tr = e.target.closest('tr[data-order-id]');
+    if (!tr) return;
+    const ord = getOrdersList().find(o => o.orderRef === tr.dataset.orderId);
+    if (ord) openOrderSheet(ord, tr);
   });
 
-  root.querySelectorAll('tbody tr[data-order-id]').forEach(tr => {
-    const activateRow = (e) => {
-      if (e.target.closest('a, input, label, button')) return;
-      const ord = orders.find(o => o.orderRef === tr.dataset.orderId);
-      if (ord) openOrderSheet(ord, tr);
-    };
-    tr.addEventListener('click', activateRow);
-    tr.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        if (e.target.closest('a, input, label, button')) return;
-        e.preventDefault();
-        activateRow(e);
+  els.tbody?.addEventListener('change', (e) => {
+    const cb = e.target.closest('.ord-row-check');
+    if (!cb) return;
+    const oid = cb.dataset.oid;
+    if (cb.checked) selectedIds.add(oid);
+    else selectedIds.delete(oid);
+    updateList();
+  });
+
+  els.tbody?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target.closest('a, input, label, button')) return;
+    const tr = e.target.closest('tr[data-order-id]');
+    if (!tr) return;
+    e.preventDefault();
+    const ord = getOrdersList().find(o => o.orderRef === tr.dataset.orderId);
+    if (ord) openOrderSheet(ord, tr);
+  });
+
+  els.prevBtn?.addEventListener('click', () => {
+    if (pageIdx > 0) {
+      pageIdx -= 1;
+      updateList();
+    }
+  });
+
+  els.nextBtn?.addEventListener('click', () => {
+    const filtered = filterOrders(getOrdersList());
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (pageIdx < totalPages - 1) {
+      pageIdx += 1;
+      updateList();
+    }
+  });
+
+  els.bulkHost?.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-bulk-clear]')) {
+      if (bulkBusy) return;
+      selectedIds.clear();
+      updateList();
+      return;
+    }
+    const statusBtn = e.target.closest('[data-bulk-status]');
+    if (!statusBtn || bulkBusy || selectedIds.size === 0) return;
+    const nextStatus = statusBtn.dataset.bulkStatus;
+    const ids = Array.from(selectedIds);
+    const A = api();
+    bulkBusy = true;
+    els.bulkHost.querySelectorAll('[data-bulk-status], [data-bulk-clear]').forEach(el => { el.disabled = true; });
+    let okCount = 0;
+    let failCount = 0;
+    try {
+      for (const oid of ids) {
+        const ok = await transitionOrder(oid, nextStatus, { skipRefresh: true, silent: true });
+        if (ok) okCount += 1;
+        else failCount += 1;
       }
-    });
+    } finally {
+      bulkBusy = false;
+      selectedIds.clear();
+      if (okCount > 0) {
+        await fetchOrders(true);
+        window.loadLiveOrdersLedger?.(false);
+      } else {
+        updateList();
+      }
+      if (failCount === 0) {
+        A?.toast(`Updated ${okCount} order${okCount === 1 ? '' : 's'} to ${nextStatus.toUpperCase()}.`, { ico: 'check' });
+      } else if (okCount > 0) {
+        A?.toast(`Updated ${okCount}/${ids.length} orders to ${nextStatus.toUpperCase()}; ${failCount} failed.`, { ico: 'alert' });
+      } else {
+        A?.toast(`Failed to update ${failCount} order${failCount === 1 ? '' : 's'}.`, { ico: 'alert' });
+      }
+    }
   });
 
-  if (prevFocusOid && !document.querySelector('dialog.sheet[open]')) {
-    const matchRow = Array.from(root.querySelectorAll('tbody tr[data-order-id]')).find(node => node.dataset.orderId === prevFocusOid);
+  shellReady = true;
+}
+
+function updateList() {
+  if (!root || !activeView) return;
+  const A = api();
+  if (!A) return;
+  ensureShell();
+  const { escapeHtml, formatBDT, formatNum, formatDateTime, statusPill, emptyState, CANONICAL_STATUSES, STATUS_META } = A;
+
+  const orders = getOrdersList();
+  const counts = { all: orders.length };
+  for (const st of CANONICAL_STATUSES) counts[st] = 0;
+  let activeRevenue = 0;
+  for (const o of orders) {
+    counts[o.status] = (counts[o.status] || 0) + 1;
+    if (o.status !== 'cancelled') activeRevenue += o.total;
+  }
+  const pendingCount = (counts.pending || 0) + (counts.paid || 0) + (counts.packed || 0);
+
+  if (els.statTotal) els.statTotal.textContent = formatNum(orders.length);
+  if (els.statRevenue) els.statRevenue.textContent = formatBDT(activeRevenue);
+  if (els.statPending) els.statPending.textContent = formatNum(pendingCount);
+  if (els.statTerminal) els.statTerminal.textContent = `${formatNum(counts.delivered || 0)} / ${formatNum(counts.cancelled || 0)}`;
+
+  if (els.tabs) {
+    els.tabs.querySelectorAll('button[data-status]').forEach(btn => {
+      const st = btn.dataset.status || 'all';
+      btn.setAttribute('aria-selected', String(st === statusFilter));
+      const nEl = btn.querySelector('[data-tab-n]');
+      if (nEl) nEl.textContent = String(counts[st] || 0);
+    });
+  }
+
+  const filtered = filterOrders(orders);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (pageIdx >= totalPages) pageIdx = Math.max(0, totalPages - 1);
+  const startIdx = pageIdx * PAGE_SIZE;
+  const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+  if (els.checkAll) {
+    els.checkAll.checked = pageItems.length > 0 && pageItems.every(o => selectedIds.has(o.orderRef));
+  }
+
+  const prevFocusOid = els.tbody && els.tbody.contains(document.activeElement)
+    ? document.activeElement.closest?.('tr[data-order-id]')?.dataset?.orderId || ''
+    : '';
+  const prevFocusOpenBtn = Boolean(els.tbody && els.tbody.contains(document.activeElement) && document.activeElement.matches?.('[data-open-order]'));
+
+  if (!filtered.length) {
+    if (els.tableWrap) els.tableWrap.hidden = true;
+    if (els.emptyHost) {
+      els.emptyHost.hidden = false;
+      els.emptyHost.innerHTML = emptyState('No orders found', query.trim() ? 'Try a different order ID, phone number, or patron name.' : 'No orders recorded in this status yet.', 'cart');
+    }
+    if (els.tbody) els.tbody.innerHTML = '';
+    if (els.pager) els.pager.hidden = true;
+  } else {
+    if (els.tableWrap) els.tableWrap.hidden = false;
+    if (els.emptyHost) {
+      els.emptyHost.hidden = true;
+      els.emptyHost.innerHTML = '';
+    }
+    if (els.tbody) {
+      els.tbody.innerHTML = pageItems.map(o => {
+        const isSel = selectedIds.has(o.orderRef);
+        const itemCount = o.lines.reduce((s, l) => s + (Number(l.qty) || 1), 0);
+        return `<tr data-order-id="${escapeHtml(o.orderRef)}" class="${isSel ? 'is-selected' : ''}" role="button" tabindex="0" aria-label="Inspect order ${escapeHtml(o.orderRef)} for ${escapeHtml(o.customerName)}">
+          <td class="ord-cbox"><label class="ord-check"><input type="checkbox" class="ord-row-check" data-oid="${escapeHtml(o.orderRef)}" ${isSel ? 'checked' : ''} aria-label="Select ${escapeHtml(o.orderRef)}"/></label></td>
+          <td><button type="button" class="ord-id" data-open-order="${escapeHtml(o.orderRef)}"><b>${escapeHtml(o.orderRef)}</b></button></td>
+          <td><div class="cell-main"><div><b>${escapeHtml(o.customerName)}</b><small>${escapeHtml(o.phone || '')} · ${escapeHtml(o.city || 'Dhaka')}</small></div></div></td>
+          <td>${escapeHtml(formatDateTime(o.placed))}</td>
+          <td class="ord-col-pay"><span class="ord-ch">${escapeHtml(String(o.paymentMethod || 'cod').toUpperCase())}${o.trxId ? ` · ${escapeHtml(o.trxId)}` : ''}</span></td>
+          <td>${formatNum(itemCount)} item${itemCount === 1 ? '' : 's'}</td>
+          <td class="num ord-total">${formatBDT(o.total)}</td>
+          <td><a class="link-btn" href="/api/orders/${encodeURIComponent(o.orderRef)}/invoice" target="_blank" rel="noopener">Invoice ↗</a></td>
+          <td>${statusPill(o.status)}</td>
+        </tr>`;
+      }).join('');
+    }
+    if (els.pager) {
+      els.pager.hidden = false;
+      const from = startIdx + 1;
+      const to = Math.min(filtered.length, startIdx + pageItems.length);
+      if (els.pagerInfo) els.pagerInfo.textContent = `Showing ${formatNum(from)}–${formatNum(to)} of ${formatNum(filtered.length)} orders`;
+      if (els.pageLabel) els.pageLabel.textContent = `Page ${pageIdx + 1} / ${totalPages}`;
+      if (els.prevBtn) els.prevBtn.disabled = pageIdx <= 0;
+      if (els.nextBtn) els.nextBtn.disabled = pageIdx >= totalPages - 1;
+    }
+  }
+
+  if (els.bulkHost) {
+    els.bulkHost.innerHTML = selectedIds.size > 0
+      ? `<div class="ord-bulk">
+          <span class="ord-bulk__n">${selectedIds.size} selected</span>
+          ${['paid', 'packed', 'shipped', 'delivered', 'cancelled'].map(st =>
+            `<button type="button" class="btn btn--sm ord-bulk__btn" data-bulk-status="${st}">${escapeHtml(STATUS_META[st]?.label || st)}</button>`
+          ).join('')}
+          <button type="button" class="btn btn--sm ord-bulk__clear" data-bulk-clear><span>Clear</span></button>
+        </div>`
+      : '';
+  }
+
+  if (prevFocusOid && els.tbody && !document.querySelector('dialog.sheet[open]')) {
+    const matchRow = Array.from(els.tbody.querySelectorAll('tr[data-order-id]')).find(node => node.dataset.orderId === prevFocusOid);
     const focusNode = prevFocusOpenBtn ? matchRow?.querySelector('[data-open-order]') : matchRow;
     focusNode?.focus?.();
   }
-
-  root.querySelector('[data-bulk-clear]')?.addEventListener('click', () => {
-    selectedIds.clear();
-    render();
-  });
-
-  root.querySelectorAll('[data-bulk-status]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const nextStatus = btn.dataset.bulkStatus;
-      const ids = Array.from(selectedIds);
-      for (const oid of ids) {
-        await transitionOrder(oid, nextStatus);
-      }
-      selectedIds.clear();
-      render();
-    });
-  });
 }
 
 export const page = {
@@ -432,21 +646,43 @@ export const page = {
     const A = api();
     if (A) {
       unsubs.push(A.subscribeStore('orders', () => {
-        rawApiOrders = [];
-        render();
+        if (Array.isArray(window.__nefertumRawOrders)) {
+          rawApiOrders = window.__nefertumRawOrders.map(o => mapApiOrder(o, A));
+        } else {
+          rawApiOrders = [];
+        }
+        if (activeView) updateList();
       }));
     }
-    onAuthBound = () => fetchOrders();
+    onAuthBound = () => {
+      if (activeView) fetchOrders(false);
+    };
     window.addEventListener('nefertum:admin-auth', onAuthBound);
   },
   enter({ params }) {
-    render();
-    fetchOrders().then(() => {
-      if (params && params[0]) {
+    activeView = true;
+    ensureShell();
+    updateList();
+    fetchOrders(false).then(() => {
+      if (activeView && params && params[0]) {
         const target = getOrdersList().find(o => o.orderRef === params[0] || o.id === `#${params[0]}`);
         if (target) openOrderSheet(target);
       }
     });
   },
-  leave() {}
+  leave() {
+    activeView = false;
+    if (searchTimer) {
+      clearTimeout(searchTimer);
+      searchTimer = null;
+    }
+    if (fetchAbort) {
+      try { fetchAbort.abort(); } catch (_) {}
+      fetchAbort = null;
+      isFetching = false;
+    }
+    shellReady = false;
+    els = {};
+    if (root) root.innerHTML = '';
+  }
 };

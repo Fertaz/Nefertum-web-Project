@@ -30,6 +30,22 @@ function prefersReducedMotion() {
   );
 }
 
+function isOverlayHash() {
+  const h = window.location.hash || '';
+  return h.startsWith('#/explore') || h.startsWith('#/product/');
+}
+
+function isOverlayCoveringStorefront() {
+  return Boolean(
+    document.getElementById('nf-explore-overlay')?.classList.contains('is-active') ||
+    document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')
+  );
+}
+
+function isStorefrontPaused() {
+  return Boolean(document.hidden || isOverlayCoveringStorefront());
+}
+
 function isAutostart() {
   try {
     return new URLSearchParams(window.location.search).get('autostart') === '1';
@@ -94,9 +110,28 @@ function initIntroChoreography() {
   const statCounter = document.getElementById('hero-stat-counter');
   const skipBtn = document.getElementById('btn-skip-intro');
 
+  const INTRO_SESSION_KEY = 'nefertum_intro_seen';
+  const hasSeenIntro = () => {
+    try {
+      return sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  };
+  const markIntroSeen = () => {
+    try {
+      sessionStorage.setItem(INTRO_SESSION_KEY, '1');
+    } catch (_) {}
+  };
+  const isOverlayRoute = () => {
+    const h = window.location.hash || '';
+    return h.startsWith('#/explore') || h.startsWith('#/product/');
+  };
+
   let failsafeTimer = 0;
   const finishImmediately = () => {
     clearTimeout(failsafeTimer);
+    markIntroSeen();
     document.body.classList.remove('is-intro-locked', 'is-hero-pending');
     document.body.classList.add('is-hero-ready');
     if (loader && loader.parentNode) loader.remove();
@@ -111,10 +146,20 @@ function initIntroChoreography() {
     document.dispatchEvent(new CustomEvent('nefertum:intro-complete'));
   };
 
-  if (!loader || prefersReducedMotion() || isAutostart()) {
+  const isSlowBoot = () => {
+    try {
+      return typeof performance !== 'undefined' && performance.now() > 1200;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  if (!loader || prefersReducedMotion() || isAutostart() || hasSeenIntro() || isOverlayRoute() || isSlowBoot()) {
     finishImmediately();
     return;
   }
+
+  loader.style.display = '';
 
   let aborted = false;
   const abortIntro = () => {
@@ -128,16 +173,16 @@ function initIntroChoreography() {
     if (e.target === loader) abortIntro();
   });
 
-  // Safety net: never leave the intro curtain stuck in any browser engine
+  // Safety net: never leave the intro curtain stuck in any browser engine or Slow 3G
   failsafeTimer = setTimeout(() => {
     if (!aborted && loader.parentNode) {
       abortIntro();
     }
-  }, 5500);
+  }, 950);
 
   document.body.classList.add('is-intro-locked', 'is-hero-pending');
   if (heroImg) {
-    heroImg.style.transform = 'scale(1.32)';
+    heroImg.style.transform = 'scale(1.16)';
   }
 
   const letters = Array.from(loader.querySelectorAll('.s-loader__word span'));
@@ -147,20 +192,19 @@ function initIntroChoreography() {
     ? heroImg.decode().catch(() => {})
     : Promise.resolve();
 
-  // Assign stagger delays BEFORE forcing layout and toggling .is-letters-in
-  // so Firefox/Edge/Brave/Opera GX never coalesce initial and target frames.
+  // Assign short stagger delays BEFORE forcing layout and toggling .is-letters-in
   letters.forEach((span, i) => {
-    span.style.transitionDelay = `${i * 55}ms`;
+    span.style.transitionDelay = `${i * 18}ms`;
   });
   void loader.offsetHeight;
 
-  // Step 1: Reveal NEFERTUM split letters + count 0 → 100 on committed paint frame
+  // Step 1: Fast NEFERTUM split letters + count 0 → 100 on committed paint frame
   nextPaintFrames(() => {
     if (aborted) return;
     loader.classList.add('is-letters-in');
 
     animateTween({
-      duration: 1050,
+      duration: 260,
       ease: easeInOutExpo,
       onUpdate: v => {
         if (aborted) return;
@@ -170,36 +214,31 @@ function initIntroChoreography() {
       },
       onComplete: async () => {
         if (aborted) return;
-        await Promise.race([heroDecode, waitMs(450)]);
+        await Promise.race([heroDecode, waitMs(80)]);
         if (aborted) return;
 
-        // Step 2: Sweep letters upward out of mask
+        // Step 2: Fast upward exit + immediate unlock so hero is interactive right away
         letters.forEach((span, i) => {
-          span.style.transitionDelay = `${i * 35}ms`;
+          span.style.transitionDelay = `${i * 12}ms`;
         });
         void loader.offsetHeight;
         loader.classList.add('is-letters-out');
-        await waitMs(460);
+        await waitMs(110);
         if (aborted) return;
 
         // Step 3: Lift Obsidian curtain upward + trigger synchronized Hero reveal
+        markIntroSeen();
         loader.classList.add('is-lifting');
-        document.body.classList.remove('is-intro-locked');
-        document.dispatchEvent(new CustomEvent('nefertum:intro-complete'));
-
-        // Start hero choreography slightly overlapping the curtain lift
-        await waitMs(180);
-        if (aborted) return;
-        void document.body.offsetHeight;
-        document.body.classList.remove('is-hero-pending');
+        document.body.classList.remove('is-intro-locked', 'is-hero-pending');
         document.body.classList.add('is-hero-ready');
+        document.dispatchEvent(new CustomEvent('nefertum:intro-complete'));
 
         if (heroImg) {
           animateTween({
-            duration: 1800,
+            duration: 900,
             ease: easeOutExpo,
             onUpdate: v => {
-              const s = lerp(1.32, 1.04, v);
+              const s = lerp(1.16, 1.04, v);
               heroImg.dataset.baseScale = String(s);
               if (heroMedia && !heroMedia.dataset.pointerActive) {
                 heroImg.style.transform = `scale(${s.toFixed(4)})`;
@@ -211,11 +250,11 @@ function initIntroChoreography() {
         if (statCounter) {
           statCounter.textContent = '0';
           setTimeout(() => {
-            animateNumber(statCounter, { from: 0, to: 30, duration: 1450, ease: easeOutPower3 });
-          }, 220);
+            animateNumber(statCounter, { from: 0, to: 30, duration: 700, ease: easeOutPower3 });
+          }, 80);
         }
 
-        await waitMs(980);
+        await waitMs(380);
         clearTimeout(failsafeTimer);
         if (!aborted && loader.parentNode) {
           loader.remove();
@@ -236,18 +275,41 @@ function initHeroMotion() {
   if (!hero || !heroMedia || !heroImg || prefersReducedMotion()) return;
 
   const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const POINTER_LERP = 0.22;
+  const POINTER_EPSILON = 0.3;
+  const POINTER_MAX_TAIL_FRAMES = 14;
   let targetX = 0;
   let targetY = 0;
   let curX = 0;
   let curY = 0;
+  let tailFrames = 0;
   let pointerRaf = 0;
 
+  const cancelPointerRaf = () => {
+    if (pointerRaf) {
+      cancelAnimationFrame(pointerRaf);
+      pointerRaf = 0;
+    }
+  };
+
   const tickPointer = () => {
-    curX = lerp(curX, targetX, 0.08);
-    curY = lerp(curY, targetY, 0.08);
+    if (isStorefrontPaused() || prefersReducedMotion()) {
+      pointerRaf = 0;
+      return;
+    }
+    tailFrames++;
+    curX = lerp(curX, targetX, POINTER_LERP);
+    curY = lerp(curY, targetY, POINTER_LERP);
+    const settled =
+      tailFrames >= POINTER_MAX_TAIL_FRAMES ||
+      (Math.abs(curX - targetX) <= POINTER_EPSILON && Math.abs(curY - targetY) <= POINTER_EPSILON);
+    if (settled) {
+      curX = targetX;
+      curY = targetY;
+    }
     const baseScale = parseFloat(heroImg.dataset.baseScale || '1.04');
     heroImg.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) scale(${baseScale.toFixed(4)})`;
-    if (Math.abs(curX - targetX) > 0.05 || Math.abs(curY - targetY) > 0.05) {
+    if (!settled) {
       pointerRaf = requestAnimationFrame(tickPointer);
     } else {
       pointerRaf = 0;
@@ -259,27 +321,73 @@ function initHeroMotion() {
 
   if (finePointer) {
     hero.addEventListener('pointermove', e => {
+      if (isStorefrontPaused() || prefersReducedMotion()) {
+        cancelPointerRaf();
+        return;
+      }
       const r = hero.getBoundingClientRect();
       targetX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * -14;
       targetY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * -9;
+      tailFrames = 0;
       heroMedia.dataset.pointerActive = '1';
       if (!pointerRaf) pointerRaf = requestAnimationFrame(tickPointer);
     });
     hero.addEventListener('pointerleave', () => {
+      if (isStorefrontPaused() || prefersReducedMotion()) {
+        cancelPointerRaf();
+        return;
+      }
       targetX = 0;
       targetY = 0;
+      tailFrames = 0;
       if (!pointerRaf) pointerRaf = requestAnimationFrame(tickPointer);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelPointerRaf();
     });
   }
 
-  return () => {
-    const rect = hero.getBoundingClientRect();
-    const h = Math.max(1, rect.height);
-    const p = clamp(-rect.top / h, 0, 1);
-    heroMedia.style.transform = `translate3d(0, ${(p * 16).toFixed(2)}%, 0)`;
-    if (heroCopy && document.body.classList.contains('is-hero-ready')) {
-      heroCopy.style.transform = `translate3d(0, ${(-p * 72).toFixed(1)}px, 0)`;
-      heroCopy.style.opacity = String(clamp(1 - p * 0.88, 0.12, 1).toFixed(3));
+  let heroDocTop = 0;
+  let heroHeight = 0;
+  let heroMeasured = false;
+  let lastMediaT = '';
+  let lastCopyT = '';
+  let lastCopyO = '';
+  let lastHeroReady = false;
+
+  return {
+    measure(scrollY) {
+      const r = hero.getBoundingClientRect();
+      heroDocTop = r.top + scrollY;
+      heroHeight = Math.max(1, r.height);
+      heroMeasured = true;
+    },
+    read() {
+      if (!lastHeroReady && heroCopy) {
+        lastHeroReady = document.body.classList.contains('is-hero-ready');
+      }
+    },
+    write(scrollY) {
+      if (!heroMeasured) return;
+      const top = heroDocTop - scrollY;
+      const p = clamp(-top / heroHeight, 0, 1);
+      const mediaT = `translate3d(0, ${(p * 16).toFixed(2)}%, 0)`;
+      if (mediaT !== lastMediaT) {
+        lastMediaT = mediaT;
+        heroMedia.style.transform = mediaT;
+      }
+      if (heroCopy && lastHeroReady) {
+        const copyT = `translate3d(0, ${(-p * 72).toFixed(1)}px, 0)`;
+        const copyO = String(clamp(1 - p * 0.88, 0.12, 1).toFixed(3));
+        if (copyT !== lastCopyT) {
+          lastCopyT = copyT;
+          heroCopy.style.transform = copyT;
+        }
+        if (copyO !== lastCopyO) {
+          lastCopyO = copyO;
+          heroCopy.style.opacity = copyO;
+        }
+      }
     }
   };
 }
@@ -330,12 +438,19 @@ const REVEAL_SELECTOR =
   '[data-split-reveal], [data-reveal], [data-curtain], .s-values__grid, .s-cats__grid, .s-gallery__track, .s-carousel-wrap, .s-footer__wordmark';
 
 let activeRevealSweep = null;
+let activeRevealRefresh = null;
+let activeGeometryInvalidator = null;
 
 export function refreshScrollReveals() {
   document.querySelectorAll('.s-carousel-wrap .s-card').forEach((card, i) => {
     card.style.setProperty('--card-idx', String(Math.min(i, 5)));
   });
-  if (typeof activeRevealSweep === 'function') {
+  if (typeof activeGeometryInvalidator === 'function') {
+    activeGeometryInvalidator();
+  }
+  if (typeof activeRevealRefresh === 'function') {
+    activeRevealRefresh();
+  } else if (typeof activeRevealSweep === 'function') {
     activeRevealSweep();
   }
 }
@@ -365,13 +480,26 @@ function initScrollReveals() {
   // Flush hidden initial state so below-the-fold sections animate when revealed
   void document.body.offsetHeight;
 
+  // Track only unrevealed targets + cached doc boxes so scroll sweeps never call querySelectorAll
+  // or per-frame getBoundingClientRect during steady-state scrolling
+  const remaining = new Map();
+  revealTargets.forEach(el => {
+    if (!el.classList.contains('is-revealed')) {
+      remaining.set(el, { docTop: 0, height: 0, width: 0, measured: false });
+    }
+  });
+
   const revealElement = (el, observer) => {
-    if (!el || el.classList.contains('is-revealed')) return;
-    el.classList.add('is-revealed');
+    if (!el) return;
+    remaining.delete(el);
+    if (!el.classList.contains('is-revealed')) {
+      el.classList.add('is-revealed');
+    }
     if (observer) {
       try { observer.unobserve(el); } catch (_) {}
     }
   };
+
 
   let io = null;
   try {
@@ -386,49 +514,95 @@ function initScrollReveals() {
       // in Firefox, Edge, Opera GX, and Brave
       { threshold: 0.01, rootMargin: '0px 0px -24px 0px' }
     );
-    revealTargets.forEach(el => io.observe(el));
+    remaining.forEach((_, el) => io.observe(el));
   } catch (_) {
     // Progressive enhancement: never leave content hidden if IO throws
     revealTargets.forEach(el => el.classList.add('is-revealed'));
-    return;
+    remaining.clear();
+    return null;
   }
 
-  // Geometric fallback sweep: reveals any target currently inside or scrolled
-  // past the viewport even if IntersectionObserver missed a frame or anchor jump.
-  let sweepScheduled = false;
-  const sweepVisible = () => {
-    sweepScheduled = false;
-    const vh = window.innerHeight || document.documentElement.clientHeight || 900;
-    const triggerBottom = vh * 0.96;
-    const pending = document.querySelectorAll(REVEAL_SELECTOR);
-    pending.forEach(el => {
-      if (el.classList.contains('is-revealed')) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0 && rect.height === 0) return;
-      if (rect.top <= triggerBottom && rect.bottom >= -40) {
-        revealElement(el, io);
-      } else if (rect.bottom < 0) {
-        // Already scrolled past — ensure it is revealed if user scrolls back up
-        revealElement(el, io);
+  const isStorefrontCoveredByOverlay = () => {
+    const exploreEl = document.getElementById('nf-explore-overlay');
+    if (exploreEl && exploreEl.classList.contains('is-active')) return true;
+    const pdpEl = document.getElementById('nf-pdp-overlay');
+    if (pdpEl && pdpEl.classList.contains('is-active')) return true;
+    return false;
+  };
+  let sweepVh = 900;
+  const measureRemaining = scrollY => {
+    if (remaining.size === 0 || isStorefrontCoveredByOverlay()) return;
+    remaining.forEach((box, el) => {
+      if (!el.isConnected || el.classList.contains('is-revealed')) {
+        remaining.delete(el);
+        return;
+
       }
+      const rect = el.getBoundingClientRect();
+      box.docTop = rect.top + scrollY;
+      box.height = rect.height;
+      box.width = rect.width;
+      box.measured = true;
     });
   };
 
-  const scheduleSweep = () => {
-    if (!sweepScheduled) {
-      sweepScheduled = true;
-      requestAnimationFrame(sweepVisible);
+  const applyRevealSweep = scrollY => {
+    if (remaining.size === 0) return;
+    const triggerBottom = sweepVh * 0.96;
+    const toReveal = [];
+    remaining.forEach((box, el) => {
+      if (!el.isConnected || el.classList.contains('is-revealed')) {
+        remaining.delete(el);
+        return;
+      }
+      if (!box.measured || (box.width === 0 && box.height === 0)) return;
+      const top = box.docTop - scrollY;
+      const bottom = top + box.height;
+      if ((top <= triggerBottom && bottom >= -40) || bottom < 0) {
+        toReveal.push(el);
+      }
+    });
+    for (let i = 0; i < toReveal.length; i++) {
+      revealElement(toReveal[i], io);
     }
   };
 
-  activeRevealSweep = scheduleSweep;
+  // Geometric fallback sweep (standalone trigger for refresh/hash/intro events)
+  let scheduleSweep = null;
+  const syncRevealTargets = () => {
+    const allTargets = document.querySelectorAll(REVEAL_SELECTOR);
+    allTargets.forEach(el => {
+      if (el.classList.contains('is-revealed') || remaining.has(el)) return;
+      remaining.set(el, { docTop: 0, height: 0, width: 0, measured: false });
+      if (io) {
+        try { io.observe(el); } catch (_) {}
+      }
+    });
+    if (remaining.size > 0 && typeof scheduleSweep === 'function') {
+      scheduleSweep();
+    }
+  };
 
-  // Sweep once after initial paint, after intro curtain lifts, and on scroll/resize/hash
-  nextPaintFrames(scheduleSweep);
-  document.addEventListener('nefertum:intro-complete', () => nextPaintFrames(scheduleSweep));
-  window.addEventListener('scroll', scheduleSweep, { passive: true });
-  window.addEventListener('resize', scheduleSweep, { passive: true });
-  window.addEventListener('hashchange', scheduleSweep, { passive: true });
+  const revealTask = {
+    setScheduler(fn) {
+      scheduleSweep = fn;
+      activeRevealSweep = fn;
+      nextPaintFrames(fn);
+      document.addEventListener('nefertum:intro-complete', () => nextPaintFrames(fn));
+      window.addEventListener('hashchange', fn, { passive: true });
+    },
+    measure(scrollY) {
+      measureRemaining(scrollY);
+    },
+    read(viewport) {
+      sweepVh = viewport ? viewport.vh : 900;
+    },
+    write(scrollY) {
+      applyRevealSweep(scrollY);
+    }
+  };
+
+  activeRevealRefresh = syncRevealTargets;
 
   // Reviews 0.0 → 4.9 score count-up on enter
   const reviewsBox = document.querySelector('.s-reviews__box');
@@ -467,8 +641,8 @@ function initScrollReveals() {
       }
     }
   }
+  return revealTask;
 }
-
 // ============================================================================
 // 4. CRAFT MANIFESTO FRAME SCALE + PHOTO DE-ZOOM + PROGRESSIVE WORD LIGHTING
 // ============================================================================
@@ -514,22 +688,69 @@ function initCraftScrollEngine() {
     return null;
   }
 
-  return () => {
-    const rect = frame.getBoundingClientRect();
-    const vh = window.innerHeight || 900;
-    const enterP = computeScrollProgress(rect.top, rect.height * 0.4, vh, 1.02, 0.25);
-    const frameScale = lerp(0.9, 1, easeOutPower3(enterP));
-    const imgScale = lerp(1.24, 1.0, enterP);
-    frame.style.transform = `scale(${frameScale.toFixed(4)})`;
-    if (img) img.style.transform = `scale(${imgScale.toFixed(4)})`;
+  const wordStates = words.map(el => ({ el, lastOpacity: '', lastLit: null }));
+  let craftDocTop = 0;
+  let craftHeight = 0;
+  let craftMeasured = false;
+  let craftVh = 900;
+  let lastFrameT = '';
+  let lastImgT = '';
+  let lastWordP = -1;
 
-    const wordP = clamp((vh * 0.85 - rect.top) / (vh * 0.68), 0.14, 1);
-    const litFloat = wordP * words.length;
-    words.forEach((w, idx) => {
-      const local = clamp(litFloat - idx, 0, 1);
-      w.style.opacity = (0.76 + 0.24 * local).toFixed(3);
-      w.classList.toggle('is-lit', local > 0.45);
-    });
+  return {
+    measure() {
+      // Walk offsetParent so CSS transform: scale() never skews cached layout top
+      let top = 0;
+      let node = frame;
+      while (node) {
+        top += node.offsetTop || 0;
+        node = node.offsetParent;
+      }
+      craftDocTop = top;
+      craftHeight = frame.offsetHeight || 0;
+      craftMeasured = true;
+    },
+    read(viewport) {
+      craftVh = viewport ? viewport.vh : (window.innerHeight || 900);
+    },
+    write(scrollY) {
+      if (!craftMeasured) return;
+      const top = craftDocTop - scrollY;
+      const enterP = computeScrollProgress(top, craftHeight * 0.4, craftVh, 1.02, 0.25);
+      const frameScale = lerp(0.9, 1, easeOutPower3(enterP));
+      const imgScale = lerp(1.24, 1.0, enterP);
+      const frameT = `scale(${frameScale.toFixed(4)})`;
+      if (frameT !== lastFrameT) {
+        lastFrameT = frameT;
+        frame.style.transform = frameT;
+      }
+      if (img) {
+        const imgT = `scale(${imgScale.toFixed(4)})`;
+        if (imgT !== lastImgT) {
+          lastImgT = imgT;
+          img.style.transform = imgT;
+        }
+      }
+
+      const wordP = clamp((craftVh * 0.85 - top) / (craftVh * 0.68), 0.14, 1);
+      if (wordP === lastWordP) return;
+      lastWordP = wordP;
+      const litFloat = wordP * wordStates.length;
+      for (let idx = 0; idx < wordStates.length; idx++) {
+        const st = wordStates[idx];
+        const local = clamp(litFloat - idx, 0, 1);
+        const op = (0.76 + 0.24 * local).toFixed(3);
+        const isLit = local > 0.45;
+        if (op !== st.lastOpacity) {
+          st.lastOpacity = op;
+          st.el.style.opacity = op;
+        }
+        if (isLit !== st.lastLit) {
+          st.lastLit = isLit;
+          st.el.classList.toggle('is-lit', isLit);
+        }
+      }
+    }
   };
 }
 
@@ -539,41 +760,92 @@ function initCraftScrollEngine() {
 function initSectionParallax() {
   if (prefersReducedMotion()) return null;
 
-  const catCards = Array.from(document.querySelectorAll('.s-cat-card'));
-  const featureMedia = Array.from(document.querySelectorAll('.s-feature__media'));
+  // Cache <img> references and document positions so scroll ticks never query DOM or force layout
+  const catItems = Array.from(document.querySelectorAll('.s-cat-card'))
+    .map(card => ({ card, img: card.querySelector('img'), docTop: 0, height: 0, measured: false, lastY: '' }))
+    .filter(item => item.img);
+  const featureItems = Array.from(document.querySelectorAll('.s-feature__media'))
+    .map(box => ({ box, img: box.querySelector('img'), docTop: 0, height: 0, measured: false, lastT: '' }))
+    .filter(item => item.img);
   const gallerySection = document.getElementById('gallery');
   const galleryTrack = document.getElementById('gallery-track');
+  let galDocTop = 0;
+  let galHeight = 0;
+  let galActive = false;
+  let lastGalShift = '';
+  let vh = 900;
 
-  return () => {
-    const vh = window.innerHeight || 900;
+  return {
+    measure(scrollY, viewport) {
+      const ww = viewport ? viewport.ww : (window.innerWidth || 1280);
+      for (let i = 0; i < catItems.length; i++) {
+        const item = catItems[i];
+        const r = item.card.getBoundingClientRect();
+        item.docTop = r.top + scrollY;
+        item.height = r.height;
+        item.measured = true;
+      }
+      for (let i = 0; i < featureItems.length; i++) {
+        const item = featureItems[i];
+        const r = item.box.getBoundingClientRect();
+        item.docTop = r.top + scrollY;
+        item.height = r.height;
+        item.measured = true;
+      }
+      if (gallerySection && galleryTrack && ww > 760) {
+        const r = gallerySection.getBoundingClientRect();
+        galDocTop = r.top + scrollY;
+        galHeight = r.height;
+        galActive = true;
+      } else {
+        galActive = false;
+      }
+    },
+    read(viewport) {
+      vh = viewport ? viewport.vh : (window.innerHeight || 900);
+    },
+    write(scrollY) {
+      for (let i = 0; i < catItems.length; i++) {
+        const item = catItems[i];
+        if (!item.measured) continue;
+        const top = item.docTop - scrollY;
+        const bottom = top + item.height;
+        if (bottom < -60 || top > vh + 60) continue;
+        const p = computeScrollProgress(top, item.height, vh, 1, 0);
+        const yStr = `${lerp(-6, 6, p).toFixed(2)}%`;
+        if (yStr !== item.lastY) {
+          item.lastY = yStr;
+          item.img.style.setProperty('--parallax-y', yStr);
+        }
+      }
 
-    catCards.forEach(card => {
-      const img = card.querySelector('img');
-      if (!img) return;
-      const r = card.getBoundingClientRect();
-      if (r.bottom < -60 || r.top > vh + 60) return;
-      const p = computeScrollProgress(r.top, r.height, vh, 1, 0);
-      const yPct = lerp(-6, 6, p);
-      img.style.setProperty('--parallax-y', `${yPct.toFixed(2)}%`);
-    });
+      for (let i = 0; i < featureItems.length; i++) {
+        const item = featureItems[i];
+        if (!item.measured) continue;
+        const top = item.docTop - scrollY;
+        const bottom = top + item.height;
+        if (bottom < -80 || top > vh + 80) continue;
+        const p = computeScrollProgress(top, item.height, vh, 1, 0);
+        const yPct = lerp(-9, 3, p);
+        const sc = lerp(1.13, 1.02, p);
+        const tStr = `translate3d(0, ${yPct.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
+        if (tStr !== item.lastT) {
+          item.lastT = tStr;
+          item.img.style.transform = tStr;
+        }
+      }
 
-    featureMedia.forEach(box => {
-      const img = box.querySelector('img');
-      if (!img) return;
-      const r = box.getBoundingClientRect();
-      if (r.bottom < -80 || r.top > vh + 80) return;
-      const p = computeScrollProgress(r.top, r.height, vh, 1, 0);
-      const yPct = lerp(-9, 3, p);
-      const sc = lerp(1.13, 1.02, p);
-      img.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
-    });
-
-    if (gallerySection && galleryTrack && window.innerWidth > 760) {
-      const r = gallerySection.getBoundingClientRect();
-      if (r.bottom >= -80 && r.top <= vh + 80) {
-        const p = computeScrollProgress(r.top, r.height, vh, 1, 0);
-        const shift = lerp(42, -42, p);
-        galleryTrack.style.setProperty('--gal-shift', `${shift.toFixed(1)}px`);
+      if (galActive) {
+        const top = galDocTop - scrollY;
+        const bottom = top + galHeight;
+        if (bottom >= -80 && top <= vh + 80) {
+          const p = computeScrollProgress(top, galHeight, vh, 1, 0);
+          const shiftStr = `${lerp(42, -42, p).toFixed(1)}px`;
+          if (shiftStr !== lastGalShift) {
+            lastGalShift = shiftStr;
+            galleryTrack.style.setProperty('--gal-shift', shiftStr);
+          }
+        }
       }
     }
   };
@@ -598,14 +870,14 @@ function initPromiseScrollEngine() {
           const span = document.createElement('span');
           span.className = 's-promise__word';
           span.textContent = part;
-          tokens.push({ el: span, isPill: false });
+          tokens.push({ el: span, isPill: false, lastLit: null });
           frag.appendChild(span);
         }
       });
       node.parentNode.replaceChild(frag, node);
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       if (node.classList.contains('s-inline-pill')) {
-        tokens.push({ el: node, isPill: true });
+        tokens.push({ el: node, isPill: true, lastTransform: '', lastOpacity: '' });
         return;
       }
       Array.from(node.childNodes).forEach(walk);
@@ -621,25 +893,54 @@ function initPromiseScrollEngine() {
     return null;
   }
 
-  return () => {
-    const rect = promiseEl.getBoundingClientRect();
-    const vh = window.innerHeight || 900;
-    const p = clamp((vh * 0.88 - rect.top) / (vh * 0.56), 0, 1);
-    const total = Math.max(1, tokens.length);
+  let promiseDocTop = 0;
+  let promiseMeasured = false;
+  let promiseVh = 900;
+  let lastP = -1;
+  const total = Math.max(1, tokens.length);
 
-    tokens.forEach((tok, idx) => {
-      const start = (idx / total) * 0.78;
-      const local = clamp((p - start) / 0.24, 0, 1);
-      if (tok.isPill) {
-        const s = easeOutPower3(local);
-        const rot = lerp(-6, 0, easeOutExpo(local));
-        tok.el.style.transform = `scale(${Math.max(0.85, s).toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
-        tok.el.style.opacity = local > 0.02 ? '1' : '0.85';
-      } else {
-        tok.el.classList.toggle('is-lit', local > 0.35);
-        tok.el.style.opacity = '1';
+  return {
+    measure(scrollY) {
+      const r = promiseEl.getBoundingClientRect();
+      promiseDocTop = r.top + scrollY;
+      promiseMeasured = true;
+    },
+    read(viewport) {
+      promiseVh = viewport ? viewport.vh : (window.innerHeight || 900);
+    },
+    write(scrollY) {
+      if (!promiseMeasured) return;
+      const top = promiseDocTop - scrollY;
+      const p = clamp((promiseVh * 0.88 - top) / (promiseVh * 0.56), 0, 1);
+      if (p === lastP) return;
+      lastP = p;
+
+      for (let idx = 0; idx < tokens.length; idx++) {
+        const tok = tokens[idx];
+        const start = (idx / total) * 0.78;
+        const local = clamp((p - start) / 0.24, 0, 1);
+        if (tok.isPill) {
+          const s = easeOutPower3(local);
+          const rot = lerp(-6, 0, easeOutExpo(local));
+          const transform = `scale(${Math.max(0.85, s).toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+          const opacity = local > 0.02 ? '1' : '0.85';
+          if (transform !== tok.lastTransform) {
+            tok.lastTransform = transform;
+            tok.el.style.transform = transform;
+          }
+          if (opacity !== tok.lastOpacity) {
+            tok.lastOpacity = opacity;
+            tok.el.style.opacity = opacity;
+          }
+        } else {
+          const isLit = local > 0.35;
+          if (isLit !== tok.lastLit) {
+            tok.lastLit = isLit;
+            tok.el.classList.toggle('is-lit', isLit);
+          }
+        }
       }
-    });
+    }
   };
 }
 
@@ -708,10 +1009,11 @@ function initMagneticButtons() {
 export function initEditorialMotion() {
   initFooterWordmark();
   initIntroChoreography();
-  initScrollReveals();
+  const revealTask = initScrollReveals();
   initMagneticButtons();
 
   const scrollTasks = [
+    revealTask,
     initHeroMotion(),
     initCraftScrollEngine(),
     initSectionParallax(),
@@ -720,18 +1022,63 @@ export function initEditorialMotion() {
 
   if (scrollTasks.length) {
     let scheduled = false;
+    let geometryDirty = true;
+    const viewport = { vh: 900, ww: 1280 };
+
+    const markGeometryDirty = () => {
+      geometryDirty = true;
+    };
+    activeGeometryInvalidator = markGeometryDirty;
+
     const runAll = () => {
       scheduled = false;
-      scrollTasks.forEach(fn => fn());
-    };
-    const schedule = () => {
-      if (!scheduled) {
-        scheduled = true;
-        requestAnimationFrame(runAll);
+      if (isStorefrontPaused()) return;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      // Phase 1: refresh viewport + cached document coordinates only when geometry changes
+      if (geometryDirty) {
+        geometryDirty = false;
+        viewport.vh = window.innerHeight || document.documentElement.clientHeight || 900;
+        viewport.ww = window.innerWidth || document.documentElement.clientWidth || 1280;
+        for (let i = 0; i < scrollTasks.length; i++) {
+          const task = scrollTasks[i];
+          if (typeof task.measure === 'function') task.measure(scrollY, viewport);
+        }
+      }
+      // Phase 2: lightweight non-layout reads
+      for (let i = 0; i < scrollTasks.length; i++) {
+        const task = scrollTasks[i];
+        if (typeof task.read === 'function') task.read(viewport, scrollY);
+      }
+      // Phase 3: apply dirty-checked style/class writes
+      for (let i = 0; i < scrollTasks.length; i++) {
+        const task = scrollTasks[i];
+        if (typeof task.write === 'function') task.write(scrollY, viewport);
+        else if (typeof task === 'function') task();
       }
     };
+    const schedule = () => {
+      if (scheduled || isStorefrontPaused() || isOverlayHash()) return;
+      scheduled = true;
+      requestAnimationFrame(runAll);
+    };
+    const scheduleRemeasure = () => {
+      geometryDirty = true;
+      schedule();
+    };
+    if (revealTask && typeof revealTask.setScheduler === 'function') {
+      revealTask.setScheduler(scheduleRemeasure);
+    }
     runAll();
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('resize', scheduleRemeasure, { passive: true });
+    window.addEventListener('load', scheduleRemeasure, { once: true });
+    document.addEventListener('nefertum:intro-complete', scheduleRemeasure);
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(scheduleRemeasure).catch(() => {});
+    }
+    if (typeof ResizeObserver === 'function' && document.body) {
+      const ro = new ResizeObserver(scheduleRemeasure);
+      ro.observe(document.body);
+    }
   }
 }

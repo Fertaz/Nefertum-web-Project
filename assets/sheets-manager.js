@@ -276,6 +276,12 @@ export function createGoogleSheetsManager({ openOverlay, closeOverlays, showToas
         btn.disabled = true;
         ui.errorMessage = '';
         try {
+          if (!window.NefertumFirebase?.signInWithGoogle && typeof window.__loadNefertumFirebase === 'function') {
+            await window.__loadNefertumFirebase();
+          }
+          if (!window.NefertumFirebase?.signInWithGoogle) {
+            throw new Error('Cloud sign-in is unavailable right now. Please try again in a moment.');
+          }
           await window.NefertumFirebase.signInWithGoogle();
           if (!getToken()) {
             ui.errorMessage = 'Google sign-in completed, but no Google Sheets access token was returned. Please grant Sheets & Drive permissions when prompted.';

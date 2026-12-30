@@ -10,12 +10,39 @@ try {
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const DB_TEMP_FILE = path.join(DATA_DIR, 'db.json.tmp');
+const DB_WAL_FILE = path.join(DATA_DIR, 'db.wal');
+
+const WAL_VERSION = 1;
+const WAL_COMPACT_OPS = 250;
+const WAL_COMPACT_BYTES = 2 * 1024 * 1024; // 2 MiB
+const WAL_OPEN_BRACE = Buffer.from('{', 'utf8');
+const WAL_CLOSE_BRACE = Buffer.from('}', 'utf8');
+const WAL_COMMA = Buffer.from(',', 'utf8');
 
 const PBKDF2_ITERATIONS = 100000;
 const LEGACY_ITERATIONS = 1000;
+const DUMMY_SALT = crypto.createHash('sha256').update('nefertum-dummy-auth-salt').digest('hex').slice(0, 32);
+const DUMMY_HASH = '0'.repeat(64);
 
 function hashPassword(password, salt, iterations = PBKDF2_ITERATIONS) {
   return crypto.pbkdf2Sync(password, salt, iterations, 32, 'sha256').toString('hex');
+}
+
+function hashPasswordAsync(password, salt, iterations = PBKDF2_ITERATIONS) {
+  return new Promise((resolve, reject) => {
+    crypto.pbkdf2(password, salt, iterations, 32, 'sha256', (err, derivedKey) => {
+      if (err) return reject(err);
+      resolve(derivedKey.toString('hex'));
+    });
+  });
+}
+
+function hashesEqualHex(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 function generateSalt() {
@@ -182,6 +209,72 @@ const DEFAULT_DB = {
 };
 
 let db = null;
+let walFd = null;
+let walOpsCount = 0;
+let walByteSize = 0;
+let walHasHeaderOnDisk = false;
+const walDirtySections = new Set();
+const sectionCache = new Map();
+let lastDbFingerprint = null;
+
+// Derived in-memory cache versioning (invalidated on internal mutations, DB ref swaps, and structural array/key changes)
+const derivedVersions = {
+  reviews: 0,
+  products: 0,
+  orders: 0,
+  users: 0,
+  newsletter: 0,
+  customerMeta: 0
+};
+
+function bumpDerivedVersion(...domains) {
+  for (const d of domains) {
+    derivedVersions[d] = (derivedVersions[d] || 0) + 1;
+  }
+}
+
+let reviewsIndexCache = null;
+let customersCache = null;
+const analyticsCache = new Map();
+let analyticsCacheState = null;
+const REVIEWS_NORM_PID_CACHE_MAX = 2048;
+
+function clearDerivedCaches() {
+  reviewsIndexCache = null;
+  customersCache = null;
+  analyticsCache.clear();
+  analyticsCacheState = null;
+  bumpDerivedVersion('reviews', 'products', 'orders', 'users', 'newsletter', 'customerMeta');
+}
+
+function getArraySnapshot(arr) {
+  const isArr = Array.isArray(arr);
+  const len = isArr ? arr.length : 0;
+  return {
+    ref: isArr ? arr : null,
+    len,
+    first: len > 0 ? arr[0] : null,
+    last: len > 0 ? arr[len - 1] : null
+  };
+}
+
+function isArraySnapshotValid(snap, arr) {
+  const isArr = Array.isArray(arr);
+  if (!isArr) return snap.ref === null && snap.len === 0;
+  const len = arr.length;
+  return (
+    snap.ref === arr &&
+    snap.len === len &&
+    snap.first === (len > 0 ? arr[0] : null) &&
+    snap.last === (len > 0 ? arr[len - 1] : null)
+  );
+}
+
+let dbWriteEpoch = 0;
+
+function getDbWriteEpoch() {
+  return dbWriteEpoch;
+}
 
 function ensureBootstrapUsers(targetDb) {
   if (!Array.isArray(targetDb.users)) targetDb.users = [];
@@ -298,6 +391,113 @@ function ensureCatalogStockInitialized(targetDb) {
   return changed;
 }
 
+const SESSION_SWEEP_INTERVAL_MS = 5 * 60 * 1000;
+const SESSION_SWEEP_THRESHOLD = 100;
+const MAX_ACTIVE_SESSIONS = 1000;
+let lastSessionSweepAt = 0;
+
+function evictExpiredAndCapSessions(sessions, now = Date.now(), { force = false, keepToken = null } = {}) {
+  if (!sessions || typeof sessions !== 'object') return false;
+  const tokens = Object.keys(sessions);
+  const count = tokens.length;
+  if (!force && count < SESSION_SWEEP_THRESHOLD && (now - lastSessionSweepAt) < SESSION_SWEEP_INTERVAL_MS) {
+    return false;
+  }
+  lastSessionSweepAt = now;
+  let changed = false;
+  const needCapCheck = count > MAX_ACTIVE_SESSIONS;
+  const activeEntries = needCapCheck ? [] : null;
+  for (let i = 0; i < count; i++) {
+    const token = tokens[i];
+    const s = sessions[token];
+    if (!s || typeof s !== 'object' || !(Number(s.expiresAt) > now)) {
+      if (token !== keepToken) {
+        delete sessions[token];
+        changed = true;
+      }
+    } else if (needCapCheck && token !== keepToken) {
+      activeEntries.push([token, Number(s.createdAt) || 0, Number(s.expiresAt) || 0]);
+    }
+  }
+  const maxOthers = keepToken && sessions[keepToken] ? MAX_ACTIVE_SESSIONS - 1 : MAX_ACTIVE_SESSIONS;
+  if (activeEntries && activeEntries.length > maxOthers) {
+    activeEntries.sort((a, b) => (a[1] - b[1]) || (a[2] - b[2]));
+    const toRemove = activeEntries.length - maxOthers;
+    for (let i = 0; i < toRemove; i++) {
+      delete sessions[activeEntries[i][0]];
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+let productsMutationVersion = 0;
+let productAliasCache = null;
+
+function notifyProductsMutated() {
+  productsMutationVersion++;
+  productAliasCache = null;
+  if (catalogService && typeof catalogService.invalidateCatalogCache === 'function') {
+    catalogService.invalidateCatalogCache();
+  }
+}
+
+function getProductAliasMap(currentDb) {
+  const products = currentDb && Array.isArray(currentDb.products) ? currentDb.products : null;
+  const len = products ? products.length : 0;
+  if (
+    productAliasCache &&
+    productAliasCache.version === productsMutationVersion &&
+    productAliasCache.productsRef === products &&
+    productAliasCache.length === len
+  ) {
+    let valid = true;
+    const refs = productAliasCache.refs;
+    const idSnap = productAliasCache.ids;
+    const skuSnap = productAliasCache.skus;
+    for (let i = 0; i < len; i++) {
+      const p = products[i];
+      if (p !== refs[i] || (p ? p.id : undefined) !== idSnap[i] || (p ? p.sku : undefined) !== skuSnap[i]) {
+        valid = false;
+        break;
+      }
+    }
+    if (valid) return productAliasCache.map;
+  }
+
+  const map = new Map();
+  const refs = new Array(len);
+  const ids = new Array(len);
+  const skus = new Array(len);
+  for (let i = 0; i < len; i++) {
+    const p = products[i];
+    refs[i] = p;
+    if (!p) {
+      ids[i] = undefined;
+      skus[i] = undefined;
+      continue;
+    }
+    ids[i] = p.id;
+    skus[i] = p.sku;
+    const canonId = p.id ? String(p.id) : '';
+    const pidLower = p.id ? String(p.id).toLowerCase() : '';
+    const pskuLower = p.sku ? String(p.sku).toLowerCase() : '';
+    // Preserve Array.prototype.find() first-match precedence for case-insensitive id/sku lookup
+    if (pidLower && !map.has(pidLower)) map.set(pidLower, canonId);
+    if (pskuLower && !map.has(pskuLower)) map.set(pskuLower, canonId);
+  }
+  productAliasCache = {
+    version: productsMutationVersion,
+    productsRef: products,
+    length: len,
+    refs,
+    ids,
+    skus,
+    map
+  };
+  return map;
+}
+
 function loadDb() {
   if (db) return db;
   try {
@@ -305,8 +505,11 @@ function loadDb() {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
     if (fs.existsSync(DB_FILE)) {
-      const content = fs.readFileSync(DB_FILE, 'utf8');
-      db = JSON.parse(content);
+      unlinkQuietSync(DB_TEMP_FILE);
+      const rawBytes = fs.readFileSync(DB_FILE);
+      const baseSha256 = computeSha256Hex(rawBytes);
+      const fileFingerprint = getStatFingerprint(DB_FILE, baseSha256);
+      db = JSON.parse(rawBytes.toString('utf8'));
       const usersSeeded = ensureBootstrapUsers(db);
       if (!Array.isArray(db.products)) db.products = [];
       const stockInitialized = ensureCatalogStockInitialized(db);
@@ -346,28 +549,36 @@ function loadDb() {
       if (!db.sessions) db.sessions = {};
       if (!Array.isArray(db.newsletter)) db.newsletter = [];
       if (!Array.isArray(db.commissions)) db.commissions = [];
+      lastDbFingerprint = fileFingerprint;
+      sectionCache.clear();
+      const walState = replayWalIfValid(db, fileFingerprint);
       // Evict expired sessions on load
-      const now = Date.now();
-      for (const token of Object.keys(db.sessions)) {
-        if (db.sessions[token].expiresAt < now) {
-          delete db.sessions[token];
-        }
-      }
-      if (usersSeeded || stockInitialized) {
-        saveDb();
+      evictExpiredAndCapSessions(db.sessions, Date.now(), { force: true });
+      notifyProductsMutated();
+      if (usersSeeded || stockInitialized || walState.needsCompact) {
+        checkpointDb(null);
       }
     } else {
       db = JSON.parse(JSON.stringify(DEFAULT_DB));
       ensureBootstrapUsers(db);
       ensureCatalogStockInitialized(db);
-      saveDb();
+      checkpointDb(null);
     }
   } catch (err) {
     console.error('Failed to load DB, falling back to in-memory default:', err);
+    closeWalFd();
+    lastDbFingerprint = null;
+    sectionCache.clear();
+    walOpsCount = 0;
+    walByteSize = 0;
+    walHasHeaderOnDisk = false;
+    walDirtySections.clear();
     db = JSON.parse(JSON.stringify(DEFAULT_DB));
     ensureBootstrapUsers(db);
     ensureCatalogStockInitialized(db);
   }
+  clearDerivedCaches();
+  dbWriteEpoch++;
   return db;
 }
 
@@ -380,34 +591,465 @@ function sleepSyncBrief(ms) {
   }
 }
 
-function saveDb() {
-  if (!db) return false;
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+function isTransientFsError(err) {
+  return Boolean(err && (err.code === 'EPERM' || err.code === 'EBUSY' || err.code === 'EACCES'));
+}
+
+function retryFsSync(fn, maxRetries = 10, delayMs = 20) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return fn();
+    } catch (fsErr) {
+      if (isTransientFsError(fsErr) && attempt < maxRetries) {
+        sleepSyncBrief(delayMs);
+        continue;
+      }
+      throw fsErr;
+
     }
-    // Atomic disk write: write to temp file then rename to avoid partial writes or corruption
-    const payload = JSON.stringify(db);
-    const maxRetries = 10;
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+  }
+}
+
+function closeWalFd() {
+  if (walFd !== null) {
+    const fd = walFd;
+    walFd = null;
+    try {
+      fs.closeSync(fd);
+    } catch (_) {}
+  }
+}
+
+function unlinkQuietSync(filePath) {
+  try {
+    retryFsSync(() => fs.unlinkSync(filePath), 5, 10);
+  } catch (err) {
+    if (err && (err.code === 'ENOENT' || err.code === 'EISDIR' || err.code === 'EPERM' || err.code === 'EBUSY' || err.code === 'EACCES')) {
+      return;
+    }
+    try { fs.unlinkSync(filePath); } catch (_) {}
+  }
+}
+
+function computeSha256Hex(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function getStatFingerprint(filePath, sha256Hex) {
+  const st = fs.statSync(filePath, { bigint: true });
+  return {
+    baseSha256: sha256Hex,
+    baseSize: st.size.toString(),
+    baseIno: st.ino.toString(),
+    baseMtimeNs: st.mtimeNs.toString()
+  };
+}
+
+function fingerprintsMatch(a, b) {
+  if (!a || !b) return false;
+  return (
+    a.baseSha256 === b.baseSha256 &&
+    String(a.baseSize) === String(b.baseSize) &&
+    String(a.baseIno) === String(b.baseIno) &&
+    String(a.baseMtimeNs) === String(b.baseMtimeNs)
+  );
+}
+
+function resetWalState({ unlinkFile = false } = {}) {
+  closeWalFd();
+  walOpsCount = 0;
+  walByteSize = 0;
+  walHasHeaderOnDisk = false;
+  walDirtySections.clear();
+  if (unlinkFile) {
+    unlinkQuietSync(DB_WAL_FILE);
+  }
+}
+
+function applyStockDelta(targetDb, delta) {
+  if (!delta || typeof delta !== 'object' || Array.isArray(delta)) return;
+  if (!targetDb.stock || typeof targetDb.stock !== 'object' || Array.isArray(targetDb.stock)) {
+    targetDb.stock = {};
+  }
+  for (const [skuId, qty] of Object.entries(delta)) {
+    if (isReservedProtoKey(skuId)) continue;
+    const n = Number(qty);
+    if (Number.isFinite(n) && n >= 0) {
+      targetDb.stock[skuId] = Math.round(n);
+    }
+  }
+  walDirtySections.add('stock');
+}
+
+function applyWalRecord(targetDb, rec) {
+  if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return false;
+  switch (rec.op) {
+    case 'session.set': {
+      if (typeof rec.token !== 'string' || !rec.token || isReservedProtoKey(rec.token)) return false;
+      if (!rec.data || typeof rec.data !== 'object' || Array.isArray(rec.data)) return false;
+      if (!targetDb.sessions || typeof targetDb.sessions !== 'object' || Array.isArray(targetDb.sessions)) {
+        targetDb.sessions = {};
+      }
+      targetDb.sessions[rec.token] = rec.data;
+      walDirtySections.add('sessions');
+      return true;
+    }
+    case 'session.del': {
+      if (!Array.isArray(rec.tokens)) return false;
+      if (targetDb.sessions && typeof targetDb.sessions === 'object') {
+        for (const tok of rec.tokens) {
+          if (typeof tok === 'string' && !isReservedProtoKey(tok)) {
+            delete targetDb.sessions[tok];
+          }
+        }
+      }
+      walDirtySections.add('sessions');
+      return true;
+    }
+    case 'order.create': {
+      if (!rec.order || typeof rec.order !== 'object' || Array.isArray(rec.order)) return false;
+      if (!Array.isArray(targetDb.orders)) targetDb.orders = [];
+      const oid = rec.order.orderId || rec.order.id;
+      if (!oid || !targetDb.orders.some(o => o && (o.orderId === oid || o.id === oid))) {
+        targetDb.orders.unshift(rec.order);
+      }
+      walDirtySections.add('orders');
+      if (rec.stockDelta) applyStockDelta(targetDb, rec.stockDelta);
+      return true;
+    }
+    case 'order.update': {
+      if (typeof rec.orderId !== 'string' || !rec.orderId) return false;
+      if (Array.isArray(targetDb.orders)) {
+        const order = targetDb.orders.find(o => o && (o.orderId === rec.orderId || o.id === rec.orderId));
+        if (order) {
+          if (typeof rec.status === 'string') order.status = rec.status;
+          if (typeof rec.updatedAt === 'string') order.updatedAt = rec.updatedAt;
+          if (rec.stockRestored === true) {
+            order.stockRestored = true;
+            if (typeof rec.stockRestoredAt === 'string') order.stockRestoredAt = rec.stockRestoredAt;
+          } else if (rec.stockRestored === false) {
+            order.stockRestored = false;
+            delete order.stockRestoredAt;
+          }
+        }
+      }
+      walDirtySections.add('orders');
+      if (rec.stockDelta) applyStockDelta(targetDb, rec.stockDelta);
+      return true;
+    }
+    case 'chat.add': {
+      if (!rec.message || typeof rec.message !== 'object' || Array.isArray(rec.message)) return false;
+      if (!Array.isArray(targetDb.chats)) targetDb.chats = [];
+      const mid = rec.message.id;
+      if (!mid || !targetDb.chats.some(c => c && c.id === mid)) {
+        targetDb.chats.push(rec.message);
+      }
+      walDirtySections.add('chats');
+      return true;
+    }
+    case 'review.add': {
+      if (!rec.review || typeof rec.review !== 'object' || Array.isArray(rec.review)) return false;
+      if (!Array.isArray(targetDb.reviews)) targetDb.reviews = [];
+      const rid = rec.review.id;
+      if (!rid || !targetDb.reviews.some(r => r && r.id === rid)) {
+        targetDb.reviews.unshift(rec.review);
+      }
+      walDirtySections.add('reviews');
+      return true;
+    }
+    case 'review.del': {
+      if (typeof rec.id !== 'string' || !rec.id) return false;
+      if (Array.isArray(targetDb.reviews)) {
+        const idx = targetDb.reviews.findIndex(r => r && r.id === rec.id);
+        if (idx !== -1) targetDb.reviews.splice(idx, 1);
+      }
+      walDirtySections.add('reviews');
+      return true;
+    }
+    case 'newsletter.add': {
+      if (!rec.subscriber || typeof rec.subscriber !== 'object' || Array.isArray(rec.subscriber)) return false;
+      if (!Array.isArray(targetDb.newsletter)) targetDb.newsletter = [];
+      const sid = rec.subscriber.id;
+      const semail = String(rec.subscriber.email || '').toLowerCase();
+      if (!targetDb.newsletter.some(n => n && ((sid && n.id === sid) || (semail && String(n.email || '').toLowerCase() === semail)))) {
+        targetDb.newsletter.unshift(rec.subscriber);
+      }
+      walDirtySections.add('newsletter');
+      return true;
+    }
+    case 'commission.add': {
+      if (!rec.commission || typeof rec.commission !== 'object' || Array.isArray(rec.commission)) return false;
+      if (!Array.isArray(targetDb.commissions)) targetDb.commissions = [];
+      const cid = rec.commission.id;
+      if (!cid || !targetDb.commissions.some(c => c && c.id === cid)) {
+        targetDb.commissions.unshift(rec.commission);
+      }
+      walDirtySections.add('commissions');
+      return true;
+    }
+    case 'commission.status': {
+      if (typeof rec.id !== 'string' || !rec.id) return false;
+      if (Array.isArray(targetDb.commissions)) {
+        const comm = targetDb.commissions.find(c => c && c.id === rec.id);
+        if (comm) {
+          if (typeof rec.status === 'string') comm.status = rec.status;
+          if (typeof rec.updatedAt === 'string') comm.updatedAt = rec.updatedAt;
+        }
+      }
+      walDirtySections.add('commissions');
+      return true;
+    }
+    case 'stock.set': {
+      if (typeof rec.skuId !== 'string' || !rec.skuId || isReservedProtoKey(rec.skuId)) return false;
+      const n = Number(rec.qty);
+      if (!Number.isFinite(n) || n < 0) return false;
+      if (!targetDb.stock || typeof targetDb.stock !== 'object' || Array.isArray(targetDb.stock)) {
+        targetDb.stock = {};
+      }
+      targetDb.stock[rec.skuId] = Math.round(n);
+      walDirtySections.add('stock');
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
+function replayWalIfValid(targetDb, fileFingerprint) {
+  resetWalState({ unlinkFile: false });
+  if (!fs.existsSync(DB_WAL_FILE)) {
+    return { replayed: 0, skipped: 0, needsCompact: false };
+  }
+  try {
+    let rawBuf;
+    try {
+      rawBuf = fs.readFileSync(DB_WAL_FILE);
+    } catch (readErr) {
+      console.warn('[Nefertum] Unreadable db.wal, recovering from db.json:', readErr.message);
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    if (!rawBuf.length) {
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    const text = rawBuf.toString('utf8');
+    const endsWithNewline = text.endsWith('\n');
+    const rawLines = text.split('\n');
+    const lines = [];
+    for (let i = 0; i < rawLines.length; i++) {
+      const trimmed = rawLines[i].trim();
+      if (trimmed) lines.push({ line: trimmed, isLast: i === rawLines.length - 1 });
+    }
+    if (!lines.length) {
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    let header;
+    try {
+      header = JSON.parse(lines[0].line);
+    } catch (hdrErr) {
+      console.warn('[Nefertum] Corrupt/truncated db.wal header, recovering from db.json:', hdrErr.message);
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    if (!header || header.op !== 'header' || header.v !== WAL_VERSION || !fingerprintsMatch(header, fileFingerprint)) {
+      // External modification or snapshot restore of db.json detected — discard stale WAL
+      resetWalState({ unlinkFile: true });
+      return { replayed: 0, skipped: 0, needsCompact: false };
+    }
+    let replayed = 0;
+    let skipped = 0;
+    let needsCompact = !endsWithNewline;
+    for (let i = 1; i < lines.length; i++) {
+      const entry = lines[i];
+      const isFinalEntry = i === lines.length - 1;
+      let rec;
       try {
-        fs.writeFileSync(DB_TEMP_FILE, payload, 'utf8');
-        fs.renameSync(DB_TEMP_FILE, DB_FILE);
-        return true;
+        rec = JSON.parse(entry.line);
+      } catch (_) {
+        skipped++;
+        needsCompact = true;
+        if (isFinalEntry && !endsWithNewline) {
+          // Tolerate torn final line from abrupt power loss mid-append
+          break;
+        }
+        // Skip corrupt mid-file JSONL line and continue replaying valid subsequent records
+        continue;
+      }
+      if (!applyWalRecord(targetDb, rec)) {
+        skipped++;
+        needsCompact = true;
+        continue;
+      }
+      replayed++;
+    }
+    if (skipped > 0) {
+      console.warn(`[Nefertum] Skipped ${skipped} corrupt/invalid db.wal record(s); compacting clean snapshot.`);
+    }
+    walHasHeaderOnDisk = true;
+    walOpsCount = replayed;
+    walByteSize = rawBuf.length;
+    if (walOpsCount >= WAL_COMPACT_OPS || walByteSize >= WAL_COMPACT_BYTES) {
+      needsCompact = true;
+    }
+    return { replayed, skipped, needsCompact };
+  } catch (err) {
+    console.warn('[Nefertum] Unexpected db.wal replay error, recovering from db.json:', err.message);
+    resetWalState({ unlinkFile: true });
+    return { replayed: 0, skipped: 0, needsCompact: false };
+  }
+}
+
+function ensureWalOpen() {
+  if (walFd !== null) return true;
+  if (!lastDbFingerprint) return false;
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (walHasHeaderOnDisk && fs.existsSync(DB_WAL_FILE)) {
+    walFd = fs.openSync(DB_WAL_FILE, 'a');
+    return true;
+  }
+  const headerBuf = Buffer.from(JSON.stringify({
+    op: 'header',
+    v: WAL_VERSION,
+    ...lastDbFingerprint
+  }) + '\n', 'utf8');
+  const fd = fs.openSync(DB_WAL_FILE, 'w');
+  try {
+    fs.writeSync(fd, headerBuf, 0, headerBuf.length);
+    fs.fsyncSync(fd);
+    walFd = fd;
+    walHasHeaderOnDisk = true;
+    walOpsCount = 0;
+    walByteSize = headerBuf.length;
+    walDirtySections.clear();
+    return true;
+  } catch (err) {
+    try { fs.closeSync(fd); } catch (_) {}
+    throw err;
+  }
+}
+
+function appendWal(record, sections) {
+  if (!db) return false;
+  dbWriteEpoch++;
+  if (!lastDbFingerprint) {
+    return checkpointDb(null);
+  }
+  try {
+    const lineBuf = Buffer.from(JSON.stringify(record) + '\n', 'utf8');
+    let wrote = false;
+    for (let attempt = 0; attempt <= 5; attempt++) {
+      try {
+        if (!ensureWalOpen()) {
+          return checkpointDb(null);
+        }
+        fs.writeSync(walFd, lineBuf, 0, lineBuf.length);
+        fs.fsyncSync(walFd);
+        wrote = true;
+        break;
       } catch (fsErr) {
-        const isTransient = fsErr && (fsErr.code === 'EPERM' || fsErr.code === 'EBUSY' || fsErr.code === 'EACCES');
-        if (isTransient && attempt < maxRetries) {
-          sleepSyncBrief(20);
+        closeWalFd();
+        if (isTransientFsError(fsErr) && attempt < 5) {
+          sleepSyncBrief(15);
           continue;
         }
         throw fsErr;
       }
     }
+    if (!wrote) return false;
+    walOpsCount++;
+    walByteSize += lineBuf.length;
+    if (Array.isArray(sections)) {
+      for (const s of sections) {
+        walDirtySections.add(s);
+        sectionCache.delete(s);
+      }
+    }
+    if (walOpsCount >= WAL_COMPACT_OPS || walByteSize >= WAL_COMPACT_BYTES) {
+      checkpointDb([...walDirtySections]);
+    }
+    return true;
+  } catch (err) {
+    console.warn('[Nefertum] WAL append failed, falling back to atomic snapshot checkpoint:', err.message);
+    resetWalState({ unlinkFile: true });
+    return checkpointDb(null);
+  }
+}
+
+function checkpointDb(dirtySections = null) {
+  if (!db) return false;
+  dbWriteEpoch++;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const keys = Object.keys(db);
+    const fullRebuild = !Array.isArray(dirtySections);
+    const dirtySet = fullRebuild ? null : new Set(dirtySections);
+    if (fullRebuild) {
+      sectionCache.clear();
+    } else {
+      const keySet = new Set(keys);
+      for (const cachedKey of Array.from(sectionCache.keys())) {
+        if (!keySet.has(cachedKey)) sectionCache.delete(cachedKey);
+      }
+    }
+
+    const buffers = new Array(keys.length);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      let buf = sectionCache.get(k);
+      if (!buf || fullRebuild || dirtySet.has(k) || walDirtySections.has(k)) {
+        const serializedVal = JSON.stringify(db[k]);
+        buf = Buffer.from(`${JSON.stringify(k)}:${serializedVal === undefined ? 'null' : serializedVal}`, 'utf8');
+        sectionCache.set(k, buf);
+      }
+      buffers[i] = buf;
+    }
+
+    const hash = crypto.createHash('sha256');
+    const writeAndHash = (fd, chunk) => {
+      fs.writeSync(fd, chunk, 0, chunk.length);
+      hash.update(chunk);
+    };
+
+    retryFsSync(() => {
+      let fd = null;
+      try {
+        fd = fs.openSync(DB_TEMP_FILE, 'w');
+        writeAndHash(fd, WAL_OPEN_BRACE);
+        for (let i = 0; i < buffers.length; i++) {
+          if (i > 0) writeAndHash(fd, WAL_COMMA);
+          writeAndHash(fd, buffers[i]);
+        }
+        writeAndHash(fd, WAL_CLOSE_BRACE);
+        fs.closeSync(fd);
+        fd = null;
+        fs.renameSync(DB_TEMP_FILE, DB_FILE);
+      } catch (err) {
+        if (fd !== null) {
+          try { fs.closeSync(fd); } catch (_) {}
+        }
+        unlinkQuietSync(DB_TEMP_FILE);
+        throw err;
+      }
+    });
+
+    const sha256Hex = hash.digest('hex');
+    lastDbFingerprint = getStatFingerprint(DB_FILE, sha256Hex);
+    resetWalState({ unlinkFile: true });
     return true;
   } catch (err) {
     console.error('Failed to save DB file:', err);
     throw new Error(`Database persistence failure: ${err.message}`);
   }
+}
+
+function saveDb() {
+  return checkpointDb(null);
 }
 
 // User & Auth Management
@@ -434,7 +1076,7 @@ function validateOptionalBdPhone(rawPhone) {
   return `0${stripped.slice(-10)}`;
 }
 
-function registerUser(payload) {
+function validateAndNormalizeRegistration(payload, currentDb) {
   const { name, email, phone, password } = (payload && typeof payload === 'object' && !Array.isArray(payload)) ? payload : {};
   if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
     const err = new Error('Name, email, and password must be valid text strings');
@@ -446,7 +1088,6 @@ function registerUser(payload) {
     err.statusCode = 400;
     throw err;
   }
-  const currentDb = loadDb();
   const cleanName = name.trim();
   const cleanEmail = email.trim().toLowerCase();
   const rawPassword = password;
@@ -469,6 +1110,12 @@ function registerUser(payload) {
     throw new Error('An account with this email address already exists');
   }
   const cleanPhone = validateOptionalBdPhone(phone);
+  return { cleanName, cleanEmail, cleanPhone, rawPassword };
+}
+
+function registerUser(payload) {
+  const currentDb = loadDb();
+  const { cleanName, cleanEmail, cleanPhone, rawPassword } = validateAndNormalizeRegistration(payload, currentDb);
 
   // Security enforcement: Public registration is strictly customer role
   const salt = generateSalt();
@@ -491,7 +1138,45 @@ function registerUser(payload) {
   };
 
   currentDb.users.push(newUser);
-  saveDb();
+  bumpDerivedVersion('users');
+  checkpointDb(['users']);
+  return sanitizeUser(newUser);
+}
+
+async function registerUserAsync(payload) {
+  const currentDb = loadDb();
+  const { cleanName, cleanEmail, cleanPhone, rawPassword } = validateAndNormalizeRegistration(payload, currentDb);
+
+  // Security enforcement: Public registration is strictly customer role
+  const salt = generateSalt();
+  const passwordHash = await hashPasswordAsync(rawPassword, salt, PBKDF2_ITERATIONS);
+
+  // Re-check uniqueness after yielding to the event loop to prevent duplicate accounts under concurrency
+  if (currentDb.users.some(u => u.email.toLowerCase() === cleanEmail)) {
+    throw new Error('An account with this email address already exists');
+  }
+
+  const newUser = {
+    id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name: cleanName.slice(0, 120),
+    email: cleanEmail,
+    phone: cleanPhone,
+    salt,
+    iterations: PBKDF2_ITERATIONS,
+    passwordHash,
+    role: 'customer',
+    addresses: {
+      insideDhaka: { city: '', detail: '' },
+      outsideDhaka: { city: '', detail: '' }
+    },
+    wardrobe: [],
+    wardrobeFormats: {},
+    createdAt: new Date().toISOString()
+  };
+
+  currentDb.users.push(newUser);
+  bumpDerivedVersion('users');
+  checkpointDb(['users']);
   return sanitizeUser(newUser);
 }
 
@@ -503,18 +1188,68 @@ function authenticateUser(email, password) {
   const user = currentDb.users.find(u => u.email.toLowerCase() === cleanEmail);
   if (!user) return null;
 
-  const iterations = user.iterations || PBKDF2_ITERATIONS;
-  let inputHash = hashPassword(password, user.salt, iterations);
-  if (inputHash !== user.passwordHash) {
+  const salt = typeof user.salt === 'string' && user.salt ? user.salt : DUMMY_SALT;
+  const hasExplicitModernIterations = user.iterations === PBKDF2_ITERATIONS;
+  const iterations = Number.isInteger(user.iterations) && user.iterations > 0 ? user.iterations : PBKDF2_ITERATIONS;
+  const inputHash = hashPassword(password, salt, iterations);
+  if (!hashesEqualHex(inputHash, user.passwordHash)) {
     // Backward compatibility fallback for legacy 1000-iteration hashes
-    const legacyHash = hashPassword(password, user.salt, LEGACY_ITERATIONS);
-    if (legacyHash === user.passwordHash) {
-      user.iterations = PBKDF2_ITERATIONS;
-      user.passwordHash = hashPassword(password, user.salt, PBKDF2_ITERATIONS);
-      saveDb();
-      return sanitizeUser(user);
+    if (!hasExplicitModernIterations && iterations !== LEGACY_ITERATIONS) {
+      const legacyHash = hashPassword(password, salt, LEGACY_ITERATIONS);
+      if (hashesEqualHex(legacyHash, user.passwordHash)) {
+        user.iterations = PBKDF2_ITERATIONS;
+        user.passwordHash = hashPassword(password, salt, PBKDF2_ITERATIONS);
+        checkpointDb(['users']);
+        return sanitizeUser(user);
+      }
     }
     return null;
+  }
+
+  if (iterations < PBKDF2_ITERATIONS) {
+    user.iterations = PBKDF2_ITERATIONS;
+    user.passwordHash = hashPassword(password, salt, PBKDF2_ITERATIONS);
+    saveDb();
+  }
+
+  return sanitizeUser(user);
+}
+
+async function authenticateUserAsync(email, password) {
+  if (typeof email !== 'string' || typeof password !== 'string') return null;
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !password) return null;
+  const currentDb = loadDb();
+  const user = currentDb.users.find(u => u.email.toLowerCase() === cleanEmail);
+  if (!user) {
+    // Constant-work dummy hash to eliminate email-enumeration timing side-channel
+    const dummyHash = await hashPasswordAsync(password, DUMMY_SALT, PBKDF2_ITERATIONS);
+    hashesEqualHex(dummyHash, DUMMY_HASH);
+    return null;
+  }
+
+  const salt = typeof user.salt === 'string' && user.salt ? user.salt : DUMMY_SALT;
+  const hasExplicitModernIterations = user.iterations === PBKDF2_ITERATIONS;
+  const iterations = Number.isInteger(user.iterations) && user.iterations > 0 ? user.iterations : PBKDF2_ITERATIONS;
+  const inputHash = await hashPasswordAsync(password, salt, iterations);
+  if (!hashesEqualHex(inputHash, user.passwordHash)) {
+    // Backward compatibility fallback for legacy 1000-iteration hashes (only when iterations wasn't explicitly 100000)
+    if (!hasExplicitModernIterations && iterations !== LEGACY_ITERATIONS) {
+      const legacyHash = await hashPasswordAsync(password, salt, LEGACY_ITERATIONS);
+      if (hashesEqualHex(legacyHash, user.passwordHash)) {
+        user.iterations = PBKDF2_ITERATIONS;
+        user.passwordHash = await hashPasswordAsync(password, salt, PBKDF2_ITERATIONS);
+        checkpointDb(['users']);
+        return sanitizeUser(user);
+      }
+    }
+    return null;
+  }
+
+  if (iterations < PBKDF2_ITERATIONS) {
+    user.iterations = PBKDF2_ITERATIONS;
+    user.passwordHash = await hashPasswordAsync(password, salt, PBKDF2_ITERATIONS);
+    checkpointDb(['users']);
   }
 
   return sanitizeUser(user);
@@ -523,6 +1258,7 @@ function authenticateUser(email, password) {
 function createSession(user) {
   const currentDb = loadDb();
   if (!currentDb.sessions) currentDb.sessions = {};
+  const now = Date.now();
   const token = generateToken();
   const sessionData = {
     token,
@@ -530,11 +1266,16 @@ function createSession(user) {
     email: user.email,
     role: user.role,
     name: user.name,
-    createdAt: Date.now(),
-    expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000 // 7 days
+    createdAt: now,
+    expiresAt: now + 7 * 24 * 60 * 60 * 1000 // 7 days
   };
   currentDb.sessions[token] = sessionData;
-  saveDb();
+  const evicted = evictExpiredAndCapSessions(currentDb.sessions, now, { keepToken: token });
+  if (evicted) {
+    checkpointDb(['sessions']);
+  } else {
+    appendWal({ op: 'session.set', token, data: sessionData }, ['sessions']);
+  }
   return token;
 }
 
@@ -546,7 +1287,7 @@ function getSession(token) {
   if (!session) return null;
   if (session.expiresAt < Date.now()) {
     delete currentDb.sessions[token];
-    saveDb();
+    appendWal({ op: 'session.del', tokens: [token] }, ['sessions']);
     return null;
   }
   return session;
@@ -557,7 +1298,7 @@ function deleteSession(token) {
   const currentDb = loadDb();
   if (currentDb.sessions && currentDb.sessions[token]) {
     delete currentDb.sessions[token];
-    saveDb();
+    appendWal({ op: 'session.del', tokens: [token] }, ['sessions']);
   }
 }
 
@@ -605,7 +1346,7 @@ function updateUserRole(adminUserId, targetUserId, newRole) {
   }
 
   target.role = newRole;
-  saveDb();
+  bumpDerivedVersion('users');
 
   // Update active sessions for target user
   if (currentDb.sessions) {
@@ -616,6 +1357,7 @@ function updateUserRole(adminUserId, targetUserId, newRole) {
     }
   }
 
+  checkpointDb(['users', 'sessions']);
   return sanitizeUser(target);
 }
 
@@ -713,7 +1455,8 @@ function updateUserProfile(userId, payload) {
     user.wardrobeFormats = cleanFormats;
   }
 
-  saveDb();
+  bumpDerivedVersion('users');
+  checkpointDb(['users']);
   return sanitizeUser(user);
 }
 
@@ -807,21 +1550,17 @@ function hasOwn(obj, key) {
   return Boolean(obj && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, key));
 }
 
-function resolveCanonicalSkuId(rawId, { stripBlend = true } = {}) {
+function resolveCanonicalSkuIdWithMap(rawId, currentDb, aliasMap, { stripBlend = true } = {}) {
   const trimmed = String(rawId || '').trim();
   if (!trimmed || isReservedProtoKey(trimmed)) return '';
   const base = stripBlend ? trimmed.replace(/-blend$/i, '') : trimmed;
   if (!base || isReservedProtoKey(base)) return '';
 
-  const currentDb = loadDb();
   const baseLower = base.toLowerCase();
-  const dbProd = (currentDb.products || []).find(p => {
-    if (!p) return false;
-    const pid = String(p.id || '');
-    const psku = String(p.sku || '');
-    return pid === base || psku === base || pid.toLowerCase() === baseLower || psku.toLowerCase() === baseLower;
-  });
-  if (dbProd && dbProd.id) return String(dbProd.id);
+  if (aliasMap && aliasMap.has(baseLower)) {
+    const mapped = aliasMap.get(baseLower);
+    if (mapped) return mapped;
+  }
 
   if (hasOwn(CATALOG_PRICES, base)) return base;
   const upper = base.toUpperCase();
@@ -834,6 +1573,11 @@ function resolveCanonicalSkuId(rawId, { stripBlend = true } = {}) {
 
   if (currentDb.stock && hasOwn(currentDb.stock, base)) return base;
   return upper;
+}
+
+function resolveCanonicalSkuId(rawId, options = {}) {
+  const currentDb = loadDb();
+  return resolveCanonicalSkuIdWithMap(rawId, currentDb, getProductAliasMap(currentDb), options);
 }
 
 function getStockValue(targetDb, skuId) {
@@ -1454,7 +2198,7 @@ function upsertCoupon(adminUserId, payload = {}) {
   } else {
     currentDb.coupons.push(record);
   }
-  saveDb();
+  checkpointDb(['coupons']);
   return record;
 }
 
@@ -1470,7 +2214,7 @@ function deleteCoupon(adminUserId, code) {
     throw new Error('Coupon not found');
   }
   const [removed] = currentDb.coupons.splice(idx, 1);
-  saveDb();
+  checkpointDb(['coupons']);
   return removed;
 }
 
@@ -2068,9 +2812,12 @@ function createOrder(userId, orderPayload) {
   }
 
   // Commit stock deductions now that all validations passed
+  const walStockDelta = {};
   for (const d of pendingDeductions) {
     const cur = getStockValue(currentDb, d.fragId);
-    currentDb.stock[d.fragId] = cur - d.qty;
+    const nextVal = cur - d.qty;
+    currentDb.stock[d.fragId] = nextVal;
+    walStockDelta[d.fragId] = nextVal;
   }
 
   const totalDiscount = applicableDiscounts + couponDiscount;
@@ -2118,7 +2865,13 @@ function createOrder(userId, orderPayload) {
   };
 
   currentDb.orders.unshift(orderRecord);
-  saveDb();
+  invalidateAdminProductsCache();
+  bumpDerivedVersion('orders');
+  appendWal(
+    { op: 'order.create', order: orderRecord, stockDelta: Object.keys(walStockDelta).length ? walStockDelta : null },
+    Object.keys(walStockDelta).length ? ['orders', 'stock'] : ['orders']
+  );
+
   return orderRecord;
 }
 
@@ -2198,10 +2951,13 @@ function updateOrderStatus(orderId, status, actorRole) {
     throw err;
   }
 
+  let walStockDelta = null;
+  let walStockRestored = undefined;
   if (nextStatus === 'cancelled' && !order.stockRestored) {
     if (!currentDb.stock || typeof currentDb.stock !== 'object') {
       currentDb.stock = {};
     }
+    walStockDelta = {};
     for (const item of (order.items || [])) {
       const qty = Math.max(1, parseInt(item.qty, 10) || 1);
       if (Array.isArray(item.blendOilIds) && item.blendOilIds.length > 0) {
@@ -2210,6 +2966,7 @@ function updateOrderStatus(orderId, status, actorRole) {
           if (cleanOid && !isReservedProtoKey(cleanOid)) {
             const cur = getStockValue(currentDb, cleanOid);
             currentDb.stock[cleanOid] = cur + qty;
+            walStockDelta[cleanOid] = currentDb.stock[cleanOid];
           }
         }
       } else if (item.isCombo && Array.isArray(item.comboIds) && item.comboIds.length > 0) {
@@ -2218,6 +2975,7 @@ function updateOrderStatus(orderId, status, actorRole) {
           if (cleanCid && !isReservedProtoKey(cleanCid)) {
             const cur = getStockValue(currentDb, cleanCid);
             currentDb.stock[cleanCid] = cur + qty;
+            walStockDelta[cleanCid] = currentDb.stock[cleanCid];
           }
         }
       } else {
@@ -2225,11 +2983,13 @@ function updateOrderStatus(orderId, status, actorRole) {
         if (cleanId && !isReservedProtoKey(cleanId)) {
           const cur = getStockValue(currentDb, cleanId);
           currentDb.stock[cleanId] = cur + qty;
+          walStockDelta[cleanId] = currentDb.stock[cleanId];
         }
       }
     }
     order.stockRestored = true;
     order.stockRestoredAt = new Date().toISOString();
+    walStockRestored = true;
   } else if (curStatus === 'cancelled' && nextStatus !== 'cancelled' && order.stockRestored) {
     if (!currentDb.stock || typeof currentDb.stock !== 'object') {
       currentDb.stock = {};
@@ -2265,16 +3025,33 @@ function updateOrderStatus(orderId, status, actorRole) {
       }
     }
 
+    walStockDelta = {};
     for (const d of pendingReactivation) {
       currentDb.stock[d.skuId] = getStockValue(currentDb, d.skuId) - d.qty;
+      walStockDelta[d.skuId] = currentDb.stock[d.skuId];
     }
     order.stockRestored = false;
     delete order.stockRestoredAt;
+    walStockRestored = false;
   }
 
   order.status = nextStatus;
   order.updatedAt = new Date().toISOString();
-  saveDb();
+  invalidateAdminProductsCache();
+  bumpDerivedVersion('orders', 'products');
+  appendWal(
+    {
+      op: 'order.update',
+      orderId: order.orderId || order.id,
+      status: order.status,
+      updatedAt: order.updatedAt,
+      ...(walStockRestored !== undefined ? { stockRestored: walStockRestored } : {}),
+      ...(order.stockRestoredAt ? { stockRestoredAt: order.stockRestoredAt } : {}),
+      ...(walStockDelta && Object.keys(walStockDelta).length ? { stockDelta: walStockDelta } : {})
+    },
+    walStockDelta && Object.keys(walStockDelta).length ? ['orders', 'stock'] : ['orders']
+  );
+
   return order;
 }
 
@@ -2321,7 +3098,7 @@ function addOrderChatMessage(orderId, userId, senderName, senderRole, message) {
   };
 
   currentDb.chats.push(chatMessage);
-  saveDb();
+  appendWal({ op: 'chat.add', message: chatMessage }, ['chats']);
   return chatMessage;
 }
 
@@ -2401,8 +3178,55 @@ function addChatMessage(payload) {
   };
 
   currentDb.chats.push(chatMessage);
-  saveDb();
+  appendWal({ op: 'chat.add', message: chatMessage }, ['chats']);
   return chatMessage;
+}
+
+function isDigitCode(c) {
+  return c >= 48 && c <= 57;
+}
+
+function isFastIsoUtcMs(ts) {
+  if (typeof ts !== 'string' || ts.length !== 24) return false;
+  if (
+    ts.charCodeAt(4) !== 45 || // '-'
+    ts.charCodeAt(7) !== 45 || // '-'
+    ts.charCodeAt(10) !== 84 || // 'T'
+    ts.charCodeAt(13) !== 58 || // ':'
+    ts.charCodeAt(16) !== 58 || // ':'
+    ts.charCodeAt(19) !== 46 || // '.'
+    ts.charCodeAt(23) !== 90 // 'Z'
+  ) {
+    return false;
+  }
+  if (
+    !isDigitCode(ts.charCodeAt(0)) || !isDigitCode(ts.charCodeAt(1)) ||
+    !isDigitCode(ts.charCodeAt(2)) || !isDigitCode(ts.charCodeAt(3)) ||
+    !isDigitCode(ts.charCodeAt(5)) || !isDigitCode(ts.charCodeAt(6)) ||
+    !isDigitCode(ts.charCodeAt(8)) || !isDigitCode(ts.charCodeAt(9)) ||
+    !isDigitCode(ts.charCodeAt(11)) || !isDigitCode(ts.charCodeAt(12)) ||
+    !isDigitCode(ts.charCodeAt(14)) || !isDigitCode(ts.charCodeAt(15)) ||
+    !isDigitCode(ts.charCodeAt(17)) || !isDigitCode(ts.charCodeAt(18)) ||
+    !isDigitCode(ts.charCodeAt(20)) || !isDigitCode(ts.charCodeAt(21)) ||
+    !isDigitCode(ts.charCodeAt(22))
+  ) {
+    return false;
+  }
+  const month = (ts.charCodeAt(5) - 48) * 10 + (ts.charCodeAt(6) - 48);
+  const day = (ts.charCodeAt(8) - 48) * 10 + (ts.charCodeAt(9) - 48);
+  if (month < 1 || month > 12 || day < 1) return false;
+  if (month === 2) {
+    // Exclude Feb 29+ so leap/rollover dates fall back to Date parsing for exact parity.
+    if (day > 28) return false;
+  } else if (month === 4 || month === 6 || month === 9 || month === 11) {
+    if (day > 30) return false;
+  } else if (day > 31) {
+    return false;
+  }
+  const hour = (ts.charCodeAt(11) - 48) * 10 + (ts.charCodeAt(12) - 48);
+  const minute = (ts.charCodeAt(14) - 48) * 10 + (ts.charCodeAt(15) - 48);
+  const second = (ts.charCodeAt(17) - 48) * 10 + (ts.charCodeAt(18) - 48);
+  return hour <= 23 && minute <= 59 && second <= 59;
 }
 
 function getConciergeThreads(requestingRole) {
@@ -2411,13 +3235,52 @@ function getConciergeThreads(requestingRole) {
   }
 
   const currentDb = loadDb();
+  const chats = currentDb.chats;
+  if (!chats.length) return [];
+
+  const usersById = new Map();
+  const users = currentDb.users;
+  for (let i = 0; i < users.length; i++) {
+    const u = users[i];
+    if (u && !usersById.has(u.id)) usersById.set(u.id, u);
+  }
+
+  // Build orders lookup lazily so calls where every chat has customerId avoid scanning orders.
+  let ordersById = null;
+  function getOrderByKey(key) {
+    if (ordersById === null) {
+      ordersById = new Map();
+      const orders = currentDb.orders;
+      for (let i = 0; i < orders.length; i++) {
+        const o = orders[i];
+        if (!o) continue;
+        if (o.orderId && !ordersById.has(o.orderId)) ordersById.set(o.orderId, o);
+        if (o.id && !ordersById.has(o.id)) ordersById.set(o.id, o);
+      }
+    }
+    return ordersById.get(key);
+  }
+
   const threadsMap = new Map();
 
-  function ensureThread(custUser, fallbackId) {
-    const cId = custUser ? custUser.id : fallbackId;
-    if (!threadsMap.has(cId)) {
+  // Associate all chat messages
+  for (let i = 0; i < chats.length; i++) {
+    const c = chats[i];
+    let cId = c.customerId;
+    if (!cId && c.orderId) {
+      const order = getOrderByKey(c.orderId);
+      if (order && order.userId && order.userId !== 'guest') cId = order.userId;
+    }
+    if (!cId && c.senderRole === 'customer') {
+      cId = c.userId || c.senderId;
+    }
+    if (!cId) continue;
+
+    let thread = threadsMap.get(cId);
+    if (!thread) {
+      const custUser = usersById.get(cId);
       const city = custUser?.addresses?.insideDhaka?.city || custUser?.addresses?.outsideDhaka?.city || 'Dhaka';
-      threadsMap.set(cId, {
+      thread = {
         customerId: cId,
         customerName: custUser?.name || 'Valued Patron',
         customerEmail: custUser?.email || '',
@@ -2427,40 +3290,70 @@ function getConciergeThreads(requestingRole) {
         latestTimestamp: '',
         unreadCount: 0,
         messages: []
-      });
+      };
+      threadsMap.set(cId, thread);
     }
-    return threadsMap.get(cId);
-  }
 
-  // Associate all chat messages
-  for (const c of currentDb.chats) {
-    let cId = c.customerId;
-    if (!cId && c.orderId) {
-      const order = currentDb.orders.find(o => o.orderId === c.orderId || o.id === c.orderId);
-      if (order && order.userId && order.userId !== 'guest') cId = order.userId;
-    }
-    if (!cId && c.senderRole === 'customer') {
-      cId = c.userId || c.senderId;
-    }
-    if (!cId) continue;
-
-    const user = currentDb.users.find(u => u.id === cId);
-    const thread = ensureThread(user, cId);
     thread.messages.push(c);
   }
 
   const result = [];
   for (const thread of threadsMap.values()) {
-    if (thread.messages.length === 0) continue;
-    thread.messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-    const latest = thread.messages[thread.messages.length - 1];
+    const msgs = thread.messages;
+    if (msgs.length === 0) continue;
+
+    if (msgs.length > 1) {
+      let allIso = isFastIsoUtcMs(msgs[0].timestamp);
+      let sorted = allIso;
+      if (allIso) {
+        let prevTs = msgs[0].timestamp;
+        for (let i = 1; i < msgs.length; i++) {
+          const curTs = msgs[i].timestamp;
+          if (!isFastIsoUtcMs(curTs)) {
+            allIso = false;
+            sorted = false;
+            break;
+          }
+          if (curTs < prevTs) {
+            sorted = false;
+          }
+          prevTs = curTs;
+        }
+      }
+
+      if (!sorted) {
+        if (allIso) {
+          msgs.sort((a, b) => (a.timestamp < b.timestamp ? -1 : a.timestamp > b.timestamp ? 1 : 0));
+        } else {
+          const keyed = new Array(msgs.length);
+          for (let i = 0; i < msgs.length; i++) {
+            keyed[i] = { msg: msgs[i], ms: new Date(msgs[i].timestamp).getTime() };
+          }
+          let keyedSorted = true;
+          for (let i = 1; i < keyed.length; i++) {
+            const diff = keyed[i].ms - keyed[i - 1].ms;
+            if (diff < 0 || Number.isNaN(diff)) {
+              keyedSorted = false;
+              break;
+            }
+          }
+          if (!keyedSorted) {
+            keyed.sort((a, b) => a.ms - b.ms);
+            for (let i = 0; i < msgs.length; i++) msgs[i] = keyed[i].msg;
+          }
+        }
+      }
+    }
+
+    const latest = msgs[msgs.length - 1];
+
     thread.latestMessage = latest.message;
     thread.latestTimestamp = latest.timestamp;
 
     // Accurate unread count: count customer messages sent after the latest staff reply
     let unread = 0;
-    for (let i = thread.messages.length - 1; i >= 0; i--) {
-      if (thread.messages[i].senderRole === 'customer') {
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      if (msgs[i].senderRole === 'customer') {
         unread++;
       } else {
         break; // Reached staff reply
@@ -2470,12 +3363,58 @@ function getConciergeThreads(requestingRole) {
     result.push(thread);
   }
 
-  result.sort((a, b) => {
-    if (!a.latestTimestamp && !b.latestTimestamp) return 0;
-    if (!a.latestTimestamp) return 1;
-    if (!b.latestTimestamp) return -1;
-    return new Date(b.latestTimestamp) - new Date(a.latestTimestamp);
-  });
+  if (result.length > 1) {
+    let prevHasTs = Boolean(result[0].latestTimestamp);
+    let prevTs = prevHasTs ? result[0].latestTimestamp : '';
+    let allThreadIso = !prevHasTs || isFastIsoUtcMs(prevTs);
+    let threadsSorted = allThreadIso;
+
+    if (allThreadIso) {
+      for (let i = 1; i < result.length; i++) {
+        const curRawTs = result[i].latestTimestamp;
+        const curHasTs = Boolean(curRawTs);
+        if (curHasTs && !isFastIsoUtcMs(curRawTs)) {
+          allThreadIso = false;
+          threadsSorted = false;
+          break;
+        }
+        if ((!prevHasTs && curHasTs) || (prevHasTs && curHasTs && curRawTs > prevTs)) {
+          threadsSorted = false;
+        }
+        prevHasTs = curHasTs;
+        prevTs = curHasTs ? curRawTs : '';
+      }
+    }
+
+    if (!threadsSorted) {
+      if (allThreadIso) {
+        result.sort((a, b) => {
+          const at = a.latestTimestamp;
+          const bt = b.latestTimestamp;
+          if (!at && !bt) return 0;
+          if (!at) return 1;
+          if (!bt) return -1;
+          return bt < at ? -1 : bt > at ? 1 : 0;
+        });
+      } else {
+        const keyed = new Array(result.length);
+        for (let i = 0; i < result.length; i++) {
+          const thread = result[i];
+          const ts = thread.latestTimestamp;
+          const hasTs = Boolean(ts);
+          keyed[i] = { thread, hasTs, ms: hasTs ? new Date(ts).getTime() : NaN };
+        }
+        keyed.sort((a, b) => {
+          if (!a.hasTs && !b.hasTs) return 0;
+          if (!a.hasTs) return 1;
+          if (!b.hasTs) return -1;
+          return b.ms - a.ms;
+        });
+        for (let i = 0; i < result.length; i++) result[i] = keyed[i].thread;
+      }
+    }
+  }
+
 
   return result;
 }
@@ -2512,7 +3451,10 @@ function setStock(skuId, qty) {
   const currentDb = loadDb();
   if (!currentDb.stock) currentDb.stock = {};
   currentDb.stock[canonicalId] = Math.round(num);
-  saveDb();
+  invalidateAdminProductsCache();
+  bumpDerivedVersion('products');
+  appendWal({ op: 'stock.set', skuId: canonicalId, qty: currentDb.stock[canonicalId] }, ['stock']);
+
   return currentDb.stock[canonicalId];
 }
 
@@ -2526,64 +3468,178 @@ function normalizeReviewProductId(rawPid) {
   return isBlend ? `${canonBase}-blend` : canonBase;
 }
 
+function normalizeReviewProductIdWithMap(rawPid, currentDb, aliasMap, memo) {
+  const pid = String(rawPid || '').trim();
+  if (!pid || isReservedProtoKey(pid)) return '';
+  if (memo && memo.has(pid)) return memo.get(pid);
+  const isBlend = /-blend$/i.test(pid);
+  const canonBase = resolveCanonicalSkuIdWithMap(pid, currentDb, aliasMap, { stripBlend: true });
+  const result = canonBase ? (isBlend ? `${canonBase}-blend` : canonBase) : pid;
+  if (memo) memo.set(pid, result);
+  return result;
+}
+
+function getReviewsIndexCache(currentDb) {
+  const stockObj = currentDb.stock && typeof currentDb.stock === 'object' ? currentDb.stock : null;
+  if (
+    reviewsIndexCache &&
+    reviewsIndexCache.dbRef === currentDb &&
+    reviewsIndexCache.reviewsVersion === derivedVersions.reviews &&
+    reviewsIndexCache.productsVersion === derivedVersions.products &&
+    isArraySnapshotValid(reviewsIndexCache.reviewsSnap, currentDb.reviews) &&
+    isArraySnapshotValid(reviewsIndexCache.productsSnap, currentDb.products) &&
+    reviewsIndexCache.stockRef === stockObj
+  ) {
+    return reviewsIndexCache;
+  }
+
+  const aliasMap = getProductAliasMap(currentDb);
+  const normPidMap = new Map();
+  const resolveNormPid = (rawPid) => {
+    const key = String(rawPid || '').trim();
+    if (normPidMap.has(key)) return normPidMap.get(key);
+    const val = normalizeReviewProductIdWithMap(key, currentDb, aliasMap, null);
+    if (normPidMap.size < REVIEWS_NORM_PID_CACHE_MAX) {
+      normPidMap.set(key, val);
+    }
+    return val;
+  };
+
+  const buckets = new Map();
+  for (const r of (currentDb.reviews || [])) {
+    if (!r) continue;
+    const rawPid = String(r.productId || '').trim();
+    const canonPid = resolveNormPid(rawPid) || rawPid;
+    let bucket = buckets.get(canonPid);
+    if (!bucket) {
+      bucket = [];
+      buckets.set(canonPid, bucket);
+    }
+    const { userId: _uid, ...pub } = r;
+    const stars = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+    const ts = new Date(r.createdAt).getTime();
+    bucket.push({ pub, stars, ts });
+  }
+
+  const byProduct = new Map();
+  for (const [canonPid, items] of buckets.entries()) {
+    items.sort((a, b) => b.ts - a.ts);
+    const ratingBreakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    let sum = 0;
+    const publicReviews = new Array(items.length);
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      ratingBreakdown[it.stars] = (ratingBreakdown[it.stars] || 0) + 1;
+      sum += it.stars;
+      publicReviews[i] = it.pub;
+    }
+    const totalReviews = items.length;
+    const averageRating = totalReviews > 0 ? Number((sum / totalReviews).toFixed(1)) : 0;
+    byProduct.set(canonPid, {
+      averageRating,
+      totalReviews,
+      ratingBreakdown,
+      publicReviews
+    });
+  }
+
+  reviewsIndexCache = {
+    dbRef: currentDb,
+    reviewsVersion: derivedVersions.reviews,
+    productsVersion: derivedVersions.products,
+    reviewsSnap: getArraySnapshot(currentDb.reviews),
+    productsSnap: getArraySnapshot(currentDb.products),
+    stockRef: stockObj,
+    normPidMap,
+    byProduct
+  };
+  return reviewsIndexCache;
+}
+
 function getProductReviews(productId) {
   const currentDb = loadDb();
+  const cache = getReviewsIndexCache(currentDb);
   const pid = String(productId || '').trim();
-  const canonicalPid = normalizeReviewProductId(pid) || pid;
-  const list = (currentDb.reviews || [])
-    .filter(r => {
-      const rPid = String(r.productId || '').trim();
-      return rPid === pid || rPid === canonicalPid || normalizeReviewProductId(rPid) === canonicalPid;
-    })
-    .slice()
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-  const ratingBreakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-  let sum = 0;
-  for (const r of list) {
-    const stars = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
-    ratingBreakdown[stars] = (ratingBreakdown[stars] || 0) + 1;
-    sum += stars;
+  let canonicalPid;
+  if (cache.normPidMap.has(pid)) {
+    canonicalPid = cache.normPidMap.get(pid) || pid;
+  } else {
+    const aliasMap = getProductAliasMap(currentDb);
+    const resolved = normalizeReviewProductIdWithMap(pid, currentDb, aliasMap, null);
+    if (cache.normPidMap.size < REVIEWS_NORM_PID_CACHE_MAX) {
+      cache.normPidMap.set(pid, resolved);
+    }
+    canonicalPid = resolved || pid;
   }
-  const totalReviews = list.length;
-  const averageRating = totalReviews > 0 ? Number((sum / totalReviews).toFixed(1)) : 0;
-  const publicReviews = list.map(({ userId: _uid, ...pub }) => pub);
+
+  const entry = cache.byProduct.get(canonicalPid);
+  if (!entry) {
+    return {
+      productId: canonicalPid,
+      averageRating: 0,
+      totalReviews: 0,
+      totalCount: 0,
+      ratingBreakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+      distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+      reviews: []
+    };
+  }
 
   return {
     productId: canonicalPid,
-    averageRating,
-    totalReviews,
-    totalCount: totalReviews,
-    ratingBreakdown,
-    distribution: ratingBreakdown,
-    reviews: publicReviews
+    averageRating: entry.averageRating,
+    totalReviews: entry.totalReviews,
+    totalCount: entry.totalReviews,
+    ratingBreakdown: { ...entry.ratingBreakdown },
+    distribution: { ...entry.ratingBreakdown },
+    reviews: entry.publicReviews.map(r => ({ ...r }))
   };
 }
 
 let ALL_CATALOG_IDS = null;
+function findDbProductByIdOrSku(products, key, keyLower) {
+  if (!Array.isArray(products) || products.length === 0) return null;
+  for (let i = 0; i < products.length; i++) {
+    const p = products[i];
+    if (!p) continue;
+    const pid = p.id;
+    const psku = p.sku;
+    if (pid === key || psku === key) return p;
+    if (pid && String(pid).toLowerCase() === keyLower) return p;
+    if (psku && String(psku).toLowerCase() === keyLower) return p;
+  }
+  return null;
+}
+
 function isValidCatalogProductId(pid) {
   const raw = String(pid || '').trim();
   if (!raw || isReservedProtoKey(raw)) return false;
   const cleanPid = raw.replace(/-blend$/i, '');
   if (!cleanPid || isReservedProtoKey(cleanPid)) return false;
-  const canonicalPid = resolveCanonicalSkuId(cleanPid, { stripBlend: false }) || cleanPid;
-  if (!canonicalPid || isReservedProtoKey(canonicalPid)) return false;
   const currentDb = loadDb();
+  const products = currentDb.products;
   const cleanLower = cleanPid.toLowerCase();
-  const canonicalLower = canonicalPid.toLowerCase();
-  const dbProd = (currentDb.products || []).find(
-    p => p && (
-      p.id === cleanPid || p.sku === cleanPid ||
-      p.id === canonicalPid || p.sku === canonicalPid ||
-      String(p.id || '').toLowerCase() === cleanLower ||
-      String(p.id || '').toLowerCase() === canonicalLower
-    )
-  );
-  if (dbProd) {
-    return !dbProd.status || dbProd.status === 'active';
+  const directMatch = findDbProductByIdOrSku(products, cleanPid, cleanLower);
+  if (directMatch) {
+    if (directMatch.id && isReservedProtoKey(String(directMatch.id))) return false;
+    return !directMatch.status || directMatch.status === 'active';
   }
-  if (hasOwn(CATALOG_PRICES, cleanPid) || hasOwn(CATALOG_PRICES, canonicalPid)) return true;
-  if (catalogService && (catalogService.getProductById(cleanPid) || catalogService.getProductById(canonicalPid))) return true;
+  const upperPid = cleanPid.toUpperCase();
+  if (hasOwn(CATALOG_PRICES, cleanPid) || hasOwn(CATALOG_PRICES, upperPid)) return true;
+  if (catalogService) {
+    const prod = catalogService.getProductById(cleanPid);
+    if (!prod || !prod.id) return false;
+    const prodId = String(prod.id);
+    if (isReservedProtoKey(prodId)) return false;
+    const prodIdLower = prodId.toLowerCase();
+    if (prodIdLower !== cleanLower) {
+      const canonicalOverride = findDbProductByIdOrSku(products, prodId, prodIdLower);
+      if (canonicalOverride) {
+        return !canonicalOverride.status || canonicalOverride.status === 'active';
+      }
+    }
+    return true;
+  }
   if (!ALL_CATALOG_IDS) {
     try {
       const p = path.join(__dirname, 'assets', 'publicCatalog.json');
@@ -2598,7 +3654,7 @@ function isValidCatalogProductId(pid) {
       ALL_CATALOG_IDS = new Set();
     }
   }
-  return ALL_CATALOG_IDS.has(cleanPid) || ALL_CATALOG_IDS.has(canonicalPid);
+  return ALL_CATALOG_IDS.has(cleanPid) || ALL_CATALOG_IDS.has(upperPid);
 }
 
 function addProductReview(payload) {
@@ -2697,7 +3753,10 @@ function addProductReview(payload) {
 
   if (!Array.isArray(currentDb.reviews)) currentDb.reviews = [];
   currentDb.reviews.unshift(review);
-  saveDb();
+  invalidateAdminProductsCache();
+  bumpDerivedVersion('reviews');
+  appendWal({ op: 'review.add', review }, ['reviews']);
+
   const { userId: _uid, ...publicReview } = review;
   return {
     review: publicReview,
@@ -2725,7 +3784,10 @@ function deleteReview(adminUserId, reviewId) {
     throw new Error('Review not found');
   }
   const [removed] = currentDb.reviews.splice(idx, 1);
-  saveDb();
+  invalidateAdminProductsCache();
+  bumpDerivedVersion('reviews');
+  appendWal({ op: 'review.del', id: cleanId }, ['reviews']);
+
   return removed;
 }
 
@@ -2873,7 +3935,8 @@ function subscribeNewsletter(payload = {}) {
     createdAt: nowIso
   };
   currentDb.newsletter.unshift(subscriber);
-  saveDb();
+  bumpDerivedVersion('newsletter');
+  appendWal({ op: 'newsletter.add', subscriber }, ['newsletter']);
   return { alreadySubscribed: false, subscriber };
 }
 
@@ -2953,7 +4016,7 @@ function createCommission(userId, payload = {}) {
 
   if (!Array.isArray(currentDb.commissions)) currentDb.commissions = [];
   currentDb.commissions.unshift(commission);
-  saveDb();
+  appendWal({ op: 'commission.add', commission }, ['commissions']);
   return commission;
 }
 
@@ -2999,7 +4062,7 @@ function updateCommissionStatus(commissionId, status, actorRole) {
   }
   comm.status = cleanStatus;
   comm.updatedAt = new Date().toISOString();
-  saveDb();
+  appendWal({ op: 'commission.status', id: comm.id, status: comm.status, updatedAt: comm.updatedAt }, ['commissions']);
   return comm;
 }
 
@@ -3008,7 +4071,7 @@ function updateCommissionStatus(commissionId, status, actorRole) {
 // ============================================================================
 function stripProductInternalCosts(prod, actorRole) {
   if (!prod || actorRole === 'admin') return prod;
-  const { costs: _c, costStorePriceBdt: _cs, costRegularPriceBdt: _cr, costPerMlBdt: _cpm, ...safe } = prod;
+  const { costs: _c, costStorePriceBdt: _cs, costRegularPriceBdt: _cr, costPerMlBdt: _cpm, costPrice100mlBdt: _cp100, ...safe } = prod;
   return safe;
 }
 
@@ -3140,13 +4203,123 @@ function computeSold30AndReviewMaps(currentDb) {
   return { sold30Map, revMap };
 }
 
-function listAdminProducts(actorRole) {
+let adminProductsCacheEpoch = 0;
+const adminProductsCache = {
+  admin: null,
+  worker: null
+};
+
+function invalidateAdminProductsCache() {
+  adminProductsCacheEpoch += 1;
+  adminProductsCache.admin = null;
+  adminProductsCache.worker = null;
+}
+
+function projectSlimAdminProduct(prod, actorRole) {
+  if (!prod) return prod;
+  const slim = {
+    id: prod.id,
+    sku: prod.sku || prod.id,
+    name: prod.name || prod.rawName || prod.id,
+    brand: prod.brand,
+    range: prod.range,
+    category: prod.category,
+    sellPriceBdt: prod.sellPriceBdt,
+    startingPrice: prod.startingPrice,
+    stock: prod.stock,
+    reorderAt: prod.reorderAt,
+    sold30: prod.sold30,
+    reviews: prod.reviews,
+    rating: prod.rating,
+    concentration: prod.concentration,
+    status: prod.status
+  };
+  if (prod.price !== undefined) slim.price = prod.price;
+  if (prod.size !== undefined) slim.size = prod.size;
+  else if (prod.bottleSizeMl !== undefined) slim.bottleSizeMl = prod.bottleSizeMl;
+  if (prod.family !== undefined) slim.family = prod.family;
+  if (actorRole === 'admin') {
+    if (prod.costStorePriceBdt !== undefined) slim.costStorePriceBdt = prod.costStorePriceBdt;
+    if (prod.costPrice100mlBdt !== undefined) slim.costPrice100mlBdt = prod.costPrice100mlBdt;
+  }
+  return slim;
+}
+
+function buildAdminProductsCacheMeta(currentDb, minuteBucket) {
+  const products = Array.isArray(currentDb.products) ? currentDb.products : null;
+  const orders = Array.isArray(currentDb.orders) ? currentDb.orders : null;
+  const reviews = Array.isArray(currentDb.reviews) ? currentDb.reviews : null;
+  const pLen = products ? products.length : 0;
+  const oLen = orders ? orders.length : 0;
+  const rLen = reviews ? reviews.length : 0;
+  return {
+    epoch: adminProductsCacheEpoch,
+    dbRef: currentDb,
+    stockRef: currentDb.stock,
+    productsRef: products,
+    productsLen: pLen,
+    productsFirst: pLen > 0 ? products[0] : null,
+    productsLast: pLen > 0 ? products[pLen - 1] : null,
+    ordersRef: orders,
+    ordersLen: oLen,
+    ordersFirst: oLen > 0 ? orders[0] : null,
+    ordersLast: oLen > 0 ? orders[oLen - 1] : null,
+    reviewsRef: reviews,
+    reviewsLen: rLen,
+    reviewsFirst: rLen > 0 ? reviews[0] : null,
+    reviewsLast: rLen > 0 ? reviews[rLen - 1] : null,
+    minuteBucket
+  };
+}
+
+function isAdminProductsCacheValid(entry, currentDb, minuteBucket) {
+  if (!entry) return false;
+  const products = Array.isArray(currentDb.products) ? currentDb.products : null;
+  const orders = Array.isArray(currentDb.orders) ? currentDb.orders : null;
+  const reviews = Array.isArray(currentDb.reviews) ? currentDb.reviews : null;
+  const pLen = products ? products.length : 0;
+  const oLen = orders ? orders.length : 0;
+  const rLen = reviews ? reviews.length : 0;
+  return (
+    entry.epoch === adminProductsCacheEpoch &&
+    entry.dbRef === currentDb &&
+    entry.stockRef === currentDb.stock &&
+    entry.productsRef === products &&
+    entry.productsLen === pLen &&
+    entry.productsFirst === (pLen > 0 ? products[0] : null) &&
+    entry.productsLast === (pLen > 0 ? products[pLen - 1] : null) &&
+    entry.ordersRef === orders &&
+    entry.ordersLen === oLen &&
+    entry.ordersFirst === (oLen > 0 ? orders[0] : null) &&
+    entry.ordersLast === (oLen > 0 ? orders[oLen - 1] : null) &&
+    entry.reviewsRef === reviews &&
+    entry.reviewsLen === rLen &&
+    entry.reviewsFirst === (rLen > 0 ? reviews[0] : null) &&
+    entry.reviewsLast === (rLen > 0 ? reviews[rLen - 1] : null) &&
+    entry.minuteBucket === minuteBucket
+  );
+}
+
+function listAdminProducts(actorRole, options = {}) {
   if (!['worker', 'admin'].includes(actorRole)) {
     const err = new Error('Unauthorized: Staff access required');
     err.statusCode = 403;
     throw err;
   }
+  const wantSlim = Boolean(options && options.slim);
   const currentDb = loadDb();
+  const minuteBucket = Math.floor(Date.now() / 60000);
+  const cached = adminProductsCache[actorRole];
+  if (isAdminProductsCacheValid(cached, currentDb, minuteBucket)) {
+    if (wantSlim) {
+      if (!cached.slim) {
+        cached.slim = cached.full.map(p => projectSlimAdminProduct(p, actorRole));
+      }
+      return cached.slim.slice();
+    }
+    return cached.full.slice();
+  }
+
   const { sold30Map, revMap } = computeSold30AndReviewMaps(currentDb);
   const prodMap = new Map();
 
@@ -3220,7 +4393,14 @@ function listAdminProducts(actorRole) {
       rating: revStat && revStat.count > 0 ? Number((revStat.sum / revStat.count).toFixed(1)) : (prod.stats?.metrics?.rating || 0)
     });
   }
-  return results;
+
+  const entry = {
+    ...buildAdminProductsCacheMeta(currentDb, minuteBucket),
+    full: results,
+    slim: wantSlim ? results.map(p => projectSlimAdminProduct(p, actorRole)) : null
+  };
+  adminProductsCache[actorRole] = entry;
+  return wantSlim ? entry.slim.slice() : entry.full.slice();
 }
 
 function validatePriceMap(rawMap, fieldName) {
@@ -3394,7 +4574,11 @@ function createAdminProduct(actorRole, payload = {}) {
   currentDb.products.push(record);
   if (!currentDb.stock) currentDb.stock = {};
   currentDb.stock[id] = stockVal;
-  saveDb();
+  invalidateAdminProductsCache();
+  notifyProductsMutated();
+  bumpDerivedVersion('products');
+  checkpointDb(['products', 'stock']);
+
 
   return {
     ...record,
@@ -3717,7 +4901,11 @@ function updateAdminProduct(actorRole, productId, payload = {}) {
   if (idx >= 0) currentDb.products[idx] = updated;
   else currentDb.products.push(updated);
 
-  saveDb();
+  invalidateAdminProductsCache();
+  notifyProductsMutated();
+  bumpDerivedVersion('products');
+  checkpointDb(['products', 'stock']);
+
   return stripProductInternalCosts({ ...updated, stock: nextStock }, actorRole);
 }
 
@@ -3773,7 +4961,10 @@ function updateProductStock(actorRole, skuId, payload = {}) {
   }
 
   currentDb.stock[cleanId] = nextQty;
-  saveDb();
+  invalidateAdminProductsCache();
+  bumpDerivedVersion('products');
+  checkpointDb(['stock']);
+
   return { id: cleanId, stock: nextQty };
 }
 
@@ -3836,7 +5027,11 @@ function archiveAdminProduct(actorRole, productId) {
   const idx = currentDb.products.findIndex(p => p && (p.id === cleanId || p.sku === cleanId));
   if (idx >= 0) currentDb.products[idx] = archivedRecord;
   else currentDb.products.push(archivedRecord);
-  saveDb();
+  invalidateAdminProductsCache();
+  notifyProductsMutated();
+  bumpDerivedVersion('products');
+  checkpointDb(['products']);
+
   return archivedRecord;
 }
 
@@ -3847,6 +5042,25 @@ function getCustomers(actorRole) {
     throw err;
   }
   const currentDb = loadDb();
+  const metaObj = currentDb.customerMeta && typeof currentDb.customerMeta === 'object' ? currentDb.customerMeta : null;
+  const metaKeyCount = metaObj ? Object.keys(metaObj).length : 0;
+
+  if (
+    customersCache &&
+    customersCache.dbRef === currentDb &&
+    customersCache.usersVersion === derivedVersions.users &&
+    customersCache.ordersVersion === derivedVersions.orders &&
+    customersCache.newsletterVersion === derivedVersions.newsletter &&
+    customersCache.customerMetaVersion === derivedVersions.customerMeta &&
+    isArraySnapshotValid(customersCache.usersSnap, currentDb.users) &&
+    isArraySnapshotValid(customersCache.ordersSnap, currentDb.orders) &&
+    isArraySnapshotValid(customersCache.newsletterSnap, currentDb.newsletter) &&
+    customersCache.customerMetaRef === metaObj &&
+    customersCache.customerMetaKeyCount === metaKeyCount
+  ) {
+    return customersCache.list.map(c => ({ ...c, tags: c.tags.slice() }));
+  }
+
   const byKey = new Map();
   const keyById = new Map();
   const keyByPhone = new Map();
@@ -3923,7 +5137,7 @@ function getCustomers(actorRole) {
     });
   }
 
-  for (const [metaId, meta] of Object.entries(currentDb.customerMeta || {})) {
+  for (const [metaId, meta] of Object.entries(metaObj || {})) {
     if (!meta || typeof meta !== 'object') continue;
     const email = String(meta.email || '').trim().toLowerCase();
     const normPh = normalizeBdPhone(meta.phone);
@@ -3948,6 +5162,7 @@ function getCustomers(actorRole) {
     keyById.set(metaId, targetKey);
   }
 
+  const lastOrderMsByKey = new Map();
   for (const ord of (currentDb.orders || [])) {
     if (!ord) continue;
     const ordEmail = String(ord.email || ord.customerEmail || '').trim().toLowerCase();
@@ -3963,14 +5178,15 @@ function getCustomers(actorRole) {
       targetKey = ordEmail || (normPh.length >= 8 ? `phone:${normPh}` : `guest:${ord.orderId}`);
     }
 
+    const prev = byKey.get(targetKey);
     const rec = upsertRecord(targetKey, {
-      id: byKey.get(targetKey)?.id || (ord.userId && ord.userId !== 'guest' ? ord.userId : `guest_${normPh || ord.orderId}`),
-      name: byKey.get(targetKey)?.name || ord.customerName || 'Guest Patron',
-      email: byKey.get(targetKey)?.email || ordEmail,
-      phone: byKey.get(targetKey)?.phone || ord.phone || '',
-      city: byKey.get(targetKey)?.city || ord.city || '',
-      source: byKey.get(targetKey)?.source || 'guest_order',
-      createdAt: byKey.get(targetKey)?.createdAt || ord.placedAt || null
+      id: prev?.id || (ord.userId && ord.userId !== 'guest' ? ord.userId : `guest_${normPh || ord.orderId}`),
+      name: prev?.name || ord.customerName || 'Guest Patron',
+      email: prev?.email || ordEmail,
+      phone: prev?.phone || ord.phone || '',
+      city: prev?.city || ord.city || '',
+      source: prev?.source || 'guest_order',
+      createdAt: prev?.createdAt || ord.placedAt || null
     });
 
     rec.ordersCount += 1;
@@ -3978,16 +5194,39 @@ function getCustomers(actorRole) {
       rec.totalSpent += Number(ord.finalTotal) || 0;
     }
     const ordTs = ord.placedAt || ord.createdAt || null;
-    if (ordTs && (!rec.lastOrderAt || new Date(ordTs) > new Date(rec.lastOrderAt))) {
-      rec.lastOrderAt = ordTs;
+    if (ordTs) {
+      const ordMs = new Date(ordTs).getTime();
+      const prevMs = lastOrderMsByKey.get(targetKey);
+      if (!rec.lastOrderAt || ordMs > prevMs) {
+        rec.lastOrderAt = ordTs;
+        lastOrderMsByKey.set(targetKey, ordMs);
+      }
     }
   }
 
-  return Array.from(byKey.values()).sort((a, b) => {
-    const tb = new Date(b.lastOrderAt || b.createdAt || 0).getTime() || 0;
-    const ta = new Date(a.lastOrderAt || a.createdAt || 0).getTime() || 0;
-    return tb - ta;
-  });
+  const list = Array.from(byKey.values())
+    .map(rec => ({
+      rec,
+      sortMs: new Date(rec.lastOrderAt || rec.createdAt || 0).getTime() || 0
+    }))
+    .sort((a, b) => b.sortMs - a.sortMs)
+    .map(x => x.rec);
+
+  customersCache = {
+    dbRef: currentDb,
+    usersVersion: derivedVersions.users,
+    ordersVersion: derivedVersions.orders,
+    newsletterVersion: derivedVersions.newsletter,
+    customerMetaVersion: derivedVersions.customerMeta,
+    usersSnap: getArraySnapshot(currentDb.users),
+    ordersSnap: getArraySnapshot(currentDb.orders),
+    newsletterSnap: getArraySnapshot(currentDb.newsletter),
+    customerMetaRef: metaObj,
+    customerMetaKeyCount: metaKeyCount,
+    list
+  };
+
+  return list.map(c => ({ ...c, tags: c.tags.slice() }));
 }
 
 function createCustomer(actorRole, payload = {}) {
@@ -4032,13 +5271,14 @@ function createCustomer(actorRole, payload = {}) {
 
   const currentDb = loadDb();
   if (!currentDb.customerMeta || typeof currentDb.customerMeta !== 'object') currentDb.customerMeta = {};
-  const existing = getCustomers(actorRole).find(c => (email && c.email === email));
+  const customers = getCustomers(actorRole);
+  const existing = email ? customers.find(c => c.email === email) : null;
   const id = existing?.id || `cust_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
   const tags = Array.isArray(payload.tags)
     ? payload.tags.map(t => t.trim().slice(0, 40)).filter(Boolean).slice(0, 12)
     : [];
 
-  currentDb.customerMeta[id] = {
+  const metaRecord = {
     ...(currentDb.customerMeta[id] || {}),
     id,
     name: name || existing?.name || 'Atelier Patron',
@@ -4051,8 +5291,48 @@ function createCustomer(actorRole, payload = {}) {
     createdAt: existing?.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
-  saveDb();
-  return getCustomers(actorRole).find(c => c.id === id) || currentDb.customerMeta[id];
+  currentDb.customerMeta[id] = metaRecord;
+  bumpDerivedVersion('customerMeta');
+  checkpointDb(['customerMeta']);
+  // Avoid redundant second getCustomers() pass when no phone/email cross-record merge can occur
+  const normPh = normalizeBdPhone(metaRecord.phone);
+  const phoneCollides = normPh.length >= 8 && customers.some(c => c.id !== id && normalizeBdPhone(c.phone) === normPh);
+  if (phoneCollides) {
+    return getCustomers(actorRole).find(c => c.id === id) || metaRecord;
+  }
+  const mergedTags = Array.from(new Set(tags.filter(Boolean)));
+  if (existing) {
+    return {
+      ...existing,
+      id: existing.id,
+      name: metaRecord.name,
+      email: metaRecord.email,
+      phone: metaRecord.phone,
+      city: metaRecord.city,
+      notes: metaRecord.notes,
+      tags: mergedTags,
+      source: existing.source,
+      createdAt: existing.createdAt
+    };
+  }
+  return {
+    id,
+    name: metaRecord.name,
+    email: metaRecord.email,
+    phone: metaRecord.phone,
+    city: metaRecord.city,
+    ordersCount: 0,
+    totalSpent: 0,
+    lastOrderAt: null,
+    subscribed: false,
+    consentedAt: null,
+    notes: metaRecord.notes,
+    tags: mergedTags,
+    source: metaRecord.source,
+    createdAt: metaRecord.createdAt
+  };
+
+
 }
 
 function updateCustomer(actorRole, customerId, payload = {}) {
@@ -4090,7 +5370,9 @@ function updateCustomer(actorRole, customerId, payload = {}) {
   assertNotReservedKey(cleanId, 'Customer ID');
   const currentDb = loadDb();
   if (!currentDb.customerMeta || typeof currentDb.customerMeta !== 'object') currentDb.customerMeta = {};
-  const existing = getCustomers(actorRole).find(c => c.id === cleanId || (c.email && c.email === cleanId.toLowerCase()));
+  const customers = getCustomers(actorRole);
+  const cleanIdLower = cleanId.toLowerCase();
+  const existing = customers.find(c => c.id === cleanId || (c.email && c.email === cleanIdLower));
   if (!existing && !hasOwn(currentDb.customerMeta, cleanId)) {
     const err = new Error('Customer not found');
     err.statusCode = 404;
@@ -4123,8 +5405,62 @@ function updateCustomer(actorRole, customerId, payload = {}) {
   };
 
   currentDb.customerMeta[targetId] = nextMeta;
-  saveDb();
-  return getCustomers(actorRole).find(c => c.id === targetId) || nextMeta;
+  bumpDerivedVersion('customerMeta');
+  checkpointDb(['customerMeta']);
+  if (!existing) return nextMeta;
+  // Avoid redundant second getCustomers() pass unless a field was cleared or may collide/merge with another record
+  const clearedField = (
+    (payload.name !== undefined && !nextMeta.name) ||
+    (payload.email !== undefined && !nextMeta.email) ||
+    (payload.phone !== undefined && !nextMeta.phone) ||
+    (payload.city !== undefined && !nextMeta.city)
+  );
+  const nextEmail = nextMeta.email || '';
+  const emailChanged = payload.email !== undefined && nextEmail !== (existing.email || '');
+  const nextNormPh = normalizeBdPhone(nextMeta.phone);
+  const phoneChanged = payload.phone !== undefined && nextNormPh !== normalizeBdPhone(existing.phone);
+  const hasCollision = (
+    (emailChanged && nextEmail && customers.some(c => c.id !== targetId && c.email === nextEmail)) ||
+    (phoneChanged && nextNormPh.length >= 8 && customers.some(c => c.id !== targetId && normalizeBdPhone(c.phone) === nextNormPh))
+  );
+  if (clearedField || hasCollision) {
+    return getCustomers(actorRole).find(c => c.id === targetId) || nextMeta;
+  }
+  const nextTags = Array.isArray(nextMeta.tags)
+    ? Array.from(new Set(nextMeta.tags.filter(Boolean)))
+    : (existing.tags || []);
+  return {
+    ...existing,
+    ...(nextMeta.name ? { name: nextMeta.name } : {}),
+    ...(nextMeta.email ? { email: nextMeta.email } : {}),
+    ...(nextMeta.phone ? { phone: nextMeta.phone } : {}),
+    ...(nextMeta.city ? { city: nextMeta.city } : {}),
+    notes: nextMeta.notes !== undefined ? nextMeta.notes : (existing.notes || ''),
+    tags: nextTags
+  };
+
+
+}
+
+function cloneAnalyticsResult(entry) {
+  return {
+    range: entry.range,
+    channel: entry.channel,
+    totalRevenue: entry.totalRevenue,
+    revenue: entry.revenue,
+    totalOrders: entry.totalOrders,
+    ordersCount: entry.ordersCount,
+    orderCount: entry.orderCount,
+    averageOrderValue: entry.averageOrderValue,
+    aov: entry.aov,
+    cancelledOrders: entry.cancelledOrders,
+    kpis: { ...entry.kpis },
+    series: entry.series.map(s => ({ ...s })),
+    channels: entry.channels.map(c => ({ ...c })),
+    topProducts: entry.topProducts.map(p => ({ ...p })),
+    weekdayHistogram: entry.weekdayHistogram.slice(),
+    hourHistogram: entry.hourHistogram.slice()
+  };
 }
 
 function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
@@ -4142,6 +5478,33 @@ function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
 
   const currentDb = loadDb();
   const nowMs = Date.now();
+  const utcDay = Math.floor(nowMs / 86400000);
+  const dhakaDay = Math.floor((nowMs + 6 * 60 * 60 * 1000) / 86400000);
+
+  if (
+    !analyticsCacheState ||
+    analyticsCacheState.dbRef !== currentDb ||
+    analyticsCacheState.ordersVersion !== derivedVersions.orders ||
+    !isArraySnapshotValid(analyticsCacheState.ordersSnap, currentDb.orders) ||
+    analyticsCacheState.utcDay !== utcDay ||
+    analyticsCacheState.dhakaDay !== dhakaDay
+  ) {
+    analyticsCache.clear();
+    analyticsCacheState = {
+      dbRef: currentDb,
+      ordersVersion: derivedVersions.orders,
+      ordersSnap: getArraySnapshot(currentDb.orders),
+      utcDay,
+      dhakaDay
+    };
+  }
+
+  const cacheKey = `${normRange}|${normChannel}`;
+  const cached = analyticsCache.get(cacheKey);
+  if (cached) {
+    return cloneAnalyticsResult(cached);
+  }
+
   const cutoffMs = nowMs - daysWindow * 24 * 60 * 60 * 1000;
 
   const windowOrders = (currentDb.orders || []).filter(o => {
@@ -4213,7 +5576,7 @@ function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
   const channels = Array.from(channelsMap.values()).sort((a, b) => b.revenue - a.revenue);
   const topProducts = Array.from(productTotals.values()).sort((a, b) => b.revenue - a.revenue || b.units - a.units).slice(0, 10);
 
-  return {
+  const result = {
     range: normRange,
     channel: normChannel,
     totalRevenue,
@@ -4235,6 +5598,8 @@ function getAnalytics(actorRole, { range = '30D', channel = 'all' } = {}) {
     weekdayHistogram,
     hourHistogram
   };
+  analyticsCache.set(cacheKey, result);
+  return cloneAnalyticsResult(result);
 }
 
 function getSettings(actorRole) {
@@ -4299,7 +5664,7 @@ function updateSettings(actorRole, payload = {}) {
   }
 
   currentDb.settings = next;
-  saveDb();
+  checkpointDb(['settings']);
   return { ...currentDb.settings };
 }
 
@@ -4334,26 +5699,27 @@ if (typeof setInterval !== 'undefined') {
   const sessionCleanupTimer = setInterval(() => {
     try {
       if (!db || !db.sessions) return;
-      const now = Date.now();
-      let changed = false;
-      for (const [token, session] of Object.entries(db.sessions)) {
-        if (session.expiresAt < now) {
-          delete db.sessions[token];
-          changed = true;
-        }
-      }
-      if (changed) saveDb();
+      const changed = evictExpiredAndCapSessions(db.sessions, Date.now(), { force: true });
+      if (changed) checkpointDb(['sessions']);
     } catch (e) {}
   }, 60 * 60 * 1000); // Hourly
   if (sessionCleanupTimer.unref) sessionCleanupTimer.unref();
 }
 
+if (typeof process !== 'undefined' && typeof process.on === 'function') {
+  process.on('exit', closeWalFd);
+}
+
 module.exports = {
   loadDb,
   saveDb,
+  getDbWriteEpoch,
   hashPassword,
+  hashPasswordAsync,
   registerUser,
+  registerUserAsync,
   authenticateUser,
+  authenticateUserAsync,
   createSession,
   getSession,
   deleteSession,

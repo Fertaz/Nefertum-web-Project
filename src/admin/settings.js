@@ -1,47 +1,105 @@
-// Nefertum Admin — Settings (Admin-only, API-backed via /api/admin/settings & /api/admin/staff)
+// Nefertum Admin — Settings (Admin-only, API-backed, paginated staff list, clean unmount)
 // Preserves #set-panel-profile, #set-panel-store, #set-panel-notifications, #set-panel-team.
 const api = () => window.__nefertumAdminApi;
+
+const STAFF_PAGE_SIZE = 25;
+
+const VALID_TABS = new Set(['store', 'profile', 'notifications', 'team']);
 
 let root = null;
 let activeTab = 'store';
 let serverSettings = null;
 let staffList = [];
+let staffPageIdx = 0;
 let currentAuthUser = null;
+let fetchAbort = null;
+let activeView = false;
 let onAuthBound = null;
 
 function isAdmin() {
   return window.__adminAuthenticated && window.__adminRole === 'admin';
 }
 
-async function fetchSettingsData() {
+async function fetchSettingsData(force = false) {
   if (!isAdmin()) return;
+
+  const syncedAt = Number(window.__nefertumStoreSyncedAt || 0);
+  const canReuseCache = !force && syncedAt > 0 && Date.now() - syncedAt < 5000;
+  if (!force && window.__nefertumSyncPromise) {
+    try { await window.__nefertumSyncPromise; } catch (_) {}
+  }
+
+  const A = api();
+  const haveSettings = canReuseCache && A && A.$.settings && Object.keys(A.$.settings).length > 0;
+  const haveStaff = canReuseCache && Array.isArray(window.__nefertumStaff) && window.__nefertumStaff.length > 0;
+  const haveMe = canReuseCache && Boolean(window.__nefertumAuthUser);
+
+  if (haveSettings) serverSettings = { ...A.$.settings };
+  if (haveStaff) staffList = window.__nefertumStaff;
+  if (haveMe) currentAuthUser = window.__nefertumAuthUser;
+
+  if (haveSettings && haveStaff && haveMe) {
+    if (activeView) render();
+    return;
+  }
+
+  if (fetchAbort) {
+    try { fetchAbort.abort(); } catch (_) {}
+  }
+  const ac = new AbortController();
+  fetchAbort = ac;
+
   try {
-    const [setRes, staffRes, meRes] = await Promise.all([
-      fetch('/api/admin/settings'),
-      fetch('/api/admin/staff'),
-      fetch('/api/auth/me')
-    ]);
-    if (setRes.ok) {
-      const sData = await setRes.json();
-      if (sData.settings) {
-        serverSettings = sData.settings;
-        const A = api();
+    const tasks = [];
+    const keys = [];
+    if (!haveSettings) { keys.push('settings'); tasks.push(fetch('/api/admin/settings', { signal: ac.signal })); }
+    if (!haveStaff) { keys.push('staff'); tasks.push(fetch('/api/admin/staff', { signal: ac.signal })); }
+    if (!haveMe) { keys.push('me'); tasks.push(fetch('/api/auth/me', { signal: ac.signal })); }
+
+    const results = await Promise.allSettled(tasks);
+    for (let i = 0; i < results.length; i++) {
+      const r = results[i];
+      if (r.status !== 'fulfilled' || !r.value.ok) continue;
+      const key = keys[i];
+      const data = await r.value.json();
+      if (key === 'settings' && data.settings) {
+        serverSettings = data.settings;
         if (A && A.$) {
           A.$.settings = { ...A.$.settings, ...serverSettings };
           A.notifyStore('settings');
         }
+      } else if (key === 'staff') {
+        staffList = Array.isArray(data.staff) ? data.staff : [];
+        window.__nefertumStaff = staffList;
+      } else if (key === 'me') {
+        currentAuthUser = data.user || null;
+        if (currentAuthUser) window.__nefertumAuthUser = currentAuthUser;
       }
     }
-    if (staffRes.ok) {
-      const stData = await staffRes.json();
-      staffList = Array.isArray(stData.staff) ? stData.staff : [];
+    if (activeView) render();
+  } catch (err) {
+    if (err?.name !== 'AbortError') {
+      // keep existing state
     }
-    if (meRes.ok) {
-      const meData = await meRes.json();
-      currentAuthUser = meData.user || null;
+  } finally {
+    if (fetchAbort === ac) fetchAbort = null;
+  }
+}
+
+function syncActiveTab() {
+  if (!root) return;
+  root.querySelectorAll('[data-stab]').forEach(btn => {
+    const selected = String(btn.dataset.stab === activeTab);
+    if (btn.getAttribute('aria-selected') !== selected) {
+      btn.setAttribute('aria-selected', selected);
     }
-    render();
-  } catch (_) {}
+  });
+  root.querySelectorAll('.set-panel').forEach(panel => {
+    const shouldHide = panel.id !== `set-panel-${activeTab}`;
+    if (panel.hidden !== shouldHide) {
+      panel.hidden = shouldHide;
+    }
+  });
 }
 
 function preserveRoleManager(action) {
@@ -57,10 +115,10 @@ function preserveRoleManager(action) {
 }
 
 function render() {
-  if (!root) return;
+  if (!root || !activeView) return;
   const A = api();
   if (!A) return;
-  const { escapeHtml, iconSvg, toast } = A;
+  const { escapeHtml, formatNum, iconSvg, toast } = A;
 
   if (window.__adminAuthenticated && window.__adminRole === 'worker') {
     root.innerHTML = `<div class="card"><div class="empty">${iconSvg('alert')}<b>Settings Restricted</b><span>Only Administrators can modify storefront settings or staff roles.</span><a class="btn btn--primary" href="#/orders">Go to Orders</a></div></div>`;
@@ -85,6 +143,11 @@ function render() {
   const meName = currentAuthUser?.name || s.name || 'Nefertum Administrator';
   const meEmail = currentAuthUser?.email || contactEmail;
   const meInitials = String(meName).trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'NF';
+
+  const totalStaffPages = Math.max(1, Math.ceil(staffList.length / STAFF_PAGE_SIZE));
+  if (staffPageIdx >= totalStaffPages) staffPageIdx = Math.max(0, totalStaffPages - 1);
+  const staffStart = staffPageIdx * STAFF_PAGE_SIZE;
+  const pageStaff = staffList.slice(staffStart, staffStart + STAFF_PAGE_SIZE);
 
   preserveRoleManager(() => {
     root.innerHTML = `
@@ -218,10 +281,10 @@ function render() {
         <article class="card set-sec">
           <header class="set-sec__head">
             <h2>Active Staff Directory</h2>
-            <p class="card__sub">Synced with /api/admin/staff.</p>
+            <p class="card__sub">Synced with /api/admin/staff (${formatNum(staffList.length)} active).</p>
           </header>
           <div class="set-team">
-            ${staffList.length ? staffList.map(m => `
+            ${pageStaff.length ? pageStaff.map(m => `
               <div class="set-mate">
                 <span class="av" style="--h:${m.role === 'admin' ? 42 : 215}">${escapeHtml(m.initials || 'ST')}</span>
                 <div class="set-mate__who">
@@ -232,16 +295,40 @@ function render() {
               </div>
             `).join('') : '<p class="card__sub">Loading staff directory…</p>'}
           </div>
+          ${staffList.length > STAFF_PAGE_SIZE ? `
+            <div class="toolbar" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <span class="card__sub">Showing ${formatNum(staffStart + 1)}–${formatNum(Math.min(staffList.length, staffStart + pageStaff.length))} of ${formatNum(staffList.length)} staff</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <button type="button" class="btn btn--sm" data-staff-prev ${staffPageIdx <= 0 ? 'disabled' : ''}>Prev</button>
+                <span class="card__sub">Page ${staffPageIdx + 1} / ${totalStaffPages}</span>
+                <button type="button" class="btn btn--sm" data-staff-next ${staffPageIdx >= totalStaffPages - 1 ? 'disabled' : ''}>Next</button>
+              </div>
+            </div>` : ''}
         </article>
       </section>
     `;
   });
 
-  root.querySelectorAll('[data-stab]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeTab = btn.dataset.stab || 'store';
+  root.querySelector('.set-seg')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-stab]');
+    if (!btn) return;
+    const nextTab = btn.dataset.stab || 'store';
+    if (!VALID_TABS.has(nextTab) || nextTab === activeTab) return;
+    activeTab = nextTab;
+    syncActiveTab();
+  });
+
+  root.querySelector('[data-staff-prev]')?.addEventListener('click', () => {
+    if (staffPageIdx > 0) {
+      staffPageIdx -= 1;
       render();
-    });
+    }
+  });
+  root.querySelector('[data-staff-next]')?.addEventListener('click', () => {
+    if (staffPageIdx < totalStaffPages - 1) {
+      staffPageIdx += 1;
+      render();
+    }
   });
 
   root.querySelector('#set-store-form')?.addEventListener('submit', async (e) => {
@@ -300,15 +387,31 @@ export const page = {
   title: 'Settings',
   mount(el) {
     root = el;
-    onAuthBound = () => fetchSettingsData();
+    onAuthBound = () => {
+      if (activeView) fetchSettingsData(false);
+    };
     window.addEventListener('nefertum:admin-auth', onAuthBound);
   },
   enter({ params }) {
-    if (params && params[0] && ['store', 'profile', 'notifications', 'team'].includes(params[0])) {
+    activeView = true;
+    if (params && params[0] && VALID_TABS.has(params[0])) {
       activeTab = params[0];
     }
     render();
-    fetchSettingsData();
+    fetchSettingsData(false);
   },
-  leave() {}
+  leave() {
+    activeView = false;
+    if (fetchAbort) {
+      try { fetchAbort.abort(); } catch (_) {}
+      fetchAbort = null;
+    }
+    const existingMgr = document.getElementById('admin-role-manager');
+    if (existingMgr) {
+      const list = existingMgr.querySelector('#admin-users-list');
+      if (list) list.innerHTML = '';
+      existingMgr.remove();
+    }
+    if (root) root.innerHTML = '';
+  }
 };

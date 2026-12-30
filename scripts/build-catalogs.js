@@ -10,6 +10,7 @@ const {
   roundToNearest
 } = require('../src/data/pricingConfig.js');
 const { deriveStatsFromMetadata } = require('../src/data/fragranceStats.js');
+const { dehydrateCatalogData } = require('../assets/fragranceStats.js');
 const { parseCSV } = require('../src/catalogService.js');
 
 const PRIMARY_CSV_PATH = path.join(__dirname, '..', 'data', 'nefertum_catalog_2026_unified.csv');
@@ -296,7 +297,7 @@ async function buildAllCatalogs() {
     curated: curatedRawList.map(sanitizeItem)
   };
 
-  fs.writeFileSync(path.join(__dirname, '..', 'assets', 'publicCatalog.json'), JSON.stringify(publicCatalog), 'utf8');
+  fs.writeFileSync(path.join(__dirname, '..', 'assets', 'publicCatalog.json'), JSON.stringify(dehydrateCatalogData(publicCatalog)), 'utf8');
 
   console.log('✔ Public sanitized catalog written successfully');
 }

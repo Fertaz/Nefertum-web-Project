@@ -1,4 +1,4 @@
-// Nefertum Admin — Dashboard Overview (API-backed, zero PRNG)
+// Nefertum Admin — Dashboard Overview (API-backed, zero PRNG, deduped commissions)
 const api = () => window.__nefertumAdminApi;
 
 let root = null;
@@ -6,6 +6,8 @@ let range = '30D';
 let analyticsData = null;
 let commissions = [];
 let loading = false;
+let fetchAbort = null;
+let activeView = false;
 let unsubs = [];
 let onAuthBound = null;
 
@@ -13,31 +15,58 @@ function isAdmin() {
   return window.__adminAuthenticated && window.__adminRole === 'admin';
 }
 
-async function fetchDashboardData() {
-  if (!isAdmin() || loading) return;
+async function fetchDashboardData(force = false) {
+  if (!isAdmin()) return;
+  if (loading && !force) return;
+
+  // Reuse boot-synced commissions on initial non-forced load to avoid duplicate /api/commissions
+  let reuseCommissions = false;
+  if (!force) {
+    if (window.__nefertumSyncPromise) {
+      try { await window.__nefertumSyncPromise; } catch (_) {}
+    }
+    const syncedAt = Number(window.__nefertumStoreSyncedAt || 0);
+    if (Array.isArray(window.__nefertumCommissions) && syncedAt > 0 && Date.now() - syncedAt < 5000) {
+      commissions = window.__nefertumCommissions;
+      reuseCommissions = true;
+    }
+  }
+
+  if (fetchAbort) {
+    try { fetchAbort.abort(); } catch (_) {}
+  }
+  const ac = new AbortController();
+  fetchAbort = ac;
   loading = true;
   try {
-    const [anRes, cmRes] = await Promise.all([
-      fetch(`/api/analytics?range=${encodeURIComponent(range)}&channel=all`),
-      fetch('/api/commissions')
-    ]);
-    if (anRes.ok) {
+    const requests = [fetch(`/api/analytics?range=${encodeURIComponent(range)}&channel=all`, { signal: ac.signal })];
+    if (!reuseCommissions) {
+      requests.push(fetch('/api/commissions', { signal: ac.signal }));
+    }
+    const [anRes, cmRes] = await Promise.all(requests);
+    if (anRes && anRes.ok) {
       analyticsData = await anRes.json();
     }
-    if (cmRes.ok) {
+    if (cmRes && cmRes.ok) {
       const cmJson = await cmRes.json();
       commissions = Array.isArray(cmJson.commissions) ? cmJson.commissions : [];
+      window.__nefertumCommissions = commissions;
     }
-  } catch (_) {
-    // Keep last known store values on transient error
+  } catch (err) {
+    if (err?.name !== 'AbortError') {
+      // Keep last known store values on transient error
+    }
   } finally {
-    loading = false;
-    render();
+    if (fetchAbort === ac) {
+      fetchAbort = null;
+      loading = false;
+    }
+    if (activeView) render();
   }
 }
 
 function render() {
-  if (!root) return;
+  if (!root || !activeView) return;
   const A = api();
   if (!A) return;
   const { escapeHtml, formatBDT, formatCompactBDT, formatNum, formatDateTime, iconSvg, statusPill } = A;
@@ -242,31 +271,31 @@ function render() {
       const next = btn.dataset.value || '30D';
       if (next !== range) {
         range = next;
-        fetchDashboardData();
+        fetchDashboardData(true);
       }
     });
   });
 
   root.querySelector('[data-db-refresh]')?.addEventListener('click', () => {
     window.syncNefertumStore?.();
-    fetchDashboardData();
+    fetchDashboardData(true);
   });
 
-  root.querySelectorAll('tr[data-href]').forEach(tr => {
-    const navigateOrder = () => {
-      location.hash = tr.dataset.href;
-    };
-    tr.addEventListener('click', navigateOrder);
-    tr.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        navigateOrder();
-      }
-    });
+  const tbody = root.querySelector('.db-heatc tbody');
+  tbody?.addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-href]');
+    if (tr) location.hash = tr.dataset.href;
+  });
+  tbody?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const tr = e.target.closest('tr[data-href]');
+    if (!tr) return;
+    e.preventDefault();
+    location.hash = tr.dataset.href;
   });
 
-  if (prevFocusHref) {
-    const matchRow = Array.from(root.querySelectorAll('tr[data-href]')).find(node => node.dataset.href === prevFocusHref);
+  if (prevFocusHref && tbody) {
+    const matchRow = Array.from(tbody.querySelectorAll('tr[data-href]')).find(node => node.dataset.href === prevFocusHref);
     matchRow?.focus?.();
   }
 }
@@ -277,15 +306,34 @@ export const page = {
     root = el;
     const A = api();
     if (A) {
-      unsubs.push(A.subscribeStore('orders', render));
-      unsubs.push(A.subscribeStore('products', render));
+      unsubs.push(A.subscribeStore('orders', () => {
+        if (activeView) render();
+      }));
+      unsubs.push(A.subscribeStore('products', () => {
+        if (activeView) render();
+      }));
+      unsubs.push(A.subscribeStore('boards', () => {
+        if (Array.isArray(window.__nefertumCommissions)) commissions = window.__nefertumCommissions;
+        if (activeView) render();
+      }));
     }
-    onAuthBound = () => fetchDashboardData();
+    onAuthBound = () => {
+      if (activeView) fetchDashboardData(false);
+    };
     window.addEventListener('nefertum:admin-auth', onAuthBound);
   },
   enter() {
+    activeView = true;
     render();
-    fetchDashboardData();
+    fetchDashboardData(false);
   },
-  leave() {}
+  leave() {
+    activeView = false;
+    if (fetchAbort) {
+      try { fetchAbort.abort(); } catch (_) {}
+      fetchAbort = null;
+      loading = false;
+    }
+    if (root) root.innerHTML = '';
+  }
 };

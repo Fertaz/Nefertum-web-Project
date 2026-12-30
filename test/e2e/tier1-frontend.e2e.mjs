@@ -238,7 +238,6 @@ describe('Tier 1 Frontend — Storefront, Islands, Search, Editorial, Ritual & C
     const requiredAssets = [
       '/assets/rubber-segments.bundle.js',
       '/assets/rubber-segments.bundle.css',
-      '/assets/firebase-client.bundle.js',
       '/assets/favicon.svg',
       '/src/assets/images/nefertum_hero_sanctuary_1795070136056.jpg'
     ];
@@ -248,6 +247,15 @@ describe('Tier 1 Frontend — Storefront, Islands, Search, Editorial, Ritual & C
         `index.html must reference ${reqAsset}`
       );
     }
+
+    // Firebase client bundle is lazy-loaded on demand; ensure it is not an eager script tag and still serves 200 OK
+    assert.equal(
+      refs.some(r => r.url.replace(/^\./, '') === '/assets/firebase-client.bundle.js'),
+      false,
+      'firebase-client.bundle.js must be lazy-loaded rather than an eager <script> tag on /'
+    );
+    const fbAssetRes = await httpRequest(server.baseUrl, 'GET', '/assets/firebase-client.bundle.js');
+    assert.equal(fbAssetRes.status, 200, `Lazy asset /assets/firebase-client.bundle.js returned ${fbAssetRes.status}, expected 200`);
 
     const uniquePaths = [...new Set(refs.map(r => (r.url.startsWith('./') ? r.url.slice(1) : r.url)))];
     for (const assetPath of uniquePaths) {

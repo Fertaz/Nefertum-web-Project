@@ -9,8 +9,206 @@ let viewMode = 'table';
 let pageIdx = 0;
 const PAGE_SIZE = 24;
 let apiProducts = [];
+let productById = new Map();
+const searchKeyCache = new WeakMap();
 let unsubs = [];
 let onAuthBound = null;
+let suppressStoreRender = false;
+let searchDebounceTimer = null;
+const SEARCH_DEBOUNCE_MS = 150;
+let shellRoot = null;
+let lastIsAdmin = null;
+let kpisDirty = true;
+let cachedKpis = { total: 0, totalUnits: 0, lowCount: 0, outCount: 0 };
+
+function rebuildProductIndex() {
+  productById = new Map();
+  for (let i = 0; i < apiProducts.length; i++) {
+    const p = apiProducts[i];
+    if (!p) continue;
+    if (p.id != null) {
+      productById.set(p.id, p);
+      const lowId = String(p.id).toLowerCase();
+      if (!productById.has(lowId)) productById.set(lowId, p);
+    }
+    if (p.sku != null && p.sku !== p.id) {
+      if (!productById.has(p.sku)) productById.set(p.sku, p);
+      const lowSku = String(p.sku).toLowerCase();
+      if (!productById.has(lowSku)) productById.set(lowSku, p);
+    }
+  }
+}
+
+function findProductIndex(idOrSku) {
+  if (idOrSku == null || idOrSku === '') return -1;
+  const raw = String(idOrSku);
+  const lower = raw.toLowerCase();
+  for (let i = 0; i < apiProducts.length; i++) {
+    const p = apiProducts[i];
+    if (p && (p.id === raw || p.sku === raw)) return i;
+  }
+  for (let i = 0; i < apiProducts.length; i++) {
+    const p = apiProducts[i];
+    if (
+      p && (
+        (p.id != null && String(p.id).toLowerCase() === lower) ||
+        (p.sku != null && String(p.sku).toLowerCase() === lower)
+      )
+    ) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function getSearchKey(p) {
+  let key = searchKeyCache.get(p);
+  if (key === undefined) {
+    key = `${p.id} ${p.sku} ${p.name} ${p.brand} ${p.category}`.toLowerCase();
+    searchKeyCache.set(p, key);
+  }
+  return key;
+}
+
+function mergeMappedProduct(existing, incoming) {
+  const next = { ...existing };
+  if (incoming.id !== undefined) next.id = incoming.id;
+  if (incoming.sku !== undefined) next.sku = incoming.sku || incoming.id || next.sku;
+  if (incoming.name !== undefined || incoming.rawName !== undefined) {
+    next.name = incoming.name || incoming.rawName || next.name;
+  }
+  if (incoming.brand !== undefined) next.brand = incoming.brand || next.brand;
+  if (incoming.range !== undefined) {
+    next.range = incoming.range || next.range;
+    next.hue = next.range === 'atelier' ? 45 : (next.range === 'expressions' ? 215 : 165);
+  }
+  if (incoming.category !== undefined) next.category = incoming.category || next.category;
+  if (incoming.sellPriceBdt !== undefined || incoming.price !== undefined || incoming.startingPrice !== undefined) {
+    const nextPrice = Number(incoming.sellPriceBdt ?? incoming.price ?? incoming.startingPrice ?? next.price);
+    if (Number.isFinite(nextPrice)) next.price = nextPrice;
+  }
+  if (incoming.startingPrice !== undefined || incoming.sellPriceBdt !== undefined || incoming.price !== undefined) {
+    const nextStart = Number(incoming.startingPrice ?? incoming.sellPriceBdt ?? incoming.price ?? next.startingPrice);
+    if (Number.isFinite(nextStart)) next.startingPrice = nextStart;
+  }
+  if (incoming.stock !== undefined && incoming.stock !== null && Number.isFinite(Number(incoming.stock))) {
+    next.stock = Number(incoming.stock);
+  }
+  if (incoming.reorderAt !== undefined && incoming.reorderAt !== null && Number.isFinite(Number(incoming.reorderAt))) {
+    next.reorderAt = Number(incoming.reorderAt);
+  }
+  if (incoming.sold30 !== undefined && incoming.sold30 !== null && Number.isFinite(Number(incoming.sold30))) {
+    next.sold30 = Number(incoming.sold30);
+  }
+  if (incoming.reviews !== undefined && incoming.reviews !== null && Number.isFinite(Number(incoming.reviews))) {
+    next.reviews = Number(incoming.reviews);
+  }
+  if (incoming.rating !== undefined && incoming.rating !== null && Number.isFinite(Number(incoming.rating))) {
+    next.rating = Number(incoming.rating);
+  }
+  if (incoming.concentration !== undefined) next.concentration = incoming.concentration || next.concentration;
+  if (incoming.size !== undefined || incoming.bottleSizeMl !== undefined) {
+    next.size = incoming.size || (incoming.bottleSizeMl ? `${incoming.bottleSizeMl}ml` : next.size);
+  }
+  if (incoming.description !== undefined || incoming.desc !== undefined) {
+    next.description = incoming.description ?? incoming.desc ?? next.description;
+  }
+  if (incoming.status !== undefined) next.status = incoming.status || next.status;
+  return next;
+}
+
+function syncStoreProducts() {
+  const A = api();
+  if (A && A.$) {
+    A.$.products = apiProducts;
+    suppressStoreRender = true;
+    try {
+      A.notifyStore('products');
+    } finally {
+      suppressStoreRender = false;
+    }
+  }
+}
+
+function commitProductsPatch(nextList) {
+  apiProducts = nextList;
+  kpisDirty = true;
+  rebuildProductIndex();
+  syncStoreProducts();
+  render();
+}
+
+function patchStockInMemory(prodRef, out) {
+  if (!out || out.stock === undefined || out.stock === null) return false;
+  const nextStock = Number(out.stock);
+  if (!Number.isFinite(nextStock) || apiProducts.length === 0) return false;
+  let idx = findProductIndex(out.id);
+  if (idx < 0 && prodRef) idx = findProductIndex(prodRef.id);
+  if (idx < 0 && prodRef) idx = findProductIndex(prodRef.sku);
+  if (idx < 0) return false;
+  const nextList = apiProducts.slice();
+  const nextProd = { ...nextList[idx], stock: nextStock };
+  nextList[idx] = nextProd;
+  if (prodRef) prodRef.stock = nextStock;
+  commitProductsPatch(nextList);
+  return true;
+}
+
+function patchCreatedProductInMemory(out) {
+  if (!out || !out.product || !out.product.id || apiProducts.length === 0) return false;
+  const mapped = mapProduct(out.product);
+  if (mapped.status === 'archived') return false;
+  let idx = findProductIndex(mapped.id);
+  if (idx < 0 && mapped.sku) idx = findProductIndex(mapped.sku);
+  const nextList = apiProducts.slice();
+  if (idx >= 0) nextList[idx] = mapped;
+  else nextList.push(mapped);
+  commitProductsPatch(nextList);
+  return true;
+}
+
+function patchUpdatedProductInMemory(prodRef, out) {
+  if (!out || !out.product || (!out.product.id && !out.product.sku) || apiProducts.length === 0) return false;
+  let idx = findProductIndex(out.product.id);
+  if (idx < 0 && out.product.sku) idx = findProductIndex(out.product.sku);
+  if (idx < 0 && prodRef) idx = findProductIndex(prodRef.id);
+  if (idx < 0 && prodRef) idx = findProductIndex(prodRef.sku);
+  if (idx < 0) return false;
+  if (out.product.status === 'archived') {
+    const nextList = apiProducts.slice();
+    nextList.splice(idx, 1);
+    commitProductsPatch(nextList);
+    return true;
+  }
+  const merged = mergeMappedProduct(apiProducts[idx], out.product);
+  if (prodRef) Object.assign(prodRef, merged);
+  const nextList = apiProducts.slice();
+  nextList[idx] = merged;
+  commitProductsPatch(nextList);
+  return true;
+}
+
+function patchArchivedProductInMemory(prodRef, out) {
+  if (!out || !out.product || out.product.status !== 'archived' || (!out.product.id && !out.product.sku)) {
+    return false;
+  }
+  if (apiProducts.length === 0) return false;
+  const keys = new Set(
+    [out.product.id, out.product.sku, prodRef?.id, prodRef?.sku]
+      .filter(v => v != null && v !== '')
+      .map(v => String(v).toLowerCase())
+  );
+  if (!keys.size) return false;
+  const nextList = apiProducts.filter(p => {
+    if (!p) return false;
+    const idLow = p.id != null ? String(p.id).toLowerCase() : '';
+    const skuLow = p.sku != null ? String(p.sku).toLowerCase() : '';
+    return !keys.has(idLow) && !keys.has(skuLow);
+  });
+  if (nextList.length === apiProducts.length) return false;
+  commitProductsPatch(nextList);
+  return true;
+}
 
 function mapProduct(p) {
   return {
@@ -38,16 +236,14 @@ function mapProduct(p) {
 async function fetchProducts() {
   if (!window.__adminAuthenticated) return;
   try {
-    const res = await fetch('/api/products');
+    const res = await fetch('/api/products?slim=1');
     if (!res.ok) return;
     const data = await res.json();
     if (Array.isArray(data.products)) {
       apiProducts = data.products.map(mapProduct);
-      const A = api();
-      if (A && A.$) {
-        A.$.products = apiProducts;
-        A.notifyStore('products');
-      }
+      kpisDirty = true;
+      rebuildProductIndex();
+      syncStoreProducts();
       render();
     }
   } catch (_) {}
@@ -138,9 +334,11 @@ function openAddProductModal() {
         errEl.hidden = false;
         return;
       }
-      toast(`Created SKU ${payload.id}.`, { ico: 'check' });
+      toast(`Created SKU ${out?.product?.id || payload.id}.`, { ico: 'check' });
       modal.close();
-      await fetchProducts();
+      if (!patchCreatedProductInMemory(out)) {
+        await fetchProducts();
+      }
     } catch (_) {
       errEl.textContent = 'Network error creating SKU.';
       errEl.hidden = false;
@@ -258,8 +456,11 @@ function openProductSheet(prod) {
       return;
     }
     sheet.el.querySelector('#prd-sh-stock-val').textContent = formatNum(out.stock);
+    stockInput.value = String(out.stock);
     toast(`Stock for ${prod.sku} set to ${out.stock}.`, { ico: 'check' });
-    await fetchProducts();
+    if (!patchStockInMemory(prod, out)) {
+      await fetchProducts();
+    }
   });
 
   sheet.el.querySelector('#prd-edit-form')?.addEventListener('submit', async (e) => {
@@ -285,138 +486,114 @@ function openProductSheet(prod) {
     }
     toast(`Updated ${prod.sku}.`, { ico: 'check' });
     sheet.close();
-    await fetchProducts();
+    if (!patchUpdatedProductInMemory(prod, out)) {
+      await fetchProducts();
+    }
   });
 
   sheet.el.querySelector('#prd-archive-btn')?.addEventListener('click', async () => {
     const confirmed = await confirmDialog('Archive SKU?', `Archive ${prod.name} (${prod.sku})? It will no longer appear in active catalog or checkout.`, 'Archive', true);
     if (!confirmed) return;
     const res = await fetch(`/api/products/${encodeURIComponent(prod.id)}`, { method: 'DELETE' });
+    const out = await res.json().catch(() => ({}));
     if (res.ok) {
       toast(`Archived ${prod.sku}.`, { ico: 'check' });
       sheet.close();
-      await fetchProducts();
+      if (!patchArchivedProductInMemory(prod, out)) {
+        await fetchProducts();
+      }
     } else {
-      const out = await res.json().catch(() => ({}));
       toast(out.error || 'Failed to archive product', { ico: 'alert' });
     }
   });
 }
 
-function render() {
-  if (!root) return;
-  const A = api();
-  if (!A) return;
-  const { escapeHtml, formatBDT, formatNum, iconSvg, pillHtml, emptyState, getStockState, thumb } = A;
+function computeKpis(products) {
+  if (!kpisDirty && cachedKpis.total === products.length) return cachedKpis;
+  let lowCount = 0;
+  let outCount = 0;
+  let totalUnits = 0;
+  for (let i = 0; i < products.length; i++) {
+    const p = products[i];
+    const st = Number(p.stock) || 0;
+    if (st > 0) {
+      totalUnits += st;
+      if (st <= p.reorderAt) lowCount++;
+    } else {
+      outCount++;
+    }
+  }
+  cachedKpis = { total: products.length, totalUnits, lowCount, outCount };
+  kpisDirty = false;
+  return cachedKpis;
+}
 
-  const prevFocusPid = root.contains(document.activeElement)
-    ? document.activeElement.closest?.('[data-pid]')?.dataset?.pid || ''
-    : '';
-  const prevWasGridCard = Boolean(root.contains(document.activeElement) && document.activeElement.classList?.contains('prd-card__in'));
-  const products = getProductsList();
+function updateKpis(products, A) {
+  const kpis = computeKpis(products);
+  const { formatNum } = A;
+  const setStat = (key, val) => {
+    const el = root.querySelector(`[data-prd-stat="${key}"]`);
+    if (el) {
+      const txt = formatNum(val);
+      if (el.textContent !== txt) el.textContent = txt;
+    }
+  };
+  setStat('total', kpis.total);
+  setStat('units', kpis.totalUnits);
+  setStat('low', kpis.lowCount);
+  setStat('out', kpis.outCount);
+}
+
+function syncAdminAddButton(A) {
   const isAdmin = window.__adminRole === 'admin';
-  const lowCount = products.filter(p => p.stock > 0 && p.stock <= p.reorderAt).length;
-  const outCount = products.filter(p => p.stock <= 0).length;
-  const totalUnits = products.reduce((s, p) => s + Math.max(0, Number(p.stock) || 0), 0);
+  if (lastIsAdmin === isAdmin) return;
+  lastIsAdmin = isAdmin;
+  const slot = root.querySelector('[data-prd-add-slot]');
+  if (!slot) return;
+  slot.innerHTML = isAdmin
+    ? `<button class="btn btn--sm btn--primary" type="button" data-prd-add>${A.iconSvg('plus')}Add Product</button>`
+    : '';
+}
 
-  const q = query.trim().toLowerCase();
-  let filtered = products.filter(p => {
-    if (rangeFilter === 'low' && !(p.stock > 0 && p.stock <= p.reorderAt)) return false;
-    else if (rangeFilter === 'out' && p.stock > 0) return false;
-    else if (['curated', 'expressions', 'atelier'].includes(rangeFilter) && p.range !== rangeFilter) return false;
-    if (!q) return true;
-    return `${p.id} ${p.sku} ${p.name} ${p.brand} ${p.category}`.toLowerCase().includes(q);
-  });
+function openProductById(pid) {
+  if (!pid) return;
+  const prod = productById.get(pid) || productById.get(String(pid).toLowerCase()) || getProductsList().find(p => p.id === pid);
+  if (prod) openProductSheet(prod);
+}
 
-  if (sortBy === 'stock-asc') filtered = [...filtered].sort((a, b) => a.stock - b.stock);
-  else if (sortBy === 'price-asc') filtered = [...filtered].sort((a, b) => a.price - b.price);
-  else if (sortBy === 'price-desc') filtered = [...filtered].sort((a, b) => b.price - a.price);
-  else if (sortBy === 'name') filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+function cancelSearchDebounce() {
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = null;
+  }
+}
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  if (pageIdx >= totalPages) pageIdx = 0;
-  const pageItems = filtered.slice(pageIdx * PAGE_SIZE, (pageIdx + 1) * PAGE_SIZE);
-
-  const bodyHtml = !pageItems.length
-    ? emptyState('No matching fragrances', 'Try clearing filters or searching another SKU.', 'box')
-    : viewMode === 'grid'
-      ? `<div class="prd-grid">${pageItems.map(p => {
-          const st = getStockState(p);
-          const pill = st === 'out' ? pillHtml('Out of stock', 'coral') : st === 'low' ? pillHtml('Low stock', 'amber') : pillHtml('In stock', 'mint');
-          const pct = Math.min(100, Math.round((p.stock / Math.max(1, p.reorderAt * 4)) * 100));
-          return `<article class="prd-card" data-pid="${escapeHtml(p.id)}">
-            <div class="prd-card__in" role="button" tabindex="0" aria-label="Edit ${escapeHtml(p.name)} (${escapeHtml(p.sku)})">
-              <div class="prd-card__top">
-                ${thumb(p.name, p.hue, 44)}
-                <div class="prd-card__pills">${pill}</div>
-              </div>
-              <div class="prd-card__name">
-                <b>${escapeHtml(p.name)}</b>
-                <span class="mono">${escapeHtml(p.sku)} · ${escapeHtml(p.category)}</span>
-              </div>
-              <div class="prd-card__price">
-                <b>${formatBDT(p.price)}</b>
-                <span>${escapeHtml(p.size)}</span>
-              </div>
-              <div class="prd-card__stock">
-                <div class="prd-card__stockrow"><span>Stock</span><b>${formatNum(p.stock)}</b></div>
-                <div class="meter prd-meter" data-state="${st}"><div class="meter__fill" style="width:${pct}%"></div></div>
-              </div>
-              <div class="prd-card__foot">
-                <span>30d sold: <b>${formatNum(p.sold30)}</b></span>
-                <span class="prd-rating">${iconSvg('star')}<b>${p.rating ? p.rating.toFixed(1) : '—'}</b> <small>(${formatNum(p.reviews)})</small></span>
-              </div>
-            </div>
-          </article>`;
-        }).join('')}</div>`
-      : `<div class="card prd-tablecard"><div class="table-wrap"><table class="table prd-table">
-          <thead>
-            <tr>
-              <th>Fragrance &amp; SKU</th>
-              <th>Range</th>
-              <th class="num">Price (৳)</th>
-              <th class="num">Stock</th>
-              <th class="num">30d Sold</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${pageItems.map(p => {
-              const st = getStockState(p);
-              const pill = st === 'out' ? pillHtml('Out', 'coral') : st === 'low' ? pillHtml('Low', 'amber') : pillHtml('In stock', 'mint');
-              const pct = Math.min(100, Math.round((p.stock / Math.max(1, p.reorderAt * 4)) * 100));
-              return `<tr data-pid="${escapeHtml(p.id)}" role="button" tabindex="0" aria-label="Edit ${escapeHtml(p.name)} (${escapeHtml(p.sku)})">
-                <td><div class="cell-main">${thumb(p.name, p.hue, 36)}<div><b>${escapeHtml(p.name)}</b><small class="mono">${escapeHtml(p.sku)} · ${escapeHtml(p.brand)}</small></div></div></td>
-                <td>${escapeHtml(p.category)}</td>
-                <td class="num"><b>${formatBDT(p.price)}</b></td>
-                <td class="num"><div class="prd-tstock"><b>${formatNum(p.stock)}</b><div class="meter prd-meter prd-meter--sm" data-state="${st}"><div class="meter__fill" style="width:${pct}%"></div></div></div></td>
-                <td class="num">${formatNum(p.sold30)}</td>
-                <td><div class="prd-tpills">${pill}</div></td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table></div></div>`;
+function ensureShell(A) {
+  if (shellRoot === root && root.querySelector('[data-prd-results]')) return;
+  shellRoot = root;
+  lastIsAdmin = null;
+  const { escapeHtml, iconSvg } = A;
 
   root.innerHTML = `
     <div class="statbar">
       <article class="card prd-stat">
         <div class="stat__label">Active SKUs</div>
-        <div class="stat__val">${formatNum(products.length)}</div>
+        <div class="stat__val" data-prd-stat="total">0</div>
         <div class="stat__meta">Synced with /api/products</div>
       </article>
       <article class="card prd-stat">
         <div class="stat__label">Total Stock Units</div>
-        <div class="stat__val">${formatNum(totalUnits)}</div>
+        <div class="stat__val" data-prd-stat="units">0</div>
         <div class="stat__meta">Persistent vault inventory</div>
       </article>
       <article class="card prd-stat">
         <div class="stat__label">Low Stock</div>
-        <div class="stat__val">${formatNum(lowCount)}</div>
+        <div class="stat__val" data-prd-stat="low">0</div>
         <div class="stat__meta">At or below reorder threshold</div>
       </article>
       <article class="card prd-stat">
         <div class="stat__label">Out of Stock</div>
-        <div class="stat__val">${formatNum(outCount)}</div>
+        <div class="stat__val" data-prd-stat="out">0</div>
         <div class="stat__meta">Requires replenishment</div>
       </article>
     </div>
@@ -427,22 +604,22 @@ function render() {
           ${iconSvg('search')}
           <input class="input" type="search" value="${escapeHtml(query)}" placeholder="Search fragrance, SKU, brand…" data-q aria-label="Search products" />
         </div>
-        <span class="prd-count card__sub">${formatNum(filtered.length)} of ${formatNum(products.length)} SKUs</span>
+        <span class="prd-count card__sub" data-prd-count></span>
         <div class="toolbar__end">
           <div class="prd-sort">
             <select class="select" data-prd-sort aria-label="Sort products">
-              <option value="default" ${sortBy === 'default' ? 'selected' : ''}>Default order</option>
-              <option value="stock-asc" ${sortBy === 'stock-asc' ? 'selected' : ''}>Stock: Low to High</option>
-              <option value="price-asc" ${sortBy === 'price-asc' ? 'selected' : ''}>Price: Low to High</option>
-              <option value="price-desc" ${sortBy === 'price-desc' ? 'selected' : ''}>Price: High to Low</option>
-              <option value="name" ${sortBy === 'name' ? 'selected' : ''}>Name A–Z</option>
+              <option value="default">Default order</option>
+              <option value="stock-asc">Stock: Low to High</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name">Name A–Z</option>
             </select>
           </div>
           <div class="seg prd-view" role="group" aria-label="Layout">
             <button type="button" data-view-mode="table" aria-pressed="${viewMode === 'table'}">Table</button>
             <button type="button" data-view-mode="grid" aria-pressed="${viewMode === 'grid'}">Grid</button>
           </div>
-          ${isAdmin ? `<button class="btn btn--sm btn--primary" type="button" data-prd-add>${iconSvg('plus')}Add Product</button>` : ''}
+          <span data-prd-add-slot style="display:contents"></span>
         </div>
       </div>
 
@@ -458,39 +635,59 @@ function render() {
           ].map(([k, lbl]) => `<button type="button" class="chip" data-rf="${k}" aria-pressed="${rangeFilter === k}">${lbl}</button>`).join('')}
         </div>
         <div class="toolbar__end" style="gap:6px">
-          <button type="button" class="btn btn--sm" data-page-prev ${pageIdx <= 0 ? 'disabled' : ''}>Prev</button>
-          <span class="card__sub">Page ${pageIdx + 1} / ${totalPages}</span>
-          <button type="button" class="btn btn--sm" data-page-next ${pageIdx >= totalPages - 1 ? 'disabled' : ''}>Next</button>
+          <button type="button" class="btn btn--sm" data-page-prev>Prev</button>
+          <span class="card__sub" data-page-info>Page 1 / 1</span>
+          <button type="button" class="btn btn--sm" data-page-next>Next</button>
         </div>
       </div>
     </div>
 
-    ${bodyHtml}
+    <div data-prd-results></div>
   `;
 
   const qInput = root.querySelector('[data-q]');
   qInput?.addEventListener('input', () => {
     query = qInput.value;
     pageIdx = 0;
-    const pos = qInput.selectionStart;
-    render();
-    const nextQ = root.querySelector('[data-q]');
-    if (nextQ) {
-      nextQ.focus();
-      if (pos != null) nextQ.setSelectionRange(pos, pos);
+    cancelSearchDebounce();
+    if (query.trim() === '') {
+      renderResults();
+    } else {
+      searchDebounceTimer = setTimeout(() => {
+        searchDebounceTimer = null;
+        renderResults();
+      }, SEARCH_DEBOUNCE_MS);
+    }
+  });
+  qInput?.addEventListener('search', () => {
+    if (qInput.value !== query || qInput.value.trim() === '') {
+      query = qInput.value;
+      pageIdx = 0;
+      cancelSearchDebounce();
+      renderResults();
+    }
+  });
+  qInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      query = qInput.value;
+      pageIdx = 0;
+      cancelSearchDebounce();
+      renderResults();
     }
   });
 
   root.querySelector('[data-prd-sort]')?.addEventListener('change', (e) => {
     sortBy = e.target.value;
     pageIdx = 0;
-    render();
+    cancelSearchDebounce();
+    renderResults();
   });
 
   root.querySelectorAll('[data-view-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
       viewMode = btn.dataset.viewMode || 'table';
-      render();
+      cancelSearchDebounce();
+      renderResults();
     });
   });
 
@@ -498,45 +695,216 @@ function render() {
     btn.addEventListener('click', () => {
       rangeFilter = btn.dataset.rf || 'all';
       pageIdx = 0;
-      render();
+      cancelSearchDebounce();
+      renderResults();
     });
   });
 
   root.querySelector('[data-page-prev]')?.addEventListener('click', () => {
     if (pageIdx > 0) {
       pageIdx -= 1;
-      render();
+      cancelSearchDebounce();
+      renderResults();
     }
   });
   root.querySelector('[data-page-next]')?.addEventListener('click', () => {
-    if (pageIdx < totalPages - 1) {
-      pageIdx += 1;
-      render();
+    pageIdx += 1;
+    cancelSearchDebounce();
+    renderResults();
+  });
+
+  root.querySelector('[data-prd-add-slot]')?.addEventListener('click', (e) => {
+    if (e.target.closest?.('[data-prd-add]')) openAddProductModal();
+  });
+
+  const resultsEl = root.querySelector('[data-prd-results]');
+  resultsEl?.addEventListener('click', (e) => {
+    const el = e.target.closest?.('[data-pid]');
+    if (el) openProductById(el.dataset.pid);
+  });
+  resultsEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const el = e.target.closest?.('[data-pid]');
+      if (el) {
+        e.preventDefault();
+        openProductById(el.dataset.pid);
+      }
     }
   });
+}
 
-  root.querySelector('[data-prd-add]')?.addEventListener('click', openAddProductModal);
+function buildRowsHtml(pageItems, A) {
+  const { escapeHtml, formatBDT, formatNum, pillHtml, getStockState, thumb } = A;
+  return pageItems.map(p => {
+    const st = getStockState(p);
+    const pill = st === 'out' ? pillHtml('Out', 'coral') : st === 'low' ? pillHtml('Low', 'amber') : pillHtml('In stock', 'mint');
+    const pct = Math.min(100, Math.round((p.stock / Math.max(1, p.reorderAt * 4)) * 100));
+    return `<tr data-pid="${escapeHtml(p.id)}" role="button" tabindex="0" aria-label="Edit ${escapeHtml(p.name)} (${escapeHtml(p.sku)})">
+      <td><div class="cell-main">${thumb(p.name, p.hue, 36)}<div><b>${escapeHtml(p.name)}</b><small class="mono">${escapeHtml(p.sku)} · ${escapeHtml(p.brand)}</small></div></div></td>
+      <td>${escapeHtml(p.category)}</td>
+      <td class="num"><b>${formatBDT(p.price)}</b></td>
+      <td class="num"><div class="prd-tstock"><b>${formatNum(p.stock)}</b><div class="meter prd-meter prd-meter--sm" data-state="${st}"><div class="meter__fill" style="width:${pct}%"></div></div></div></td>
+      <td class="num">${formatNum(p.sold30)}</td>
+      <td><div class="prd-tpills">${pill}</div></td>
+    </tr>`;
+  }).join('');
+}
 
-  root.querySelectorAll('[data-pid]').forEach(el => {
-    const openProd = () => {
-      const prod = products.find(p => p.id === el.dataset.pid);
-      if (prod) openProductSheet(prod);
-    };
-    el.addEventListener('click', openProd);
-    const keyTarget = el.querySelector('.prd-card__in') || el;
-    keyTarget.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openProd();
-      }
-    });
+function buildCardsHtml(pageItems, A) {
+  const { escapeHtml, formatBDT, formatNum, iconSvg, pillHtml, getStockState, thumb } = A;
+  return pageItems.map(p => {
+    const st = getStockState(p);
+    const pill = st === 'out' ? pillHtml('Out of stock', 'coral') : st === 'low' ? pillHtml('Low stock', 'amber') : pillHtml('In stock', 'mint');
+    const pct = Math.min(100, Math.round((p.stock / Math.max(1, p.reorderAt * 4)) * 100));
+    return `<article class="prd-card" data-pid="${escapeHtml(p.id)}">
+      <div class="prd-card__in" role="button" tabindex="0" aria-label="Edit ${escapeHtml(p.name)} (${escapeHtml(p.sku)})">
+        <div class="prd-card__top">
+          ${thumb(p.name, p.hue, 44)}
+          <div class="prd-card__pills">${pill}</div>
+        </div>
+        <div class="prd-card__name">
+          <b>${escapeHtml(p.name)}</b>
+          <span class="mono">${escapeHtml(p.sku)} · ${escapeHtml(p.category)}</span>
+        </div>
+        <div class="prd-card__price">
+          <b>${formatBDT(p.price)}</b>
+          <span>${escapeHtml(p.size)}</span>
+        </div>
+        <div class="prd-card__stock">
+          <div class="prd-card__stockrow"><span>Stock</span><b>${formatNum(p.stock)}</b></div>
+          <div class="meter prd-meter" data-state="${st}"><div class="meter__fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="prd-card__foot">
+          <span>30d sold: <b>${formatNum(p.sold30)}</b></span>
+          <span class="prd-rating">${iconSvg('star')}<b>${p.rating ? p.rating.toFixed(1) : '—'}</b> <small>(${formatNum(p.reviews)})</small></span>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function renderResults() {
+  if (!root) return;
+  const A = api();
+  if (!A) return;
+  ensureShell(A);
+  const { formatNum, emptyState } = A;
+  const resultsEl = root.querySelector('[data-prd-results]');
+  if (!resultsEl) return;
+
+  const activeEl = document.activeElement;
+  const focusInResults = resultsEl.contains(activeEl);
+  const prevFocusPid = focusInResults
+    ? activeEl.closest?.('[data-pid]')?.dataset?.pid || ''
+    : '';
+  const prevWasGridCard = Boolean(focusInResults && activeEl.classList?.contains('prd-card__in'));
+
+  const products = getProductsList();
+  const q = query.trim().toLowerCase();
+  const isRange = rangeFilter === 'curated' || rangeFilter === 'expressions' || rangeFilter === 'atelier';
+  let filtered = [];
+  for (let i = 0; i < products.length; i++) {
+    const p = products[i];
+    if (rangeFilter === 'low' && !(p.stock > 0 && p.stock <= p.reorderAt)) continue;
+    if (rangeFilter === 'out' && p.stock > 0) continue;
+    if (isRange && p.range !== rangeFilter) continue;
+    if (q && !getSearchKey(p).includes(q)) continue;
+    filtered.push(p);
+  }
+
+  if (sortBy === 'stock-asc') filtered.sort((a, b) => a.stock - b.stock);
+  else if (sortBy === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+  else if (sortBy === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+  else if (sortBy === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (pageIdx >= totalPages) pageIdx = 0;
+  const pageItems = filtered.slice(pageIdx * PAGE_SIZE, (pageIdx + 1) * PAGE_SIZE);
+
+  const countEl = root.querySelector('[data-prd-count]');
+  if (countEl) {
+    const countTxt = `${formatNum(filtered.length)} of ${formatNum(products.length)} SKUs`;
+    if (countEl.textContent !== countTxt) countEl.textContent = countTxt;
+  }
+  const sortEl = root.querySelector('[data-prd-sort]');
+  if (sortEl && sortEl.value !== sortBy) sortEl.value = sortBy;
+  root.querySelectorAll('[data-view-mode]').forEach(btn => {
+    const pressed = String(viewMode === (btn.dataset.viewMode || 'table'));
+    if (btn.getAttribute('aria-pressed') !== pressed) btn.setAttribute('aria-pressed', pressed);
   });
+  root.querySelectorAll('[data-rf]').forEach(btn => {
+    const pressed = String(rangeFilter === (btn.dataset.rf || 'all'));
+    if (btn.getAttribute('aria-pressed') !== pressed) btn.setAttribute('aria-pressed', pressed);
+  });
+  const prevBtn = root.querySelector('[data-page-prev]');
+  if (prevBtn) prevBtn.disabled = pageIdx <= 0;
+  const nextBtn = root.querySelector('[data-page-next]');
+  if (nextBtn) nextBtn.disabled = pageIdx >= totalPages - 1;
+  const pageInfoEl = root.querySelector('[data-page-info]');
+  if (pageInfoEl) {
+    const pageTxt = `Page ${pageIdx + 1} / ${totalPages}`;
+    if (pageInfoEl.textContent !== pageTxt) pageInfoEl.textContent = pageTxt;
+  }
+
+  if (!pageItems.length) {
+    if (resultsEl.dataset.prdEmpty !== '1') {
+      resultsEl.innerHTML = emptyState('No matching fragrances', 'Try clearing filters or searching another SKU.', 'box');
+      resultsEl.dataset.prdEmpty = '1';
+    }
+    return;
+  }
+  resultsEl.dataset.prdEmpty = '0';
+
+  if (viewMode === 'grid') {
+    const cardsHtml = buildCardsHtml(pageItems, A);
+    const existingGrid = resultsEl.querySelector('.prd-grid');
+    if (existingGrid) {
+      existingGrid.innerHTML = cardsHtml;
+    } else {
+      resultsEl.innerHTML = `<div class="prd-grid">${cardsHtml}</div>`;
+    }
+  } else {
+    const rowsHtml = buildRowsHtml(pageItems, A);
+    const existingTbody = resultsEl.querySelector('table.prd-table tbody');
+    if (existingTbody) {
+      existingTbody.innerHTML = rowsHtml;
+    } else {
+      resultsEl.innerHTML = `<div class="card prd-tablecard"><div class="table-wrap"><table class="table prd-table">
+        <thead>
+          <tr>
+            <th>Fragrance &amp; SKU</th>
+            <th>Range</th>
+            <th class="num">Price (৳)</th>
+            <th class="num">Stock</th>
+            <th class="num">30d Sold</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table></div></div>`;
+    }
+  }
 
   if (prevFocusPid) {
-    const matchEl = Array.from(root.querySelectorAll('[data-pid]')).find(node => node.dataset.pid === prevFocusPid);
+    const matchEl = Array.from(resultsEl.querySelectorAll('[data-pid]')).find(node => node.dataset.pid === prevFocusPid);
     const focusNode = prevWasGridCard ? matchEl?.querySelector('.prd-card__in') : matchEl;
     focusNode?.focus?.();
   }
+}
+
+function render() {
+  if (!root) return;
+  const A = api();
+  if (!A) return;
+  cancelSearchDebounce();
+  ensureShell(A);
+  syncAdminAddButton(A);
+  const qInput = root.querySelector('[data-q]');
+  if (qInput && document.activeElement !== qInput && qInput.value !== query) {
+    qInput.value = query;
+  }
+  updateKpis(getProductsList(), A);
+  renderResults();
 }
 
 export const page = {
@@ -546,8 +914,11 @@ export const page = {
     const A = api();
     if (A) {
       unsubs.push(A.subscribeStore('products', () => {
+        if (suppressStoreRender) return;
         if (Array.isArray(A.$.products) && A.$.products.length) {
           apiProducts = A.$.products.map(mapProduct);
+          kpisDirty = true;
+          rebuildProductIndex();
         }
         render();
       }));
@@ -564,5 +935,7 @@ export const page = {
       }
     });
   },
-  leave() {}
+  leave() {
+    cancelSearchDebounce();
+  }
 };

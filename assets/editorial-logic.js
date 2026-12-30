@@ -1,4 +1,4 @@
-import { FRAGRANCES } from './art.js';
+import { hydrateCatalogItem } from './fragranceStats.js';
 // NEFERTUM — Pure Commerce, Catalog & Olfactory Logic Module
 // Decoupled pure helpers shared by the storefront and node:test suite.
 
@@ -12,6 +12,16 @@ export const PHOTO_ASSETS = {
   flaconRose: '/src/assets/images/nefertum_flacon_rose_1795070135027.jpg',
   flaconNiche: '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg'
 };
+
+const LOCAL_IMG_JPG_RE = /^\/src\/assets\/images\/([a-zA-Z0-9_-]+)\.jpg$/;
+
+export function toLocalWebpUrl(url, opts = {}) {
+  if (typeof url !== 'string' || !url) return '';
+  const match = LOCAL_IMG_JPG_RE.exec(url);
+  if (!match) return url;
+  const suffix = opts && opts.thumb ? '-thumb.webp' : '.webp';
+  return `/src/assets/images/${match[1]}${suffix}`;
+}
 
 export const SWATCH_FORMATS = [
   { key: 'bottle', short: '50ml', label: '50ml Flacon', swatch: '#17140f', ring: '#c59b27' },
@@ -45,9 +55,77 @@ export const OUTSIDE_DHAKA_DISTRICTS = [
   'shariatpur', 'bandarban', 'rangamati', 'khagrachhari'
 ];
 
+const BDT_FORMATTER = new Intl.NumberFormat('en-BD');
+const MATCH_CORPUS_CACHE = new WeakMap();
+const EVENING_CORPUS_RE = /evening|night|festive|winter|autumn|16\+|commanding/;
+const DAILY_CORPUS_RE = /year-round|daily|signature|spring|summer|radiant|enveloping/;
+
+function getMatchEntry(f) {
+  if (!f || typeof f !== 'object') {
+    return { corpus: '', isEvening: false, isDaily: false };
+  }
+  const name = f.name || '';
+  const family = f.family || '';
+  const accord = f.accord || '';
+  const top = f.top || '';
+  const heart = f.heart || '';
+  const base = f.base || '';
+  const desc = f.desc || '';
+  const season = f.season || '';
+
+  const cached = MATCH_CORPUS_CACHE.get(f);
+  if (
+    cached &&
+    cached.name === name &&
+    cached.family === family &&
+    cached.accord === accord &&
+    cached.top === top &&
+    cached.heart === heart &&
+    cached.base === base &&
+    cached.desc === desc &&
+    cached.season === season
+  ) {
+    return cached;
+  }
+
+  const corpus = `${name} ${family} ${accord} ${top} ${heart} ${base} ${desc} ${season}`.toLowerCase();
+  const entry = {
+    name,
+    family,
+    accord,
+    top,
+    heart,
+    base,
+    desc,
+    season,
+    corpus,
+    isEvening: EVENING_CORPUS_RE.test(corpus),
+    isDaily: DAILY_CORPUS_RE.test(corpus),
+    vibeScores: Object.create(null)
+  };
+  MATCH_CORPUS_CACHE.set(f, entry);
+  return entry;
+}
+
+function getVibeScore(entry, vibeKey, vibeKeywords) {
+  const cached = entry.vibeScores[vibeKey];
+  if (cached && cached.ref === vibeKeywords && cached.len === vibeKeywords.length) {
+    return cached.score;
+  }
+  let score = 0;
+  const corpus = entry.corpus;
+  for (let i = 0; i < vibeKeywords.length; i++) {
+    if (corpus.includes(vibeKeywords[i])) {
+      score += 3;
+    }
+  }
+  entry.vibeScores[vibeKey] = { ref: vibeKeywords, len: vibeKeywords.length, score };
+  return score;
+}
+
 export function formatBdt(amount) {
   const n = Math.round(Number(amount) || 0);
-  return '৳' + n.toLocaleString('en-BD');
+  return '৳' + BDT_FORMATTER.format(n);
 }
 
 export function predictDeliveryZone(cityInput) {
@@ -431,53 +509,64 @@ export function matchFragrances(catalogOrAnswers, maybeAnswers) {
     catalog = catalogOrAnswers;
     answers = maybeAnswers || {};
   } else {
-    catalog = Object.values(FRAGRANCES);
+    catalog = [];
     answers = catalogOrAnswers || {};
   }
 
+  if (!catalog.length) return [];
+
   const { vibe = 'sovereign', occasion = 'evening', format = 'bottle' } = answers;
-  const vibeKeywords = RITUAL_VIBE_KEYWORDS[vibe] || RITUAL_VIBE_KEYWORDS.sovereign;
+  const vibeKey = RITUAL_VIBE_KEYWORDS[vibe] ? vibe : 'sovereign';
+  const vibeKeywords = RITUAL_VIBE_KEYWORDS[vibeKey];
+  const isEvening = occasion === 'evening';
+  const isDaily = occasion === 'daily';
+  const isDecant = format === 'decant';
 
-  const scored = catalog.map(f => {
-    let score = 0;
-    const textCorpus = [
-      f.name || '',
-      f.family || '',
-      f.accord || '',
-      f.top || '',
-      f.heart || '',
-      f.base || '',
-      f.desc || '',
-      f.season || ''
-    ].join(' ').toLowerCase();
+  // Track exact top-2 in a single linear pass (preserving ES2019+ stable sort tie-breaking)
+  let best1 = null;
+  let best1Score = -Infinity;
+  let best1Bottle = -Infinity;
+  let best2 = null;
+  let best2Score = -Infinity;
+  let best2Bottle = -Infinity;
 
-    for (const kw of vibeKeywords) {
-      if (textCorpus.includes(kw)) {
-        score += 3;
-      }
-    }
+  for (let i = 0; i < catalog.length; i++) {
+    const f = catalog[i];
+    if (!f) continue;
+    const entry = getMatchEntry(f);
+    let score = getVibeScore(entry, vibeKey, vibeKeywords);
 
-    if (occasion === 'evening') {
-      if (/evening|night|festive|winter|autumn|16\+|commanding/.test(textCorpus)) score += 4;
+    if (isEvening) {
+      if (entry.isEvening) score += 4;
       if (f.family === 'Woody' || f.family === 'Oriental' || f.family === 'Amber') score += 3;
-    } else if (occasion === 'daily') {
-      if (/year-round|daily|signature|spring|summer|radiant|enveloping/.test(textCorpus)) score += 4;
+    } else if (isDaily) {
+      if (entry.isDaily) score += 4;
       if (f.family === 'Fresh' || f.family === 'Floral' || f.family === 'Gourmand') score += 3;
     }
 
-    if (format === 'decant') {
+    if (isDecant) {
       if (f.prices && f.prices.decant) score += 1;
     } else {
       if (f.prices && f.prices.bottle) score += 1;
     }
 
-    return { fragrance: f, score };
-  });
+    const bottlePrice = f.prices?.bottle || 0;
+    if (score > best1Score || (score === best1Score && bottlePrice > best1Bottle)) {
+      best2 = best1;
+      best2Score = best1Score;
+      best2Bottle = best1Bottle;
+      best1 = { fragrance: f, score };
+      best1Score = score;
+      best1Bottle = bottlePrice;
+    } else if (score > best2Score || (score === best2Score && bottlePrice > best2Bottle)) {
+      best2 = { fragrance: f, score };
+      best2Score = score;
+      best2Bottle = bottlePrice;
+    }
+  }
 
-  scored.sort((a, b) => b.score - a.score || (b.fragrance.prices?.bottle || 0) - (a.fragrance.prices?.bottle || 0));
-
-  const topTwo = scored.slice(0, 2);
-  const selectedFormatKey = format === 'decant' ? 'decant' : 'bottle';
+  const topTwo = best1 ? (best2 ? [best1, best2] : [best1]) : [];
+  const selectedFormatKey = isDecant ? 'decant' : 'bottle';
 
   return topTwo.map(({ fragrance, score }) => {
     let rationale = '';
@@ -501,7 +590,7 @@ export function matchFragrances(catalogOrAnswers, maybeAnswers) {
 }
 
 export function createFragranceProfileHTML(fragranceId, fragrance) {
-  const f = fragrance || FRAGRANCES[fragranceId] || {};
+  const f = fragrance || {};
   const metrics = computeFragranceMetrics(f);
   const name = f.name || 'Nefertum Fragrance';
 
@@ -574,8 +663,9 @@ export function getLiveCatalogPhoto(raw) {
   return PHOTO_ASSETS.flaconNiche;
 }
 
-export function normalizeLiveCatalogItem(raw) {
-  if (!raw || !raw.id) return null;
+export function normalizeLiveCatalogItem(rawInput) {
+  if (!rawInput || !rawInput.id) return null;
+  const raw = hydrateCatalogItem(rawInput);
   const cleanBrand = String(raw.brand || 'Nefertum Atelier').replace(/Nerfertum/gi, 'Nefertum').trim();
   const range = raw.range || 'curated';
   const family = inferOlfactoryFamily(raw);
@@ -790,22 +880,47 @@ export function selectHomepageShowcase(normalizedItems, { range = 'all', family 
   return picked;
 }
 
+const SEARCH_INDEX_CACHE = new WeakMap();
+
+function getSearchIndex(item) {
+  let idx = SEARCH_INDEX_CACHE.get(item);
+  if (idx) return idx;
+  const name = (item.name || '').toLowerCase();
+  const brand = (item.brand || '').toLowerCase();
+  const inspired = (item.inspiredBy || '').toLowerCase();
+  const accord = (item.accord || '').toLowerCase();
+  const notes = `${item.top || ''} ${item.heart || ''} ${item.base || ''} ${(item.accords || []).join(' ')} ${item.family || ''}`.toLowerCase();
+  const haystack = `${name} ${brand} ${inspired} ${accord} ${notes}`;
+  idx = { name, brand, inspired, accord, notes, haystack };
+  SEARCH_INDEX_CACHE.set(item, idx);
+  return idx;
+}
+
 export function searchLiveCatalog(normalizedItems, query, limit = 8) {
   const q = String(query || '').trim().toLowerCase();
   if (!q || !Array.isArray(normalizedItems)) return [];
 
   const tokens = q.split(/\s+/).filter(Boolean);
+  const tokenCount = tokens.length;
   const scored = [];
 
-  for (const item of normalizedItems) {
-    const name = (item.name || '').toLowerCase();
-    const brand = (item.brand || '').toLowerCase();
-    const inspired = (item.inspiredBy || '').toLowerCase();
-    const accord = (item.accord || '').toLowerCase();
-    const notes = `${item.top || ''} ${item.heart || ''} ${item.base || ''} ${(item.accords || []).join(' ')} ${item.family || ''}`.toLowerCase();
-    const haystack = `${name} ${brand} ${inspired} ${accord} ${notes}`;
+  for (let i = 0; i < normalizedItems.length; i++) {
+    const item = normalizedItems[i];
+    if (!item || typeof item !== 'object') continue;
+    const { name, brand, inspired, accord, notes, haystack } = getSearchIndex(item);
 
-    if (!tokens.every(tok => haystack.includes(tok))) continue;
+    if (tokenCount === 1) {
+      if (!haystack.includes(q)) continue;
+    } else {
+      let allMatch = true;
+      for (let t = 0; t < tokenCount; t++) {
+        if (!haystack.includes(tokens[t])) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (!allMatch) continue;
+    }
 
     let score = 0;
     if (name === q) score += 200;

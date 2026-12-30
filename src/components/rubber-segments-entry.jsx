@@ -222,7 +222,7 @@ function mountRubberSegments() {
         hideDefaultCursor
         parallaxOn
         matchRadius
-        blendMode="difference"
+        blendMode="normal"
         showLabel
         clickEffect
       />
