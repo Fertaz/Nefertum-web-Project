@@ -1382,7 +1382,11 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'GET') {
           const session = requireRole(req, res, ['worker', 'admin']);
           if (!session) return;
-          const products = db.listAdminProducts(session.role);
+          const urlObj = parseApiUrl(req, safeHost);
+          const slimFlag = urlObj.searchParams.get('slim');
+          const fieldsParam = urlObj.searchParams.get('fields');
+          const isSlim = slimFlag === '1' || slimFlag === 'true' || fieldsParam === 'admin';
+          const products = db.listAdminProducts(session.role, isSlim ? { slim: true } : undefined);
           return sendJson(res, 200, { ok: true, products });
         }
         if (req.method === 'POST') {

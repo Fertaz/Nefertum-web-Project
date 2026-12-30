@@ -38,7 +38,7 @@ function mapProduct(p) {
 async function fetchProducts() {
   if (!window.__adminAuthenticated) return;
   try {
-    const res = await fetch('/api/products');
+    const res = await fetch('/api/products?slim=1');
     if (!res.ok) return;
     const data = await res.json();
     if (Array.isArray(data.products)) {
