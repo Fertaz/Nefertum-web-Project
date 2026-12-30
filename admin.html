@@ -1342,6 +1342,9 @@
           document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
             window.__adminAuthenticated = false;
             window.__adminRole = null;
+            hasLoadedThreadsOnce = false;
+            lastThreadsSig = '';
+            lastThreadsMetaEtag = '';
             await fetch('/api/auth/logout', { method: 'POST' });
             location.href = '/';
           });
@@ -1431,7 +1434,14 @@
         } catch (_) {}
       }
 
+      let hasLoadedThreadsOnce = false;
       let lastThreadsSig = '';
+      let lastThreadsMetaEtag = '';
+      function resetThreadsPollState() {
+        hasLoadedThreadsOnce = false;
+        lastThreadsSig = '';
+        lastThreadsMetaEtag = '';
+      }
       async function loadDashboardThreads(force = false) {
         window.loadDashboardThreads = loadDashboardThreads;
         if (!currentUser || currentUser.role === 'customer') return;
@@ -1440,13 +1450,53 @@
           return;
         }
         try {
+          let pendingMetaSig = null;
+          let pendingMetaEtag = '';
+
+          // Background polls check lightweight metadata with ETag/If-None-Match first
+          if (!force && hasLoadedThreadsOnce) {
+            const metaHeaders = lastThreadsMetaEtag ? { 'If-None-Match': lastThreadsMetaEtag } : undefined;
+            const metaRes = await fetch('/api/chat/threads?metaOnly=1', {
+              cache: 'no-store',
+              headers: metaHeaders
+            });
+            if (metaRes.status === 304) {
+              return;
+            }
+            if (metaRes.status === 401 || metaRes.status === 403) {
+              resetThreadsPollState();
+              return;
+            }
+            if (!metaRes.ok) return;
+            const metaData = await metaRes.json();
+            const metaThreads = metaData.threads || [];
+            const metaSig = metaThreads.map(t => `${t.customerId}:${t.latestTimestamp}:${t.unreadCount}:${t.messageCount}`).join('|');
+            const metaEtag = metaRes.headers.get('ETag') || '';
+            if (metaSig === lastThreadsSig) {
+              if (metaEtag) lastThreadsMetaEtag = metaEtag;
+              return;
+            }
+            pendingMetaSig = metaSig;
+            pendingMetaEtag = metaEtag;
+          }
+
           const res = await fetch('/api/chat/threads');
+          if (res.status === 401 || res.status === 403) {
+            resetThreadsPollState();
+            return;
+          }
           if (!res.ok) return;
           const data = await res.json();
           const threads = data.threads || [];
 
           // Compare signature to prevent unnecessary DOM re-renders and draft wiping
           const currentSig = threads.map(t => `${t.customerId}:${t.latestTimestamp}:${t.unreadCount}:${t.messages.length}`).join('|');
+          hasLoadedThreadsOnce = true;
+          if (pendingMetaEtag && currentSig === pendingMetaSig) {
+            lastThreadsMetaEtag = pendingMetaEtag;
+          } else {
+            lastThreadsMetaEtag = '';
+          }
           if (!force && currentSig === lastThreadsSig) {
             return;
           }
@@ -1985,6 +2035,7 @@
               return;
             }
             errEl.style.display = 'none';
+            resetThreadsPollState();
             applyRolePermissions(currentUser);
           } else {
             errEl.textContent = data.error || 'Invalid credentials';

@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const db = require('./db.js');
 const catalogService = require('./src/catalogService.js');
 const { getFragranceStats } = require('./src/data/fragranceStats.js');
@@ -1241,8 +1242,47 @@ const server = http.createServer(async (req, res) => {
       if (cleanUrl === '/api/chat/threads' && req.method === 'GET') {
         const session = requireRole(req, res, ['worker', 'admin']);
         if (!session) return;
+        const urlObj = parseApiUrl(req, safeHost);
+        const metaOnlyParam = String(urlObj.searchParams.get('metaOnly') || '').trim().toLowerCase();
+        const isMetaOnly = metaOnlyParam === '1' || metaOnlyParam === 'true' || metaOnlyParam === 'yes';
         const threads = db.getConciergeThreads(session.role);
-        return sendJson(res, 200, { ok: true, threads });
+        if (!isMetaOnly) {
+          return sendJson(res, 200, { ok: true, threads });
+        }
+        const metaThreads = threads.map(t => ({
+          customerId: t.customerId,
+          latestTimestamp: t.latestTimestamp,
+          unreadCount: t.unreadCount,
+          messageCount: Array.isArray(t.messages) ? t.messages.length : 0
+        }));
+        const body = JSON.stringify({ ok: true, threads: metaThreads });
+        const etag = `W/"${crypto.createHash('sha1').update(session.role).update('\0').update(body).digest('base64url')}"`;
+        const metaHeaders = {
+          ETag: etag,
+          'Cache-Control': 'private, no-cache',
+          Vary: 'Authorization, Cookie',
+          ...getSecurityHeaders(req)
+        };
+        const ifNoneMatch = String(req.headers['if-none-match'] || '').trim();
+        if (ifNoneMatch) {
+          const strongEtag = etag.startsWith('W/') ? etag.slice(2) : etag;
+          const matches = ifNoneMatch.split(',').some(rawTag => {
+            const candidate = rawTag.trim();
+            if (!candidate) return false;
+            if (candidate === '*') return true;
+            const strongCandidate = candidate.startsWith('W/') ? candidate.slice(2) : candidate;
+            return strongCandidate === strongEtag;
+          });
+          if (matches) {
+            res.writeHead(304, metaHeaders);
+            return res.end();
+          }
+        }
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          ...metaHeaders
+        });
+        return res.end(body);
       }
 
       // 9b. Customer & Staff Concierge Chat: GET & POST /api/chat
