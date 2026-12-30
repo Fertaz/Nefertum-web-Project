@@ -1401,6 +1401,198 @@ function sendCachedJson(req, res, cacheKey, versionKey, computePayload, extraHea
   return res.end(bodyBuf);
 }
 
+// ==================== EPOCH-INVALIDATED DYNAMIC ROUTE CACHE ====================
+const DYNAMIC_CACHE_CORE_MAX_ENTRIES = 16;
+const DYNAMIC_REVIEWS_CACHE_MAX_ENTRIES = 128;
+const DYNAMIC_COMMISSIONS_PAGED_CACHE_MAX_ENTRIES = 64;
+const DYNAMIC_CACHE_MAX_KEY_LEN = 128;
+const DYNAMIC_CACHE_COMPRESS_MIN_BYTES = 1024;
+const COMMISSIONS_OPTIN_DEFAULT_LIMIT = 50;
+const COMMISSIONS_OPTIN_MAX_LIMIT = 500;
+
+let dynamicCacheEpoch = -1;
+const dynamicCoreCache = new Map();
+const dynamicReviewsCache = new Map();
+const dynamicCommissionsPagedCache = new Map();
+let dynamicCacheHits = 0;
+let dynamicCacheMisses = 0;
+let dynamicCacheEvictions = 0;
+let dynamicCacheBypasses = 0;
+
+function syncDynamicCacheEpoch() {
+  const epoch = typeof db.getDbWriteEpoch === 'function' ? db.getDbWriteEpoch() : 0;
+  if (epoch !== dynamicCacheEpoch) {
+    dynamicCoreCache.clear();
+    dynamicReviewsCache.clear();
+    dynamicCommissionsPagedCache.clear();
+    dynamicCacheEpoch = epoch;
+  }
+  return epoch;
+}
+
+function negotiateDynamicCacheEncoding(acceptEncodingHeader) {
+  if (!acceptEncodingHeader) return 'identity';
+  const raw = String(acceptEncodingHeader).toLowerCase();
+  if (!raw.includes('br') && !raw.includes('gzip')) return 'identity';
+
+  let brQ = null;
+  let gzipQ = null;
+  const parts = raw.split(',');
+  for (let i = 0; i < parts.length; i++) {
+    const seg = parts[i].trim();
+    if (!seg) continue;
+    const sub = seg.split(';');
+    const name = sub[0].trim();
+    if (name !== 'br' && name !== 'gzip') continue;
+    let q = 1;
+    for (let j = 1; j < sub.length; j++) {
+      const param = sub[j].trim();
+      if (param.startsWith('q=')) {
+        const parsed = Number(param.slice(2).trim());
+        q = Number.isFinite(parsed) && parsed >= 0 && parsed <= 1 ? parsed : 0;
+        break;
+      }
+    }
+    if (name === 'br') brQ = brQ === null ? q : Math.max(brQ, q);
+    if (name === 'gzip') gzipQ = gzipQ === null ? q : Math.max(gzipQ, q);
+  }
+
+  const effBr = brQ === null ? 0 : brQ;
+  const effGz = gzipQ === null ? 0 : gzipQ;
+  if (effBr > 0 && effBr >= effGz) return 'br';
+  if (effGz > 0) return 'gzip';
+  return 'identity';
+}
+
+function compressDynamicBuffer(rawBuf, encoding) {
+  if (encoding === 'br') {
+    return zlib.brotliCompressSync(rawBuf, {
+      params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 }
+    });
+  }
+  if (encoding === 'gzip') {
+    return zlib.gzipSync(rawBuf, { level: 6 });
+  }
+  return rawBuf;
+}
+
+function getDynamicCacheEntry(cacheMap, cacheKey, maxEntries, computePayload) {
+  syncDynamicCacheEpoch();
+  const existing = cacheMap.get(cacheKey);
+  if (existing) {
+    // Refresh LRU order in O(1) via Map delete + set
+    cacheMap.delete(cacheKey);
+    cacheMap.set(cacheKey, existing);
+    dynamicCacheHits++;
+    return existing;
+  }
+
+  dynamicCacheMisses++;
+  const raw = Buffer.from(JSON.stringify(computePayload()), 'utf8');
+  const entry = { raw, br: null, gzip: null };
+  cacheMap.set(cacheKey, entry);
+  while (cacheMap.size > maxEntries) {
+    const oldestKey = cacheMap.keys().next().value;
+    if (oldestKey === undefined) break;
+    cacheMap.delete(oldestKey);
+    dynamicCacheEvictions++;
+  }
+  return entry;
+}
+
+function sendDynamicCacheEntry(req, res, entry, statusCode = 200) {
+  const encoding = entry.raw.length >= DYNAMIC_CACHE_COMPRESS_MIN_BYTES
+    ? negotiateDynamicCacheEncoding(req.headers['accept-encoding'])
+    : 'identity';
+  let bodyBuf = entry.raw;
+  if (encoding === 'br' || encoding === 'gzip') {
+    if (!entry[encoding]) {
+      const compressed = compressDynamicBuffer(entry.raw, encoding);
+      entry[encoding] = compressed.length < entry.raw.length ? compressed : entry.raw;
+    }
+    bodyBuf = entry[encoding];
+  }
+  const isCompressed = (encoding === 'br' || encoding === 'gzip') && bodyBuf !== entry.raw;
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Vary': 'Accept-Encoding',
+    'Content-Length': bodyBuf.length,
+    ...getSecurityHeaders(req)
+  };
+  if (isCompressed) {
+    headers['Content-Encoding'] = encoding;
+  }
+  res.writeHead(statusCode, headers);
+  if (req.method === 'HEAD') {
+    return res.end();
+  }
+  return res.end(bodyBuf);
+}
+
+function sendDynamicCachedJson(req, res, cacheMap, cacheKey, maxEntries, computePayload) {
+  const entry = getDynamicCacheEntry(cacheMap, cacheKey, maxEntries, computePayload);
+  return sendDynamicCacheEntry(req, res, entry, 200);
+}
+
+function getDynamicCacheStats() {
+  return {
+    epoch: dynamicCacheEpoch,
+    dbEpoch: typeof db.getDbWriteEpoch === 'function' ? db.getDbWriteEpoch() : 0,
+    coreSize: dynamicCoreCache.size,
+    coreMaxEntries: DYNAMIC_CACHE_CORE_MAX_ENTRIES,
+    reviewsSize: dynamicReviewsCache.size,
+    reviewsMaxEntries: DYNAMIC_REVIEWS_CACHE_MAX_ENTRIES,
+    commissionsPagedSize: dynamicCommissionsPagedCache.size,
+    commissionsPagedMaxEntries: DYNAMIC_COMMISSIONS_PAGED_CACHE_MAX_ENTRIES,
+    hits: dynamicCacheHits,
+    misses: dynamicCacheMisses,
+    evictions: dynamicCacheEvictions,
+    bypasses: dynamicCacheBypasses
+  };
+}
+
+function hasOnlyAllowedQueryParams(searchParams, allowedKeys) {
+  const seen = new Set();
+  for (const key of searchParams.keys()) {
+    if (!allowedKeys.has(key) || seen.has(key)) return false;
+    seen.add(key);
+  }
+  return true;
+}
+
+function parseCommissionsOptInPagination(searchParams) {
+  const hasLimit = searchParams.has('limit');
+  const hasOffset = searchParams.has('offset');
+  if (!hasLimit && !hasOffset) return null;
+  const rawLimit = hasLimit ? Number.parseInt(searchParams.get('limit'), 10) : NaN;
+  const rawOffset = hasOffset ? Number.parseInt(searchParams.get('offset'), 10) : NaN;
+  const limit = Number.isFinite(rawLimit)
+    ? Math.min(COMMISSIONS_OPTIN_MAX_LIMIT, Math.max(1, rawLimit))
+    : COMMISSIONS_OPTIN_DEFAULT_LIMIT;
+  const offset = Number.isFinite(rawOffset) ? Math.max(0, rawOffset) : 0;
+  return { limit, offset };
+}
+
+function paginateCommissionsList(items, pagination) {
+  const total = items.length;
+  const { limit, offset } = pagination;
+  const sliced = items.slice(offset, offset + limit);
+  const page = Math.floor(offset / limit) + 1;
+  const totalPages = Math.ceil(total / limit);
+  return {
+    items: sliced,
+    pagination: {
+      page,
+      limit,
+      offset,
+      total,
+      totalPages,
+      hasMore: offset + sliced.length < total
+    }
+  };
+}
+
 function parseCookies(req) {
   const list = {};
   const rc = req.headers.cookie;
@@ -1967,8 +2159,20 @@ const server = http.createServer(async (req, res) => {
       if (cleanUrl === '/api/orders' && req.method === 'GET') {
         const session = requireAuth(req, res);
         if (!session) return;
-        const orders = db.getOrders(session.userId, session.role);
         const urlObj = parseApiUrl(req, safeHost);
+        const isStaff = session.role === 'admin' || session.role === 'worker';
+        if (isStaff && urlObj.searchParams.size === 0) {
+          return sendDynamicCachedJson(
+            req,
+            res,
+            dynamicCoreCache,
+            'orders:staff',
+            DYNAMIC_CACHE_CORE_MAX_ENTRIES,
+            () => ({ ok: true, orders: db.getOrders(session.userId, session.role) })
+          );
+        }
+        dynamicCacheBypasses++;
+        const orders = db.getOrders(session.userId, session.role);
         const pagination = parseOptInPagination(urlObj.searchParams);
         const q = parseOptInQuery(urlObj.searchParams);
         if (!pagination && !q) {
@@ -2089,6 +2293,17 @@ const server = http.createServer(async (req, res) => {
         const session = requireRole(req, res, ['worker', 'admin']);
         if (!session) return;
         const urlObj = parseApiUrl(req, safeHost);
+        if (urlObj.searchParams.size === 0) {
+          return sendDynamicCachedJson(
+            req,
+            res,
+            dynamicCoreCache,
+            'chat_threads:staff',
+            DYNAMIC_CACHE_CORE_MAX_ENTRIES,
+            () => ({ ok: true, threads: db.getConciergeThreads(session.role) })
+          );
+        }
+        dynamicCacheBypasses++;
         const metaOnlyParam = String(urlObj.searchParams.get('metaOnly') || '').trim().toLowerCase();
         const isMetaOnly = metaOnlyParam === '1' || metaOnlyParam === 'true' || metaOnlyParam === 'yes';
         if (isMetaOnly) {
@@ -2195,6 +2410,7 @@ const server = http.createServer(async (req, res) => {
           return sendOptInJsonWithEtag(payload, session.role);
         }
         return sendJson(res, 200, payload);
+
 
       }
 
@@ -2431,8 +2647,19 @@ const server = http.createServer(async (req, res) => {
         const session = requireRole(req, res, ['admin']);
         if (!session) return;
         if (req.method === 'GET') {
-          const customers = db.getCustomers(session.role);
           const urlObj = parseApiUrl(req, safeHost);
+          if (urlObj.searchParams.size === 0) {
+            return sendDynamicCachedJson(
+              req,
+              res,
+              dynamicCoreCache,
+              'customers:admin',
+              DYNAMIC_CACHE_CORE_MAX_ENTRIES,
+              () => ({ ok: true, customers: db.getCustomers(session.role) })
+            );
+          }
+          dynamicCacheBypasses++;
+          const customers = db.getCustomers(session.role);
           const pagination = parseOptInPagination(urlObj.searchParams);
           const q = parseOptInQuery(urlObj.searchParams);
           if (!pagination && !q) {
@@ -2645,6 +2872,18 @@ const server = http.createServer(async (req, res) => {
       if (productReviewsMatch && req.method === 'GET') {
         const optIn = parseReviewsOptIn(req, safeHost);
         const productId = decodeRouteParam(productReviewsMatch[1]);
+        const urlObj = parseApiUrl(req, safeHost);
+        if (urlObj.searchParams.size === 0 && productId.length <= DYNAMIC_CACHE_MAX_KEY_LEN) {
+          return sendDynamicCachedJson(
+            req,
+            res,
+            dynamicReviewsCache,
+            `reviews:${productId}`,
+            DYNAMIC_REVIEWS_CACHE_MAX_ENTRIES,
+            () => ({ ok: true, ...db.getProductReviews(productId) })
+          );
+        }
+        dynamicCacheBypasses++;
         const summary = db.getProductReviews(productId);
         const payload = optIn ? applyReviewsOptIn(summary, optIn) : summary;
         return sendJson(res, 200, { ok: true, ...payload });
@@ -2724,7 +2963,48 @@ const server = http.createServer(async (req, res) => {
       if (cleanUrl === '/api/commissions' && req.method === 'GET') {
         const session = requireAuth(req, res);
         if (!session) return;
+        const urlObj = parseApiUrl(req, safeHost);
+        const isStaff = session.role === 'worker' || session.role === 'admin';
+        const pagination = parseCommissionsOptInPagination(urlObj.searchParams);
+        const allowedKeys = new Set(['limit', 'offset']);
+        const onlyPaginationKeys = hasOnlyAllowedQueryParams(urlObj.searchParams, allowedKeys);
+        const hasCanonicalPaginationParams =
+          (!urlObj.searchParams.has('limit') || /^\d+$/.test(String(urlObj.searchParams.get('limit')).trim())) &&
+          (!urlObj.searchParams.has('offset') || /^\d+$/.test(String(urlObj.searchParams.get('offset')).trim()));
+
+        if (isStaff && !pagination && urlObj.searchParams.size === 0) {
+          return sendDynamicCachedJson(
+            req,
+            res,
+            dynamicCoreCache,
+            'commissions:staff',
+            DYNAMIC_CACHE_CORE_MAX_ENTRIES,
+            () => ({ ok: true, commissions: db.getCommissions(session.userId, session.role) })
+          );
+        }
+
+        if (isStaff && pagination && onlyPaginationKeys && hasCanonicalPaginationParams) {
+          const pagedKey = `commissions:staff:l${pagination.limit}:o${pagination.offset}`;
+          return sendDynamicCachedJson(
+            req,
+            res,
+            dynamicCommissionsPagedCache,
+            pagedKey,
+            DYNAMIC_COMMISSIONS_PAGED_CACHE_MAX_ENTRIES,
+            () => {
+              const all = db.getCommissions(session.userId, session.role);
+              const paged = paginateCommissionsList(all, pagination);
+              return { ok: true, commissions: paged.items, pagination: paged.pagination };
+            }
+          );
+        }
+
+        dynamicCacheBypasses++;
         const commissions = db.getCommissions(session.userId, session.role);
+        if (pagination) {
+          const paged = paginateCommissionsList(commissions, pagination);
+          return sendJson(res, 200, { ok: true, commissions: paged.items, pagination: paged.pagination });
+        }
         return sendJson(res, 200, { ok: true, commissions });
       }
 
@@ -3032,5 +3312,9 @@ Object.defineProperty(server, '_hotReadCache', {
     ifNoneMatchMatches
   }
 });
+
+server.getDynamicCacheStats = getDynamicCacheStats;
+server.negotiateDynamicCacheEncoding = negotiateDynamicCacheEncoding;
+
 
 module.exports = server;

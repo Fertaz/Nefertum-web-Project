@@ -270,6 +270,12 @@ function isArraySnapshotValid(snap, arr) {
   );
 }
 
+let dbWriteEpoch = 0;
+
+function getDbWriteEpoch() {
+  return dbWriteEpoch;
+}
+
 function ensureBootstrapUsers(targetDb) {
   if (!Array.isArray(targetDb.users)) targetDb.users = [];
   let changed = false;
@@ -572,6 +578,7 @@ function loadDb() {
     ensureCatalogStockInitialized(db);
   }
   clearDerivedCaches();
+  dbWriteEpoch++;
   return db;
 }
 
@@ -598,6 +605,7 @@ function retryFsSync(fn, maxRetries = 10, delayMs = 20) {
         continue;
       }
       throw fsErr;
+
     }
   }
 }
@@ -926,6 +934,7 @@ function ensureWalOpen() {
 
 function appendWal(record, sections) {
   if (!db) return false;
+  dbWriteEpoch++;
   if (!lastDbFingerprint) {
     return checkpointDb(null);
   }
@@ -972,6 +981,7 @@ function appendWal(record, sections) {
 
 function checkpointDb(dirtySections = null) {
   if (!db) return false;
+  dbWriteEpoch++;
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -5703,6 +5713,7 @@ if (typeof process !== 'undefined' && typeof process.on === 'function') {
 module.exports = {
   loadDb,
   saveDb,
+  getDbWriteEpoch,
   hashPassword,
   hashPasswordAsync,
   registerUser,
