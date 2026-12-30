@@ -21,9 +21,28 @@ const WAL_COMMA = Buffer.from(',', 'utf8');
 
 const PBKDF2_ITERATIONS = 100000;
 const LEGACY_ITERATIONS = 1000;
+const DUMMY_SALT = crypto.createHash('sha256').update('nefertum-dummy-auth-salt').digest('hex').slice(0, 32);
+const DUMMY_HASH = '0'.repeat(64);
 
 function hashPassword(password, salt, iterations = PBKDF2_ITERATIONS) {
   return crypto.pbkdf2Sync(password, salt, iterations, 32, 'sha256').toString('hex');
+}
+
+function hashPasswordAsync(password, salt, iterations = PBKDF2_ITERATIONS) {
+  return new Promise((resolve, reject) => {
+    crypto.pbkdf2(password, salt, iterations, 32, 'sha256', (err, derivedKey) => {
+      if (err) return reject(err);
+      resolve(derivedKey.toString('hex'));
+    });
+  });
+}
+
+function hashesEqualHex(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 function generateSalt() {
@@ -1047,7 +1066,7 @@ function validateOptionalBdPhone(rawPhone) {
   return `0${stripped.slice(-10)}`;
 }
 
-function registerUser(payload) {
+function validateAndNormalizeRegistration(payload, currentDb) {
   const { name, email, phone, password } = (payload && typeof payload === 'object' && !Array.isArray(payload)) ? payload : {};
   if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
     const err = new Error('Name, email, and password must be valid text strings');
@@ -1059,7 +1078,6 @@ function registerUser(payload) {
     err.statusCode = 400;
     throw err;
   }
-  const currentDb = loadDb();
   const cleanName = name.trim();
   const cleanEmail = email.trim().toLowerCase();
   const rawPassword = password;
@@ -1082,6 +1100,12 @@ function registerUser(payload) {
     throw new Error('An account with this email address already exists');
   }
   const cleanPhone = validateOptionalBdPhone(phone);
+  return { cleanName, cleanEmail, cleanPhone, rawPassword };
+}
+
+function registerUser(payload) {
+  const currentDb = loadDb();
+  const { cleanName, cleanEmail, cleanPhone, rawPassword } = validateAndNormalizeRegistration(payload, currentDb);
 
   // Security enforcement: Public registration is strictly customer role
   const salt = generateSalt();
@@ -1109,6 +1133,43 @@ function registerUser(payload) {
   return sanitizeUser(newUser);
 }
 
+async function registerUserAsync(payload) {
+  const currentDb = loadDb();
+  const { cleanName, cleanEmail, cleanPhone, rawPassword } = validateAndNormalizeRegistration(payload, currentDb);
+
+  // Security enforcement: Public registration is strictly customer role
+  const salt = generateSalt();
+  const passwordHash = await hashPasswordAsync(rawPassword, salt, PBKDF2_ITERATIONS);
+
+  // Re-check uniqueness after yielding to the event loop to prevent duplicate accounts under concurrency
+  if (currentDb.users.some(u => u.email.toLowerCase() === cleanEmail)) {
+    throw new Error('An account with this email address already exists');
+  }
+
+  const newUser = {
+    id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name: cleanName.slice(0, 120),
+    email: cleanEmail,
+    phone: cleanPhone,
+    salt,
+    iterations: PBKDF2_ITERATIONS,
+    passwordHash,
+    role: 'customer',
+    addresses: {
+      insideDhaka: { city: '', detail: '' },
+      outsideDhaka: { city: '', detail: '' }
+    },
+    wardrobe: [],
+    wardrobeFormats: {},
+    createdAt: new Date().toISOString()
+  };
+
+  currentDb.users.push(newUser);
+  bumpDerivedVersion('users');
+  checkpointDb(['users']);
+  return sanitizeUser(newUser);
+}
+
 function authenticateUser(email, password) {
   if (typeof email !== 'string' || typeof password !== 'string') return null;
   const cleanEmail = email.trim().toLowerCase();
@@ -1117,18 +1178,68 @@ function authenticateUser(email, password) {
   const user = currentDb.users.find(u => u.email.toLowerCase() === cleanEmail);
   if (!user) return null;
 
-  const iterations = user.iterations || PBKDF2_ITERATIONS;
-  let inputHash = hashPassword(password, user.salt, iterations);
-  if (inputHash !== user.passwordHash) {
+  const salt = typeof user.salt === 'string' && user.salt ? user.salt : DUMMY_SALT;
+  const hasExplicitModernIterations = user.iterations === PBKDF2_ITERATIONS;
+  const iterations = Number.isInteger(user.iterations) && user.iterations > 0 ? user.iterations : PBKDF2_ITERATIONS;
+  const inputHash = hashPassword(password, salt, iterations);
+  if (!hashesEqualHex(inputHash, user.passwordHash)) {
     // Backward compatibility fallback for legacy 1000-iteration hashes
-    const legacyHash = hashPassword(password, user.salt, LEGACY_ITERATIONS);
-    if (legacyHash === user.passwordHash) {
-      user.iterations = PBKDF2_ITERATIONS;
-      user.passwordHash = hashPassword(password, user.salt, PBKDF2_ITERATIONS);
-      checkpointDb(['users']);
-      return sanitizeUser(user);
+    if (!hasExplicitModernIterations && iterations !== LEGACY_ITERATIONS) {
+      const legacyHash = hashPassword(password, salt, LEGACY_ITERATIONS);
+      if (hashesEqualHex(legacyHash, user.passwordHash)) {
+        user.iterations = PBKDF2_ITERATIONS;
+        user.passwordHash = hashPassword(password, salt, PBKDF2_ITERATIONS);
+        checkpointDb(['users']);
+        return sanitizeUser(user);
+      }
     }
     return null;
+  }
+
+  if (iterations < PBKDF2_ITERATIONS) {
+    user.iterations = PBKDF2_ITERATIONS;
+    user.passwordHash = hashPassword(password, salt, PBKDF2_ITERATIONS);
+    saveDb();
+  }
+
+  return sanitizeUser(user);
+}
+
+async function authenticateUserAsync(email, password) {
+  if (typeof email !== 'string' || typeof password !== 'string') return null;
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !password) return null;
+  const currentDb = loadDb();
+  const user = currentDb.users.find(u => u.email.toLowerCase() === cleanEmail);
+  if (!user) {
+    // Constant-work dummy hash to eliminate email-enumeration timing side-channel
+    const dummyHash = await hashPasswordAsync(password, DUMMY_SALT, PBKDF2_ITERATIONS);
+    hashesEqualHex(dummyHash, DUMMY_HASH);
+    return null;
+  }
+
+  const salt = typeof user.salt === 'string' && user.salt ? user.salt : DUMMY_SALT;
+  const hasExplicitModernIterations = user.iterations === PBKDF2_ITERATIONS;
+  const iterations = Number.isInteger(user.iterations) && user.iterations > 0 ? user.iterations : PBKDF2_ITERATIONS;
+  const inputHash = await hashPasswordAsync(password, salt, iterations);
+  if (!hashesEqualHex(inputHash, user.passwordHash)) {
+    // Backward compatibility fallback for legacy 1000-iteration hashes (only when iterations wasn't explicitly 100000)
+    if (!hasExplicitModernIterations && iterations !== LEGACY_ITERATIONS) {
+      const legacyHash = await hashPasswordAsync(password, salt, LEGACY_ITERATIONS);
+      if (hashesEqualHex(legacyHash, user.passwordHash)) {
+        user.iterations = PBKDF2_ITERATIONS;
+        user.passwordHash = await hashPasswordAsync(password, salt, PBKDF2_ITERATIONS);
+        checkpointDb(['users']);
+        return sanitizeUser(user);
+      }
+    }
+    return null;
+  }
+
+  if (iterations < PBKDF2_ITERATIONS) {
+    user.iterations = PBKDF2_ITERATIONS;
+    user.passwordHash = await hashPasswordAsync(password, salt, PBKDF2_ITERATIONS);
+    checkpointDb(['users']);
   }
 
   return sanitizeUser(user);
@@ -5458,8 +5569,11 @@ module.exports = {
   loadDb,
   saveDb,
   hashPassword,
+  hashPasswordAsync,
   registerUser,
+  registerUserAsync,
   authenticateUser,
+  authenticateUserAsync,
   createSession,
   getSession,
   deleteSession,

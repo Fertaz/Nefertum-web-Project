@@ -1122,7 +1122,7 @@ const server = http.createServer(async (req, res) => {
           });
         }
         const body = await readBody(req);
-        const user = db.registerUser(body);
+        const user = await db.registerUserAsync(body);
         const token = db.createSession(user);
         return sendJson(res, 201, { ok: true, user, token }, {
           'Set-Cookie': buildSessionCookie(req, token)
@@ -1153,7 +1153,7 @@ const server = http.createServer(async (req, res) => {
             'Retry-After': String(rl.retryAfterSeconds)
           });
         }
-        const user = db.authenticateUser(cleanEmail, body.password);
+        const user = await db.authenticateUserAsync(cleanEmail, body.password);
         if (!user) {
           recordRateLimitHit(rateLimitBuckets.loginIp, clientIp);
           return sendJson(res, 401, { ok: false, error: 'Invalid email or password' });
