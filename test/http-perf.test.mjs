@@ -70,7 +70,8 @@ describe('HTTP compression, caching/304, stream cleanup & rate-limit bounds', ()
     const decodedBr = zlib.brotliDecompressSync(brRes.body);
     const expectedCatalogBytes = fs.statSync(path.join(ROOT, 'assets', 'publicCatalog.json')).size;
     assert.strictEqual(decodedBr.length, expectedCatalogBytes);
-    assert.ok(brRes.body.length < decodedBr.length / 10, `Expected >10x br ratio on deduped publicCatalog.json, got ${decodedBr.length}/${brRes.body.length}`);
+    assert.ok(brRes.body.length < decodedBr.length / 4, `Expected >4x br ratio on columnar publicCatalog.json, got ${decodedBr.length}/${brRes.body.length}`);
+    assert.ok(brRes.body.length < 55_000, `Expected brotli-compressed columnar publicCatalog.json < 55 KB, got ${brRes.body.length} bytes`);
 
     // gzip fallback when br disabled
     const gzRes = await httpReq(port, 'GET', '/assets/publicCatalog.json', { 'Accept-Encoding': 'gzip;q=1.0, br;q=0' });

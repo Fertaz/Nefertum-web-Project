@@ -44,25 +44,20 @@ function canonicalizeBaselineItem(item) {
 }
 
 test('publicCatalog.json is compact and keeps all 2,078 SKUs', () => {
-  assert.equal(compactCatalog.atelier.length, 75);
-  assert.equal(compactCatalog.expressions.length, 564);
-  assert.equal(compactCatalog.curated.length, 1439);
-  assert.ok(rawBytes.length < 1_050_000, `Expected compact publicCatalog.json < 1.05 MB, got ${rawBytes.length} bytes`);
+  assert.equal(hydratedCatalog.atelier.length, 75);
+  assert.equal(hydratedCatalog.expressions.length, 564);
+  assert.equal(hydratedCatalog.curated.length, 1439);
+  assert.ok(rawBytes.length < 260_000, `Expected columnar publicCatalog.json < 260 KB, got ${rawBytes.length} bytes`);
 });
 
-test('all compact accord names exist in ACCORD_PALETTE and hydrate to WCAG objects', () => {
+test('all accord names exist in ACCORD_PALETTE and hydrate to WCAG objects', () => {
   for (const range of ['atelier', 'expressions', 'curated']) {
-    for (const item of compactCatalog[range]) {
-      assert.ok(Array.isArray(item.stats?.accords), `${item.id} missing stats.accords`);
-      for (const acc of item.stats.accords) {
-        const name = typeof acc === 'string' ? acc : acc.name;
-        assert.ok(ACCORD_PALETTE[name], `${item.id} references unknown accord "${name}"`);
-      }
-    }
     for (const item of hydratedCatalog[range]) {
+      assert.ok(Array.isArray(item.stats?.accords), `${item.id} missing stats.accords`);
       for (const acc of item.stats.accords) {
         assert.equal(typeof acc.name, 'string');
         assert.equal(typeof acc.weight, 'number');
+        assert.ok(ACCORD_PALETTE[acc.name], `${item.id} references unknown accord "${acc.name}"`);
         assert.equal(acc.color, ACCORD_PALETTE[acc.name].bg);
         assert.equal(acc.textColor, ACCORD_PALETTE[acc.name].text);
       }
@@ -87,12 +82,13 @@ test('100% lossless deep-equal parity between hydrated catalog and baseline bbab
 });
 
 test('hydrateCatalogItem and dehydrateCatalogItem are idempotent and non-mutating', () => {
+  const legacyCompact = dehydrateCatalogData(hydratedCatalog);
   const samples = [
-    compactCatalog.atelier[0],
-    compactCatalog.expressions[0],
-    compactCatalog.curated[0],
-    compactCatalog.curated.find((x) => Array.isArray(x.variants) && x.variants.length > 1),
-    compactCatalog.curated.find((x) => x.priceOnRequest === true)
+    legacyCompact.atelier[0],
+    legacyCompact.expressions[0],
+    legacyCompact.curated[0],
+    legacyCompact.curated.find((x) => Array.isArray(x.variants) && x.variants.length > 1),
+    legacyCompact.curated.find((x) => x.priceOnRequest === true)
   ].filter(Boolean);
 
   for (const raw of samples) {
@@ -104,8 +100,8 @@ test('hydrateCatalogItem and dehydrateCatalogItem are idempotent and non-mutatin
     assert.deepStrictEqual(dehydrateCatalogItem(once), raw, `${raw.id} dehydrate(hydrate(x)) must round-trip`);
   }
 
-  const reDehydrated = dehydrateCatalogData(hydratedCatalog);
-  assert.deepStrictEqual(reDehydrated, compactCatalog);
+  const reDehydrated = dehydrateCatalogData(hydrateCatalogData(legacyCompact));
+  assert.deepStrictEqual(reDehydrated, legacyCompact);
 });
 
 test('dehydrateCatalogItem preserves custom non-template fields verbatim', () => {

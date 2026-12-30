@@ -3644,7 +3644,8 @@ function isValidCatalogProductId(pid) {
     try {
       const p = path.join(__dirname, 'assets', 'publicCatalog.json');
       if (fs.existsSync(p)) {
-        const rawJson = JSON.parse(fs.readFileSync(p, 'utf8'));
+        const { hydrateCatalogData } = require('./assets/fragranceStats.js');
+        const rawJson = hydrateCatalogData(JSON.parse(fs.readFileSync(p, 'utf8')));
         const allItems = [...(rawJson.atelier || []), ...(rawJson.expressions || []), ...(rawJson.curated || [])];
         ALL_CATALOG_IDS = new Set(allItems.map(i => i.id));
       } else {
