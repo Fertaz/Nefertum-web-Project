@@ -41,7 +41,6 @@
   padding: 0 24px;
   background: var(--surface, #fbfaf6);
   border-bottom: 1px solid var(--line, #e2dccf);
-  backdrop-filter: blur(12px);
 }
 
 .nf-topbar__left {
@@ -673,6 +672,7 @@
   flex-direction: column;
   gap: 12px;
   cursor: pointer;
+  contain: layout style;
   transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s;
 }
 
@@ -713,9 +713,7 @@
   left: 10px;
   padding: 3px 8px;
   border-radius: var(--r-full, 999px);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(251, 250, 246, 0.94);
   font-family: var(--mono, 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 11px;
   font-weight: 600;
@@ -1245,8 +1243,7 @@
   left: 16px;
   padding: 6px 14px;
   border-radius: var(--r-full, 999px);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
+  background: rgba(251, 250, 246, 0.96);
   font-family: var(--mono, 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 11px;
   font-weight: 700;
@@ -2089,7 +2086,7 @@
 [data-theme="dark"] .nf-pdp-badge,
 [data-theme="dark"] .nf-card__wish-btn,
 [data-theme="dark"] .nf-card__wish {
-  background: rgba(18, 16, 14, 0.88);
+  background: rgba(18, 16, 14, 0.94);
   color: var(--ink);
   border: 1px solid var(--line-strong);
 }
