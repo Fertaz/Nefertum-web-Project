@@ -291,6 +291,35 @@ let ACTIVE_SHEET_SOURCE = null; // { title, tabTitle, mode, count, spreadsheetId
 // O(1) in-memory indices and caches for instant (<50ms) product navigation
 const CATALOG_BY_FAMILY = new Map();
 const REVIEWS_CACHE = new Map();
+const REVIEWS_CACHE_MAX = 50;
+
+function getCachedReviews(productId) {
+  if (!REVIEWS_CACHE.has(productId)) return undefined;
+  const cached = REVIEWS_CACHE.get(productId);
+  REVIEWS_CACHE.delete(productId);
+  REVIEWS_CACHE.set(productId, cached);
+  return cached;
+}
+
+function setCachedReviews(productId, summary) {
+  if (REVIEWS_CACHE.has(productId)) {
+    REVIEWS_CACHE.delete(productId);
+  }
+  REVIEWS_CACHE.set(productId, summary);
+  while (REVIEWS_CACHE.size > REVIEWS_CACHE_MAX) {
+    const oldestKey = REVIEWS_CACHE.keys().next().value;
+    REVIEWS_CACHE.delete(oldestKey);
+  }
+}
+
+function clearPdpReviewsDom() {
+  if (typeof window.__nfReviewsUnsub === 'function') {
+    window.__nfReviewsUnsub();
+    window.__nfReviewsUnsub = null;
+  }
+  const listEl = document.getElementById('nf-reviews-list');
+  if (listEl) listEl.textContent = '';
+}
 
 export function showNfToast(msg) {
   if (window.NefertumStore?.showToast) {
@@ -454,6 +483,7 @@ function ensureBrandFilterOptions() {
   brandFilterNeedsRender = false;
 }
 
+
 let CATALOG_FULL_LOADED = false;
 let CATALOG_INIT_PROMISE = null;
 let PENDING_ROUTE_REFRESH = false;
@@ -470,7 +500,7 @@ async function initCatalogData({ skipRouteRefresh = false } = {}) {
         window.__nefertumCatalogPromise = (async () => {
           const res = await fetch('/api/catalog?limit=3000');
           if (res.ok) {
-            const data = await res.json();
+            const data = JSON.parse(await res.text());
             if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
               return data.items;
             }
@@ -497,7 +527,7 @@ async function initCatalogData({ skipRouteRefresh = false } = {}) {
     try {
       const res = await fetch('./assets/publicCatalog.json');
       if (res.ok) {
-        const data = hydrateCatalogData(await res.json())
+        const data = hydrateCatalogData(JSON.parse(await res.text()))
         const all = [
           ...(data.atelier || []),
           ...(data.expressions || []),
@@ -518,7 +548,7 @@ async function initCatalogData({ skipRouteRefresh = false } = {}) {
     try {
       const res = await fetch('/assets/publicCatalog.json');
       if (res.ok) {
-        const data = hydrateCatalogData(await res.json())
+        const data = hydrateCatalogData(JSON.parse(await res.text()))
         const all = [
           ...(data.atelier || []),
           ...(data.expressions || []),
@@ -894,6 +924,7 @@ function handleRoute() {
     parseExploreParamsFromHash();
     if (pdpEl && pdpEl.classList.contains('is-active')) {
       pdpEl.classList.remove('is-active');
+      clearPdpReviewsDom();
       syncBackgroundInert();
       deactivatePdpIfOpen();
     }
@@ -917,6 +948,7 @@ function handleRoute() {
     // Normal storefront
     if (pdpEl && pdpEl.classList.contains('is-active')) {
       pdpEl.classList.remove('is-active');
+      clearPdpReviewsDom();
       syncBackgroundInert();
       deactivatePdpIfOpen();
     }
@@ -1679,7 +1711,7 @@ async function openPDP(id) {
     try {
       const res = await fetch(`/api/catalog/${encodeURIComponent(id)}`);
       if (res.ok) {
-        const data = await res.json();
+        const data = JSON.parse(await res.text());
         if (data.ok && data.product) product = data.product;
       }
     } catch (_) {}
@@ -1818,7 +1850,8 @@ function renderPDP() {
     '/src/assets/images/nefertum_atelier_wall_1795070135504.jpg'
   ];
 
-  const activeMainImg = galleryImages[PDP_STATE.activeImageIndex] || flaconImg;
+  const fallbackImg = mainImgEl?.dataset?.src || '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg';
+  const activeMainImg = galleryImages[PDP_STATE.activeImageIndex] || flaconImg || fallbackImg;
   const mainSourceEl = document.getElementById('nf-pdp-main-source');
   if (mainSourceEl) mainSourceEl.srcset = toLocalWebpUrl(activeMainImg);
   if (mainImgEl) mainImgEl.src = activeMainImg;
@@ -2956,14 +2989,14 @@ async function loadProductReviews(productId, prefetchedSummary = null) {
     }
   }
 
-  // Reuse server-returned summary (e.g. from POST /api/reviews) or in-memory cache (<5ms)
+  // Reuse server-returned summary (e.g. from POST /api/reviews) or in-memory LRU cache (<5ms)
   let serverReviews = [];
+  let cached;
   if (prefetchedSummary && typeof prefetchedSummary === 'object' && Array.isArray(prefetchedSummary.reviews)) {
     serverReviews = prefetchedSummary.reviews;
-    REVIEWS_CACHE.set(productId, prefetchedSummary);
+    setCachedReviews(productId, prefetchedSummary);
     renderReviewsData(prefetchedSummary);
-  } else if (REVIEWS_CACHE.has(productId)) {
-    const cached = REVIEWS_CACHE.get(productId);
+  } else if ((cached = getCachedReviews(productId)) !== undefined) {
     serverReviews = Array.isArray(cached.reviews) ? cached.reviews : [];
     renderReviewsData(cached);
   } else {
@@ -2971,17 +3004,22 @@ async function loadProductReviews(productId, prefetchedSummary = null) {
     try {
       const res = await fetch(`/api/reviews/${encodeURIComponent(productId)}`);
       if (res.ok) {
-        const data = await res.json();
+        const data = JSON.parse(await res.text());
         const summary = data.summary || (Array.isArray(data.reviews) ? data : { totalReviews: 0, averageRating: 0, reviews: [] });
         serverReviews = Array.isArray(summary.reviews) ? summary.reviews : [];
-        REVIEWS_CACHE.set(productId, summary);
-        if (PDP_STATE.product?.id !== productId) return;
-        renderReviewsData(summary);
+        setCachedReviews(productId, summary);
+        const pdpActive = document.getElementById('nf-pdp-overlay')?.classList.contains('is-active');
+        if (PDP_STATE.product?.id === productId && pdpActive) {
+          renderReviewsData(summary);
+        }
       }
     } catch (err) {
       console.error('Failed to load reviews:', err);
-      if (PDP_STATE.product?.id !== productId) return;
-      listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">Unable to load patron reviews.</div>`;
+      const pdpActive = document.getElementById('nf-pdp-overlay')?.classList.contains('is-active');
+      if (PDP_STATE.product?.id === productId && pdpActive) {
+        listEl.innerHTML = `<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">Unable to load patron reviews.</div>`;
+      }
+
     }
   }
 
@@ -2995,7 +3033,9 @@ async function loadProductReviews(productId, prefetchedSummary = null) {
   if (window.NefertumFirebase?.subscribeProductReviews) {
     window.__nfReviewsUnsub = window.NefertumFirebase.subscribeProductReviews(productId, cloudReviews => {
       if (PDP_STATE.product?.id !== productId) return;
+      if (!document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')) return;
       const incoming = Array.isArray(cloudReviews) ? cloudReviews : [];
+
       const seen = new Set();
       const merged = [];
       for (const r of [...incoming, ...serverReviews]) {
@@ -3008,7 +3048,7 @@ async function loadProductReviews(productId, prefetchedSummary = null) {
       const total = merged.length;
       const avg = total > 0 ? merged.reduce((s, r) => s + (Number(r.rating) || 5), 0) / total : 0;
       const mergedSummary = { totalReviews: total, averageRating: avg, reviews: merged };
-      REVIEWS_CACHE.set(productId, mergedSummary);
+      setCachedReviews(productId, mergedSummary);
       renderReviewsData(mergedSummary);
     });
   }
@@ -3079,7 +3119,7 @@ window.handleNfReviewSubmit = async function(e) {
       })
     });
 
-    const data = await res.json();
+    const data = JSON.parse(await res.text());
     if ((res.ok && data.ok) || savedToCloud) {
       if (headlineInput) headlineInput.value = '';
       if (bodyInput) bodyInput.value = '';
@@ -4017,6 +4057,7 @@ window.setNfAccordFilter = function(accordName) {
 
 window.closeNfPDP = function() {
   closeQsizePop();
+  clearPdpReviewsDom();
   const pdpEl = document.getElementById('nf-pdp-overlay');
   if (pdpEl) pdpEl.classList.remove('is-active');
   syncBackgroundInert();

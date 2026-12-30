@@ -44,7 +44,7 @@ async function loadLiveCatalog() {
         ranges.map(async range => {
           const res = await fetch(`/api/catalog?range=${encodeURIComponent(range)}&sort=rating&limit=${HOMEPAGE_SLICE_PER_RANGE}`);
           if (!res.ok) return null;
-          const data = await res.json();
+          const data = JSON.parse(await res.text());
           if (data?.ok && Array.isArray(data.items) && data.items.length > 0) {
             return { items: data.items, total: Number(data.total) || data.items.length };
           }
@@ -63,6 +63,7 @@ async function loadLiveCatalog() {
           }
         } else {
           allSlicesOk = false;
+
         }
       }
     } catch (_) {
@@ -81,7 +82,7 @@ async function loadLiveCatalog() {
         try {
           const res = await fetch(fallbackUrl);
           if (res.ok) {
-            const data = await res.json();
+            const data = JSON.parse(await res.text());
             const combined = [
               ...(data.atelier || []),
               ...(data.expressions || []),
@@ -112,6 +113,148 @@ async function loadLiveCatalog() {
   })();
 
   return CATALOG_LOAD_PROMISE;
+}
+
+// ============================================================================
+// LAZY LOADER FOR EXPLORE & PDP CONTROLLER (assets/explore.js)
+// Defers ~134 KB on cold `/` loads while keeping `#/explore`, `#/product/:id`,
+// hover intents, keyboard shortcuts, and inline modal hooks instant and safe.
+// ============================================================================
+let EXPLORE_LOAD_PROMISE = null;
+let EXPLORE_LOADED = false;
+
+function isExploreHash(hash = window.location.hash || '') {
+  return hash.startsWith('#/explore') || hash.startsWith('#/product/');
+}
+
+function ensureExploreLoaded() {
+  if (EXPLORE_LOADED) return Promise.resolve();
+  if (EXPLORE_LOAD_PROMISE) return EXPLORE_LOAD_PROMISE;
+  EXPLORE_LOAD_PROMISE = import('./explore.js')
+    .then(mod => {
+      EXPLORE_LOADED = true;
+      return mod;
+    })
+    .catch(err => {
+      EXPLORE_LOAD_PROMISE = null;
+      console.error('Failed to lazy-load explore.js:', err);
+      throw err;
+    });
+  return EXPLORE_LOAD_PROMISE;
+}
+
+const _lazyOpenNfPDP = id => {
+  const alreadyExploreHash = isExploreHash();
+  ensureExploreLoaded()
+    .then(() => {
+      if (alreadyExploreHash && document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')) {
+        return;
+      }
+      if (typeof window.openNfPDP === 'function' && window.openNfPDP !== _lazyOpenNfPDP) {
+        window.openNfPDP(id);
+      }
+    })
+    .catch(() => {});
+};
+
+const _lazyCloseNfPDP = () => {
+  if (EXPLORE_LOADED && typeof window.closeNfPDP === 'function' && window.closeNfPDP !== _lazyCloseNfPDP) {
+    window.closeNfPDP();
+    return;
+  }
+  document.getElementById('nf-pdp-overlay')?.classList.remove('is-active');
+  syncBodyScrollLock();
+};
+
+const _lazyOpenWholesaleModal = () => {
+  ensureExploreLoaded()
+    .then(() => {
+      if (typeof window.openWholesaleModal === 'function' && window.openWholesaleModal !== _lazyOpenWholesaleModal) {
+        window.openWholesaleModal();
+      }
+    })
+    .catch(() => {});
+};
+
+const _lazyCloseWholesaleModal = () => {
+  if (EXPLORE_LOADED && typeof window.closeWholesaleModal === 'function' && window.closeWholesaleModal !== _lazyCloseWholesaleModal) {
+    window.closeWholesaleModal();
+    return;
+  }
+  const modal = document.getElementById('nf-wholesale-modal');
+  if (modal) modal.style.display = 'none';
+  syncBodyScrollLock();
+};
+
+const _lazyHandleNfReviewSubmit = e => {
+  if (e?.preventDefault) e.preventDefault();
+  ensureExploreLoaded()
+    .then(() => {
+      if (typeof window.handleNfReviewSubmit === 'function' && window.handleNfReviewSubmit !== _lazyHandleNfReviewSubmit) {
+        window.handleNfReviewSubmit(e);
+      }
+    })
+    .catch(() => {});
+};
+
+if (typeof window !== 'undefined') {
+  if (typeof window.openNfPDP !== 'function') window.openNfPDP = _lazyOpenNfPDP;
+  if (typeof window.closeNfPDP !== 'function') window.closeNfPDP = _lazyCloseNfPDP;
+  if (typeof window.openWholesaleModal !== 'function') window.openWholesaleModal = _lazyOpenWholesaleModal;
+  if (typeof window.closeWholesaleModal !== 'function') window.closeWholesaleModal = _lazyCloseWholesaleModal;
+  if (typeof window.handleNfReviewSubmit !== 'function') window.handleNfReviewSubmit = _lazyHandleNfReviewSubmit;
+
+  if (isExploreHash()) {
+    ensureExploreLoaded().catch(() => {});
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (isExploreHash()) {
+      ensureExploreLoaded().catch(() => {});
+    }
+  });
+
+  const prefetchExploreOnIntent = e => {
+    if (EXPLORE_LOADED || EXPLORE_LOAD_PROMISE) return;
+    if (e.target?.closest?.('a[href^="#/explore"], a[href^="#/product/"], [data-value^="#/explore"], [data-value^="#/product/"], #footer-open-wholesale')) {
+      ensureExploreLoaded().catch(() => {});
+    }
+  };
+  document.addEventListener('pointerover', prefetchExploreOnIntent, { passive: true });
+
+  window.addEventListener('keydown', e => {
+    if (EXPLORE_LOADED) return;
+    const tag = (e.target?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+    const conciergePanel = document.getElementById('customer-concierge-panel');
+    const conciergeOpen = Boolean(conciergePanel && (!conciergePanel.hidden || conciergePanel.classList.contains('is-open')));
+    if (
+      document.querySelector('.s-modal.is-open, .s-drawer.is-open, .s-mobile-drawer.is-open') ||
+      conciergeOpen
+    ) {
+      return;
+    }
+    if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      ensureExploreLoaded()
+        .then(() => {
+          setTimeout(() => {
+            const searchInput = document.getElementById('nf-search-input');
+            if (searchInput) {
+              searchInput.focus();
+              searchInput.select();
+            }
+          }, 80);
+        })
+        .catch(() => {});
+      window.location.hash = '#/explore';
+    } else if (e.key === 'b' || e.key === 'B') {
+      if (window.NefertumStore?.openBag) {
+        e.preventDefault();
+        window.NefertumStore.openBag();
+      }
+    }
+  });
 }
 
 const DEFAULT_PATRON_REVIEWS = [
@@ -1419,7 +1562,7 @@ function ensureCartDrawerDelegation(body) {
       });
       try {
         const res = await fetch(`/api/coupons/${encodeURIComponent(code)}?subtotal=${prePromoTotals.subtotalAfterCombo}`);
-        const data = await res.json();
+        const data = JSON.parse(await res.text());
         if (!res.ok) {
           STATE.appliedCoupon = null;
           STATE.couponMessage = data.error || 'Unable to apply coupon';
@@ -1604,7 +1747,7 @@ function ensureCartDrawerDelegation(body) {
           }))
         })
       });
-      const data = await res.json();
+      const data = JSON.parse(await res.text());
       if (!res.ok) {
         if (errBox) errBox.innerHTML = `<div class="s-alert s-alert--error">${escapeHtml(data.error || 'Could not place order')}</div>`;
         if (submitBtn) {
@@ -2204,7 +2347,7 @@ async function fetchCurrentUser() {
   try {
     const res = await fetch('/api/auth/me');
     if (res.ok) {
-      const data = await res.json();
+      const data = JSON.parse(await res.text());
       STATE.currentUser = data.user;
       try { localStorage.setItem('nefertum:has_session', '1'); } catch (_) {}
     } else {
@@ -2234,7 +2377,7 @@ function fetchPatronOrdersDeduped(userKey) {
   const req = fetch('/api/orders?limit=10')
     .then(async res => {
       if (!res.ok) throw new Error('Could not load order history.');
-      const data = await res.json();
+      const data = JSON.parse(await res.text());
       return Array.isArray(data.orders) ? data.orders : [];
     })
     .finally(() => {
@@ -2359,7 +2502,7 @@ async function renderAuthModal() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
+        const data = JSON.parse(await res.text());
         if (!res.ok) {
           if (fb) fb.innerHTML = `<div class="s-alert s-alert--error">${escapeHtml(data.error || 'Authentication failed')}</div>`;
           return;
@@ -2552,7 +2695,7 @@ async function renderAuthModal() {
     } else {
       try {
         const res = await fetch('/api/chat');
-        const data = await res.json();
+        const data = JSON.parse(await res.text());
         if (renderSeq !== authModalRenderSeq || !pane.isConnected) return;
         renderChatShell(data.messages || []);
         document.getElementById('concierge-send-form')?.addEventListener('submit', async ev => {
@@ -2738,7 +2881,7 @@ function initHeaderSearch() {
         const res = await fetch(`/api/catalog?search=${encodeURIComponent(q)}&limit=8`);
         if (seq !== searchSeq || input.value.trim() !== q) return;
         if (res.ok) {
-          const data = await res.json();
+          const data = JSON.parse(await res.text());
           if (seq !== searchSeq || input.value.trim() !== q) return;
           if (data?.ok && Array.isArray(data.items)) {
             matches = data.items.map(normalizeLiveCatalogItem).filter(Boolean);
@@ -2982,7 +3125,7 @@ function initConciergeWidget() {
     const loadServerChat = async () => {
       try {
         const res = await fetch('/api/chat');
-        const data = await res.json();
+        const data = JSON.parse(await res.text());
         if (mySeq !== conciergeRenderSeq) return;
         if (res.ok) {
           renderPanelMsgs(data.messages || []);
@@ -3421,7 +3564,7 @@ function bootstrapStorefront() {
     if (out) out.innerHTML = '<p style="font-size:13px;color:var(--muted)">Checking Dhaka atelier ledger…</p>';
     try {
       const res = await fetch(`/api/orders/track?orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`);
-      const data = await res.json();
+      const data = JSON.parse(await res.text());
       if (!res.ok) {
         if (out) out.innerHTML = `<div class="s-alert s-alert--error">${escapeHtml(data.error || 'Order not found')}</div>`;
         return;
