@@ -118,12 +118,17 @@ import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
       } catch (_) {}
     }
 
+    let ordersRefreshSeq = 0;
+
     async function refreshOrdersOnly() {
       if (!window.$ || !window.__adminAuthenticated) return;
+      const seq = ++ordersRefreshSeq;
       try {
         const ordRes = await fetch('/api/orders');
-        if (ordRes.ok) {
-          applyOrdersToStore(await ordRes.json());
+        if (!ordRes.ok) return;
+        const ordData = await ordRes.json();
+        if (seq === ordersRefreshSeq && window.__adminAuthenticated) {
+          applyOrdersToStore(ordData);
           window.loadLiveOrdersLedger?.(false);
         }
       } catch (_) {}
@@ -133,19 +138,24 @@ import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
       if (!window.$ || !window.__adminAuthenticated) return;
       try {
         const cmRes = await fetch('/api/commissions');
-        if (cmRes.ok) applyCommissionsToStore(await cmRes.json());
+        if (cmRes.ok && window.__adminAuthenticated) applyCommissionsToStore(await cmRes.json());
       } catch (_) {}
     }
 
     async function syncNefertumStore() {
   window.syncNefertumStore = syncNefertumStore;
   if (!window.$ || !window.__adminAuthenticated) return;
-  if (window.__nefertumSyncPromise) return window.__nefertumSyncPromise;
+  if (window.__nefertumSyncPromise) {
+    window.__nefertumSyncPending = true;
+    return window.__nefertumSyncPromise;
+  }
   const role = window.__adminRole || 'worker';
   const run = (async () => {
-  const changedKeys = [];
   try {
-    const tasks = [
+    do {
+      window.__nefertumSyncPending = false;
+      const changedKeys = [];
+      const tasks = [
       // 1. Hydrate products from real /api/products (worker + admin)
       (async () => {
         try {
@@ -289,15 +299,19 @@ import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
       );
     }
 
-    await Promise.all(tasks);
-    window.__nefertumStoreSyncedAt = Date.now();
-    // Emit all dirty keys in one synchronous tick so notifyStore() coalesces them into a single microtask flush
-    for (const key of changedKeys) {
-      window.notifyStore?.(key);
-    }
+      if (!window.__adminAuthenticated) break;
+      await Promise.all(tasks);
+      if (!window.__adminAuthenticated) break;
+      window.__nefertumStoreSyncedAt = Date.now();
+      // Emit all dirty keys in one synchronous tick so notifyStore() coalesces them into a single microtask flush
+      for (const key of changedKeys) {
+        window.notifyStore?.(key);
+      }
+    } while (window.__nefertumSyncPending && window.__adminAuthenticated);
   } catch (e) {
     console.warn('Nefertum sync error:', e);
   } finally {
+    window.__nefertumSyncPending = false;
     window.__nefertumSyncPromise = null;
   }
   })();
@@ -309,15 +323,96 @@ import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
 window.syncNefertumStore = syncNefertumStore;
 if (window.__adminAuthenticated) syncNefertumStore();
 
-if (typeof BroadcastChannel !== 'undefined') {
-  const channel = new BroadcastChannel('nefertum-sync');
-  channel.onmessage = () => {
-    if (window.__adminAuthenticated) syncNefertumStore();
-  };
-}
-
 (function () {
       let currentUser = null;
+      let bcClosed = false;
+      const bcTimers = { sync: null, orders: null, threads: null, reviews: null, commissions: null, products: null };
+
+      function clearBcTimers() {
+        for (const k of Object.keys(bcTimers)) {
+          if (bcTimers[k]) {
+            clearTimeout(bcTimers[k]);
+            bcTimers[k] = null;
+          }
+        }
+      }
+
+      function scheduleBcTask(key, fn, delayMs = 80) {
+        if (bcTimers[key]) clearTimeout(bcTimers[key]);
+        bcTimers[key] = setTimeout(() => {
+          bcTimers[key] = null;
+          if (!window.__adminAuthenticated || !currentUser || currentUser.role === 'customer') return;
+          fn();
+        }, delayMs);
+      }
+
+      function closeSyncChannel() {
+        bcClosed = true;
+        clearBcTimers();
+        window.__nefertumSyncPending = false;
+        if (window.__nefertumBroadcastChannel) {
+          try { window.__nefertumBroadcastChannel.close(); } catch (_) {}
+          window.__nefertumBroadcastChannel = null;
+        }
+      }
+
+      function ensureSyncChannel() {
+        if (typeof BroadcastChannel === 'undefined') return null;
+        if (!window.__adminAuthenticated || !currentUser || currentUser.role === 'customer') return null;
+        if (window.__nefertumBroadcastChannel && !bcClosed) return window.__nefertumBroadcastChannel;
+        try {
+          const bc = new BroadcastChannel('nefertum-sync');
+          bcClosed = false;
+          bc.onmessage = (evt) => {
+            if (!window.__adminAuthenticated || !currentUser || currentUser.role === 'customer' || !evt?.data) return;
+            switch (evt.data.type) {
+              case 'NEW_CHAT_MESSAGE':
+              case 'CHAT_MESSAGE':
+                scheduleBcTask('threads', () => loadDashboardThreads(true));
+                break;
+              case 'NEW_ORDER':
+                showAdminToast(`New storefront order received: ${evt.data.orderId || ''}`.trim());
+                scheduleBcTask('orders', () => window.__nefertumRefreshOrdersOnly?.());
+                break;
+              case 'ORDER_UPDATED':
+                scheduleBcTask('orders', () => window.__nefertumRefreshOrdersOnly?.());
+                break;
+              case 'NEW_REVIEW':
+                scheduleBcTask('reviews', () => loadAdminReviews(currentUser));
+                break;
+              case 'NEW_ATELIER_BRIEF':
+                scheduleBcTask('commissions', () => window.__nefertumRefreshCommissionsOnly?.());
+                break;
+              case 'PRODUCT_UPDATED':
+              case 'STOCK_UPDATED':
+                scheduleBcTask('products', () => window.__nefertumRefreshProductsOnly?.());
+                break;
+              case 'SYNC_ALL':
+                scheduleBcTask('sync', () => window.syncNefertumStore?.());
+                break;
+              default:
+                break;
+            }
+          };
+          window.__nefertumBroadcastChannel = bc;
+          return bc;
+        } catch (_) {
+          window.__nefertumBroadcastChannel = null;
+          return null;
+        }
+      }
+
+      if (!window.__nefertumBcLifecycleBound) {
+        window.__nefertumBcLifecycleBound = true;
+        window.addEventListener('pagehide', closeSyncChannel);
+        window.addEventListener('beforeunload', closeSyncChannel);
+        window.addEventListener('pageshow', (e) => {
+          if (e.persisted && window.__adminAuthenticated && currentUser && currentUser.role !== 'customer') {
+            bcClosed = false;
+            ensureSyncChannel();
+          }
+        });
+      }
 
       async function checkAuth() {
         try {
@@ -388,6 +483,7 @@ if (typeof BroadcastChannel !== 'undefined') {
           document.getElementById('admin-signout-btn')?.addEventListener('click', async () => {
             window.__adminAuthenticated = false;
             window.__adminRole = null;
+            closeSyncChannel();
             hasLoadedThreadsOnce = false;
             lastThreadsSig = '';
             lastThreadsMetaEtag = '';
@@ -400,6 +496,7 @@ if (typeof BroadcastChannel !== 'undefined') {
           // Strictly barred from admin views
           window.__adminAuthenticated = false;
           window.__adminRole = 'customer';
+          closeSyncChannel();
           promptLogin('Access Restricted: You are signed in as a Customer. The Operations Dashboard requires Worker or Admin credentials.');
           return;
         }
@@ -754,13 +851,9 @@ if (typeof BroadcastChannel !== 'undefined') {
               })
             });
             if (res.ok) {
-              if (typeof BroadcastChannel !== 'undefined') {
-                try {
-                  const bc = new BroadcastChannel('nefertum-sync');
-                  bc.postMessage({ type: 'NEW_CHAT_MESSAGE', customerId: custId });
-                  bc.close();
-                } catch (e) {}
-              }
+              try {
+                ensureSyncChannel()?.postMessage({ type: 'NEW_CHAT_MESSAGE', customerId: custId });
+              } catch (e) {}
               loadDashboardThreads(true);
             }
           } catch (err) {
@@ -769,40 +862,8 @@ if (typeof BroadcastChannel !== 'undefined') {
         };
 
         // Single guarded BroadcastChannel('nefertum-sync') listener routed strictly by event type
-        if (typeof BroadcastChannel !== 'undefined') {
-          if (window.__nefertumBroadcastChannel) {
-            try { window.__nefertumBroadcastChannel.close(); } catch (_) {}
-            window.__nefertumBroadcastChannel = null;
-          }
-          try {
-            const bc = new BroadcastChannel('nefertum-sync');
-            bc.onmessage = (evt) => {
-              if (!window.__adminAuthenticated || !evt?.data) return;
-              switch (evt.data.type) {
-                case 'NEW_CHAT_MESSAGE':
-                  loadDashboardThreads(true);
-                  break;
-                case 'NEW_ORDER':
-                  window.__nefertumRefreshOrdersOnly?.();
-                  showAdminToast(`New storefront order received: ${evt.data.orderId || ''}`.trim());
-                  break;
-                case 'NEW_REVIEW':
-                  loadAdminReviews(currentUser);
-                  break;
-                case 'NEW_ATELIER_BRIEF':
-                  window.__nefertumRefreshCommissionsOnly?.();
-                  break;
-                case 'PRODUCT_UPDATED':
-                case 'STOCK_UPDATED':
-                  window.__nefertumRefreshProductsOnly?.();
-                  break;
-                default:
-                  break;
-              }
-            };
-            window.__nefertumBroadcastChannel = bc;
-          } catch (e) {}
-        }
+        bcClosed = false;
+        ensureSyncChannel();
 
         // Visibility-aware, backoff-guarded background sync polling + online recovery
         if (!window.__nefertumPollTimerInitialized) {
