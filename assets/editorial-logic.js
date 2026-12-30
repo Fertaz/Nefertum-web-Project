@@ -1,3 +1,4 @@
+import { hydrateCatalogItem } from './fragranceStats.js';
 // NEFERTUM — Pure Commerce, Catalog & Olfactory Logic Module
 // Decoupled pure helpers shared by the storefront and node:test suite.
 
@@ -652,8 +653,9 @@ export function getLiveCatalogPhoto(raw) {
   return PHOTO_ASSETS.flaconNiche;
 }
 
-export function normalizeLiveCatalogItem(raw) {
-  if (!raw || !raw.id) return null;
+export function normalizeLiveCatalogItem(rawInput) {
+  if (!rawInput || !rawInput.id) return null;
+  const raw = hydrateCatalogItem(rawInput);
   const cleanBrand = String(raw.brand || 'Nefertum Atelier').replace(/Nerfertum/gi, 'Nefertum').trim();
   const range = raw.range || 'curated';
   const family = inferOlfactoryFamily(raw);

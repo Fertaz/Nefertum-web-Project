@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { deriveStatsFromMetadata } = require('./data/fragranceStats.js');
+const { hydrateCatalogData } = require('../assets/fragranceStats.js');
 
 const DATA_DIR = path.join(__dirname, 'data');
 
@@ -100,7 +101,7 @@ function loadCatalogs() {
     if (!fs.existsSync(csvPath)) {
       const jsonPath = path.join(__dirname, '..', 'assets', 'publicCatalog.json');
       if (fs.existsSync(jsonPath)) {
-        const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+        const parsed = hydrateCatalogData(JSON.parse(fs.readFileSync(jsonPath, 'utf8')));
         const atelier = Array.isArray(parsed.atelier) ? parsed.atelier : [];
         const expressions = Array.isArray(parsed.expressions) ? parsed.expressions : [];
         const curated = Array.isArray(parsed.curated) ? parsed.curated : [];
