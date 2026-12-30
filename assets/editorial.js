@@ -11,7 +11,8 @@ import {
   matchFragrances,
   normalizeLiveCatalogItem,
   selectHomepageShowcase,
-  searchLiveCatalog
+  searchLiveCatalog,
+  toLocalWebpUrl
 } from './editorial-logic.js';
 import { initEditorialMotion, refreshScrollReveals } from './editorial-motion.js';
 import { createGoogleSheetsManager } from './sheets-manager.js';
@@ -590,7 +591,7 @@ function animateBottleToBag(sourceEl, imgSrc) {
   const to = bagBtn.getBoundingClientRect();
 
   const clone = document.createElement('img');
-  clone.src = imgSrc;
+  clone.src = toLocalWebpUrl(imgSrc, { thumb: true }) || imgSrc;
   clone.alt = '';
   clone.className = 's-fly-bottle';
   const startW = Math.min(84, Math.max(54, from.width * 0.28));
@@ -791,12 +792,16 @@ function renderCatalog() {
       <article class="s-card" role="listitem" data-card-id="${escapeHtml(frag.id)}" style="--card-idx:${Math.min(idx, 5)}">
         <button type="button" class="s-card__media cursor-target" data-cursor-label="Inspect" data-open-pdp="${escapeHtml(frag.id)}" aria-label="View scent profile for ${escapeHtml(frag.name)}">
           <span class="s-card__tag">${escapeHtml(frag.badge)}</span>
-          <img
-            src="${escapeHtml(frag.photo)}"
-            alt="${escapeHtml(frag.name)} — ${escapeHtml(frag.accord)}"
-            loading="lazy"
-            referrerpolicy="no-referrer"
-          />
+          <picture>
+            <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(frag.photo))}" />
+            <img
+              src="${escapeHtml(frag.photo)}"
+              alt="${escapeHtml(frag.name)} — ${escapeHtml(frag.accord)}"
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            />
+          </picture>
         </button>
 
         <div class="s-card__body">
@@ -1618,7 +1623,10 @@ function renderCartDrawer() {
 
   const itemsHtml = STATE.cart.map((item, idx) => `
     <div class="s-bag-item" data-bag-row="${idx}">
-      <img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" />
+      <picture>
+        <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(item.photo, { thumb: true }))}" />
+        <img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.name)}" decoding="async" referrerpolicy="no-referrer" />
+      </picture>
       <div>
         <p class="s-bag-item__title">${escapeHtml(item.name)}</p>
         <div class="s-bag-item__meta">${escapeHtml(item.format)} · ${escapeHtml(item.concentration || 'Extrait')}</div>
@@ -1865,7 +1873,10 @@ function renderRitualModal() {
       <div style="display:flex;flex-direction:column;gap:14px">
         ${matches.map(m => `
           <div style="display:grid;grid-template-columns:86px 1fr;gap:14px;padding:14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);align-items:center">
-            <img src="${escapeHtml(m.fragrance.photo)}" alt="${escapeHtml(m.fragrance.name)}" style="width:86px;height:106px;object-fit:cover;border-radius:10px" referrerpolicy="no-referrer" />
+            <picture>
+              <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(m.fragrance.photo, { thumb: true }))}" />
+              <img src="${escapeHtml(m.fragrance.photo)}" alt="${escapeHtml(m.fragrance.name)}" decoding="async" style="width:86px;height:106px;object-fit:cover;border-radius:10px" referrerpolicy="no-referrer" />
+            </picture>
             <div>
               <div style="font-size:12px;color:var(--gold-text);font-family:var(--mono)">${escapeHtml(m.fragrance.badge)}</div>
               <a href="#/product/${encodeURIComponent(m.fragrance.id)}" data-ritual-open="${escapeHtml(m.fragrance.id)}" style="font-size:16px;font-weight:700;display:block;margin:2px 0 4px;text-decoration:none;color:var(--ink)">${escapeHtml(m.fragrance.name)}</a>
@@ -2494,7 +2505,10 @@ function initHeaderSearch() {
             aria-selected="false"
             tabindex="0"
           >
-            <img src="${escapeHtml(m.photo)}" alt="" referrerpolicy="no-referrer" />
+            <picture>
+              <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(m.photo, { thumb: true }))}" />
+              <img src="${escapeHtml(m.photo)}" alt="" decoding="async" referrerpolicy="no-referrer" />
+            </picture>
             <div class="s-search-item__info">
               <div class="s-search-item__title">${escapeHtml(m.name)}</div>
               <div class="s-search-item__sub">${escapeHtml(subtitle)}</div>

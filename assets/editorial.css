@@ -509,6 +509,18 @@ button, a {
   z-index: 0;
 }
 
+.s-hero__media picture,
+.s-craft__frame picture,
+.s-cat-card picture,
+.s-feature__media picture,
+.s-gallery__item picture,
+.s-inline-pill picture,
+.s-card__media picture,
+.s-bag-item picture,
+.s-search-item picture {
+  display: contents;
+}
+
 .s-hero__media img {
   width: 100%;
   height: 100%;
