@@ -32,7 +32,7 @@ async function loadLiveCatalog() {
     try {
       const res = await fetch('/api/catalog?limit=3000');
       if (res.ok) {
-        const data = await res.json();
+        const data = JSON.parse(await res.text());
         if (data.ok && Array.isArray(data.items) && data.items.length > 0) {
           rawItems = data.items;
         }
@@ -44,7 +44,7 @@ async function loadLiveCatalog() {
         try {
           const res = await fetch(fallbackUrl);
           if (res.ok) {
-            const data = await res.json();
+            const data = JSON.parse(await res.text());
             const combined = [
               ...(data.atelier || []),
               ...(data.expressions || []),
@@ -72,6 +72,148 @@ async function loadLiveCatalog() {
   })();
 
   return CATALOG_LOAD_PROMISE;
+}
+
+// ============================================================================
+// LAZY LOADER FOR EXPLORE & PDP CONTROLLER (assets/explore.js)
+// Defers ~134 KB on cold `/` loads while keeping `#/explore`, `#/product/:id`,
+// hover intents, keyboard shortcuts, and inline modal hooks instant and safe.
+// ============================================================================
+let EXPLORE_LOAD_PROMISE = null;
+let EXPLORE_LOADED = false;
+
+function isExploreHash(hash = window.location.hash || '') {
+  return hash.startsWith('#/explore') || hash.startsWith('#/product/');
+}
+
+function ensureExploreLoaded() {
+  if (EXPLORE_LOADED) return Promise.resolve();
+  if (EXPLORE_LOAD_PROMISE) return EXPLORE_LOAD_PROMISE;
+  EXPLORE_LOAD_PROMISE = import('./explore.js')
+    .then(mod => {
+      EXPLORE_LOADED = true;
+      return mod;
+    })
+    .catch(err => {
+      EXPLORE_LOAD_PROMISE = null;
+      console.error('Failed to lazy-load explore.js:', err);
+      throw err;
+    });
+  return EXPLORE_LOAD_PROMISE;
+}
+
+const _lazyOpenNfPDP = id => {
+  const alreadyExploreHash = isExploreHash();
+  ensureExploreLoaded()
+    .then(() => {
+      if (alreadyExploreHash && document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')) {
+        return;
+      }
+      if (typeof window.openNfPDP === 'function' && window.openNfPDP !== _lazyOpenNfPDP) {
+        window.openNfPDP(id);
+      }
+    })
+    .catch(() => {});
+};
+
+const _lazyCloseNfPDP = () => {
+  if (EXPLORE_LOADED && typeof window.closeNfPDP === 'function' && window.closeNfPDP !== _lazyCloseNfPDP) {
+    window.closeNfPDP();
+    return;
+  }
+  document.getElementById('nf-pdp-overlay')?.classList.remove('is-active');
+  syncBodyScrollLock();
+};
+
+const _lazyOpenWholesaleModal = () => {
+  ensureExploreLoaded()
+    .then(() => {
+      if (typeof window.openWholesaleModal === 'function' && window.openWholesaleModal !== _lazyOpenWholesaleModal) {
+        window.openWholesaleModal();
+      }
+    })
+    .catch(() => {});
+};
+
+const _lazyCloseWholesaleModal = () => {
+  if (EXPLORE_LOADED && typeof window.closeWholesaleModal === 'function' && window.closeWholesaleModal !== _lazyCloseWholesaleModal) {
+    window.closeWholesaleModal();
+    return;
+  }
+  const modal = document.getElementById('nf-wholesale-modal');
+  if (modal) modal.style.display = 'none';
+  syncBodyScrollLock();
+};
+
+const _lazyHandleNfReviewSubmit = e => {
+  if (e?.preventDefault) e.preventDefault();
+  ensureExploreLoaded()
+    .then(() => {
+      if (typeof window.handleNfReviewSubmit === 'function' && window.handleNfReviewSubmit !== _lazyHandleNfReviewSubmit) {
+        window.handleNfReviewSubmit(e);
+      }
+    })
+    .catch(() => {});
+};
+
+if (typeof window !== 'undefined') {
+  if (typeof window.openNfPDP !== 'function') window.openNfPDP = _lazyOpenNfPDP;
+  if (typeof window.closeNfPDP !== 'function') window.closeNfPDP = _lazyCloseNfPDP;
+  if (typeof window.openWholesaleModal !== 'function') window.openWholesaleModal = _lazyOpenWholesaleModal;
+  if (typeof window.closeWholesaleModal !== 'function') window.closeWholesaleModal = _lazyCloseWholesaleModal;
+  if (typeof window.handleNfReviewSubmit !== 'function') window.handleNfReviewSubmit = _lazyHandleNfReviewSubmit;
+
+  if (isExploreHash()) {
+    ensureExploreLoaded().catch(() => {});
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (isExploreHash()) {
+      ensureExploreLoaded().catch(() => {});
+    }
+  });
+
+  const prefetchExploreOnIntent = e => {
+    if (EXPLORE_LOADED || EXPLORE_LOAD_PROMISE) return;
+    if (e.target?.closest?.('a[href^="#/explore"], a[href^="#/product/"], [data-value^="#/explore"], [data-value^="#/product/"], #footer-open-wholesale')) {
+      ensureExploreLoaded().catch(() => {});
+    }
+  };
+  document.addEventListener('pointerover', prefetchExploreOnIntent, { passive: true });
+
+  window.addEventListener('keydown', e => {
+    if (EXPLORE_LOADED) return;
+    const tag = (e.target?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+    const conciergePanel = document.getElementById('customer-concierge-panel');
+    const conciergeOpen = Boolean(conciergePanel && (!conciergePanel.hidden || conciergePanel.classList.contains('is-open')));
+    if (
+      document.querySelector('.s-modal.is-open, .s-drawer.is-open, .s-mobile-drawer.is-open') ||
+      conciergeOpen
+    ) {
+      return;
+    }
+    if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      ensureExploreLoaded()
+        .then(() => {
+          setTimeout(() => {
+            const searchInput = document.getElementById('nf-search-input');
+            if (searchInput) {
+              searchInput.focus();
+              searchInput.select();
+            }
+          }, 80);
+        })
+        .catch(() => {});
+      window.location.hash = '#/explore';
+    } else if (e.key === 'b' || e.key === 'B') {
+      if (window.NefertumStore?.openBag) {
+        e.preventDefault();
+        window.NefertumStore.openBag();
+      }
+    }
+  });
 }
 
 const DEFAULT_PATRON_REVIEWS = [
