@@ -182,6 +182,11 @@ const DEFAULT_DB = {
 };
 
 let db = null;
+let dbWriteEpoch = 0;
+
+function getDbWriteEpoch() {
+  return dbWriteEpoch;
+}
 
 function ensureBootstrapUsers(targetDb) {
   if (!Array.isArray(targetDb.users)) targetDb.users = [];
@@ -368,6 +373,7 @@ function loadDb() {
     ensureBootstrapUsers(db);
     ensureCatalogStockInitialized(db);
   }
+  dbWriteEpoch++;
   return db;
 }
 
@@ -382,6 +388,7 @@ function sleepSyncBrief(ms) {
 
 function saveDb() {
   if (!db) return false;
+  dbWriteEpoch++;
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -4351,6 +4358,7 @@ if (typeof setInterval !== 'undefined') {
 module.exports = {
   loadDb,
   saveDb,
+  getDbWriteEpoch,
   hashPassword,
   registerUser,
   authenticateUser,
