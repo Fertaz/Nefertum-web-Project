@@ -2922,6 +2922,10 @@ function renderReviewItemHtml(r) {
   `;
 }
 
+function reviewDedupeKey(r) {
+  return `${(r?.authorName || '').toLowerCase()}|${(r?.title || '').toLowerCase()}|${(r?.comment || r?.body || '').slice(0, 40).toLowerCase()}`;
+}
+
 async function loadProductReviews(productId, prefetchedSummary = null) {
   const listEl = document.getElementById('nf-reviews-list');
   const subEl = document.getElementById('nf-reviews-sub');
@@ -2934,9 +2938,12 @@ async function loadProductReviews(productId, prefetchedSummary = null) {
     activeReviewsVisibleCount = REVIEWS_PAGE_SIZE;
   }
 
+  let serverSummary = null;
+  let loadMoreInFlight = false;
+
   function renderReviewsData(summary) {
     const reviews = Array.isArray(summary?.reviews) ? summary.reviews : [];
-    const total = summary?.totalReviews ?? reviews.length;
+    const total = Math.max(Number(summary?.totalReviews ?? 0), reviews.length);
 
     if (total === 0 || reviews.length === 0) {
       if (scoreEl) scoreEl.textContent = '—';
@@ -2957,7 +2964,7 @@ async function loadProductReviews(productId, prefetchedSummary = null) {
     if (subEl) subEl.textContent = `${total} verified patron impression${total === 1 ? '' : 's'} recorded for this composition.`;
 
     let renderedCount = Math.min(reviews.length, activeReviewsVisibleCount);
-    const remaining = reviews.length - renderedCount;
+    const remaining = Math.max(0, total - renderedCount);
     const loadMoreHtml = remaining > 0
       ? `<div class="nf-pagination" id="nf-reviews-load-more-wrap"><button type="button" class="nf-load-btn" id="nf-reviews-load-more">Load more reviews (${remaining} remaining)</button></div>`
       : '';
@@ -2966,42 +2973,141 @@ async function loadProductReviews(productId, prefetchedSummary = null) {
 
     const loadMoreBtn = document.getElementById('nf-reviews-load-more');
     if (loadMoreBtn) {
-      loadMoreBtn.addEventListener('click', () => {
+      loadMoreBtn.addEventListener('click', async () => {
+        if (loadMoreInFlight) return;
         const wrap = document.getElementById('nf-reviews-load-more-wrap');
         if (!wrap) return;
-        const nextEnd = Math.min(reviews.length, renderedCount + REVIEWS_PAGE_SIZE);
-        const nextHtml = reviews.slice(renderedCount, nextEnd).map(renderReviewItemHtml).join('');
-        renderedCount = nextEnd;
-        activeReviewsVisibleCount = Math.max(activeReviewsVisibleCount, renderedCount);
-        wrap.insertAdjacentHTML('beforebegin', nextHtml);
-        const left = reviews.length - renderedCount;
-        if (left <= 0) {
+
+        // Serve already-buffered items immediately with zero network cost
+        if (reviews.length > renderedCount) {
+          const nextEnd = Math.min(reviews.length, renderedCount + REVIEWS_PAGE_SIZE);
+          const nextHtml = reviews.slice(renderedCount, nextEnd).map(renderReviewItemHtml).join('');
+          renderedCount = nextEnd;
+          activeReviewsVisibleCount = Math.max(activeReviewsVisibleCount, renderedCount);
+          wrap.insertAdjacentHTML('beforebegin', nextHtml);
+          const left = Math.max(0, total - renderedCount);
+          if (left <= 0 && !summary?.pagination?.hasMore) {
+            wrap.remove();
+          } else {
+            loadMoreBtn.textContent = `Load more reviews (${left} remaining)`;
+          }
+          return;
+        }
+
+        // Fetch next server page on demand
+        const serverHasMore = summary?.pagination?.hasMore !== undefined
+          ? Boolean(summary.pagination.hasMore)
+          : (total > reviews.length);
+        if (!serverHasMore) {
           wrap.remove();
-        } else {
-          loadMoreBtn.textContent = `Load more reviews (${left} remaining)`;
+          return;
+        }
+
+        const reqOffset = Number.isFinite(summary?.serverNextOffset)
+          ? summary.serverNextOffset
+          : serverReviews.length;
+        loadMoreInFlight = true;
+        loadMoreBtn.disabled = true;
+        loadMoreBtn.textContent = 'Loading more reviews...';
+
+        try {
+          const pageRes = await fetch(
+            `/api/reviews/${encodeURIComponent(productId)}?limit=${REVIEWS_PAGE_SIZE}&offset=${encodeURIComponent(reqOffset)}`
+          );
+          if (!pageRes.ok) throw new Error(`HTTP ${pageRes.status}`);
+          const pageData = JSON.parse(await pageRes.text());
+          const pdpActive = document.getElementById('nf-pdp-overlay')?.classList.contains('is-active');
+          if (PDP_STATE.product?.id !== productId || !pdpActive) return;
+
+          const incoming = Array.isArray(pageData.reviews) ? pageData.reviews : [];
+          const seen = new Set(reviews.map(reviewDedupeKey));
+          const fresh = [];
+          for (const item of incoming) {
+            const k = reviewDedupeKey(item);
+            if (!seen.has(k)) {
+              seen.add(k);
+              fresh.push(item);
+              reviews.push(item);
+            }
+          }
+          serverReviews = [...serverReviews, ...incoming];
+          const nextTotal = Math.max(Number(pageData.totalReviews ?? total), reviews.length);
+          const nextOffset = pageData.pagination
+            ? pageData.pagination.offset + incoming.length
+            : reqOffset + incoming.length;
+          summary.totalReviews = nextTotal;
+          summary.serverNextOffset = nextOffset;
+          summary.pagination = pageData.pagination || {
+            hasMore: nextOffset < nextTotal && incoming.length > 0
+          };
+          if (pageData.averageRating !== undefined) summary.averageRating = pageData.averageRating;
+          setCachedReviews(productId, summary);
+
+          if (fresh.length > 0) {
+            const appendHtml = fresh.map(renderReviewItemHtml).join('');
+            wrap.insertAdjacentHTML('beforebegin', appendHtml);
+            renderedCount = reviews.length;
+            activeReviewsVisibleCount = Math.max(activeReviewsVisibleCount, renderedCount);
+          }
+
+          const left = Math.max(0, nextTotal - renderedCount);
+          if (left <= 0 || !summary.pagination.hasMore || incoming.length === 0) {
+            wrap.remove();
+          } else {
+            loadMoreBtn.disabled = false;
+            loadMoreBtn.textContent = `Load more reviews (${left} remaining)`;
+          }
+        } catch (err) {
+          console.error('Failed to load more reviews:', err);
+          if (loadMoreBtn.isConnected) {
+            loadMoreBtn.disabled = false;
+            const left = Math.max(0, total - renderedCount);
+            loadMoreBtn.textContent = `Load more reviews (${left} remaining)`;
+          }
+          if (typeof showNfToast === 'function') {
+            showNfToast('Could not load more reviews. Please try again.');
+          }
+        } finally {
+          loadMoreInFlight = false;
         }
       });
     }
   }
 
-  // Reuse server-returned summary (e.g. from POST /api/reviews) or in-memory LRU cache (<5ms)
+  // Reuse server-returned summary (e.g. from POST /api/reviews?limit=20) or in-memory LRU cache (<5ms)
   let serverReviews = [];
   let cached;
   if (prefetchedSummary && typeof prefetchedSummary === 'object' && Array.isArray(prefetchedSummary.reviews)) {
-    serverReviews = prefetchedSummary.reviews;
-    setCachedReviews(productId, prefetchedSummary);
-    renderReviewsData(prefetchedSummary);
+    serverSummary = {
+      ...prefetchedSummary,
+      reviews: [...prefetchedSummary.reviews],
+      serverNextOffset: prefetchedSummary.pagination
+        ? prefetchedSummary.pagination.offset + prefetchedSummary.reviews.length
+        : prefetchedSummary.reviews.length
+    };
+    serverReviews = [...serverSummary.reviews];
+    setCachedReviews(productId, serverSummary);
+    renderReviewsData(serverSummary);
   } else if ((cached = getCachedReviews(productId)) !== undefined) {
-    serverReviews = Array.isArray(cached.reviews) ? cached.reviews : [];
+    serverSummary = cached;
+    serverReviews = Array.isArray(cached.reviews) ? [...cached.reviews] : [];
     renderReviewsData(cached);
   } else {
     listEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">Loading patron impressions...</div>`;
     try {
-      const res = await fetch(`/api/reviews/${encodeURIComponent(productId)}`);
+      const res = await fetch(`/api/reviews/${encodeURIComponent(productId)}?limit=${REVIEWS_PAGE_SIZE}&offset=0`);
       if (res.ok) {
         const data = JSON.parse(await res.text());
-        const summary = data.summary || (Array.isArray(data.reviews) ? data : { totalReviews: 0, averageRating: 0, reviews: [] });
-        serverReviews = Array.isArray(summary.reviews) ? summary.reviews : [];
+        const rawSummary = data.summary || (Array.isArray(data.reviews) ? data : { totalReviews: 0, averageRating: 0, reviews: [] });
+        const summary = {
+          ...rawSummary,
+          reviews: Array.isArray(rawSummary.reviews) ? [...rawSummary.reviews] : [],
+          serverNextOffset: rawSummary.pagination
+            ? rawSummary.pagination.offset + (Array.isArray(rawSummary.reviews) ? rawSummary.reviews.length : 0)
+            : (Array.isArray(rawSummary.reviews) ? rawSummary.reviews.length : 0)
+        };
+        serverSummary = summary;
+        serverReviews = [...summary.reviews];
         setCachedReviews(productId, summary);
         const pdpActive = document.getElementById('nf-pdp-overlay')?.classList.contains('is-active');
         if (PDP_STATE.product?.id === productId && pdpActive) {
@@ -3031,18 +3137,37 @@ async function loadProductReviews(productId, prefetchedSummary = null) {
       if (!document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')) return;
       const incoming = Array.isArray(cloudReviews) ? cloudReviews : [];
 
+      const serverKeys = new Set(serverReviews.map(reviewDedupeKey));
+      let cloudOnlyCount = 0;
       const seen = new Set();
       const merged = [];
-      for (const r of [...incoming, ...serverReviews]) {
-        const dedupeKey = `${(r.authorName || '').toLowerCase()}|${(r.title || '').toLowerCase()}|${(r.comment || r.body || '').slice(0, 40).toLowerCase()}`;
-        if (!seen.has(dedupeKey)) {
-          seen.add(dedupeKey);
+      for (const r of incoming) {
+        const k = reviewDedupeKey(r);
+        if (!seen.has(k)) {
+          seen.add(k);
+          if (!serverKeys.has(k)) cloudOnlyCount++;
           merged.push(r);
         }
       }
-      const total = merged.length;
-      const avg = total > 0 ? merged.reduce((s, r) => s + (Number(r.rating) || 5), 0) / total : 0;
-      const mergedSummary = { totalReviews: total, averageRating: avg, reviews: merged };
+      for (const r of serverReviews) {
+        const k = reviewDedupeKey(r);
+        if (!seen.has(k)) {
+          seen.add(k);
+          merged.push(r);
+        }
+      }
+      const serverTotal = Math.max(Number(serverSummary?.totalReviews || 0), serverReviews.length);
+      const total = Math.max(merged.length, serverTotal + cloudOnlyCount);
+      const avg = serverSummary?.pagination?.hasMore && serverSummary?.averageRating > 0
+        ? serverSummary.averageRating
+        : (total > 0 ? merged.reduce((s, r) => s + (Number(r.rating) || 5), 0) / merged.length : 0);
+      const mergedSummary = {
+        totalReviews: total,
+        averageRating: avg,
+        reviews: merged,
+        pagination: serverSummary?.pagination,
+        serverNextOffset: serverSummary?.serverNextOffset ?? serverReviews.length
+      };
       setCachedReviews(productId, mergedSummary);
       renderReviewsData(mergedSummary);
     });
@@ -3100,7 +3225,7 @@ window.handleNfReviewSubmit = async function(e) {
       }
     }
 
-    const res = await fetch('/api/reviews', {
+    const res = await fetch(`/api/reviews?limit=${REVIEWS_PAGE_SIZE}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
