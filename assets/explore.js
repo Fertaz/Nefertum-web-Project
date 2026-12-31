@@ -2124,8 +2124,8 @@ function renderPDPSelectors() {
 
     container.innerHTML = cardsHtml;
   } else if (p.range === 'expressions') {
-    // Expressions: 50ml, 30ml, 6ml, 100ml matching flagship priority + Wholesale Inquiry
-    const sizes = ['50ml', '30ml', '6ml', '100ml'];
+    // Expressions: ascending vessel sizes (6ml, 30ml, 50ml, 100ml); default selection remains 50ml
+    const sizes = ['6ml', '30ml', '50ml', '100ml'];
     const base50 = p.sellPrices?.['50ml'] || p.sellPriceBdt || p.startingPrice || 600;
     cardsHtml = sizes.map(s => {
       const pr = p.sellPrices?.[s] || (s === '50ml' ? base50 : Math.round(base50 * (s === '100ml' ? 1.8 : s === '30ml' ? 0.75 : 0.35)));
@@ -2148,8 +2148,8 @@ function renderPDPSelectors() {
       </div>
     `;
   } else if (p.range === 'atelier') {
-    // Atelier: 50ml, 30ml, 6ml, 100ml matching flagship priority + Custom Blend Feature
-    const sizes = ['50ml', '30ml', '6ml', '100ml'];
+    // Atelier: ascending vessel sizes (6ml, 30ml, 50ml, 100ml); default selection remains 50ml
+    const sizes = ['6ml', '30ml', '50ml', '100ml'];
     const base50 = p.sellPrices?.['50ml'] || p.sellPriceBdt || p.startingPrice || 750;
     cardsHtml = sizes.map(s => {
       const pr = p.sellPrices?.[s] || (s === '50ml' ? base50 : Math.round(base50 * (s === '100ml' ? 1.73 : s === '30ml' ? 0.73 : 0.27)));
@@ -2803,13 +2803,75 @@ function handlePDPAddToBag() {
 // ============================================================================
 // 5. UNIVERSAL ACCORDS, METRICS & PATRON IMPRESSIONS SUITE
 // ============================================================================
+const NOTE_ACCORD_SYNONYMS = [
+  { re: /\b(agarwood|oud|dehn al oud)\b/i, accord: 'oud' },
+  { re: /\b(lotus|water lily|aquatic|petrichor|rain|marine|sea salt|calone)\b/i, accord: 'aquatic' },
+  { re: /\b(rose|taif|geranium|peony)\b/i, accord: 'rose' },
+  { re: /\b(jasmine|tuberose|orange blossom|neroli|gardenia)\b/i, accord: 'white floral' },
+  { re: /\b(floral|blossom|magnolia|lily)\b/i, accord: 'floral' },
+  { re: /\b(iris|orris|violet|powder|heliotrope|cashmere)\b/i, accord: 'powdery' },
+  { re: /\b(sandalwood|cedar|vetiver|birch|patchouli|oak|cypress|pine|wood|woods|woody)\b/i, accord: 'woody' },
+  { re: /\b(bergamot|lemon|lime|mandarin|orange|grapefruit|yuzu|citron|citrus)\b/i, accord: 'citrus' },
+  { re: /\b(cardamom|saffron|cinnamon|clove|nutmeg|pink pepper|black pepper|pepper|ginger|spice|spicy)\b/i, accord: 'warm spicy' },
+  { re: /\b(ambergris|labdanum|benzoin|frankincense|myrrh|resin|amber|olibanum|incense)\b/i, accord: 'amber' },
+  { re: /\b(vanilla|tonka|cacao|cocoa|chocolate|honey|caramel|praline|gourmand|sweet)\b/i, accord: 'sweet' },
+  { re: /\b(musk|musky|ambroxan|iso e super)\b/i, accord: 'musky' },
+  { re: /\b(leather|suede|birch tar)\b/i, accord: 'leather' },
+  { re: /\b(smoke|smoked|smoky|tobacco)\b/i, accord: 'smoky' },
+  { re: /\b(moss|earthy|soil|truffle|root)\b/i, accord: 'earthy' },
+  { re: /\b(lavender|sage|rosemary|basil|mint|herb|aromatic)\b/i, accord: 'aromatic' }
+];
+
+function deriveFallbackAccords(product) {
+  const scores = new Map();
+  const bump = (accordName, pts) => {
+    const key = String(accordName || '').trim().toLowerCase();
+    if (!key) return;
+    if (!ACCORD_PALETTE[key]) return;
+    scores.set(key, (scores.get(key) || 0) + pts);
+  };
+
+  const notesObj = product?.notes;
+  const noteParts = [];
+  if (Array.isArray(notesObj)) {
+    noteParts.push(...notesObj.map(n => [String(n || ''), 2]));
+  } else if (notesObj && typeof notesObj === 'object') {
+    for (const [tier, val] of Object.entries(notesObj)) {
+      const w = tier === 'heart' ? 3 : tier === 'base' ? 3 : 2;
+      const str = Array.isArray(val) ? val.join(', ') : String(val || '');
+      if (str) noteParts.push([str, w]);
+    }
+  }
+  const metaText = [product?.name, product?.family, product?.sub, product?.description].filter(Boolean).join(' ');
+  if (metaText) noteParts.push([metaText, 1]);
+
+  for (const [text, w] of noteParts) {
+    for (const { re, accord } of NOTE_ACCORD_SYNONYMS) {
+      if (re.test(text)) bump(accord, w);
+    }
+  }
+  if (product?.family) {
+    const fam = String(product.family).toLowerCase();
+    const famMap = { oriental: 'warm spicy', gourmand: 'sweet', fresh: 'citrus' };
+    bump(ACCORD_PALETTE[fam] ? fam : famMap[fam], 3);
+  }
+  const sorted = Array.from(scores.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  if (!sorted.length) return [];
+  const maxScore = sorted[0][1] || 1;
+  return sorted.map(([name, sc], idx) => ({
+    name,
+    weight: Math.max(32, Math.round((sc / maxScore) * 100) - idx * 4)
+  }));
+}
+
 function renderUniversalAccordCards(product) {
   const container = document.getElementById('nf-accord-cards-container');
   if (!container) return;
 
-  const accords = Array.isArray(product.stats?.accords) && product.stats.accords.length > 0
+  const explicitAccords = Array.isArray(product.stats?.accords) && product.stats.accords.length > 0
     ? product.stats.accords
-    : (product.family ? [{ name: product.family.toLowerCase(), weight: 100, color: '#8c6239', textColor: '#ffffff' }] : []);
+    : [];
+  const accords = explicitAccords.length > 0 ? explicitAccords : deriveFallbackAccords(product);
 
   if (accords.length === 0) {
     container.innerHTML = `<p style="font-size:12px;color:var(--muted);padding:8px">Artisanal proprietary formulation.</p>`;
@@ -4083,6 +4145,32 @@ async function bootstrapExplore() {
   }
 
   document.getElementById('nf-theme-toggle')?.addEventListener('click', toggleTheme);
+  document.getElementById('nf-pdp-share-btn')?.addEventListener('click', async () => {
+    const p = PDP_STATE.product;
+    if (!p?.id) return;
+    const shareUrl = `${window.location.origin}${window.location.pathname}#/product/${encodeURIComponent(p.id)}`;
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        ta.remove();
+      } catch (_) {}
+    }
+    showNfToast(copied ? 'Fragrance link copied to clipboard.' : shareUrl);
+  });
   document.getElementById('nf-side-theme-toggle')?.addEventListener('click', toggleTheme);
   document.getElementById('nf-btn-sheets')?.addEventListener('click', () => {
     window.NefertumStore?.openSheetsManager?.();

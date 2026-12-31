@@ -3657,6 +3657,23 @@ function bootstrapStorefront() {
     btn.addEventListener('click', closeOverlays);
   });
   document.addEventListener('keydown', e => {
+    if (e.key === '/') {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.getElementById('nf-explore-overlay')?.classList.contains('is-active')) return;
+      if (document.getElementById('nf-pdp-overlay')?.classList.contains('is-active')) return;
+      if (activeOverlay || document.querySelector('.s-modal.is-open, .s-drawer.is-open, .s-mobile-drawer.is-open')) return;
+      const conciergePanel = document.getElementById('customer-concierge-panel');
+      if (conciergePanel && !conciergePanel.hidden) return;
+      const headerSearch = document.getElementById('header-search-input');
+      if (headerSearch) {
+        e.preventDefault();
+        headerSearch.focus();
+        headerSearch.select?.();
+      }
+      return;
+    }
     if (e.key !== 'Escape') return;
     if (activeOverlay || document.querySelector('.s-modal.is-open, .s-drawer.is-open, .s-mobile-drawer.is-open')) {
       e.stopPropagation();
