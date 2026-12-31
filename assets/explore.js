@@ -5,7 +5,71 @@
  */
 
 import { ACCORD_PALETTE, getAccessibleAccordStyle, hydrateCatalogData } from './fragranceStats.js';
-import { toLocalWebpUrl } from './editorial-logic.js';
+import { toLocalWebpUrl, isExternalBottleUrl, resolveBottleImageUrl } from './editorial-logic.js';
+
+let BOTTLE_IMAGES_MAP = (typeof window !== 'undefined' && window.__nefertumBottleImagesMap) || null;
+function loadBottleImagesMap() {
+  if (BOTTLE_IMAGES_MAP) return Promise.resolve(BOTTLE_IMAGES_MAP);
+  if (!window.__nefertumBottleImagesPromise) {
+    window.__nefertumBottleImagesPromise = (async () => {
+      try {
+        const res = await fetch('/assets/bottle-images.json');
+        if (!res.ok) return null;
+        const data = JSON.parse(await res.text());
+        if (data && data.ids && typeof data.ids === 'object') {
+          window.__nefertumBottleImagesMap = data;
+          return data;
+        }
+      } catch (_) {}
+      return null;
+    })();
+  }
+  return window.__nefertumBottleImagesPromise.then(m => {
+    if (m) BOTTLE_IMAGES_MAP = m;
+    return m;
+  });
+}
+
+function renderFlaconPictureHtml(srcUrl, fallbackUrl, { alt = '', className = '', loading = '', thumb = false } = {}) {
+  const safeSrc = sanitizeImageUrl(srcUrl) || fallbackUrl;
+  const fbWebp = toLocalWebpUrl(fallbackUrl, thumb ? { thumb: true } : undefined) || fallbackUrl;
+  if (isExternalBottleUrl(safeSrc)) {
+    const cls = [className, 'is-bottle-photo'].filter(Boolean).join(' ');
+    const loadAttr = loading ? ` loading="${escapeHtml(loading)}"` : '';
+    return `<img${cls ? ` class="${escapeHtml(cls)}"` : ''} src="${escapeHtml(safeSrc)}" alt="${escapeHtml(alt)}"${loadAttr} decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.classList.remove('is-bottle-photo');this.src='${escapeHtml(fbWebp)}';}" />`;
+  }
+  const clsAttr = className ? ` class="${escapeHtml(className)}"` : '';
+  const loadAttr = loading ? ` loading="${escapeHtml(loading)}"` : '';
+  return `<picture><source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(safeSrc, thumb ? { thumb: true } : undefined))}" /><img${clsAttr} src="${escapeHtml(safeSrc)}" alt="${escapeHtml(alt)}"${loadAttr} decoding="async" /></picture>`;
+}
+
+function applyMainPdpImage(mainSourceEl, mainImgEl, srcUrl, fallbackUrl) {
+  const safeSrc = sanitizeImageUrl(srcUrl) || fallbackUrl;
+  const fbWebp = toLocalWebpUrl(fallbackUrl) || fallbackUrl;
+  const ext = isExternalBottleUrl(safeSrc);
+  if (mainSourceEl) {
+    if (ext) {
+      mainSourceEl.removeAttribute('srcset');
+      mainSourceEl.removeAttribute('type');
+    } else {
+      mainSourceEl.setAttribute('type', 'image/webp');
+      mainSourceEl.srcset = toLocalWebpUrl(safeSrc);
+    }
+  }
+  if (mainImgEl) {
+    delete mainImgEl.dataset.fb;
+    mainImgEl.classList.toggle('is-bottle-photo', ext);
+    mainImgEl.setAttribute('referrerpolicy', 'no-referrer');
+    mainImgEl.onerror = ext ? function () {
+      if (!this.dataset.fb) {
+        this.dataset.fb = '1';
+        this.classList.remove('is-bottle-photo');
+        this.src = fbWebp;
+      }
+    } : null;
+    mainImgEl.src = safeSrc;
+  }
+}
 
 let CATALOG_DATA = {
   atelier: [],
@@ -508,7 +572,7 @@ async function initCatalogData({ skipRouteRefresh = false } = {}) {
           return null;
         })();
       }
-      const items = await window.__nefertumCatalogPromise;
+      const [items] = await Promise.all([window.__nefertumCatalogPromise, loadBottleImagesMap()]);
       if (Array.isArray(items) && items.length > 0) {
         loadedFull = true;
         CATALOG_FULL_LOADED = true;
@@ -1386,6 +1450,7 @@ function renderProductCard(item) {
   }
 
   const flaconImg = sanitizeImageUrl(getFlaconImage(item)) || '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg';
+  const fallbackImg = getFallbackFlaconImage(item);
   const topAccords = (item.stats?.accords || []).slice(0, 2);
   const quickOptions = getProductQuickOptions(item);
   const primaryActionHtml = quickOptions.length > 0
@@ -1399,10 +1464,7 @@ function renderProductCard(item) {
         <button class="nf-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist" aria-pressed="${isWished ? 'true' : 'false'}">
           ${isWished ? '♥' : '♡'}
         </button>
-        <picture>
-          <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(flaconImg))}" />
-          <img class="nf-card__img" src="${escapeHtml(flaconImg)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" />
-        </picture>
+        ${renderFlaconPictureHtml(flaconImg, fallbackImg, { alt: item.name, className: 'nf-card__img', loading: 'lazy' })}
       </div>
 
       <div class="nf-card__content">
@@ -1430,11 +1492,21 @@ function renderProductCard(item) {
   `;
 }
 
-function getFlaconImage(item) {
+function getFallbackFlaconImage(item) {
+  if (!item) return '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg';
   if (item.range === 'atelier') return '/src/assets/images/nefertum_flacon_oud_1795070134997.jpg';
   if (item.range === 'expressions') return '/src/assets/images/nefertum_flacon_lotus_1795070135671.jpg';
-  if (/rose|flower|bloom/i.test(item.name)) return '/src/assets/images/nefertum_flacon_rose_1795070135027.jpg';
+  if (/rose|flower|bloom/i.test(item.name || '')) return '/src/assets/images/nefertum_flacon_rose_1795070135027.jpg';
   return '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg';
+}
+
+function getFlaconImage(item) {
+  if (!item) return '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg';
+  const resolved = resolveBottleImageUrl(item, BOTTLE_IMAGES_MAP);
+  if (resolved && isExternalBottleUrl(resolved)) return resolved;
+  const custom = item.imageUrl || item.image;
+  if (custom && typeof custom === 'string' && /^(?:\/(?!\/)|https?:\/\/)/i.test(custom.trim())) return custom.trim();
+  return getFallbackFlaconImage(item);
 }
 
 function renderActiveFilterTags() {
@@ -1850,11 +1922,10 @@ function renderPDP() {
     '/src/assets/images/nefertum_atelier_wall_1795070135504.jpg'
   ];
 
-  const fallbackImg = mainImgEl?.dataset?.src || '/src/assets/images/nefertum_flacon_niche_1795070135845.jpg';
+  const fallbackImg = getFallbackFlaconImage(p);
   const activeMainImg = galleryImages[PDP_STATE.activeImageIndex] || flaconImg || fallbackImg;
   const mainSourceEl = document.getElementById('nf-pdp-main-source');
-  if (mainSourceEl) mainSourceEl.srcset = toLocalWebpUrl(activeMainImg);
-  if (mainImgEl) mainImgEl.src = activeMainImg;
+  applyMainPdpImage(mainSourceEl, mainImgEl, activeMainImg, fallbackImg);
 
   const thumbsContainer = document.getElementById('nf-pdp-thumbs');
   if (thumbsContainer) {
@@ -1862,10 +1933,7 @@ function renderPDP() {
       const safeSrc = sanitizeImageUrl(src) || flaconImg;
       return `
       <button type="button" class="nf-thumb ${idx === PDP_STATE.activeImageIndex ? 'is-active' : ''}" data-image-idx="${idx}">
-        <picture>
-          <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(safeSrc, { thumb: true }))}" />
-          <img src="${escapeHtml(safeSrc)}" alt="Flacon view ${idx + 1}" decoding="async" />
-        </picture>
+        ${renderFlaconPictureHtml(safeSrc, fallbackImg, { alt: `Flacon view ${idx + 1}`, thumb: true })}
       </button>
     `;
     }).join('');
@@ -1956,10 +2024,7 @@ function renderPDPRelated(p) {
     return `
       <div class="nf-related-card" data-card-id="${escapeHtml(item.id)}">
         <div class="nf-related-card__media" role="button" tabindex="0" data-related-open="${escapeHtml(item.id)}" aria-label="View ${escapeHtml(item.name)}">
-          <picture>
-            <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(img))}" />
-            <img src="${escapeHtml(img)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" />
-          </picture>
+          ${renderFlaconPictureHtml(img, getFallbackFlaconImage(item), { alt: item.name, loading: 'lazy' })}
           <button class="nf-related-card__wish ${isWished ? 'is-wished' : ''}" data-wish-id="${escapeHtml(item.id)}" type="button" aria-label="Save to wishlist">
             ${isWished ? '♥' : '♡'}
           </button>
@@ -1993,9 +2058,8 @@ window.selectNfImage = function(index) {
   ];
   const nextMainImg = galleryImages[index];
   const mainSourceEl = document.getElementById('nf-pdp-main-source');
-  if (mainSourceEl) mainSourceEl.srcset = toLocalWebpUrl(nextMainImg);
   const mainImgEl = document.getElementById('nf-pdp-main-img');
-  if (mainImgEl) mainImgEl.src = nextMainImg;
+  applyMainPdpImage(mainSourceEl, mainImgEl, nextMainImg, getFallbackFlaconImage(p));
 
   document.querySelectorAll('.nf-thumb').forEach((btn, idx) => {
     btn.classList.toggle('is-active', idx === index);
@@ -2451,9 +2515,10 @@ export function updateNfBagBadge() {
       container.innerHTML = '';
       for (const p of uniquePics) {
         const span = document.createElement('span');
-        span.className = 'nf-cartpill__pic';
+        const ext = isExternalBottleUrl(p);
+        span.className = ext ? 'nf-cartpill__pic is-bottle-photo' : 'nf-cartpill__pic';
         span.setAttribute('aria-hidden', 'true');
-        span.style.backgroundImage = `url("${toLocalWebpUrl(p, { thumb: true }) || p}")`;
+        span.style.backgroundImage = `url("${ext ? p : (toLocalWebpUrl(p, { thumb: true }) || p)}")`;
         container.appendChild(span);
       }
       container.style.display = 'inline-flex';

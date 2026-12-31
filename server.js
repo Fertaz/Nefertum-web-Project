@@ -37,7 +37,7 @@ const HTML_CSP = [
   "script-src 'self' 'unsafe-inline' https://apis.google.com https://accounts.google.com https://www.gstatic.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' data: blob: https://*.googleusercontent.com https://lh3.googleusercontent.com",
+  "img-src 'self' data: blob: https://fimgs.net https://*.googleusercontent.com https://lh3.googleusercontent.com",
   "connect-src 'self' https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://www.googleapis.com https://sheets.googleapis.com https://accounts.google.com https://*.firebaseapp.com https://sustained-casing-q5v9p.firebaseapp.com",
   "frame-src 'self' https://apis.google.com https://accounts.google.com https://*.firebaseapp.com https://sustained-casing-q5v9p.firebaseapp.com",
   "frame-ancestors 'self'",
@@ -3111,7 +3111,7 @@ const server = http.createServer(async (req, res) => {
     const ext = path.posix.extname(lowerRel);
     const allowedAssetsExts = new Set(['.js', '.mjs', '.css', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.woff2', '.woff']);
     const isBlockedAsset = lowerRel.endsWith('.test.js') || lowerRel.endsWith('.test.mjs') || lowerRel.endsWith('.map');
-    const isAllowedJson = normalizedUrl === '/assets/publicCatalog.json';
+    const isAllowedJson = normalizedUrl === '/assets/publicCatalog.json' || normalizedUrl === '/assets/bottle-images.json';
     if (!isBlockedAsset && (allowedAssetsExts.has(ext) || isAllowedJson)) {
       const assetsRoot = path.resolve(ROOT, 'assets');
       const resolved = path.resolve(assetsRoot, rel);

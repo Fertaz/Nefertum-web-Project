@@ -649,6 +649,28 @@ export function inferOlfactoryFamily(raw) {
   return 'Woody';
 }
 
+export function isExternalBottleUrl(url) {
+  return /^https:\/\/fimgs\.net\//i.test(String(url || '').trim());
+}
+
+export function resolveBottleImageUrl(item, bottleMap = null) {
+  if (!item) return PHOTO_ASSETS.flaconNiche;
+  const custom = item.imageUrl || item.image || item.photo;
+  if (custom && typeof custom === 'string' && /^(?:\/(?!\/)|https?:\/\/)/i.test(custom.trim())) {
+    return custom.trim();
+  }
+  const range = String(item.range || '').toLowerCase();
+  if (range !== 'atelier' && bottleMap && bottleMap.ids && item.id) {
+    const numId = bottleMap.ids[item.id];
+    if (Number.isInteger(numId) && numId > 0) {
+      const cdn = bottleMap.cdn || 'https://fimgs.net/mdimg/perfume/375x500.';
+      const ext = bottleMap.ext || '.jpg';
+      return `${cdn}${numId}${ext}`;
+    }
+  }
+  return getLiveCatalogPhoto(item);
+}
+
 export function getLiveCatalogPhoto(raw) {
   if (!raw) return PHOTO_ASSETS.flaconNiche;
   if (raw.photo) return raw.photo;

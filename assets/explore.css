@@ -709,6 +709,58 @@
   transition: transform 0.3s ease;
 }
 
+.nf-card__img.is-bottle-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  background: transparent;
+  mix-blend-mode: multiply;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: inherit;
+}
+
+.nf-related-card__media img.is-bottle-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  background: transparent;
+  mix-blend-mode: multiply;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+#nf-pdp-main-img.is-bottle-photo {
+  object-fit: contain !important;
+  background: transparent;
+  mix-blend-mode: multiply;
+  padding: 18px;
+  box-sizing: border-box;
+  border-radius: inherit;
+}
+
+.nf-thumb img.is-bottle-photo {
+  object-fit: contain !important;
+  background: transparent;
+  mix-blend-mode: multiply;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+/* Keep bottle-photo containers on warm alabaster even in dark mode so mix-blend-mode: multiply stays crisp */
+[data-theme="dark"] .nf-card__visual:has(img.is-bottle-photo),
+[data-theme="dark"] .nf-related-card__media:has(img.is-bottle-photo),
+[data-theme="dark"] .nf-pdp-gallery-main:has(img.is-bottle-photo),
+[data-theme="dark"] .nf-thumb:has(img.is-bottle-photo) {
+  background: #f6f3ec !important;
+}
+
+.nf-cartpill__pic.is-bottle-photo {
+  background-color: #faf8f4;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+}
+
 .nf-card:hover .nf-card__img {
   transform: scale(1.05);
 }

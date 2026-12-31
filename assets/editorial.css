@@ -1054,6 +1054,24 @@ button, a {
   transition: transform 0.55s var(--ease);
 }
 
+.s-card__media img.is-bottle-photo {
+  object-fit: contain !important;
+  background: transparent;
+  mix-blend-mode: multiply;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.s-search-item img.is-bottle-photo,
+.s-bag-item img.is-bottle-photo,
+.is-bottle-photo {
+  object-fit: contain !important;
+  background: transparent;
+  mix-blend-mode: multiply;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
 .s-card:hover .s-card__media img {
   transform: scale(1.04);
 }
