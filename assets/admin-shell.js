@@ -1505,6 +1505,35 @@ if (window.__adminAuthenticated) syncNefertumStore();
         }
       });
 
+      // Responsive pill nav overflow cues + vertical wheel -> horizontal scroll (zero idle CPU)
+      (function initTabsOverflowCues() {
+        const tabs = document.querySelector('.tabs');
+        if (!tabs) return;
+        const updateCues = () => {
+          const maxScroll = Math.max(0, tabs.scrollWidth - tabs.clientWidth);
+          const hasOverflow = maxScroll > 2;
+          tabs.classList.toggle('has-overflow-left', hasOverflow && tabs.scrollLeft > 2);
+          tabs.classList.toggle('has-overflow-right', hasOverflow && tabs.scrollLeft < maxScroll - 2);
+        };
+        const onWheel = (e) => {
+          if (tabs.scrollWidth <= tabs.clientWidth + 2) return;
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            tabs.scrollLeft += e.deltaY;
+          }
+        };
+        tabs.addEventListener('scroll', updateCues, { passive: true });
+        tabs.addEventListener('wheel', onWheel, { passive: false });
+        window.addEventListener('resize', updateCues, { passive: true });
+        window.addEventListener('nefertum:admin-auth', () => setTimeout(updateCues, 60));
+        window.addEventListener('pagehide', () => {
+          tabs.removeEventListener('scroll', updateCues);
+          tabs.removeEventListener('wheel', onWheel);
+          window.removeEventListener('resize', updateCues);
+        }, { once: true });
+        requestAnimationFrame(updateCues);
+      })();
+
       // Initialize
       checkAuth();
     })();

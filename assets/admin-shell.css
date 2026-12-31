@@ -866,3 +866,72 @@ main,
 #admin-reviews-list {
   min-height: 220px;
 }
+
+/* Responsive top pill nav: keep all 10 admin tabs visible without mid-word clipping on 1440–1720px desktops */
+.tabs {
+  position: relative;
+  scroll-behavior: smooth;
+}
+.tabs.has-overflow-right {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+}
+.tabs.has-overflow-left {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+}
+.tabs.has-overflow-left.has-overflow-right {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+}
+
+@media (max-width: 1720px) {
+  .tabs__track {
+    gap: 1px;
+    padding: 3px;
+  }
+  .tab,
+  .tabs__pill > span {
+    padding: 8px 11px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .top {
+    gap: 10px !important;
+  }
+  .top__tools {
+    gap: 6px !important;
+  }
+}
+
+@media (max-width: 1480px) {
+  .top {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    gap: 8px !important;
+  }
+  .brand__txt small {
+    display: none;
+  }
+  .tab,
+  .tabs__pill > span {
+    padding: 7px 7px;
+    font-size: 11.5px;
+    gap: 3px;
+    letter-spacing: -0.01em;
+  }
+  .tab__count {
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
+  #auth-status-bar {
+    min-width: auto;
+    gap: 4px;
+  }
+  .role-badge {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+}
