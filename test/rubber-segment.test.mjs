@@ -81,22 +81,19 @@ test('resolveActiveNavValue prioritizes Explore hash and resolves scroll positio
   );
 });
 
-test('vanilla rubber-segments entry and bundle stay zero-dep and under 25KB', () => {
+test('vanilla rubber-segments entry and bundle stay zero-dep, cursor-free, and under 25KB', () => {
   const root = path.resolve(import.meta.dirname, '..');
   const entry = fs.readFileSync(path.join(root, 'src', 'components', 'rubber-segments-entry.js'), 'utf8');
   const vanillaSeg = fs.readFileSync(path.join(root, 'src', 'components', 'rubber-segment-vanilla.js'), 'utf8');
-  const vanillaCursor = fs.readFileSync(path.join(root, 'src', 'components', 'target-cursor-vanilla.js'), 'utf8');
 
   for (const [name, src] of [
     ['rubber-segments-entry.js', entry],
-    ['rubber-segment-vanilla.js', vanillaSeg],
-    ['target-cursor-vanilla.js', vanillaCursor]
+    ['rubber-segment-vanilla.js', vanillaSeg]
   ]) {
     assert.doesNotMatch(src, /from\s+['"](?:react|react-dom|motion)/, `${name} must not import React or Motion`);
   }
 
-  assert.match(vanillaCursor, /matchMedia\(['"]\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)['"]\)/);
-  assert.match(vanillaCursor, /visibilitychange/);
+  assert.doesNotMatch(entry, /mountTargetCursor|target-cursor/);
 
   const bundlePath = path.join(root, 'assets', 'rubber-segments.bundle.js');
   if (fs.existsSync(bundlePath)) {

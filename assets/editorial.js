@@ -1011,7 +1011,7 @@ function renderCatalog() {
 
     return `
       <article class="s-card" role="listitem" data-card-id="${escapeHtml(frag.id)}" style="--card-idx:${Math.min(idx, 5)}">
-        <button type="button" class="s-card__media cursor-target" data-cursor-label="Inspect" data-open-pdp="${escapeHtml(frag.id)}" aria-label="View scent profile for ${escapeHtml(frag.name)}">
+        <button type="button" class="s-card__media" data-open-pdp="${escapeHtml(frag.id)}" aria-label="View scent profile for ${escapeHtml(frag.name)}">
           <span class="s-card__tag">${escapeHtml(frag.badge)}</span>
           <picture>
             <source type="image/webp" srcset="${escapeHtml(toLocalWebpUrl(frag.photo))}" />
@@ -1042,7 +1042,7 @@ function renderCatalog() {
 
           <div class="s-card__foot">
             <p class="s-card__price" data-card-price="${escapeHtml(frag.id)}">${formatBdt(currentPrice)}</p>
-            <button type="button" class="s-add-btn cursor-target" data-cursor-label="Add" data-add-bag="${escapeHtml(frag.id)}" aria-label="Add ${escapeHtml(frag.name)} to bag">+ Bag</button>
+            <button type="button" class="s-add-btn" data-add-bag="${escapeHtml(frag.id)}" aria-label="Add ${escapeHtml(frag.name)} to bag">+ Bag</button>
           </div>
         </div>
       </article>

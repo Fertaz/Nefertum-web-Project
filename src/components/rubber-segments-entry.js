@@ -1,24 +1,5 @@
 import { createRubberSegment } from './rubber-segment-vanilla.js';
-import { mountTargetCursor } from './target-cursor-vanilla.js';
 import { resolveActiveNavValue } from './rubber-segment-math.js';
-
-const TARGET_CURSOR_SELECTOR = [
-  '.cursor-target',
-  '.s-btn',
-  '.s-head-link',
-  '.s-nav-icon',
-  '.s-admin-link',
-  '.s-brand',
-  '.rubber-segment__slot',
-  '.s-card__media',
-  '.s-add-btn',
-  '.s-carousel-arrow',
-  '.s-range-card button',
-  '.s-gallery__arrow',
-  '.nf-card',
-  '.nf-btn-apply',
-  '.nf-cat-pill'
-].join(', ');
 
 const SHOP_RANGE_ITEMS = [
   { value: 'all', label: 'All Ranges' },
@@ -172,29 +153,6 @@ function mountRubberSegments() {
   if (primaryNavHost && !primaryNavHost.dataset.rubberMounted) {
     primaryNavHost.dataset.rubberMounted = 'true';
     mountPrimaryNavSegment(primaryNavHost);
-  }
-
-  if (!document.getElementById('nefertum-target-cursor-root')) {
-    const cursorHost = document.createElement('div');
-    cursorHost.id = 'nefertum-target-cursor-root';
-    cursorHost.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(cursorHost);
-    mountTargetCursor(cursorHost, {
-      targetSelector: TARGET_CURSOR_SELECTOR,
-      spinDuration: 5,
-      hoverDuration: 0.35,
-      size: 30,
-      cornerSize: 8,
-      thickness: 2.5,
-      padding: 5,
-      dotSize: 5,
-      hideDefaultCursor: true,
-      parallaxOn: true,
-      matchRadius: true,
-      blendMode: 'difference',
-      showLabel: true,
-      clickEffect: true
-    });
   }
 }
 
