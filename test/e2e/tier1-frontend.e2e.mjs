@@ -264,7 +264,7 @@ describe('Tier 1 Frontend — Storefront, Islands, Search, Editorial, Ritual & C
     }
   });
 
-  it('[F1-T1-03] CDP 1440x900 mounts React RubberSegment on #shop-range-tabs & #site-nav and TargetCursor on #nefertum-target-cursor-root', async (t) => {
+  it('[F1-T1-03] CDP 1440x900 mounts RubberSegment on #shop-range-tabs & #site-nav without custom TargetCursor', async (t) => {
     if (!browser?.available) {
       t.skip(browser?.reason || 'Headless browser unavailable');
       return;
@@ -276,26 +276,26 @@ describe('Tier 1 Frontend — Storefront, Islands, Search, Editorial, Ritual & C
         page,
         () => Boolean(
           document.querySelector('#shop-range-tabs[data-rubber-mounted="true"] .rubber-segment') &&
-          document.querySelector('#site-nav nav.s-nav__links[data-rubber-mounted="true"] .rubber-segment') &&
-          document.querySelector('.target-cursor')
+          document.querySelector('#site-nav nav.s-nav__links[data-rubber-mounted="true"] .rubber-segment')
         ),
-        { timeoutMs: 8000, message: 'React RubberSegment or TargetCursor did not mount' }
+        { timeoutMs: 8000, message: 'RubberSegment did not mount' }
       );
       const state = await page.evalJs(() => {
         const shopSeg = document.querySelector('#shop-range-tabs[data-rubber-mounted="true"] .rubber-segment');
         const navSeg = document.querySelector('#site-nav nav.s-nav__links[data-rubber-mounted="true"] .rubber-segment');
-        const cursor = document.querySelector('.target-cursor');
         return {
           shopMounted: Boolean(shopSeg),
           navMounted: Boolean(navSeg),
-          cursorMounted: Boolean(cursor),
-          cursorAriaHidden: cursor?.getAttribute('aria-hidden')
+          cursorMounted: Boolean(document.querySelector('.target-cursor')),
+          cursorRoot: Boolean(document.getElementById('nefertum-target-cursor-root')),
+          bodyCursor: document.body.style.cursor
         };
       });
       assert.equal(state.shopMounted, true);
       assert.equal(state.navMounted, true);
-      assert.equal(state.cursorMounted, true);
-      assert.equal(state.cursorAriaHidden, 'true');
+      assert.equal(state.cursorMounted, false);
+      assert.equal(state.cursorRoot, false);
+      assert.notEqual(state.bodyCursor, 'none');
     } finally {
       await page.close();
     }
