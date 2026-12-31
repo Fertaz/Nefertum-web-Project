@@ -236,6 +236,7 @@ import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
           if (cmRes.ok) {
             const cmData = await cmRes.json();
             const comms = Array.isArray(cmData.commissions) ? cmData.commissions : [];
+            window.__nefertumCommissions = comms;
             window.__nefertumRawCommissions = comms;
             const cols = [
               { id: 'submitted', name: 'Submitted', cards: [] },
@@ -271,19 +272,25 @@ import { lt as $, W as notifyStore } from './index-CPU6Hf-a.js';
 
     // 4. Admin-only datasets (strictly role-gated to avoid 403 for workers)
     if (role === 'admin') {
-      tasks.push(
-        (async () => {
-          try {
-            const cusRes = await fetch('/api/customers');
-            if (cusRes.ok) {
-              const cusData = await cusRes.json();
-              if (Array.isArray(cusData.customers)) {
-                window.$.customers = cusData.customers;
-                changedKeys.push('customers');
+      const activeAdminRoute = (window.location.hash || '#/dashboard').replace(/^#/, '');
+      if (activeAdminRoute.startsWith('/customers')) {
+        tasks.push(
+          (async () => {
+            try {
+              const cusRes = await fetch('/api/customers');
+              if (cusRes.ok) {
+                const cusData = await cusRes.json();
+                if (Array.isArray(cusData.customers)) {
+                  window.$.customers = cusData.customers;
+                  window.__nefertumCustomersSyncedAt = Date.now();
+                  changedKeys.push('customers');
+                }
               }
-            }
-          } catch (_) {}
-        })(),
+            } catch (_) {}
+          })()
+        );
+      }
+      tasks.push(
         (async () => {
           try {
             const setRes = await fetch('/api/admin/settings');
@@ -503,9 +510,9 @@ if (window.__adminAuthenticated) syncNefertumStore();
 
         window.__adminAuthenticated = true;
         window.__adminRole = user.role;
+        if (window.syncNefertumStore) window.syncNefertumStore();
         window.dispatchEvent(new CustomEvent('nefertum:admin-auth', { detail: { role: user.role } }));
         loadAdminStaffHeader(user);
-        if (window.syncNefertumStore) window.syncNefertumStore();
 
         if (user.role === 'worker') {
           // Restrict to: Orders, Products (Stock), Messages (Customer chat)

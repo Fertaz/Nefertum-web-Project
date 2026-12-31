@@ -58,7 +58,7 @@ async function fetchCustomers(force = false) {
     if (window.__nefertumSyncPromise) {
       try { await window.__nefertumSyncPromise; } catch (_) {}
     }
-    const syncedAt = Number(window.__nefertumStoreSyncedAt || 0);
+    const syncedAt = Number(window.__nefertumCustomersSyncedAt || 0);
     if (A && Array.isArray(A.$.customers) && syncedAt > 0 && Date.now() - syncedAt < 5000) {
       customers = prepareCustomers(A.$.customers);
       if (activeView) updateList();
@@ -80,6 +80,7 @@ async function fetchCustomers(force = false) {
     customers = prepareCustomers(Array.isArray(data.customers) ? data.customers : []);
     if (A && A.$) {
       A.$.customers = customers;
+      window.__nefertumCustomersSyncedAt = Date.now();
       A.notifyStore('customers');
     }
     if (activeView) updateList();
